@@ -57,7 +57,7 @@
 
 ## 已核实的 CLI 参数
 
-本节基于 **2026-04-15** 在本机运行的 `claude --help` 与 `claude -p --help` 核实。
+本节基于 **2026-11-28** 在本机运行的 `claude --help` 与 `claude -p --help` 核实，当前版本 **2.1.326 (Claude Code)**。
 
 当前可用的关键参数包括：
 
@@ -66,6 +66,10 @@
 - `--tools <tools...>`
 - `--output-format <format>`
 - `--append-system-prompt <prompt>`
+- `--setting-sources <sources>`（有效值 `user`、`project`、`local`；PowerShell 禁止传空字符串）
+- `--bare`
+- `--strict-mcp-config`
+- `--disallowedTools <tools...>`
 
 这意味着新的标准模板应优先使用：
 
@@ -151,9 +155,21 @@ unset CLAUDECODE
 - 通过 `--append-system-prompt` 注入硬约束
 - 必须明确说明：不要反问、先读文件、先验证、完成后退出
 
+### 6. 默认渠道与启动套选择
+
+- 用户当次没有另点渠道时，方案 B（Claude Code 走喜鹊）就是本技能的默认路径，不自动改走 MCP、OpenCode 或 Cursor Task。
+- 需要仓库里的 `CLAUDE.md` / `AGENTS.md` 项目说明时，用通用套（plain `claude -p`，不带 `--bare`）。
+- 只有任务包明确写了「批量小任务」或「瘦启动」时，才用批量瘦启动套（带 `--bare --strict-mcp-config --disallowedTools WebSearch`）。不要把 `--bare` 设成所有方案 B 的默认。
+
 ## 必备输入
 
 启动前主代理至少要准备：
+
+0. **Magpie key（每次执行先索取）**
+   - 每次技能执行只问一次，问完才启动第一个 `claude -p`；同一次执行里的后续进程复用这一次的 key，下一次执行必须重新索取。已经存在的 `MAGPIE_KEY` 不能代替这次询问。
+   - 本机用平台提问工具向用户索取。
+   - 云上 `dshsvc` 用 QQ 私聊交互：出站 `dsh-admin-dm` 私聊管理员发问并记秒级时间戳，入站 `dsh-admin-key-read` 只取 `is_group=0 / session_id=管理员 / private_direction=0（收到的）/ timestamp>发问时刻` 的最新一条（按 `sequence`），`private_direction=1` 是发出的问句不能当回复，有限轮询、超时即停；用户没回复就停止，不读 `/etc/dsh-magpie.env`、不读现成 key。
+   - 读回的 key 只写当次进程环境变量，不落盘、不回显完整值。细节见 use-vps 技能的 dsh-admin-key-read 模板与主代理任务包冻结合同。
 
 1. **Provider 配置**
    - 见 `environment-variables.md`
@@ -298,6 +314,12 @@ claude -p \
 
 - 先记录具体视觉或交互问题
 - 再决定继续委托，还是主代理直接接管
+
+### 中文 403「此 API Key 已过期」
+
+- 出现中文 403「此 API Key 已过期」时，先核对是不是用户设置里的 `env` 盖住了 base URL。
+- 不换模型，也不要重试同一条不带 `--setting-sources local` 的命令。
+- 喜鹊自己的鉴权失败是英文 401，不是这句中文 403。
 
 ### 连续两轮失败
 

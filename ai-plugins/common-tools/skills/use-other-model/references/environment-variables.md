@@ -7,7 +7,7 @@
 ### 格式 1:MiniMax 完整配置（PowerShell）
 
 ```powershell
-$env:ANTHROPIC_AUTH_TOKEN = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJHcm91cE5hbWUiOi...(JWT token 已脱敏)...S54jsg"
+$env:ANTHROPIC_AUTH_TOKEN = "<用户提供的 token，此处不落盘>"
 $env:ANTHROPIC_BASE_URL = "https://api.minimaxi.com/anthropic"
 $env:ANTHROPIC_MODEL = "MiniMax-M2.5-highspeed"
 $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "MiniMax-M2.5-highspeed"
@@ -124,7 +124,7 @@ export ANTHROPIC_BASE_URL="https://api.minimaxi.com/anthropic"
 **用户提供**:
 
 ```powershell
-$env:ANTHROPIC_AUTH_TOKEN = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJHcm91cE5hbWUiOi...(JWT token 已脱敏)...S54jsg"
+$env:ANTHROPIC_AUTH_TOKEN = "<用户提供的 token，此处不落盘>"
 ```
 
 **识别为 JWT**:
@@ -145,6 +145,13 @@ $env:ANTHROPIC_AUTH_TOKEN = "<api-key>"
 
 - 这是用户提供的 Claude API Key 占位值
 - 只识别变量名和配置用途，不把实际密钥复制到任务封包或日志
+
+## 用户设置覆盖进程环境变量
+
+- `~/.claude/settings.json` 里的 `env` 会盖过当前进程的同名变量。
+- `--bare` 不跳过这份用户设置。
+- 方案 B 用 `--setting-sources local` 避开它。
+- 打到旧网关时会看到中文 403「此 API Key 已过期」；喜鹊自己的鉴权失败是英文 401，不是这句。
 
 ## 安全注意事项
 

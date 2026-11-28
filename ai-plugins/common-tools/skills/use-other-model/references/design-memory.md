@@ -152,7 +152,19 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 所以执行真值是当前会话清单。`references/cursor-host-subagents.md` 只保存核对过的快照和「禁止顶替」这条不容易漂移的规则。
 
-## 12. 维护规则
+## 12. 为什么方案 B 不能只靠进程环境变量
+
+2026-11-28 实测确认：只改进程里的 `ANTHROPIC_BASE_URL` 打不到喜鹊。原因是 `~/.claude/settings.json` 的 `env` 会盖过当前进程的同名变量，命令行临时写入的地址根本没有发出去。
+
+因此：
+
+- `--bare` 挡不住这份用户设置，仍会读到旧网关并返回中文 403「此 API Key 已过期」。
+- 方案 B 必须用 `--setting-sources local` 避开用户设置，才能把喜鹊源站地址发出去；`ANTHROPIC_BASE_URL` 只写 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`。
+- 不指定模型时，请求体里的模型会变成 `claude-opus-5-5`，喜鹊目录里没有这个 id；必须显式把模型设成渠道模型，四个模型变量写同一个值。
+
+对应执行真值：`references/claude-code-launch-templates.md`、`references/environment-variables.md`。
+
+## 13. 维护规则
 
 本文件只保存**当前仍然成立的设计原因**，不保存旧版全文。
 

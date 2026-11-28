@@ -1,48 +1,48 @@
 # Claude Code 启动模板
 
-本文件提供方案 B 的标准启动模板。
+本文件提供方案 B 的标准启动模板。技能正文自包含，运行时不读取 common 仓库的任何笔记。
 
 ## 核实依据
 
-以下参数已在 **2026-04-15** 通过本机 `claude --help` 和 `claude -p --help` 核实可用：
+以下参数已在 **2026-11-28** 通过本机 `claude --help`、`claude -p --help` 以及喜鹊实测核实可用：
 
 - `-p, --print`
-- `--permission-mode`
-- `--tools`
-- `--output-format`
-- `--append-system-prompt`
+- `--permission-mode`（`bypassPermissions`）
+- `--output-format`（`json`）
+- `--setting-sources`（`local`）
+- `--bare`
+- `--strict-mcp-config`
+- `--disallowedTools`（`WebSearch`）
+- `--append-system-prompt`（仅兼容回退示例使用）
 
-当前本机版本为 **Claude Code 2.1.107**。
+版本依据分两句写，不要混为一句：
 
-## 默认参数
+- Windows（PowerShell）段：本机 stable 版本 **Claude Code 2.1.326**，依据见本技能设计记忆 2026-11-28 条。
+- 云上（Bash）段：在 `dshsvc` 最小 PATH 下 `/usr/local/bin/claude` 的版本是 **2.1.332 (Claude Code)**，退出码 `0`，见云上 2026-11-28 安装日志（use-vps 技能）。
 
-方案 B 默认使用：
+两边版本不同是安装通道不同所致，均属合规。
 
-- `claude -p`
-- `--permission-mode bypassPermissions`
-- `--tools default`
-- `--output-format json`
-- `--append-system-prompt "<无人值守硬约束提示>"`
+## 选择哪一套
 
-### 为什么这样配
+- **通用套**：任务需要仓库里的 `CLAUDE.md` / `AGENTS.md` 时用。
+- **批量瘦启动套**：任务包写明「批量小任务」或「瘦启动」时用。
 
-1. `-p`
-   - 强制非交互输出
-   - 更适合当作独立执行代理
+批量套不是所有方案 B 的默认，不得把 `--bare` 写成通用套的参数。只有批量套带 `--bare --strict-mcp-config --disallowedTools WebSearch`；两套都带 `--setting-sources local` 和 `--permission-mode bypassPermissions`。
 
-2. `--permission-mode bypassPermissions`
-   - 让子会话直接进入可编辑、可执行状态
+## 密钥与环境变量
 
-3. `--tools default`
-   - 不把工具能力留给子会话临场猜
+密钥只在当次进程里使用。启动第一个 `claude -p` 之前必须先向用户索取 Magpie key；同一次执行的后续进程复用这一次的 key，下一次执行必须重新索取。已经存在的环境变量不能代替这次索取。用户拒绝或没给，就停止，不改走 `~/.claude/settings.json` 里的旧网关。
 
-4. `--output-format json`
-   - 便于主代理解析结果
+- 本机交互会话：用平台提问工具向用户索取，把答案放进 `MAGPIE_KEY`。
+- 云上 `dshsvc`：没有本地提问框，走 QQ 私聊交互。出站用 `printf '%s\n' '文本' | sudo -n /usr/local/sbin/dsh-admin-dm` 私聊管理员（收件人固定管理员，不发群、不接收调用方传入 QQ 号），发出后记下当时的秒级时间戳；入站用 `sudo -n /usr/local/sbin/dsh-admin-key-read <unix-seconds-cutoff>` 有限轮询读回（默认 5 分钟，可配；超时即停、再发一条超时通知，不重试）。读回按 SnowLuma `messages` 表过滤 `is_group=0 AND session_id=1219043956 AND private_direction=0 AND timestamp > 发问时刻`，按 `sequence` 取最新一条；`private_direction=0` 才是用户发来的回复，`=1` 是机器人发出的出站问题，不能当 key。读回的 key 只注入当次 `claude -p` 进程，用完即弃，不落盘、不回显完整 key、不读 `/etc/dsh-magpie.env`。脚本与 SOP 见 use-vps 技能的 dsh-admin-key-read 模板。用户没有回复就停止并写明阻塞，不回退旧网关。
 
-5. `--append-system-prompt`
-   - 把硬约束注入默认系统提示
+`ANTHROPIC_BASE_URL` 只写源站 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`，不要带路径后缀。
 
-## Bash 模板
+把 `MAGPIE_KEY` 同时赋给 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN`。四个模型变量全部设为 `catpaw/deepseek-v4-pro`，不留一个仍指向别的模型 id。
+
+## Bash 模板：通用套
+
+云上 `dshsvc` 最小 PATH；`MAGPIE_KEY` 来自上面的 QQ 私聊交互读回。
 
 ```bash
 #!/usr/bin/env bash
@@ -50,33 +50,123 @@ set -euo pipefail
 
 unset CLAUDECODE
 
+# 云上 dshsvc 最小 PATH
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+CLAUDE_BIN=/usr/local/bin/claude
+
 WORKDIR="/absolute/path/to/repo"
 TASK_DIR="$WORKDIR/.use-other-model/task-001"
 CONTEXT_PACKET="$TASK_DIR/context-packet.md"
-SYSTEM_PROMPT_FILE="$TASK_DIR/unattended-system-prompt.txt"
 RESULT_JSON="$TASK_DIR/result.json"
 EXECUTION_LOG="$TASK_DIR/execution-log.md"
 
 mkdir -p "$TASK_DIR"
 cd "$WORKDIR"
 
-# 在这里注入 provider 环境变量
-# 参见 environment-variables.md
-export ANTHROPIC_AUTH_TOKEN="..."
-export ANTHROPIC_BASE_URL="..."
-# 可选：只有用户明确指定模型时才设置
-# export ANTHROPIC_MODEL="..."
+# 密钥只来自本次 QQ 私聊读回，只注入当次进程：不落盘、不读 /etc/dsh-magpie.env
+ASK_TS="$(date +%s)"
+printf '%s\n' '请回复 Magpie key：' | sudo -n /usr/local/sbin/dsh-admin-dm
+# 有限轮询（默认 5 分钟，超时即停），细节见 use-vps 的 dsh-admin-key-read 模板
+MAGPIE_KEY="$(sudo -n /usr/local/sbin/dsh-admin-key-read "$ASK_TS")"
+[ -n "$MAGPIE_KEY" ] || { echo "未取得本次 Magpie key，停止" >&2; exit 1; }
 
-claude -p \
+export ANTHROPIC_API_KEY="$MAGPIE_KEY"
+export ANTHROPIC_AUTH_TOKEN="$MAGPIE_KEY"
+export ANTHROPIC_BASE_URL="https://magpie.ruan-cat.com"
+export ANTHROPIC_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="catpaw/deepseek-v4-pro"
+
+# 独立进程组启动，结束时只向这个组发信号
+setsid "$CLAUDE_BIN" -p \
+  --setting-sources local \
   --permission-mode bypassPermissions \
-  --tools default \
   --output-format json \
-  --append-system-prompt "$(cat "$SYSTEM_PROMPT_FILE")" \
+  --model "catpaw/deepseek-v4-pro" \
   "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
-  > "$RESULT_JSON"
+  > "$RESULT_JSON" 2> "$TASK_DIR/stderr.tmp" &
+CLAUDE_PID=$!
+
+cleanup() {
+  kill -TERM -- "-$CLAUDE_PID" 2>/dev/null || true
+  sleep 1
+  kill -KILL -- "-$CLAUDE_PID" 2>/dev/null || true
+  # 杀完再采样这个 PID，还在就写入 execution log
+  if kill -0 "$CLAUDE_PID" 2>/dev/null; then
+    echo "PID $CLAUDE_PID 清理后仍存活" >> "$EXECUTION_LOG"
+  fi
+  unset MAGPIE_KEY ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+}
+trap cleanup EXIT
+
+wait "$CLAUDE_PID"
 ```
 
-## PowerShell 模板
+## Bash 模板：批量瘦启动套
+
+环境变量注入与进程清理同通用套，只有启动参数不同；`--bare --strict-mcp-config --disallowedTools WebSearch` 只属于这一套。
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+unset CLAUDECODE
+
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+CLAUDE_BIN=/usr/local/bin/claude
+
+WORKDIR="/absolute/path/to/repo"
+TASK_DIR="$WORKDIR/.use-other-model/task-001"
+CONTEXT_PACKET="$TASK_DIR/context-packet.md"
+RESULT_JSON="$TASK_DIR/result.json"
+EXECUTION_LOG="$TASK_DIR/execution-log.md"
+
+mkdir -p "$TASK_DIR"
+cd "$WORKDIR"
+
+ASK_TS="$(date +%s)"
+printf '%s\n' '请回复 Magpie key：' | sudo -n /usr/local/sbin/dsh-admin-dm
+MAGPIE_KEY="$(sudo -n /usr/local/sbin/dsh-admin-key-read "$ASK_TS")"
+[ -n "$MAGPIE_KEY" ] || { echo "未取得本次 Magpie key，停止" >&2; exit 1; }
+
+export ANTHROPIC_API_KEY="$MAGPIE_KEY"
+export ANTHROPIC_AUTH_TOKEN="$MAGPIE_KEY"
+export ANTHROPIC_BASE_URL="https://magpie.ruan-cat.com"
+export ANTHROPIC_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="catpaw/deepseek-v4-pro"
+
+setsid "$CLAUDE_BIN" -p \
+  --setting-sources local \
+  --bare \
+  --strict-mcp-config \
+  --permission-mode bypassPermissions \
+  --disallowedTools WebSearch \
+  --output-format json \
+  --model "catpaw/deepseek-v4-pro" \
+  "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
+  > "$RESULT_JSON" 2> "$TASK_DIR/stderr.tmp" &
+CLAUDE_PID=$!
+
+cleanup() {
+  kill -TERM -- "-$CLAUDE_PID" 2>/dev/null || true
+  sleep 1
+  kill -KILL -- "-$CLAUDE_PID" 2>/dev/null || true
+  if kill -0 "$CLAUDE_PID" 2>/dev/null; then
+    echo "PID $CLAUDE_PID 清理后仍存活" >> "$EXECUTION_LOG"
+  fi
+  unset MAGPIE_KEY ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+}
+trap cleanup EXIT
+
+wait "$CLAUDE_PID"
+```
+
+## PowerShell 模板：通用套
+
+本机交互会话的 key 用平台提问工具索取，只从 `$env:MAGPIE_KEY` 读取，绝不写字面量。
 
 ```powershell
 $ErrorActionPreference = "Stop"
@@ -86,28 +176,149 @@ Remove-Item Env:CLAUDECODE -ErrorAction SilentlyContinue
 $workdir = "<repo-root>"
 $taskDir = Join-Path $workdir ".use-other-model\task-001"
 $contextPacket = Join-Path $taskDir "context-packet.md"
-$systemPromptFile = Join-Path $taskDir "unattended-system-prompt.txt"
 $resultJson = Join-Path $taskDir "result.json"
 $executionLog = Join-Path $taskDir "execution-log.md"
+$stdoutTmp = Join-Path $taskDir "stdout.tmp"
+$stderrTmp = Join-Path $taskDir "stderr.tmp"
 
 New-Item -ItemType Directory -Force -Path $taskDir | Out-Null
 Set-Location $workdir
 
-# 在这里注入 provider 环境变量
-# 参见 environment-variables.md
-$env:ANTHROPIC_AUTH_TOKEN = "..."
-$env:ANTHROPIC_BASE_URL = "..."
-# 可选：只有用户明确指定模型时才设置
-# $env:ANTHROPIC_MODEL = "..."
+if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }
+$env:ANTHROPIC_API_KEY = $env:MAGPIE_KEY
+$env:ANTHROPIC_AUTH_TOKEN = $env:MAGPIE_KEY
+$env:ANTHROPIC_BASE_URL = "https://magpie.ruan-cat.com"
+$env:ANTHROPIC_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "catpaw/deepseek-v4-pro"
 
-claude -p `
-  --permission-mode bypassPermissions `
-  --tools default `
-  --output-format json `
-  --append-system-prompt (Get-Content -Raw $systemPromptFile) `
-  "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。" |
-  Set-Content -Path $resultJson
+# PowerShell 禁止 --setting-sources ""：空串会被吃掉，下一个参数会被当成 source
+# 等价命令行：claude -p --setting-sources local --permission-mode bypassPermissions --output-format json --model "catpaw/deepseek-v4-pro" "<任务>"
+$claudeArgs = @(
+  "-p",
+  "--setting-sources", "local",
+  "--permission-mode", "bypassPermissions",
+  "--output-format", "json",
+  "--model", "catpaw/deepseek-v4-pro",
+  "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。"
+)
+
+$proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru `
+  -WorkingDirectory $workdir -RedirectStandardOutput $stdoutTmp -RedirectStandardError $stderrTmp
+try {
+  if (-not $proc.WaitForExit(120000)) { throw "claude 超时" }
+  $proc.WaitForExit()
+  if ($proc.ExitCode -ne 0) { throw "claude 退出码 $($proc.ExitCode)" }
+  # stdout 可能是 UTF-16：先看 BOM 再解析
+  $bytes = [System.IO.File]::ReadAllBytes($stdoutTmp)
+  if ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) {
+    $text = [System.Text.Encoding]::Unicode.GetString($bytes, 2, $bytes.Length - 2)
+  } elseif ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes, 3, $bytes.Length - 3)
+  } else {
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+  }
+  $result = $text | ConvertFrom-Json
+  if ($result.is_error) { throw "claude 返回 is_error=true" }
+  Copy-Item -Path $stdoutTmp -Destination $resultJson -Force
+} finally {
+  # 只结束这一棵进程树，不按名字扫全机
+  if (-not $proc.HasExited) {
+    taskkill /PID $proc.Id /T | Out-Null
+  }
+  try { $still = Get-Process -Id $proc.Id -ErrorAction Stop } catch { $still = $null }
+  if ($still) { Add-Content -Path $executionLog -Value "PID $($proc.Id) 清理后仍存活" }
+  Remove-Item Env:ANTHROPIC_API_KEY, Env:ANTHROPIC_AUTH_TOKEN, Env:MAGPIE_KEY -ErrorAction SilentlyContinue
+}
 ```
+
+## PowerShell 模板：批量瘦启动套
+
+环境变量注入、stdout 解码与进程清理同通用套，只有参数不同。
+
+```powershell
+$ErrorActionPreference = "Stop"
+
+Remove-Item Env:CLAUDECODE -ErrorAction SilentlyContinue
+
+$workdir = "<repo-root>"
+$taskDir = Join-Path $workdir ".use-other-model\task-001"
+$contextPacket = Join-Path $taskDir "context-packet.md"
+$resultJson = Join-Path $taskDir "result.json"
+$executionLog = Join-Path $taskDir "execution-log.md"
+$stdoutTmp = Join-Path $taskDir "stdout.tmp"
+$stderrTmp = Join-Path $taskDir "stderr.tmp"
+
+New-Item -ItemType Directory -Force -Path $taskDir | Out-Null
+Set-Location $workdir
+
+if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }
+$env:ANTHROPIC_API_KEY = $env:MAGPIE_KEY
+$env:ANTHROPIC_AUTH_TOKEN = $env:MAGPIE_KEY
+$env:ANTHROPIC_BASE_URL = "https://magpie.ruan-cat.com"
+$env:ANTHROPIC_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "catpaw/deepseek-v4-pro"
+
+# PowerShell 禁止 --setting-sources ""
+# 等价命令行：claude -p --setting-sources local --bare --strict-mcp-config --permission-mode bypassPermissions --disallowedTools WebSearch --output-format json --model "catpaw/deepseek-v4-pro" "<任务>"
+$claudeArgs = @(
+  "-p",
+  "--setting-sources", "local",
+  "--bare",
+  "--strict-mcp-config",
+  "--permission-mode", "bypassPermissions",
+  "--disallowedTools", "WebSearch",
+  "--output-format", "json",
+  "--model", "catpaw/deepseek-v4-pro",
+  "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。"
+)
+
+$proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru `
+  -WorkingDirectory $workdir -RedirectStandardOutput $stdoutTmp -RedirectStandardError $stderrTmp
+try {
+  if (-not $proc.WaitForExit(120000)) { throw "claude 超时" }
+  $proc.WaitForExit()
+  if ($proc.ExitCode -ne 0) { throw "claude 退出码 $($proc.ExitCode)" }
+  # stdout 可能是 UTF-16：先看 BOM 再解析
+  $bytes = [System.IO.File]::ReadAllBytes($stdoutTmp)
+  if ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) {
+    $text = [System.Text.Encoding]::Unicode.GetString($bytes, 2, $bytes.Length - 2)
+  } elseif ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes, 3, $bytes.Length - 3)
+  } else {
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+  }
+  $result = $text | ConvertFrom-Json
+  if ($result.is_error) { throw "claude 返回 is_error=true" }
+  Copy-Item -Path $stdoutTmp -Destination $resultJson -Force
+} finally {
+  if (-not $proc.HasExited) {
+    taskkill /PID $proc.Id /T | Out-Null
+  }
+  try { $still = Get-Process -Id $proc.Id -ErrorAction Stop } catch { $still = $null }
+  if ($still) { Add-Content -Path $executionLog -Value "PID $($proc.Id) 清理后仍存活" }
+  Remove-Item Env:ANTHROPIC_API_KEY, Env:ANTHROPIC_AUTH_TOKEN, Env:MAGPIE_KEY -ErrorAction SilentlyContinue
+}
+```
+
+## PowerShell stdout 编码
+
+PowerShell 的 `>` 重定向可能把 JSON 写成 UTF-16。解析前先看 BOM：`FF FE` 按 UTF-16LE，`EF BB BF` 按 UTF-8，其它按 UTF-8。上面模板已按这个顺序解码。
+
+## 完成判据
+
+退出码 0 且 JSON 里 `is_error` 为 false 才算成功。stderr 上单独出现的 `unrecognized_model`、`query_source=sdk` 不算失败，不要因为这两行就判任务失败或中断。
+
+## 进程清理
+
+两套模板都记下本次 `claude` 的 PID，并在成功、失败、超时和主代理中断的 `finally` 里只结束这棵进程树：
+
+- Windows 用 `Start-Process -PassThru`，结束时 `taskkill /PID <pid> /T`。
+- Linux 用独立进程组启动，结束时只向该进程组发终止信号。
+- 杀完再采样这个 PID，还在就写入 execution log。不得扩大成全机清理，禁止按 `node.exe`、`claude.exe` 或 `claude` 的名字扫全机；`cleanup-agent-team-node-processes` 只作为用户事后点名的审计工具，不接进默认收尾。
 
 ## 无人值守系统提示模板
 

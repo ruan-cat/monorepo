@@ -15,7 +15,7 @@ description: >-
   Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。
 user-invocable: true
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # Use Other Model
@@ -41,6 +41,8 @@ metadata:
 | 失败、重试、验收                            | `references/failure-routing.md`、`references/evidence-verification.md` |
 
 Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
+
+默认方案 B：用户当次没有点名 A、C、D、E 时，走方案 B（Claude Code 走喜鹊），不改走 MCP、OpenCode 或 Cursor Task。用户当次点名了 A、C、D、E 中的某一条时，听用户的。
 
 ## 核心原则
 
@@ -213,6 +215,8 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
   - [`references/method-b-independent-session.md`](references/method-b-independent-session.md)
   - [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md)
   - [`references/frontend-browser-verification-template.md`](references/frontend-browser-verification-template.md)
+
+每次执行先索取 key：本机用平台提问框，云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停），问完才启动第一个 `claude -p`，同次执行复用，下一次执行重新问。key 只写当次进程环境变量。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
 
 ### Launcher 复杂度红线
 
