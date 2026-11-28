@@ -7,7 +7,7 @@ description: >-
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
 metadata:
-  version: "4.0.3"
+  version: "4.0.4"
 ---
 
 # use-memorix
