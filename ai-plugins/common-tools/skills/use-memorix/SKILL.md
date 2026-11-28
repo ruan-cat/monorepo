@@ -7,7 +7,7 @@ description: >-
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
 metadata:
-  version: "4.0.2"
+  version: "4.0.3"
 ---
 
 # use-memorix
@@ -53,6 +53,8 @@ metadata:
 | 项目黄金集初始化、ZCode hook 首次安装              | 不自动               | 展示将写入的文件后确认           |
 | 收尾漏检写入已有 cases.json                        | 先展示草案           | 每次单独确认；做好存储不是授权   |
 | 已安装薄启动器升级                                 | 无条件自动升级       | 仅限带 canonical marker 的启动器 |
+
+`context` 的日常闭环是前台执行 `memorix context --cwd <当前工作区绝对路径> "<当前任务原句>" --refresh never --brief-json`。退出码 0 且读到回执后，进程应已结束。不要后台执行，也不要省略 `--refresh never`。`resume` 走同一条实现，同样带上这三个参数。细节见 `references/memory-operations.md`。
 
 写操作前必须能回答三件事：写哪个库/哪个文件、写什么内容摘要、如何回滚或验证。答不出就不要写。
 

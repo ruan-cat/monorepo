@@ -6,13 +6,15 @@
 
 | 用户意图           | 默认命令（CLI）                                                                                                             | 授权       |
 | :----------------- | :-------------------------------------------------------------------------------------------------------------------------- | :--------- |
-| 获取项目工作上下文 | `memorix context --cwd <当前工作区绝对路径>`                                                                                | 只读，自动 |
+| 获取项目工作上下文 | `memorix context --cwd <当前工作区绝对路径> "<当前任务原句>" --refresh never --brief-json`                                  | 只读，自动 |
 | 搜索记忆           | `memorix search --cwd <当前工作区绝对路径> --query ... --json`                                                              | 只读，自动 |
 | 查看单条详情       | `memorix memory detail --cwd <当前工作区绝对路径> --id ...`                                                                 | 只读，自动 |
 | 存储记忆           | `memorix memory store --cwd <git 项目> --entity <实体> --type <类型> --title "<标题>" --topic-key <主题键> --text "<正文>"` | 写前确认   |
 | resolve / archived | `memorix memory resolve --cwd <当前工作区绝对路径> ...`                                                                     | 写前确认   |
 
 context、search、detail 属于纯读取，直接执行，不需要额外确认。store、resolve 属于写入，每次都要先展示目标与载荷摘要，再等确认。
+
+`context` 和走同一条实现的 `resume` 必须前台执行，并带上任务原句、`--refresh never`、`--brief-json`。闭环是退出码 0，并且读到回执里的 `task`、`brief`、`receipt`。进程应随之结束。不要放到后台。省略 `--refresh never` 时，默认 `auto` 会在代码索引为空、没有扫描时间或索引超过 10 分钟时，于同一进程里做全库扫描。全库扫描不属于这次只读，需要时走 health 域并单独确认。读完回执后仍缺某一条，再用 search，命中后再 detail。
 
 ## 读取路径
 
@@ -85,7 +87,7 @@ memorix memory store --cwd <git 项目> --entity <实体> --type <类型> --titl
 示例（只读）：
 
 ```bash
-memorix context --cwd <当前工作区绝对路径>
+memorix context --cwd <当前工作区绝对路径> "<当前任务原句>" --refresh never --brief-json
 memorix search --cwd <当前工作区绝对路径> --query "shim 劫持" --json
 memorix memory detail --cwd <当前工作区绝对路径> --id 123
 ```
