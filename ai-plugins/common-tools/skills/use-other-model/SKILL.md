@@ -15,7 +15,7 @@ description: >-
   Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。
 user-invocable: true
 metadata:
-  version: "0.12.0"
+  version: "0.12.1"
 ---
 
 # Use Other Model
@@ -42,7 +42,7 @@ metadata:
 
 Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
 
-默认方案 B：用户当次没有点名 A、C、D、E 时，走方案 B（Claude Code 走喜鹊），不改走 MCP、OpenCode 或 Cursor Task。用户当次点名了 A、C、D、E 中的某一条时，听用户的。
+默认方案 B：用户当次没有点名 A、C、D、E 时，走方案 B（Claude Code 走喜鹊，默认模型 `group/super` 超级组），不改走 MCP、OpenCode 或 Cursor Task。用户当次点名了 A、C、D、E 中的某一条时，听用户的。
 
 ## 核心原则
 

@@ -38,7 +38,7 @@
 
 `ANTHROPIC_BASE_URL` 只写源站 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`，不要带路径后缀。
 
-把 `MAGPIE_KEY` 同时赋给 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN`。四个模型变量全部设为 `catpaw/deepseek-v4-pro`，不留一个仍指向别的模型 id。
+把 `MAGPIE_KEY` 同时赋给 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN`。四个模型变量全部设为 `group/super`，不留一个仍指向别的模型 id。
 
 ## Bash 模板：通用套
 
@@ -73,17 +73,17 @@ MAGPIE_KEY="$(sudo -n /usr/local/sbin/dsh-admin-key-read "$ASK_TS")"
 export ANTHROPIC_API_KEY="$MAGPIE_KEY"
 export ANTHROPIC_AUTH_TOKEN="$MAGPIE_KEY"
 export ANTHROPIC_BASE_URL="https://magpie.ruan-cat.com"
-export ANTHROPIC_MODEL="catpaw/deepseek-v4-pro"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="catpaw/deepseek-v4-pro"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="catpaw/deepseek-v4-pro"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_MODEL="group/super"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="group/super"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="group/super"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="group/super"
 
 # 独立进程组启动，结束时只向这个组发信号
 setsid "$CLAUDE_BIN" -p \
   --setting-sources local \
   --permission-mode bypassPermissions \
   --output-format json \
-  --model "catpaw/deepseek-v4-pro" \
+  --model "group/super" \
   "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
   > "$RESULT_JSON" 2> "$TASK_DIR/stderr.tmp" &
 CLAUDE_PID=$!
@@ -133,10 +133,10 @@ MAGPIE_KEY="$(sudo -n /usr/local/sbin/dsh-admin-key-read "$ASK_TS")"
 export ANTHROPIC_API_KEY="$MAGPIE_KEY"
 export ANTHROPIC_AUTH_TOKEN="$MAGPIE_KEY"
 export ANTHROPIC_BASE_URL="https://magpie.ruan-cat.com"
-export ANTHROPIC_MODEL="catpaw/deepseek-v4-pro"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="catpaw/deepseek-v4-pro"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="catpaw/deepseek-v4-pro"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="catpaw/deepseek-v4-pro"
+export ANTHROPIC_MODEL="group/super"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="group/super"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="group/super"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="group/super"
 
 setsid "$CLAUDE_BIN" -p \
   --setting-sources local \
@@ -145,7 +145,7 @@ setsid "$CLAUDE_BIN" -p \
   --permission-mode bypassPermissions \
   --disallowedTools WebSearch \
   --output-format json \
-  --model "catpaw/deepseek-v4-pro" \
+  --model "group/super" \
   "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
   > "$RESULT_JSON" 2> "$TASK_DIR/stderr.tmp" &
 CLAUDE_PID=$!
@@ -188,19 +188,19 @@ if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }
 $env:ANTHROPIC_API_KEY = $env:MAGPIE_KEY
 $env:ANTHROPIC_AUTH_TOKEN = $env:MAGPIE_KEY
 $env:ANTHROPIC_BASE_URL = "https://magpie.ruan-cat.com"
-$env:ANTHROPIC_MODEL = "catpaw/deepseek-v4-pro"
-$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "catpaw/deepseek-v4-pro"
-$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "catpaw/deepseek-v4-pro"
-$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_MODEL = "group/super"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "group/super"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "group/super"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "group/super"
 
 # PowerShell 禁止 --setting-sources ""：空串会被吃掉，下一个参数会被当成 source
-# 等价命令行：claude -p --setting-sources local --permission-mode bypassPermissions --output-format json --model "catpaw/deepseek-v4-pro" "<任务>"
+# 等价命令行：claude -p --setting-sources local --permission-mode bypassPermissions --output-format json --model "group/super" "<任务>"
 $claudeArgs = @(
   "-p",
   "--setting-sources", "local",
   "--permission-mode", "bypassPermissions",
   "--output-format", "json",
-  "--model", "catpaw/deepseek-v4-pro",
+  "--model", "group/super",
   "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。"
 )
 
@@ -257,13 +257,13 @@ if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }
 $env:ANTHROPIC_API_KEY = $env:MAGPIE_KEY
 $env:ANTHROPIC_AUTH_TOKEN = $env:MAGPIE_KEY
 $env:ANTHROPIC_BASE_URL = "https://magpie.ruan-cat.com"
-$env:ANTHROPIC_MODEL = "catpaw/deepseek-v4-pro"
-$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "catpaw/deepseek-v4-pro"
-$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "catpaw/deepseek-v4-pro"
-$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "catpaw/deepseek-v4-pro"
+$env:ANTHROPIC_MODEL = "group/super"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "group/super"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "group/super"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "group/super"
 
 # PowerShell 禁止 --setting-sources ""
-# 等价命令行：claude -p --setting-sources local --bare --strict-mcp-config --permission-mode bypassPermissions --disallowedTools WebSearch --output-format json --model "catpaw/deepseek-v4-pro" "<任务>"
+# 等价命令行：claude -p --setting-sources local --bare --strict-mcp-config --permission-mode bypassPermissions --disallowedTools WebSearch --output-format json --model "group/super" "<任务>"
 $claudeArgs = @(
   "-p",
   "--setting-sources", "local",
@@ -272,7 +272,7 @@ $claudeArgs = @(
   "--permission-mode", "bypassPermissions",
   "--disallowedTools", "WebSearch",
   "--output-format", "json",
-  "--model", "catpaw/deepseek-v4-pro",
+  "--model", "group/super",
   "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。"
 )
 

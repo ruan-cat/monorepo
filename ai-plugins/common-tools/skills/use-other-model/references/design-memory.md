@@ -161,6 +161,7 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 - `--bare` 挡不住这份用户设置，仍会读到旧网关并返回中文 403「此 API Key 已过期」。
 - 方案 B 必须用 `--setting-sources local` 避开用户设置，才能把喜鹊源站地址发出去；`ANTHROPIC_BASE_URL` 只写 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`。
 - 不指定模型时，请求体里的模型会变成 `claude-opus-5-5`，喜鹊目录里没有这个 id；必须显式把模型设成渠道模型，四个模型变量写同一个值。
+- 默认渠道模型选 `group/super` 超级组，不绑死单一具体渠道（如早期实测用的 `catpaw/deepseek-v4-pro`）。2026-11-29 实测 `claude -p --model group/super` 在喜鹊返回退出码 0、`modelUsage` 含 `group/super`；超级组由网关聚合多模型，避免单一渠道下线或涨价时整体失效。用户在任务里点名别的渠道模型时，四个变量一起换。
 
 对应执行真值：`references/claude-code-launch-templates.md`、`references/environment-variables.md`。
 
