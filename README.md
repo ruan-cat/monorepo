@@ -8,6 +8,8 @@
 
 本仓五个 VitePress 文档站不再用 Vercel 推送 dist。公开地址是 `utils.ruan-cat.com`、`vitepress-preset.ruan-cat.com`、`ccntf.ruan-cat.com`、`dm.ruan-cat.com`、`vc.ruan-cat.com`。main 合并不部署这五个文档站。Turbo 远程缓存仍使用 Vercel token。
 
+本仓根目录不再锁定 `vercel` devDependency。需要在本仓直接调用 vercel CLI（例如 `vercel deployment ls`、`vercel-deploy-tool` 自检等）时，请使用 `pnpm dlx vercel@latest` 按需拉起，或在外部全局安装。
+
 <!--
   带有ruan-cat风味的monorepo包仓库。一个基于pnpm+monorepo架构的node仓库。子项目包括vitepress预设配置、taze预设配置、claude code插件商城、claude code通知工具等。
  -->
