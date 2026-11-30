@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-01
+# 本变更为纯「全局技能文档知识空白补齐 + 一处误导修正」，不引入、不修改任何产品级行为。
+# 改动对象是 use-memorix 技能的 SKILL.md 与 references/（agent 操作指引），非产品功能；
+# specs 描述的是产品行为，因此无 delta。
+skip_specs: true
