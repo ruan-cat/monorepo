@@ -66,6 +66,8 @@ deno install --dev npm:@ruan-cat/vercel-deploy-tool
 pnpm add -D vercel@latest
 ```
 
+如只想按需调用、不希望把 vercel 锁进宿主依赖树，也可以使用 `pnpm dlx vercel@latest` 临时拉起 CLI（一次性命令形态）。
+
 Vercel 部署接口要求 CLI 版本至少为 `50.5.0`。推荐使用 `vercel@latest`，避免 CI 因锁文件中的旧版 CLI 被服务端拒绝。
 
 ## 🔧 环境要求

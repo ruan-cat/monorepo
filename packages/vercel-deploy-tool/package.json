@@ -94,5 +94,10 @@
 	},
 	"peerDependencies": {
 		"vercel": ">=50.5.0"
+	},
+	"peerDependenciesMeta": {
+		"vercel": {
+			"optional": true
+		}
 	}
 }
