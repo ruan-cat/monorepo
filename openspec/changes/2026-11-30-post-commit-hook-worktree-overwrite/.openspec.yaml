@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-30
+# 本变更为纯「事故记录 + 流程防御文档」，不引入、不修改任何产品级行为。
+# 事故域（git 钩子 / worktree 工具链）属开发流程工具链，非产品行为；specs 描述的是
+# 产品行为，因此无 delta。
+skip_specs: true
