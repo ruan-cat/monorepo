@@ -6,7 +6,7 @@
 
 - `@ruan-cat/vercel-deploy-tool` 源码仅用 `spawnSync("vercel", ...)` 调用 CLI 二进制（见 `packages/vercel-deploy-tool/src/core/vercel.ts`），无 `import "vercel"`。
 - `package.json` 已把 `vercel` 列入 `peerDependencies`（≥50.5.0），但**未**在 `peerDependenciesMeta` 标 `optional: true`，导致 pnpm 在宿主未装 vercel 时打印 unmet peer 警告。
-- monorepo 根 `package.json` `devDependencies` 锁定 `vercel: ^51.8.0`，是 `pnpm audit` 中多条高危/critical 漏洞链（tar、path-to-regexp、minimatch 等）的来源。
+- monorepo 根 `package.json` `devDependencies` 锁定 `vercel: ^51.8.0`，推高了 `pnpm install` 体积与冷启动时间；同时 `pnpm audit` 中以 `vercel>` 开头的漏洞链（`vercel>@vercel/fun>tar` critical、`vercel>@vercel/*>path-to-regexp` high 等）持续出现。**已核实**：这些链并非来自根 devDep 本身，而是 pnpm `auto-install-peers` 默认行为会把 `vercel-deploy-tool` 的 `peerDependencies.vercel`（即便标记 `optional: true`）自动解析进依赖树——删除根 devDep 后 vercel 仍留在 lockfile（实测 `grep -c 'vercel@' pnpm-lock.yaml = 2`），audit 链也仍在。因此「消除 audit 链」在本变更中被放弃，归类为已知噪音（见 Risks 一节）。
 - `@ruan-cat/vitepress-preset-config`、`@ruan-cat/taze-config` 与 vercel 无任何源码或依赖耦合（已核实）。
 - `src/core/vercel.ts` 内置 `assertVercelCliAvailable()`，运行时已对「CLI 未安装/版本过低」给出中文友好报错。
 
@@ -15,7 +15,7 @@
 **Goals:**
 
 1. 安装期：`vercel-deploy-tool` 的 peer 依赖在未安装 vercel 时零警告。
-2. 依赖树：monorepo 根不再持有 vercel devDependency；`pnpm audit --audit-level=high` 中 vercel 相关链消失。
+2. 依赖树：monorepo 根不再持有 vercel devDependency；lockfile 中 root importer（`.`）无 vercel 声明。**注意**：pnpm `auto-install-peers` 会基于 `vercel-deploy-tool` 的 `peerDependencies.vercel` 继续把 vercel 解析进 lockfile（`packages/vercel-deploy-tool` importer 下出现 resolved peer），本变更**不**追求 lockfile 中 vercel 完全消失。
 3. 运行时：CLI 缺失时仍给出与现状一致的友好报错；`init` 命令继续提示 `pnpm add -D vercel@latest`。
 4. 测试：新增/扩展测试锁定「peer optional 声明」「CLI 缺失报错」「版本解析」三点行为。
 5. 文档：安装文档/README 明确「宿主需自装 vercel@>=50.5.0」。
@@ -26,6 +26,7 @@
 - 不调整其他包（`vitepress-preset-config`、`vuepress-preset-config`、`taze-config` 等）与 vercel 的关系，它们本来就不依赖。
 - 不处理 vercel 全局缓存、`~/.vercel`、CI 部署工作流的重构（本仓库用 vercel-deploy-tool 自身做部署，删除根 devDep 后由 `pnpm dlx` 调用，属于使用方式变化而非能力变化）。
 - 不引入新的包管理器 hook 或运行时 fallback 实现（保持「无 CLI 即报错」这一简单策略）。
+- 不消除 `pnpm audit` 中以 `vercel>` 开头的漏洞链（`vercel>@vercel/fun>tar` critical、`vercel>@vercel/*>path-to-regexp` high 等）——这些链由 pnpm `auto-install-peers` 自动解析 peer 产生，与根 devDep 无关；如需清除，应另开变更评估 `.npmrc auto-install-peers=false` 的整体影响（会波及 `@vitest/ui`、`vuepress`、`unplugin-vue-router`、`vitepress`、`tsx` 等现存 peer 解析），不在本变更范围。
 
 ## Decisions
 
@@ -46,7 +47,7 @@
 **理由**：
 
 - 根目录 `vercel` devDep 的所有调用点都是命令行用法（`vercel-deploy-tool` 的 deploy / `vercel deployment ls` 等），都是「宿主二进制调用」形态，天然适合 `pnpm dlx` 按需拉起。
-- 保留 devDep 只能在本地机器隐藏 audit 噪音，代价是锁文件持续膨胀、CI 缓存成本持续付出，不符合「按需调用」原则。
+- 保留 devDep 会持续付出 CI 缓存成本与依赖树体积，不符合「按需调用」原则；但它**不是** `pnpm audit` 中 `vercel>` 链的根因（根因是 `auto-install-peers`），因此删 devDep 的收益仅在于「根不再声明 vercel、install 体积与冷启动收敛」，而非 audit 清零。
 - 备选方案：把根 devDep 换成 `pnpmfile`/`overrides` 锁定补丁版本。被否决——治标不治本，漏洞链会随 vercel 更新反复出现，仍要长期维护 overrides。
 
 ### D3：版本下限护栏保留在 `assertVercelCliAvailable`，不在 install 期强制
@@ -90,6 +91,7 @@
 - [`pnpm dlx` 首次调用有冷启动成本] → 文档站部署属于低频操作，可接受；若后续频繁可在 CI 镜像/全局环境预装。
 - [未来 vercel 大版本升级时，peer range 需手工维护] → 接受，`peerDependencies` 写 `>=50.5.0` 已是最小约束；升级时另开变更调整。
 - [mock `spawnSync` 的测试依赖 Node 内部 API] → vitest `vi.mock` 已稳定支持，属于可控测试债。
+- [pnpm `auto-install-peers` 自动解析 `vercel` peer，lockfile 与 audit 链保留] → 接受为已知噪音。`auto-install-peers=false` 可让 vercel 从依赖树消失，但会波及 `@vitest/ui`、`vuepress`、`unplugin-vue-router`、`vitepress`、`tsx` 等本仓库现存 peer 解析（实测 `pnpm peers check` 已列出），需另开变更评估；本变更仅承诺「宿主未装 vercel 时安装期无 unmet peer 警告」。
 
 ## Migration Plan
 
@@ -100,7 +102,8 @@
 5. 根 README/docs 增加「部署时使用 `pnpm dlx vercel`」说明。
 6. 验证：
    - `pnpm -F @ruan-cat/vercel-deploy-tool exec vitest run` 全绿。
-   - `pnpm audit --audit-level=high` 输出中不再出现 vercel 相关链。
+   - `grep '"vercel"' package.json` 无输出；`grep -c 'vercel@' pnpm-lock.yaml` 保留为 2（由 `auto-install-peers` 自动解析 peer 所致，为已知噪音，不作为失败判定）。
+   - `pnpm audit --audit-level=high` 输出中以 `vercel>` 开头的路径保留为已知噪音（同上），不作为本变更验收项。
    - 在临时空目录 `pnpm add <本地 pack 产物 tgz>` 不出现 unmet peer 警告（冒烟）。
 7. 回滚策略：还原两份 `package.json` 的编辑 + `pnpm install` 即可回到原状。
 
