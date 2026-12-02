@@ -7,7 +7,7 @@ description: >-
   也适用于修复任意目标仓库里已有的危险 post-commit。
 user-invocable: true
 metadata:
-  version: "4.5.0"
+  version: "4.5.1"
 ---
 
 # 初始化 Prettier + Git Hooks
