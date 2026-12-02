@@ -116,6 +116,7 @@ metadata:
 - `2026-09-01-init-shadcn-docs-nuxt-vercel-runtime-closure.md` — shadcn-docs-nuxt 在 Vercel Function 的 `entities/decode` runtime closure、Nuxt 世代漂移与错误 READY 口径；修复方式为 manifest/override/构建边收敛，生产移除 Nitro externals 常驻配置，并用 Vercel HTTP、日志与可见浏览器证据闭环。
 - `2026-09-01-init-ai-md-over-modification.md` — init-ai-md 升级时把必要的行为迁移误做成整份技能重写，导致正常章节和标点被改动；修复方式为恢复 HEAD 基线后做最小定点 patch，并用 staged/unstaged diff 与验证命令收口。
 - `2026-11-15-use-other-model-git-commit-conflict.md` — use-other-model 与 git-commit 组合委托提交时的四处条款真空与两处技能缺陷；修复为提示词模板重写 + git-commit 1.1.0（终止条件修正/委托执行节）+ use-other-model 0.10.0（A-E 路由/git_commit_plan 对齐/异步验收条款）。
+- `2026-12-02-post-commit-worktree-shared-hooks.md` — post-commit 无条件 restore 会盖掉同一文件的未暂存内容；simple-git-hooks 2.13+ 在 linked worktree 安装时改写共享钩子。修复是只在行尾判断通过后写回 index blob，并禁止 worktree 默认安装。
 
 新增事故记录时，先创建独立案例文件，再在本索引追加一行摘要。**禁止**将完整事故正文直接写入 SKILL.md。
 
