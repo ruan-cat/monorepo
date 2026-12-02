@@ -22,17 +22,19 @@ const templateSources = () =>
 const referenceSources = () =>
 	readdirSync(referencesRoot).map((name) => readFileSync(resolve(referencesRoot, name), "utf8"));
 
-const distributedSources = () => [skill, ...templateSources(), ...referenceSources()];
+const scriptSources = () =>
+	readdirSync(resolve(skillRoot, "scripts")).map((name) => readFileSync(resolve(skillRoot, "scripts", name), "utf8"));
+const distributedSources = () => [skill, ...templateSources(), ...referenceSources(), ...scriptSources()];
 
 describe("init-prettier-git-hooks v4 分发边界", () => {
-	test("只分发 AI 操作说明、纯配置模板和历史引用", () => {
-		for (const directory of [
-			resolve(skillRoot, "scripts"),
-			resolve(skillRoot, "src"),
-			resolve(root, "tests/init-prettier-git-hooks/fixtures"),
-		]) {
+	test("分发操作说明、配置模板、历史引用和两支判别脚本", () => {
+		for (const directory of [resolve(skillRoot, "src"), resolve(root, "tests/init-prettier-git-hooks/fixtures")]) {
 			expect(existsSync(directory), directory).toBe(false);
 		}
+		expect(readdirSync(resolve(skillRoot, "scripts")).sort()).toEqual([
+			"install-simple-git-hooks.mjs",
+			"verify-post-commit-hook.mjs",
+		]);
 		expect(skill).not.toMatch(/\b(?:attestation|planDigest|runtime verifier|事务)\b/i);
 
 		expect(readdirSync(templateRoot).sort()).toEqual([
@@ -50,6 +52,7 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 			"crlf-and-hook-incidents.md",
 			"decision-evolution.md",
 			"pnpm-resolution.md",
+			"post-commit-repair.md",
 			"pr-workflow.md",
 			"runtime-loading-model.md",
 			"verification-playbook.md",
@@ -124,9 +127,14 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		}
 		expect(skill).toMatch(/诊断|隔离验证[\s\S]*--plugin prettier-plugin-lint-md/);
 		expect(skill).toMatch(/`pnpm exec lint-staged --debug` 不是只读检查[\s\S]*只有用户授权后/);
-		expect(simpleGitHooksTemplate).toMatch(/用户明确授权后执行一次 `pnpm exec simple-git-hooks` 命令/);
-		expect(simpleGitHooksTemplate).toMatch(/用户明确授权后执行 `pnpm exec simple-git-hooks` 重新初始化钩子/);
+		expect(simpleGitHooksTemplate).toMatch(
+			/经用户明确授权后，执行一次本技能的 `scripts\/install-simple-git-hooks\.mjs`/,
+		);
+		expect(simpleGitHooksTemplate).toMatch(
+			/用户明确授权后，执行本技能的 `scripts\/install-simple-git-hooks\.mjs` 重新初始化钩子/,
+		);
 		expect(simpleGitHooksTemplate).not.toContain("npx simple-git-hooks");
+		expect(simpleGitHooksTemplate).not.toContain("pnpm exec simple-git-hooks");
 		expect(lintStagedTemplate).toContain("WorkTankWorkerError");
 		expect(skill).toMatch(/\.gitattributes[\s\S]*\.editorconfig[\s\S]*endOfLine/);
 	});
