@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+# 只修正 init-shadcn-docs-nuxt 技能文档。不改产品代码。
+skip_specs: true
