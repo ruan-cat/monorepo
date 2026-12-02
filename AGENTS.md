@@ -504,8 +504,10 @@ VitePress 配置预设：
 ### Git Hooks
 
 - 通过 `simple-git-hooks.mjs` 配置
-- 在 `postinstall` 时自动初始化
-- **重要**：修改 `simple-git-hooks.mjs` 后必须运行 `npx simple-git-hooks` 使其生效
+- 安装入口遵循 `init-prettier-git-hooks`，是 `node ai-plugins/common-tools/skills/init-prettier-git-hooks/scripts/install-simple-git-hooks.mjs`。不要在仓库根 `scripts/` 再放一份。`pnpm-workspace.yaml` 里 `simple-git-hooks: false`，依赖 postinstall 不再写钩子
+- **重要**：修改 `simple-git-hooks.mjs` 后，在主工作区运行上面的技能脚本。判别用同一技能目录的 `scripts/verify-post-commit-hook.mjs --check-live`
+- `post-commit` 只还原「忽略 CR 后没有内容差异」的文件。禁止改回无条件 `git restore --worktree`，那会盖掉同一文件的未暂存修改
+- linked worktree 的 `.git` 是指针文件。不要在 worktree 里安装钩子；当前 simple-git-hooks 会把钩子写进所有 worktree 共享的主仓。没有主工作区时，只允许一个任务设置 `INSTALL_SIMPLE_GIT_HOOKS=1`
 - `commit-msg` hook：使用 Commitlint 强制约定式提交（配置：`@ruan-cat/commitlint-config`）
 - `pre-commit` hook：运行 `lint-staged` 格式化暂存文件
 
@@ -667,3 +669,4 @@ metadata:
 - 2026-08-31 — 双 Qoder 会话并行重载打满机器 CPU：`2026-08-31-dual-qoder-session-cpu-saturation.md`
 - 2026-09-01 — shadcn-docs-nuxt Vercel Function runtime closure、Nuxt 世代漂移与 READY 口径误导：`2026-09-01-init-shadcn-docs-nuxt-vercel-runtime-closure.md`
 - 2026-11-15 — use-other-model 与 git-commit 组合委托提交的指令集冲突与修复：`2026-11-15-use-other-model-git-commit-conflict.md`
+- 2026-12-02 — post-commit 无条件 restore 与 worktree 共享钩子：`2026-12-02-post-commit-worktree-shared-hooks.md`

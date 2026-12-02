@@ -13,8 +13,18 @@
 
 ### Changed
 
+- **init-prettier-git-hooks**：`metadata.version` `4.4.0` -> `4.5.0`。安装和 post-commit 判别改为技能自带的 `scripts/install-simple-git-hooks.mjs` 与 `scripts/verify-post-commit-hook.mjs`。目标项目不要再复制这两份脚本。
+- **init-prettier-git-hooks**：`metadata.version` `4.3.0` -> `4.4.0`。跨仓库修复合同写入 `references/post-commit-repair.md`。修其他项目的 `simple-git-hooks.mjs` 时执行该合同，不依赖某一个仓库的本地脚本。
+- **init-prettier-git-hooks**：`metadata.version` `4.2.0` -> `4.3.0`。可选 post-commit 改为只还原行尾幽灵；无条件 `git restore --worktree` 不再作为安全示例。linked worktree 安装会写共享钩子，默认不在 worktree 里安装。
 - **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
 - 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
+
+## [14.5.5] - 2026-12-02
+
+### Changed
+
+- `common-tools` 技能树本身无内容变更，插件主版本随发布链路同步至 `14.5.5`。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.5.5`。
 
 ## [14.5.4] - 2026-11-29
 

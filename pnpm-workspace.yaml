@@ -12,7 +12,8 @@ allowBuilds:
   "@parcel/watcher": true
   core-js-pure: false
   esbuild: true
-  simple-git-hooks: true
+  # 依赖 postinstall 不看工作区类型，linked worktree 安装会改写共享钩子。安装只走 prepare。
+  simple-git-hooks: false
   vitepress-carbon: true
   workerd: true
 

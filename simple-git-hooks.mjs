@@ -1,6 +1,7 @@
 /**
- * 每次修改该文件后 务必执行一次 `npx simple-git-hooks` 命令
- * 否则这些钩子不会生效
+ * 每次修改该文件后，在主工作区执行一次
+ * `node ai-plugins/common-tools/skills/init-prettier-git-hooks/scripts/install-simple-git-hooks.mjs`。
+ * 不要在 linked worktree 里安装，也不要在仓库根 scripts/ 再复制这份脚本。
  */
 export default {
 	/**
@@ -11,12 +12,11 @@ export default {
 	"pre-commit": "npx lint-staged",
 	// "pre-push": "pnpm run format",
 	/**
-	 * post-commit: 每次提交后，将本次提交涉及的文件从 index（LF）恢复到工作区。
-	 * 解决 Windows 上 AI Agent（Cursor/Claude）写入文件时使用 CRLF，
-	 * 导致 pre-commit/lint-staged 将 index 规范化为 LF 后，工作区仍残留 CRLF，
-	 * 从而出现「幽灵 git modified」的问题。
-	 * 仅恢复本次提交修改的文件，不影响其他未暂存的工作区变更。
+	 * post-commit：只把「忽略 CR 后没有内容差异」的本次提交文件从 index blob 写回工作区。
+	 * git restore 在 Git 认为文件干净时不会改掉盘上的 CRLF，所以这里直接写 blob，再 refresh。
+	 * 同一文件还有未暂存内容时什么都不写。无条件 git restore 会盖掉那部分内容。
+	 * linked worktree 不要直接跑 simple-git-hooks。安装入口是 init-prettier-git-hooks 技能自带的 scripts/install-simple-git-hooks.mjs。
 	 */
 	"post-commit":
-		'COMMITTED=$(git diff HEAD~1..HEAD --diff-filter=ACMR --name-only 2>/dev/null); [ -n "$COMMITTED" ] && echo "$COMMITTED" | xargs git restore --worktree -- 2>/dev/null || true',
+		'git diff HEAD~1..HEAD --diff-filter=ACMR --name-only -z 2>/dev/null | xargs -0 -I{} sh -c \'f="$1"; git diff --ignore-cr-at-eol --quiet -- "$f" || { echo "[post-commit] skip(含未提交改动): $f" >&2; exit 0; }; tmp=$(mktemp) || exit 0; git cat-file blob ":$f" > "$tmp" || { rm -f "$tmp"; exit 0; }; cmp -s "$tmp" "$f" || { mv "$tmp" "$f"; git update-index --refresh -- "$f" >/dev/null 2>&1; }; rm -f "$tmp"\' _ {} || true',
 };

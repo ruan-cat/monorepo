@@ -3,10 +3,11 @@ name: init-prettier-git-hooks
 description: >-
   Use when 初始化或纠偏 Node.js 项目的 Prettier、lint-staged、simple-git-hooks、LF
   行尾配置，或需要在 GitHub PR 云端任务中安装 Node/pnpm 环境并安全格式化 PR 改动；适用于
-  prettier-plugin-lint-md 版本漂移、插件加载失败、git hooks、EOL、CRLF/LF 和幽灵修改问题。
+  prettier-plugin-lint-md 版本漂移、插件加载失败、git hooks、EOL、CRLF/LF 和幽灵修改问题，
+  也适用于修复任意目标仓库里已有的危险 post-commit。
 user-invocable: true
 metadata:
-  version: "4.2.0"
+  version: "4.5.0"
 ---
 
 # 初始化 Prettier + Git Hooks
@@ -111,9 +112,22 @@ export default {
 
 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。`simple-git-hooks.mjs` 默认只配置 `pre-commit`；确认已有有效 commitlint 配置后才能保留或加入 `commit-msg`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。
 
-合并目标仓库的 `simple-git-hooks.mjs` 时，禁止用模板整文件覆盖。紧邻某个钩子键的注释里如果含有精确标记 `init-prettier:keep`，该键、命令字符串和这段注释必须原样保留。已保留的 `post-commit` 禁止替换成模板里默认关闭的 CRLF `git restore`。模板自己的那条可选 `post-commit` 注释继续留在模板中，只对没有 `init-prettier:keep` 标记的项目保持默认关闭。已有的 `pre-commit` 项目特化链（例如密钥扫描、lychee）按定点合并保留，不得重置成模板的单独 `pnpm exec lint-staged`。
+合并目标仓库的 `simple-git-hooks.mjs` 时，禁止用模板整文件覆盖。紧邻某个钩子键的注释里如果含有精确标记 `init-prettier:keep`，该键、命令字符串和这段注释必须原样保留。已有的 `pre-commit` 项目特化链（例如密钥扫描、lychee）按定点合并保留，不得重置成模板的单独 `pnpm exec lint-staged`。
 
-模板中的可选 `post-commit` 事故注释必须保留；该命令可能覆盖同一文件的未暂存改动，默认不得启用。
+`post-commit` 默认关闭。唯一可以写进模板或取消注释的恢复命令，是先执行 `git diff --ignore-cr-at-eol --quiet`，只有退出码 0 才把 index blob 写回工作区并 `git update-index --refresh`。不要用 `git restore --worktree` 做这件事：Git 认为文件干净时，restore 不会改掉盘上的 CRLF。无条件 `git restore --worktree` 会在提交后盖掉同一文件的未暂存内容。`init-prettier:keep` 不能保留这种无条件命令；发现时改成模板里注释掉的安全命令，并告诉用户旧命令已去掉。其他内容的 `init-prettier:keep` 钩子仍原样保留。
+
+linked worktree 的 `.git` 是 `gitdir:` 指针文件。`simple-git-hooks` 2.13 及以后会顺着 `commondir` 把钩子写进所有 worktree 共享的 hooks，不会因为 `.git` 不是目录而失败。安装只走本技能的 `scripts/install-simple-git-hooks.mjs`，不要在 linked worktree 里执行 `pnpm exec simple-git-hooks`，也不要让每个 worktree 的 `pnpm install` 跑这条安装。依赖自身的 postinstall 同样会写共享钩子；需要安装时只在主工作区执行一次。没有主工作区的 bare 仓库，只允许一个明确的安装任务设置 `INSTALL_SIMPLE_GIT_HOOKS=1`。
+
+### 修复其他仓库的 simple-git-hooks.mjs
+
+本技能修的是当前目标仓库的 `simple-git-hooks.mjs`。凡是目标仓库已有 simple-git-hooks 配置，必须先读并执行 [references/post-commit-repair.md](references/post-commit-repair.md)。判定和替换之后，在目标项目根目录执行本技能自带脚本，不要在目标项目里再复制一份：
+
+```text
+node <本技能目录>/scripts/verify-post-commit-hook.mjs --check-live
+node <本技能目录>/scripts/install-simple-git-hooks.mjs
+```
+
+技能源码就在当前仓库时，`package.json` 的 `prepare` 指向仓库内这份技能脚本。技能安装到 agent 技能目录后，用安装目录里的同一相对路径。两种情况都不要在目标项目根下新建 `scripts/install-simple-git-hooks.mjs` 或 `scripts/verify-post-commit-hook.mjs`。
 
 ## 5. 验证
 

@@ -61,6 +61,14 @@
 
 experimental CLI 默认只保留 `--no-parallel`；显式 `--plugin prettier-plugin-lint-md` 仅用于诊断/隔离 A/B，不改变顶层字符串契约。
 
+## 阶段八：无条件 post-commit restore 被当成行尾修复
+
+**错误决策。** 用 `git diff` 列出本次提交文件后，对每个文件执行 `git restore --worktree`，并在说明里写成不会影响未暂存修改、数据安全。
+
+**事实。** 这条命令只跳过不在本次提交里的文件。同一个文件只要进了提交，工作区里尚未暂存的内容会被 index 覆盖。linked worktree 再执行 simple-git-hooks 2.13+ 时，钩子写进共享 git 目录，一份配置会生效到所有 worktree。
+
+**现行。** post-commit 默认关闭。可选命令必须先用 `--ignore-cr-at-eol` 确认只有行尾差异。worktree 不各自安装钩子。
+
 ## 已废弃判断清单
 
 - “对象插件是唯一兼容写法”。
@@ -71,11 +79,13 @@ experimental CLI 默认只保留 `--no-parallel`；显式 `--plugin prettier-plu
 - “依赖能 resolve 就已经排除 pnpm 问题”。
 - “只需在 lint-staged 关闭 parallel，format 可以保留并行”。
 - “静态文案测试全绿即可证明技能可用”。
+- “post-commit 的 `git restore --worktree` 只影响本次提交、不会丢掉未暂存内容”。
+- “linked worktree 里安装钩子会因为 `.git` 不是目录而失败，所以没有共享钩子风险”。
 
 ## 仍然保留的 v2 正确边界
 
 - AI 先审计配置所有权和 Git 状态，再做定点修改。
 - 用户已有改动默认受保护。
 - 依赖安装、Hook 安装、lint-staged、renormalize 和真实提交验证按副作用授权。
-- 不重新膨胀为迁移 CLI、事务框架或运行时代码。
+- 不重新膨胀为迁移 CLI、事务框架或运行时代码。安装和 post-commit 判别只使用技能目录内的两支脚本，不复制到目标仓库。
 - LF 分层治理、Hook 冲突停止和事故注释继续保留。
