@@ -1,8 +1,24 @@
 # 设计/剖析：post-commit 钩子与 git worktree 协同静默覆盖事故（2026-11-30）
 
 > 本文是事故档案的核心。目标读者：接手做进一步加固的**独立 agent**。要求：读完本文即能
-> 不依赖口述、独立讲清事故的根因、触发链、检测信号与遗留缺口。所有结论均给出可复核的
-> 命令或文件位置，不引入任何新代码改动。
+> 不依赖口述、独立讲清事故的根因、触发链、检测信号与遗留缺口。
+
+## 0. 2026-12-02 本仓库复核（覆盖下文里已过时的「已修复」结论）
+
+下文第 4–5 节把 `39c0c4b` / `2be8934` 写成已经落地的修复，并把 worktree 失败写成
+`ENOTDIR: mkdir '.git/hooks'`。在**本仓库**复核后，这两条都不成立：
+
+| 主张                                                   | 本仓库证据                                                                                                                                                                            | 结论                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `39c0c4b`、`2be8934` 已修复钩子并写入 `AGENTS.md` 红线 | `git cat-file -t 39c0c4b` 与 `2be8934` 都是 `fatal: Not a valid object name`                                                                                                          | 那两笔提交不在本仓库。设计里的 `SmallAliceWeb` 路径不能当成这里的交付证据                                 |
+| 主仓钩子已是 `ignore-cr-at-eol`                        | `.git/hooks/post-commit` 与根 `simple-git-hooks.mjs` 仍是无条件 `git restore --worktree`，来源提交 `eb40d290`                                                                         | 覆盖未暂存改动的钩子**现在还在生效**                                                                      |
+| worktree 里 `simple-git-hooks` 会 `ENOTDIR` 然后失败   | 本机 `simple-git-hooks@2.14.0`（`pnpm-lock.yaml`）读取 `.git` 指针和 `commondir`，安装写到公共 git 目录。临时仓库实验：worktree 安装后共享钩子从 `MAIN_MARKER` 变成 `WORKTREE_MARKER` | 当前库不会失败关闭。linked worktree 执行 `prepare` / 库的 postinstall，会改写**所有** worktree 共用的钩子 |
+
+`git restore --worktree` 只改**当前**工作区，不会直接写进另一个 worktree 的文件。大规模 worktree 的故障是两段叠加：提交后的无条件 restore 清掉本工作区里同一文件的未暂存内容；后安装的 worktree 再把这份危险钩子写进共享 `hooks`。Linux 云环境如果只有 bare 仓库加 worktree、没有主工作区，每个环境 `pnpm install` 都会成为「最后一次安装覆盖全部钩子」。
+
+本变更因此要改本仓库钩子、安装入口和 `init-prettier-git-hooks` 模板。模板里被注释掉的无条件 `git restore` 仍被写成「数据安全」，这是返风险：下次有人取消注释，或 `init-prettier:keep` 原样保留这条命令，事故会再装回去。
+
+补证：在 `core.autocrlf=false` 且 `eol=lf` 的临时仓库里，工作区是 `next\r\n`、index blob 是 `next\n` 时，`git diff --ignore-cr-at-eol --quiet` 退出码为 0，但 `git restore --worktree` 和 `git checkout-index -f` 都不改盘上的 CRLF。删掉文件后再 checkout 才写出 LF。所以安全修复不是再调 restore，而是只在行尾判断通过后把 index blob 写回，并 `git update-index --refresh` 清掉因此产生的假脏。
 
 ## 1. 事故一句话
 
@@ -131,7 +147,7 @@ git diff HEAD~1..HEAD --diff-filter=ACMR --name-only -z 2>/dev/null \
 
 ## 7. 非目标（Non-goals）
 
-- 不在本变更内改任何代码、改任何 spec（`skip_specs: true`）。
-- 不重新设计钩子机制（`39c0c4b` 已落地），只做事故暴露与加固任务编排。
+- 不改产品包代码，不改既有 spec（`skip_specs: true`）。第 0 节复核之后，钩子配置、安装入口和 `init-prettier-git-hooks` 属于本变更要改的范围。
+- 不把 `39c0c4b` 当作本仓库已经落地的修复。钩子只收成「先判断行尾幽灵，再 restore」。
 - 不处理与本次事故无关的其他钩子（pre-commit lint-staged、commit-msg commitlint）。
 - 不新建第二份 simple-git-hooks 配置来源或并行工作流（遵循仓库配置基线）。
