@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 concurrency:
   group: cloud-pr-prettier-${{ github.event.pull_request.number }}
@@ -24,17 +25,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 检出 PR head 分支
+      - name: 检出 PR head 提交
         uses: actions/checkout@v6
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.ref }}
+          # 钉住触发事件的 head SHA，避免检出分支最新尖端或 pull_request 的 merge commit。
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
       - name: 初始化 monorepo 环境
         uses: ./.github/actions/setup-monorepo
         with:
           with-vercel: "false"
+          install-flags: "--frozen-lockfile"
 
       - name: 提取并精准格式化 PR 文件
         env:
