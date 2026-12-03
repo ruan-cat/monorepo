@@ -7,7 +7,7 @@ description: >-
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
 metadata:
-  version: "4.0.4"
+  version: "4.0.5"
 ---
 
 # use-memorix
@@ -17,7 +17,7 @@ metadata:
 `use-memorix` 是本仓库的 Memorix 日常权威入口：先判断领域与安全门，再按需加载一个 reference 执行。
 
 - 它不取代 Memorix 官方 setup/升级：安装与七技能升级由官方负责。
-- 它不复制官方七技能的全部流程：`long-term`、`team`、`orchestration`、`transfer` 一律路由官方。
+- 它不复制官方七技能的全部流程：`long-term`、`team`、`orchestration`、`transfer` 一律路由官方。官方 `memorix-memory` 当前不含 long-term 内容（2026-11-30 实测 v1.10.5），`references/long-term.md` 是自包含兜底。
 - 它只外包「安装与升级」，保留「日常使用 + 治理 + 捕获」的自包含兜底。
 
 ## 触发路由
@@ -31,10 +31,11 @@ metadata:
 | 准备归档、清理候选、判断 stale / orphan                               | retention |
 | doctor、WAL、VACUUM、CodeGraph、dashboard、数据库大小                 | health    |
 | embedding 评测、黄金集、检索失效、ZCode 候选捕获、联邦导出            | retrieval |
+| 用户明确要求全局 / 跨项目记忆                                         | long-term |
 
 一次只进一个域；跨域时按「先诊断、再写入」顺序拆成两轮，不把多个写操作混在一次确认里。
 
-收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，用标题原词做向量检索。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且结果是零候选或 fuzzy-only（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
+收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且结果是零候选或 fuzzy-only（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
 
 ## 全局安全门：读自动，写确认
 
@@ -43,6 +44,7 @@ metadata:
 | context / search / detail / status / doctor 纯读取 | 自动                 | 无需确认                         |
 | embedding 诊断与黄金集评测                         | 自动，只读           | 无需确认                         |
 | store / resolve / session start / end / handoff    | 先展示目标与载荷摘要 | 每次写入确认                     |
+| long-term add / approve                            | 写前确认             | 每次写入确认                     |
 | setup / upgrade                                    | 不自动执行           | 每次确认，官方命令拥有执行权     |
 | probe                                              | 不自动执行           | 每次确认，即使预期只读           |
 | archive                                            | 不自动执行           | 候选硬门 + 快照/预演 + 最终确认  |
@@ -74,17 +76,18 @@ metadata:
 
 ## 七域渐进路由
 
-| 域        | reference                                | 何时加载                                                    |
-| :-------- | :--------------------------------------- | :---------------------------------------------------------- |
-| setup     | `references/setup-and-hooks.md`          | hooks 降噪、setup/升级后的回归检查                          |
-| platform  | `references/platform-and-mcp.md`         | 用户已要求时的 MCP 校准、mode、ABI、shim、WorkBuddy 启动链  |
-| memory    | `references/memory-operations.md`        | context/search/detail/store/resolve 的读写与判读            |
-| session   | `references/session-and-reasoning.md`    | session 生命周期、handoff、reasoning 路由                   |
-| retention | `references/retention-and-archive.md`    | 归档候选、快照/预演、cleanup 边界                           |
-| health    | `references/health-and-storage.md`       | doctor/status、WAL、VACUUM、CodeGraph、dashboard            |
-| retrieval | `references/retrieval-and-golden-set.md` | embedding、黄金集、ZCode 捕获、审核、联邦导出、收尾漏检草案 |
+| 域        | reference                                | 何时加载                                                            |
+| :-------- | :--------------------------------------- | :------------------------------------------------------------------ |
+| setup     | `references/setup-and-hooks.md`          | hooks 降噪、setup/升级后的回归检查                                  |
+| platform  | `references/platform-and-mcp.md`         | 用户已要求时的 MCP 校准、mode、ABI、shim、WorkBuddy 启动链          |
+| memory    | `references/memory-operations.md`        | context/search/detail/store/resolve 的读写与判读                    |
+| session   | `references/session-and-reasoning.md`    | session 生命周期、handoff、reasoning 路由                           |
+| retention | `references/retention-and-archive.md`    | 归档候选、快照/预演、cleanup 边界                                   |
+| health    | `references/health-and-storage.md`       | doctor/status、WAL、VACUUM、CodeGraph、dashboard                    |
+| retrieval | `references/retrieval-and-golden-set.md` | embedding、黄金集、ZCode 捕获、审核、联邦导出、收尾漏检草案         |
+| long-term | `references/long-term.md`                | 用户明确要求全局 / 跨项目记忆；approve 时机；long-term 写入后的验证 |
 
-不要一次性加载七个 reference；先按上表选一个，执行后再决定是否需要第二个。
+不要一次性加载上表全部 reference；先按上表选一个，执行后再决定是否需要第二个。
 
 ## 官方 Memorix 技能路由
 
@@ -142,6 +145,7 @@ metadata:
 | 路径                                          | 用途                                      |
 | :-------------------------------------------- | :---------------------------------------- |
 | `references/`                                 | 七域渐进路由明细                          |
+| `references/long-term.md`                     | 全局 / 跨项目记忆、approve、写入后的读回  |
 | `bad-lessons/`                                | 会过期的糟糕经验。先过 README 的新鲜度门  |
 | `references/activation-and-workspace.md`      | 开锁提示词 × 跨工作区的四条走法与失效条件 |
 | `scripts/install-mcp.ts`                      | 仅用户明确要求装 MCP 时的配置校准入口     |

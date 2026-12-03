@@ -19,6 +19,16 @@
 - **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
 - 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
 
+## [14.5.8] - 2026-12-03
+
+### Changed
+
+- **use-memorix**：`metadata.version` `4.0.4` -> `4.0.5`。
+- 路由兜底：保留「一律路由官方」，并补 `references/long-term.md`。
+- 假失效修正：long-term 写入后不走 search，改 `long-term list` 读回。
+- 生命周期：`qualified` 是缓刑，显式 `approve` 后才是 `approved`。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.5.8`。
+
 ## [14.5.7] - 2026-12-03
 
 ### Changed
