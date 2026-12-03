@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-03
+# 本变更只改 use-memorix 技能正文。不改 memorix CLI，不改产品行为。
+# specs 描述产品行为，因此跳过 delta。
+skip_specs: true
