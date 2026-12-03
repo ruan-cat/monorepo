@@ -193,3 +193,6 @@ local_cache/
 .workbuddy-ai/tmp
 
 .memorix/golden-set/.local/
+
+# 仓库根本机取证目录，例如 memorix search / long-term list 的 JSON
+/.local/
