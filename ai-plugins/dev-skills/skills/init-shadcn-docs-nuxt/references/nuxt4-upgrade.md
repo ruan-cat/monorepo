@@ -12,23 +12,24 @@
 
 ## 1. 已验证 Nuxt 4 版本矩阵（2026-11-11 生产实证）
 
-| 包                      | 声明范围                | 实际解析 | 说明                                                                      |
-| ----------------------- | ----------------------- | -------- | ------------------------------------------------------------------------- |
-| `nuxt`                  | `^4.6.4`                | 4.6.4    | 目标世代                                                                  |
-| `shadcn-docs-nuxt`      | `^1.2.2`                | 1.2.2    | 层自身声明 nuxt `^4.4.5`、content `^2.14.1`、nuxt-og-image `^6.5.0`       |
-| `@ztl-uwu/nuxt-content` | `^2.14.1`               | 2.14.1   | 仍为 content v2 世代 fork                                                 |
-| `nitropack`             | Nuxt 内置               | 2.13.6   | Nuxt 4 官方运行时，**不是 nitro v3，不可替换**                            |
-| `h3`                    | `^1.15.11`              | 1.15.11  | Nuxt 4 服务端仍 h3 v1                                                     |
-| `vue`                   | `^3.5.44`               | 3.5.45   | —                                                                         |
-| `vue-router`            | `^5.4.0`                | 5.4.0    | Nuxt 4 自带要求                                                           |
-| `element-plus`          | `^2.14.8`               | 单版本   | 与组件库范围统一后 dedupe                                                 |
-| `vite`                  | 随 `@nuxt/vite-builder` | 8.3.7    | rolldown 依赖优化器；8.3.7 实测 / 8.3.8 最新，oxide exclude 删除条件见 §3 |
+| 包                      | 声明范围                | 实际解析 | 说明                                                                              |
+| ----------------------- | ----------------------- | -------- | --------------------------------------------------------------------------------- |
+| `nuxt`                  | `^4.6.4`                | 4.6.4    | 目标世代                                                                          |
+| `shadcn-docs-nuxt`      | `^1.2.2`                | 1.2.2    | 层自身声明 nuxt `^4.4.5`、content `^2.14.1`、nuxt-og-image `^6.5.0`               |
+| `@ztl-uwu/nuxt-content` | `^2.14.1`               | 2.14.1   | 仍为 content v2 世代 fork                                                         |
+| `nitropack`             | Nuxt 内置，major 2      | `2.x`    | 只盯 major。任一 2.x 都接受，不钉 minor。禁止 override 追具体 minor。禁止 Nitro 3 |
+| `h3`                    | `^1.15.11`              | 1.15.11  | Nuxt 4 服务端仍 h3 v1                                                             |
+| `vue`                   | `^3.5.44`               | 3.5.45   | —                                                                                 |
+| `vue-router`            | `^5.4.0`                | 5.4.0    | Nuxt 4 自带要求                                                                   |
+| `element-plus`          | `^2.14.8`               | 单版本   | 与组件库范围统一后 dedupe                                                         |
+| `vite`                  | 随 `@nuxt/vite-builder` | 8.3.7    | rolldown 依赖优化器；8.3.7 实测 / 8.3.8 最新，oxide exclude 删除条件见 §3         |
 
-**nitropack 版本边界（实测，非推断）**：
+**nitropack 只盯 major**：
 
-- `2.13.4` 是 repro Nuxt 3 绿版本，但**与 Nuxt 4 不兼容**：钉到 Nuxt 4.6.4 时 `@nuxt/nitro-server` API 失配，本地运行时 500。
-- `2.13.5` 引入 unstorage 1.17.6 key 校验回归（repro R46，机理见 [`incident-repair.md`](incident-repair.md) 事故 C）。
-- ⇒ **Nuxt 4 用 2.13.6**；不要把 Nuxt 3 世代的钉版经验平移到 Nuxt 4。
+- 文档站运行时是 Nitro 2。解析到任一 `2.x` 都接受。不钉 minor，不把 2.13.6 或 2.14.0 写成目标版本。
+- 禁止用 override 把 nitropack 追到某个具体 minor。禁止把 Nitro 3 或 `nitro` 包塞进文档站（加载期崩溃见 §8）。h3 仍是 v1。
+- 2.13.6 与 2.14.0 只是两次生产解析记录（2026-11-11、2026-12-02），不是门槛。
+- 旧实测留作历史，不反过来要求钉一个更新的 minor：`2.13.4` 钉到 Nuxt 4.6.4 时本地 500；`2.13.5` 有 unstorage 回归（R46，见 [`incident-repair.md`](incident-repair.md) 事故 C）。不要把 Nuxt 3 的钉版经验平移到 Nuxt 4。
 
 fresh install 后复核实际解析树（矩阵核对项与 Nuxt 3 不同）：
 
@@ -209,7 +210,7 @@ nitro: {
 
 ## 8. nitro v3 / h3 v2：双应用架构，不是文档站运行时（实测裁决）
 
-- npm 元数据（2026-11-11）：`nuxt@4.6.4` → `@nuxt/nitro-server@4.6.4` → `nitropack ^2.13.6` + `h3 ^1.15.11`；**没有任何已发布 Nuxt 版本以 nitro v3 为运行时**。
+- npm 元数据（2026-11-11）：`nuxt@4.6.4` → `@nuxt/nitro-server@4.6.4` → `nitropack ^2.13.6` + `h3 ^1.15.11`。`^2.13.6` 只是当时的范围起点，验收看 major 是 2，不要求解析成 2.13.6。**没有任何已发布 Nuxt 版本以 nitro v3 为运行时**。
 - 受控实验：override `nitropack → npm:nitro@3.0.261103-rc` 或单独 `h3: ^2.0.8` → install/build 均 exit 1，`Loading @nuxt/nitro-server server builder failed`——`@nuxt/nitro-server` 在**模块加载期**即调用 h3 v1 / nitropack API，v2/v3 在加载期就崩，连 prerender 都到不了。
 - **结论**：文档站运行时必然 nitropack 2 / h3 v1（Nuxt 内置，不可替换）；项目级 nitro v3 / h3 v2 需求用**独立 API 应用**（双应用架构）：`packages/api` 配 `nitro ^3.0.261103-rc` + `h3 ^2.0.8`，`serverDir: "server"`，路由用 `defineHandler`，`/health` 返回 `{"ok":true,"nitro":3,"h3":2}` 实证。API 的 compatibilityDate 遵循 `nitro-api-development` 契约。
 - **不要用 override 强塞**——那会把可部署站点变成不可构建。
@@ -234,9 +235,66 @@ nitro: {
 
 ## 9. 部署通道裁决与绕远路误区（本轮最重要新增）
 
-### 默认通道：Git-integration 云端自建（实证）
+通道按目标站点已经在用的生产入口选择。Vercel Git-integration 不是唯一默认。`*.ruan-cat.com` 的自定义域走下面的 Cloudflare Worker 配方。
 
-**闭包配置修复（§6）后，Vercel Git-integration 云端 Linux 自建 = 默认且最简通道**（push 即部署）。B 单变量对照实验：重连 Git、inline 修复保持不变、空提交 `1dfccdd` 触发云端自建 → `3yogcoepp` 绿（Duration 2m = 真实云构建），生产 200 + 真实 Chrome 交互全活 + console 零 error。
+### Cloudflare Worker（`*.ruan-cat.com`）
+
+默认 `nuxt build` 保持 node-server。不要在 `nuxt.config.ts` 里写 `preset`。nitropack 2.14 只有在配置没写 preset 时，才会读取 `NITRO_PRESET`。Worker 构建环境设置：
+
+```text
+NITRO_PRESET=cloudflare-module
+```
+
+`cloudflare_module` 会被收成同一个 preset。不要改成 `cloudflare_workers`，也不要改用 Nitro 3 的 `nitro` 包。Nuxt 的 `compatibilityDate` 必须不早于 `2024-09-19`，否则这个名字会落到 legacy preset。§7 的 `"2025-05-13"` 已经满足，不要为了 Worker 改掉它。
+
+在现有 `nitro` 对象上追加，不要整份替换配置：
+
+```ts
+nitro: {
+  cloudflare: {
+    deployConfig: true,
+    nodeCompat: true,
+  },
+}
+```
+
+这两个键只在 `cloudflare-module` 构建时生效。未设置 `NITRO_PRESET` 的 `nuxt build` 仍是 node-server。
+
+`wrangler.toml` 放在文档包内，不放仓库根。不要写 `main`、`assets` 或 `nodejs_compat`。Nitro 会把路由合并进 `.output/server/wrangler.json`，并自己写入口和 `no_nodejs_compat_v2`。
+
+```toml
+"$schema" = "node_modules/wrangler/config-schema.json"
+name = "<worker-name>"
+compatibility_date = "2026-12-03"
+
+[[routes]]
+pattern = "<host>.ruan-cat.com"
+custom_domain = true
+
+[observability]
+enabled = true
+```
+
+`compatibility_date` 不早于 `2026-08-04`。更早的日期会让 Nitro 再补一层 `nodejs_compat`。这个日期只写在 toml 里，不替换 §7 的 Nuxt 字符串。
+
+Workers Builds 的根目录设为这份 toml 所在的文档包。构建命令用包里现有的 `nuxt build`。`NITRO_PRESET` 只放在该构建的环境变量里。部署命令用 `wrangler deploy`。不要安装 `nitro-cloudflare-dev`（nitropack 2.12 起已内置模拟，两套代理会叠在一起）。
+
+路径监听写在 Workers Builds 的 Build watch paths，路径相对 git 根。include 只列本包、这个文档站的 workspace 依赖包、lockfile 和 workspace 配置：
+
+```text
+<docs-package>/*
+<workspace-dependency-package>/*
+pnpm-lock.yaml
+pnpm-workspace.yaml
+```
+
+每个依赖包单独一条。不要把 include 设成 `*`，也不要写成 `wrangler.toml` 的 `[build].watch_dir`。后者只影响 `wrangler dev`，Workers Builds 不读它。
+
+发布前做一次对照：带 `NITRO_PRESET=cloudflare-module` 的构建生成 `.output/server/wrangler.json`，其中路由含 `"custom_domain": true`；去掉该变量再构建，日志里的 preset 是 node-server。Worker 上不要启用 ipx/sharp。logo 继续用现有静态 redirect。
+
+### 可选通道：Vercel Git-integration 云端自建（实证）
+
+**当目标项目已经有 Vercel 项目时**，闭包配置修复（§6）后，Git-integration 云端 Linux 自建是这条通道上最简的做法（push 即部署）。B 单变量对照实验：重连 Git、inline 修复保持不变、空提交 `1dfccdd` 触发云端自建 → `3yogcoepp` 绿（Duration 2m = 真实云构建），生产 200 + 真实 Chrome 交互全活 + console 零 error。
 
 ### CI prebuilt workflow = scoped fallback，不是默认
 

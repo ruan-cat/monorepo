@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [14.5.7] - 2026-12-03
+
+### Changed
+
+- **init-shadcn-docs-nuxt**：`metadata.version` `1.9.3` -> `1.9.4`。
+- 文档站 Nitro 只盯 major 2，并补 Cloudflare Worker 配方
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.5.7`。
+
 ## [14.5.6] - 2026-12-02
 
 ### Changed

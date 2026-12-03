@@ -10,10 +10,10 @@ description: >-
   “迁移文档模板”“Nuxt 4 升级”以及 Content cache/search API 500、`contents: []`、`ERR_INVALID_URL`、`sendError` 导出缺失、
   `entities/decode`、`FUNCTION_INVOCATION_FAILED`、`[unstorage] Invalid key`、Vercel `READY` 但请求失败、`rolldown@nightly` 解析失败、
   `@vueuse/core`、`registerMessageResolver`、`prerender:routes`、`ERR_MODULE_NOT_FOUND`、`UNLOADABLE_DEPENDENCY`、
-  `stream did not contain valid UTF-8`、`/_ipx` logo 404、prebuilt workflow 过度设计等错误信号与场景。
+  `stream did not contain valid UTF-8`、`/_ipx` logo 404、prebuilt workflow 过度设计、Cloudflare Worker、`NITRO_PRESET`、`custom_domain` 等错误信号与场景。
 user-invocable: true
 metadata:
-  version: "1.9.3"
+  version: "1.9.4"
 ---
 
 # 初始化 `shadcn-docs-nuxt` 组件库文档
@@ -114,7 +114,7 @@ metadata:
 25. **ipx SVG logo 404 是通道依赖的**：Vercel node-server/CI-prebuilt 下 `/_ipx/_/logo*.svg` 404，用 `nitro.routeRules` redirect 到静态原图；Git-integration 下 @nuxt/image 自动走 `/_vercel/image` provider，该 404 不复存在。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §7
 26. **部署通道误区：闭包缺包指向配置，不指向通道（2026-11-11 eams B 对照实验定案）**：云端构建 500 先穷尽配置级单变量实验；修复与基础设施同时落地 ⇒ 归因无效，须补对照；「云端/平台不可靠」结论须对照实验支撑；每加一层写明可删除条件。CI prebuilt workflow 仅作「本地 Windows 产物直接上传」的 scoped fallback，R53 适用面不得泛化到云端自建。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §9
 27. **nitro v3 / h3 v2 不能作 Nuxt 文档站运行时（加载期崩溃实测）**：override 强塞 → `Loading @nuxt/nitro-server server builder failed`；docs 运行时必然 nitropack 2/h3 v1（Nuxt 内置不可替换），项目级 v3/v2 需求用独立 API 应用（双应用架构，`/health` 实证）。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §8
-28. **Nuxt 4 版本矩阵与 F50 用户侧规避（2026-11-11 生产实证）**：nitropack 2.13.4 与 Nuxt 4 不兼容（本地 500 实测）、2.13.5 有 unstorage 回归（R46）⇒ Nuxt 4 用 2.13.6；`buildDir: ".nuxt"` 是 F50 首个已验证用户侧规避（探针 0→39），升级后仍须 Content 响应体内容断言。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §1/§2
+28. **Nuxt 4 版本矩阵与 F50 用户侧规避（2026-11-11 生产实证）**：nitropack 只盯 major，Nitro 2 的任一 minor 都接受，不钉 2.13.6 或 2.14.0，禁止 override 追 minor，禁止把 Nitro 3 用作文档站运行时；`buildDir: ".nuxt"` 是 F50 首个已验证用户侧规避（探针 0→39），升级后仍须 Content 响应体内容断言。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §1/§2
 29. **双应用两代 nitro/h3 共存必须过隔离门（pnpm isolated）**：docs 包显式声明 `h3: 1.15.11` + 禁裸导入（未声明 h3 的包命中提升层「彩票」，任一 sibling 引入 h3 v2 即集体翻转爆炸）+ fresh install 后双树 `pnpm why` 复核（docs h3 1.x/nitropack 2.x，api h3 2.x 仅经 nitro 3）+ G10 跨应用对照（docs-only/api-only/双应用/不同构建顺序，解析变化必须留证据）；第三方包漏声明用 `packageExtensions` 逐包注入，禁全局 override。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §8 与 [`references/dependency-triage.md`](references/dependency-triage.md)
 
 ---
@@ -211,7 +211,7 @@ docs-site/
 
 - 依赖：`nuxt`、`shadcn-docs-nuxt`、`vue`、`vue-router`、`tailwindcss`、`tailwindcss-animate`
 - Nuxt 3 文档站还必须固定 `nuxt-og-image: 5.1.9`；若主题传递依赖声明了更宽范围，在根 `package.json` 增加 `pnpm.overrides.nuxt-og-image: 5.1.9`
-- Nuxt 4 文档站按 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §1 已验证矩阵核对（nuxt ^4.6.4 / shadcn-docs-nuxt ^1.2.2 / content ^2.14.1 / nitropack 2.13.6 内置 / h3 ^1.15.11），不做 5.1.9 钉版；消费 element-plus 时另走 §4–§6 条件准入配方
+- Nuxt 4 文档站按 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §1 已验证矩阵核对（nuxt ^4.6.4 / shadcn-docs-nuxt ^1.2.2 / content ^2.14.1 / nitropack 只盯 major 2，任一 2.x 都接受，不钉 minor / h3 ^1.15.11），不做 5.1.9 钉版；消费 element-plus 时另走 §4–§6 条件准入配方
 - 如需消费 workspace 组件库，补 `workspace:*` 依赖
 - devDependencies：`@iconify-json/lucide`（Nuxt Icon 必需）
 - 脚本必须包含 `predev` / `prebuild` / `postinstall` 三处 `nuxt prepare`
@@ -237,21 +237,21 @@ docs-site/
 
 执行后至少提供以下证据：
 
-| 验证项         | 方法                                                                                                                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 启动           | `pnpm --filter <pkg> dev` → 首页 HTTP 200                                                                                                                                                              |
-| 依赖           | `pnpm list` / `pnpm why h3` → 核心包实际版本可解释                                                                                                                                                     |
-| Nuxt 世代      | Nuxt 3：`pnpm why nuxt-og-image @nuxt/kit h3` → `nuxt-og-image@5.1.9` 且不出现 Nuxt 4/H3 v2 混入；Nuxt 4：按 nuxt4-upgrade.md §1 矩阵复核 nitropack 2.13.6/h3 v1，并跑 §2 F50 探针（bundled 计数非零） |
-| Content        | fresh dev 请求 cache/search API → HTTP 200 且索引非空                                                                                                                                                  |
-| 构建           | `pnpm --filter <pkg> build` → 有 `.output` 产物                                                                                                                                                        |
-| 生产图         | 以首个失败门检查 alias、externalization、inline、trace 与实际部署包 manifest                                                                                                                           |
-| 产物           | 必须启动 `.output` server → 关键页面与 Content API HTTP smoke 通过                                                                                                                                     |
-| 缓存诊断       | 只有诊断 cache 可信度或 cache/artifact 证据冲突时，才执行 `turbo run <task> --force`；常规生产验收不执行该命令                                                                                         |
-| 交互           | 暗黑模式切换、侧边栏折叠可用                                                                                                                                                                           |
-| 内容           | 抽查至少 1 个 `::demo-playground` 页面，无裸 marker 文本                                                                                                                                               |
-| console        | 无阻断 hydration 的 `error`                                                                                                                                                                            |
-| Vercel runtime | READY 后记录部署 URL、Function 日志、页面与 Content API 响应；未实测不得标记完成                                                                                                                       |
-| 浏览器         | 使用可见浏览器走首页/组件 demo 用户路径，记录 console、hydration 与至少一个交互结果；没有浏览器工具时明确标记未完成                                                                                    |
+| 验证项         | 方法                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 启动           | `pnpm --filter <pkg> dev` → 首页 HTTP 200                                                                                                                                                                                |
+| 依赖           | `pnpm list` / `pnpm why h3` → 核心包实际版本可解释                                                                                                                                                                       |
+| Nuxt 世代      | Nuxt 3：`pnpm why nuxt-og-image @nuxt/kit h3` → `nuxt-og-image@5.1.9` 且不出现 Nuxt 4/H3 v2 混入；Nuxt 4：按 nuxt4-upgrade.md §1 矩阵复核 nitropack major 为 2（不钉 minor）/h3 v1，并跑 §2 F50 探针（bundled 计数非零） |
+| Content        | fresh dev 请求 cache/search API → HTTP 200 且索引非空                                                                                                                                                                    |
+| 构建           | `pnpm --filter <pkg> build` → 有 `.output` 产物                                                                                                                                                                          |
+| 生产图         | 以首个失败门检查 alias、externalization、inline、trace 与实际部署包 manifest                                                                                                                                             |
+| 产物           | 必须启动 `.output` server → 关键页面与 Content API HTTP smoke 通过                                                                                                                                                       |
+| 缓存诊断       | 只有诊断 cache 可信度或 cache/artifact 证据冲突时，才执行 `turbo run <task> --force`；常规生产验收不执行该命令                                                                                                           |
+| 交互           | 暗黑模式切换、侧边栏折叠可用                                                                                                                                                                                             |
+| 内容           | 抽查至少 1 个 `::demo-playground` 页面，无裸 marker 文本                                                                                                                                                                 |
+| console        | 无阻断 hydration 的 `error`                                                                                                                                                                                              |
+| Vercel runtime | READY 后记录部署 URL、Function 日志、页面与 Content API 响应；未实测不得标记完成                                                                                                                                         |
+| 浏览器         | 使用可见浏览器走首页/组件 demo 用户路径，记录 console、hydration 与至少一个交互结果；没有浏览器工具时明确标记未完成                                                                                                      |
 
 Nuxt 4 升级类变更另须**三环境无假阳性复核**：dev/preview/生产独立起服务 + 真实浏览器交互 + console 三重证据，版本身份分别记录（dev 日志横幅 / preview `nitro.json` / 生产部署来源与页面体量）。→ 见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md)
 
@@ -288,9 +288,9 @@ Nuxt 4 升级类变更另须**三环境无假阳性复核**：dev/preview/生产
 
 **部署通道判定**（随上述决策一并给出）：
 
-- **Vercel Git-integration 云端自建 = 默认通道**（push 即部署，最简）；
-- **CI prebuilt 仅作「本地 Windows 产物直传」的 scoped fallback**，不得泛化到云端自建（见 nuxt4-upgrade §9）；
-- **CF Worker 通道**独立验收（workerd 运行时，Content API 假阳性同样存在）。
+- 通道按站点现有生产入口选择，不把 Vercel Git-integration 写成唯一默认。细则见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §9。
+- 已有 Vercel 项目时，Git-integration 是该通道上的最简做法；CI prebuilt 仅作「本地 Windows 产物直传」的 scoped fallback，不得泛化到云端自建。
+- `*.ruan-cat.com` 的 Worker 按 §9 Cloudflare 配方发布。包脚本里的 `nuxt build` 保持 node-server；只有构建环境变量 `NITRO_PRESET=cloudflare-module` 时才产出 Worker。Content API 假阳性在 workerd 上同样存在。
 - ipx `routeRules`：Vercel 非 Git 通道必需；Git-integration 与本地为可选回退（Git-integration 下 @nuxt/image 走 `/_vercel/image`，见 nuxt4-upgrade §7）；**content API 内容断言全通道必须**，HTTP 200 不足为证。
 
 ---

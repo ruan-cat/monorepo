@@ -136,9 +136,9 @@ Vercel 验收必须记录部署 URL、Git commit SHA、deployment ID、构建/�
 
 `entities/decode` 这类错误优先修部署包 manifest 与产物追踪入口。只有日志和 bundle 明确证明首错位于 Nitro Rollup，且精确 inline 后 `.output`/Function artifact、启动和 HTTP smoke 均通过，才允许保留 `nitro.externals.inline`；否则不得把它写进生产模板。
 
-## 部署通道默认态与混淆变量纪律
+## 部署通道与混淆变量纪律
 
-闭包配置修复后，Vercel Git-integration 云端 Linux 自建是默认通道（push 即部署，最简）；CI prebuilt workflow 只作「本地 Windows 产物直接上传」场景的 scoped fallback——Windows 产物链接类引用换机即断（见 [`windows.md`](windows.md) R53），Linux 相对 symlink 可移植。**R53 适用面不得泛化到云端自建**：云端 Linux 自建不经 Windows 产物，「Windows 产物不可移植」与「云端构建闭包缺包」是两个故障面。
+闭包配置修复后，若目标站点走 Vercel，Git-integration 云端 Linux 自建是这条通道上最简的做法（push 即部署）。它不是唯一生产入口，通道选择见 [`nuxt4-upgrade.md`](nuxt4-upgrade.md) §9。CI prebuilt workflow 只作「本地 Windows 产物直接上传」场景的 scoped fallback——Windows 产物链接类引用换机即断（见 [`windows.md`](windows.md) R53），Linux 相对 symlink 可移植。**R53 适用面不得泛化到云端自建**：云端 Linux 自建不经 Windows 产物，「Windows 产物不可移植」与「云端构建闭包缺包」是两个故障面。
 
 配置优先、通道最后：构建/运行时 500 先穷尽配置级单变量实验（externals/inline/alias/overrides），基础设施是最后手段。**修复与基础设施变更同时落地 ⇒ 成功归因无效**，必须补「撤掉基础设施」或「撤掉修复」的单变量对照，再决定基础设施去留；每加一层写明可删除条件。完整裁决案例与纪律五条见 [`nuxt4-upgrade.md`](nuxt4-upgrade.md) §9。
 
