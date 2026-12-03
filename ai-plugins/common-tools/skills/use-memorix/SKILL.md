@@ -7,7 +7,7 @@ description: >-
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
 metadata:
-  version: "4.0.5"
+  version: "4.0.6"
 ---
 
 # use-memorix
@@ -35,7 +35,7 @@ metadata:
 
 一次只进一个域；跨域时按「先诊断、再写入」顺序拆成两轮，不把多个写操作混在一次确认里。
 
-收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且结果是零候选或 fuzzy-only（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
+收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。零候选或 fuzzy-only 之前，先对同一句跑 `--quality fast`。fast 已有 title 时，这是路由或排序问题，本轮不写「数据缺失」黄金集草案。两档都漏，才进入 reference 的收尾漏检。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且两档都漏（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
 
 ## 全局安全门：读自动，写确认
 

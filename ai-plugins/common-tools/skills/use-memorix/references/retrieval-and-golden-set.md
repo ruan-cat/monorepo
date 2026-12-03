@@ -13,7 +13,7 @@
 
 ### 用户级检索策略
 
-`~/.memorix/config.toml` 与项目 `memorix.toml` 都能写 `[retrieval]`，项目覆盖用户。环境变量 `MEMORIX_RETRIEVAL_CJK` / `MEMORIX_RETRIEVAL_ASCII` 再覆盖文件。非法值忽略，不要自行发明第三个取值。
+`~/.memorix/config.toml` 与项目 `memorix.toml` 都能写 `[retrieval]`，项目覆盖用户。环境变量 `MEMORIX_RETRIEVAL_CJK` / `MEMORIX_RETRIEVAL_ASCII` 再覆盖文件。非法值忽略。`--quality fast` 是 `fulltext (fast profile)` 对照，不是第三个 `cjk` 取值。
 
 ```toml
 [retrieval]
@@ -21,9 +21,11 @@ cjk = "vector"
 ascii = "hybrid"
 ```
 
-- `cjk = "vector"`：中文查询走向量近邻序。这是默认。
-- `ascii = "hybrid"`：英文继续 hybrid。
-- 查看当前文件可以读。改这两个字段必须先展示将写入的段落，得到确认后再写。
+- `cjk = "vector"`：CJK 占比大于 0.3 时用 Lance 近邻序，分数 `1/(1+名次)`，词法分不参加这次排序。
+- `cjk = "hybrid"`：不走这条让序。项目级 `cjk=hybrid` 只用于默认 `mode=vector` 且 fast 已以 title 命中的情况。
+- `ascii = "hybrid"`：CJK 占比不超过 0.3 时走 `ascii`。
+- `--quality fast`：不计算 query 向量，模糊容差关掉，走精确词法。用来对照，不用来改配置。
+- 查看当前文件可以读。改项目段落必须先展示将写入的段落，得到确认后再写。不要改用户级。
 - 不要把 embedding 的 `base_url` 改成原生 embed 路径。不要把进程级驻留改成几分钟。这两件不是 `[retrieval]` 的事。
 
 判定顺序（不要跳步）：
@@ -32,7 +34,19 @@ ascii = "hybrid"
 2. 项目绑定是否正确：`memorix status --cwd <当前工作区绝对路径>`。不带 `--cwd` 的项目 id 不能用来判断。
 3. 索引是否健康：`doctor` 与索引状态。
 4. 是否只是 fuzzy-only 假召回：看 `matchedFields`。
-5. 才是 fallback / generation 链路是否降级。
+5. 同一句再跑 `memorix search --cwd <git 根绝对路径> --query "<标题原词>" --quality fast --limit 10 --json`。
+6. 才是 fallback / generation 链路是否降级。
+
+| 默认档                                                                   | fast                            | 下一步                                                                                                          |
+| :----------------------------------------------------------------------- | :------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
+| 不在前 10，或 `matchedFields` 只有 `fuzzy`；`retrieval.mode` 是 `vector` | 期望 id 在前 10，字段含 `title` | 展示项目级 `memorix.toml` 的 `[retrieval]`，`cjk = "hybrid"`，`ascii` 保持 `"hybrid"`。确认后再写。不要改用户级 |
+| 默认档已经是 `hybrid`，fast 仍以 title 命中                              | 同上                            | 停。这句没走 `cjk=vector`。再改 `cjk` 没有抓手。报告「默认混合排序盖住了全文命中」                              |
+| 两档都漏，`memory detail` 能读到，项目号一致                             | 两档都漏                        | 维持现行收尾漏检，可以准备黄金集草案                                                                            |
+| `memory detail` 读不到                                                   | 不必跑                          | 这是数据没有，不是通道问题                                                                                      |
+
+`#6492` 这句 CJK 占比 0.28，不超过 0.3，走 `ascii`。它已经是 hybrid，再改 `cjk` 没有抓手。fast 第 1，字段含 title。
+
+common 21 句只在进程里把 hybrid 打开。有提示卡的名次没有升降。不要据此改用户级配置。
 
 不要因为一次 lexical 命中失败就改 provider。任何 provider / 缓存 / 索引修复都必须精确到动作级确认。
 
@@ -52,6 +66,7 @@ detail 能读到正文、当前项目的向量查询却没有这条时，先比�
 - `memory detail` 能读到正文。
 - 正文所在项目与向量行的 project id 一致。
 - 用标题原词做的向量检索是零候选，或命中的 `matchedFields` 只有 fuzzy。
+- 同一句 `--quality fast` 也没有 title。fast 已有 title 时停在通道对照，不写「数据缺失」草案。
 
 项目 id 不一致：只向用户报告，不准备草案，不补第二条记忆。fallback-generation 本身不构成收尾漏检；同一结果若已经是零候选或 fuzzy-only，仍按上面的条件进入。
 
