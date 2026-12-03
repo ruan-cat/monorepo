@@ -13,7 +13,7 @@
 - `--bare`
 - `--strict-mcp-config`
 - `--disallowedTools`（`WebSearch`）
-- `--append-system-prompt`（仅兼容回退示例使用）
+- `--append-system-prompt`（通用套和批量套都要带；兼容回退示例也使用）
 
 版本依据分两句写，不要混为一句：
 
@@ -77,6 +77,7 @@ export ANTHROPIC_MODEL="group/super"
 export ANTHROPIC_DEFAULT_OPUS_MODEL="group/super"
 export ANTHROPIC_DEFAULT_SONNET_MODEL="group/super"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="group/super"
+UNATTENDED_PROMPT="读完任务包后，立刻执行其中的命令，并把结果写入指定文件。做完就退出。不要停下来等下一步指示。"
 
 # 独立进程组启动，结束时只向这个组发信号
 setsid "$CLAUDE_BIN" -p \
@@ -84,7 +85,8 @@ setsid "$CLAUDE_BIN" -p \
   --permission-mode bypassPermissions \
   --output-format json \
   --model "group/super" \
-  "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
+  --append-system-prompt "$UNATTENDED_PROMPT" \
+  "执行任务包 '$CONTEXT_PACKET' 中的命令。把过程写入 '$EXECUTION_LOG'。完成后退出。" \
   > "$RESULT_JSON" 2> "$TASK_DIR/stderr.tmp" &
 CLAUDE_PID=$!
 
@@ -137,6 +139,7 @@ export ANTHROPIC_MODEL="group/super"
 export ANTHROPIC_DEFAULT_OPUS_MODEL="group/super"
 export ANTHROPIC_DEFAULT_SONNET_MODEL="group/super"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="group/super"
+UNATTENDED_PROMPT="读完任务包后，立刻执行其中的命令，并把结果写入指定文件。做完就退出。不要停下来等下一步指示。"
 
 setsid "$CLAUDE_BIN" -p \
   --setting-sources local \
@@ -146,7 +149,8 @@ setsid "$CLAUDE_BIN" -p \
   --disallowedTools WebSearch \
   --output-format json \
   --model "group/super" \
-  "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
+  --append-system-prompt "$UNATTENDED_PROMPT" \
+  "执行任务包 '$CONTEXT_PACKET' 中的命令。把过程写入 '$EXECUTION_LOG'。完成后退出。" \
   > "$RESULT_JSON" 2> "$TASK_DIR/stderr.tmp" &
 CLAUDE_PID=$!
 
@@ -194,14 +198,17 @@ $env:ANTHROPIC_DEFAULT_SONNET_MODEL = "group/super"
 $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "group/super"
 
 # PowerShell 禁止 --setting-sources ""：空串会被吃掉，下一个参数会被当成 source
-# 等价命令行：claude -p --setting-sources local --permission-mode bypassPermissions --output-format json --model "group/super" "<任务>"
+# 等价命令行：claude -p --setting-sources local --permission-mode bypassPermissions --output-format json --model "group/super" --append-system-prompt "<硬约束>" "<任务>"
+$unattendedPrompt = "读完任务包后，立刻执行其中的命令，并把结果写入指定文件。做完就退出。不要停下来等下一步指示。"
+$taskPrompt = "执行任务包 $contextPacket 中的命令。把过程写入 $executionLog。完成后退出。"
 $claudeArgs = @(
   "-p",
   "--setting-sources", "local",
   "--permission-mode", "bypassPermissions",
   "--output-format", "json",
   "--model", "group/super",
-  "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。"
+  "--append-system-prompt", $unattendedPrompt,
+  $taskPrompt
 )
 
 $proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru `
@@ -263,7 +270,9 @@ $env:ANTHROPIC_DEFAULT_SONNET_MODEL = "group/super"
 $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "group/super"
 
 # PowerShell 禁止 --setting-sources ""
-# 等价命令行：claude -p --setting-sources local --bare --strict-mcp-config --permission-mode bypassPermissions --disallowedTools WebSearch --output-format json --model "group/super" "<任务>"
+# 等价命令行：claude -p --setting-sources local --bare --strict-mcp-config --permission-mode bypassPermissions --disallowedTools WebSearch --output-format json --model "group/super" --append-system-prompt "<硬约束>" "<任务>"
+$unattendedPrompt = "读完任务包后，立刻执行其中的命令，并把结果写入指定文件。做完就退出。不要停下来等下一步指示。"
+$taskPrompt = "执行任务包 $contextPacket 中的命令。把过程写入 $executionLog。完成后退出。"
 $claudeArgs = @(
   "-p",
   "--setting-sources", "local",
@@ -273,7 +282,8 @@ $claudeArgs = @(
   "--disallowedTools", "WebSearch",
   "--output-format", "json",
   "--model", "group/super",
-  "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。"
+  "--append-system-prompt", $unattendedPrompt,
+  $taskPrompt
 )
 
 $proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru `
@@ -329,11 +339,12 @@ PowerShell 的 `>` 重定向可能把 JSON 写成 UTF-16。解析前先看 BOM�
 
 硬约束:
 1. 不要反问，除非任务封包本身存在直接冲突。
-2. 先读任务封包指定的文件，再修改代码，再运行命令，再做验证。
-3. 需要浏览器验收的前端任务必须执行页面访问、视觉检查和至少一个核心交互。
-4. 必须把实际执行过程、运行命令、验证结果、浏览器观察写入 execution log。
-5. 如果任务无法完成，输出失败原因和停留位置，不要伪装成“基本完成”。
-6. 完成后立即退出。
+2. 读完任务包后，立刻执行其中的命令，并把结果写入指定文件。做完就退出。不要停下来等下一步指示。
+3. 先读任务封包指定的文件，再修改代码，再运行命令，再做验证。
+4. 需要浏览器验收的前端任务必须执行页面访问、视觉检查和至少一个核心交互。
+5. 必须把实际执行过程、运行命令、验证结果、浏览器观察写入 execution log。
+6. 如果任务无法完成，输出失败原因和停留位置，不要伪装成“基本完成”。
+7. 完成后立即退出。
 ```
 
 ## 主代理侧超时建议

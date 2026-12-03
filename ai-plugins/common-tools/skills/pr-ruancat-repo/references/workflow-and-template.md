@@ -1,5 +1,7 @@
 # 执行规范与输出模板
 
+本文件只在 `SKILL.md` 的路由结果已经是 `pull-request` 时使用。默认路由是当前分支上的 `local-commit`，那种任务不要读本文件。
+
 ## A. 执行规范
 
 ### A1. 仓库复杂度评估与执行模式选择
@@ -174,12 +176,12 @@ PR 合并完成后，及时清理分支：
 
 #### 探索范围的决定因素
 
-| 任务类型 | 目标目录 | 匹配模式 |
-|:---------|:---------|:---------|
-| 配置文件变更 | `.github/workflows/`、`*.config.*` | `node-version`、`name:` |
-| 依赖版本升级 | `package.json` | `"dependencies"`、`"devDependencies"` |
-| 文档模板统一 | `*.md`、`docs/` | 关键字匹配 |
-| 环境变量调整 | `.env*`、`*.yaml` | `VITE_*`、`API_*` |
+| 任务类型     | 目标目录                           | 匹配模式                              |
+| :----------- | :--------------------------------- | :------------------------------------ |
+| 配置文件变更 | `.github/workflows/`、`*.config.*` | `node-version`、`name:`               |
+| 依赖版本升级 | `package.json`                     | `"dependencies"`、`"devDependencies"` |
+| 文档模板统一 | `*.md`、`docs/`                    | 关键字匹配                            |
+| 环境变量调整 | `.env*`、`*.yaml`                  | `VITE_*`、`API_*`                     |
 
 #### 探索步骤（每仓库）
 
@@ -220,7 +222,7 @@ PR 合并完成后，及时清理分支：
 
 #### 目录结构
 
-```
+```plain
 batch-pr-<YYYY-MM-DD>/
 ├── batch-pr.ts                # 定制化可执行脚本
 ├── pr-config.json             # 仓库清单
@@ -240,14 +242,14 @@ batch-pr-<YYYY-MM-DD>/
 
 #### per-repo 差异化文件命名规则
 
-| 文件模式 | 用途 | 优先级 |
-|:---------|:-----|:-------|
-| `commit-message.txt` | 全部仓库统一的 commit | 低（fallback） |
-| `commit-message--<repo_safe>.txt` | 特定仓库的 commit | 高 |
-| `pr-body.md` | 全部仓库统一的 PR 正文 | 低（fallback） |
-| `pr-body--<repo_safe>.md` | 特定仓库的 PR 正文 | 高 |
-| `changes/<repo_safe>/` | 特定仓库的文件变更 | 高 |
-| `changes/`（旧格式） | 全部仓库共享的文件变更 | 低（fallback） |
+| 文件模式                          | 用途                   | 优先级         |
+| :-------------------------------- | :--------------------- | :------------- |
+| `commit-message.txt`              | 全部仓库统一的 commit  | 低（fallback） |
+| `commit-message--<repo_safe>.txt` | 特定仓库的 commit      | 高             |
+| `pr-body.md`                      | 全部仓库统一的 PR 正文 | 低（fallback） |
+| `pr-body--<repo_safe>.md`         | 特定仓库的 PR 正文     | 高             |
+| `changes/<repo_safe>/`            | 特定仓库的文件变更     | 高             |
+| `changes/`（旧格式）              | 全部仓库共享的文件变更 | 低（fallback） |
 
 其中 `<repo_safe>` 为 repo 标识中的 `/` 替换为 `__`，例如 `ruan-cat/notes` → `ruan-cat__notes`。
 
@@ -260,12 +262,12 @@ batch-pr-<YYYY-MM-DD>/
 
 #### 工作目录生命周期
 
-| 阶段 | 操作 | 说明 |
-|:-----|:-----|:------|
-| 阶段 3a | AI 创建 `batch-pr-<date>/` 并写入所有文件 | 目录名不可省略 |
-| 阶段 3b | 用户在该目录下执行脚本 | `cd batch-pr-<date>/ && npx tsx batch-pr.ts` |
-| 阶段 3c | AI 读取 `execution-summary.md` | 用户确认后可删除整个目录 |
-| 归档 | `execution-summary.md` 建议留存 | 便于追溯历史
+| 阶段    | 操作                                      | 说明                                         |
+| :------ | :---------------------------------------- | :------------------------------------------- |
+| 阶段 3a | AI 创建 `batch-pr-<date>/` 并写入所有文件 | 目录名不可省略                               |
+| 阶段 3b | 用户在该目录下执行脚本                    | `cd batch-pr-<date>/ && npx tsx batch-pr.ts` |
+| 阶段 3c | AI 读取 `execution-summary.md`            | 用户确认后可删除整个目录                     |
+| 归档    | `execution-summary.md` 建议留存           | 便于追溯历史                                 |
 
 ### A9. `pr-transform.json` 执行规范
 
@@ -339,14 +341,14 @@ batch-pr-<YYYY-MM-DD>/
 
 ## 执行结果
 
-- ✅ 成功: {{successCount}}
-- ⏭ 跳过: {{skippedCount}}
-- ❌ 失败: {{failedCount}}
+- ✅ 成功： {{successCount}}
+- ⏭ 跳过： {{skippedCount}}
+- ❌ 失败： {{failedCount}}
 
 | 仓库                |    状态    | 目标分支 | PR 链接 | 说明         |
 | :------------------ | :--------: | :------- | :------ | :----------- |
 | `ruan-cat/notes`    | ✅ success | `dev`    | <url>   | —            |
-| `ruan-cat/monorepo` | ⏭ skipped | `main`   | <url>   | 已有开放 PR  |
+| `ruan-cat/monorepo` | ⏭ skipped  | `main`   | <url>   | 已有开放 PR  |
 | `ruan-cat/resume`   | ❌ failed  | `master` | —       | 工作树不干净 |
 ````
 

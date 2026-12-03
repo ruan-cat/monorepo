@@ -186,8 +186,8 @@
       "id": "pr-ruancat-repo",
       "plugin": "common-tools",
       "name": "pr-ruancat-repo",
-      "description": "用于对 ruan-cat 相关仓库执行批量 Pull Request、跨仓库同步改动、为多个已克隆本地仓库规划 PR 策略、选择本地 git/Bash 与 GitHub API/MCP 混合执行方式的场景。触发关键词包括“批量 PR” “多仓库同步改动”“对 ruan-cat 的仓库发 PR”“pr-ruancat-repo”。",
-      "version": "2.0.0",
+      "description": "对已克隆的 ruan-cat 仓库做批量修改。默认只在当前分支做本地 git commit，不新建分支，不开 GitHub PR。只有用户明确要求 PR 时才进入批量 PR，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。意图无法判断时先用 grill-me 提问，不得动手。触发关键词包括“pr-ruancat-repo” “批量改仓库”“本地提交”“批量 PR”“对 ruan-cat 的仓库发 PR”。",
+      "version": "2.1.0",
       "entry": "ai-plugins/common-tools/skills/pr-ruancat-repo/SKILL.md"
     },
     {
@@ -242,8 +242,8 @@
       "id": "use-other-model",
       "plugin": "common-tools",
       "name": "use-other-model",
-      "description": "Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Claude Code session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。",
-      "version": "0.12.1",
+      "description": "Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Claude Code session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。 用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。",
+      "version": "0.13.0",
       "entry": "ai-plugins/common-tools/skills/use-other-model/SKILL.md"
     },
     {

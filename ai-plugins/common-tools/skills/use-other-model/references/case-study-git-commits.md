@@ -138,7 +138,7 @@ claude -p \
   --tools default \
   --output-format json \
   --append-system-prompt "你是 unattended coding agent。不要反问。先读 git-commit-plan.md，再执行，再验证，完成后退出。" \
-  "请先阅读 git-commit-plan.md。按其中计划完成 4 个 git 提交，并把执行摘要写入 execution-log.md。"
+  "按 git-commit-plan.md 完成 4 个 git 提交，并把执行摘要写入 execution-log.md。"
 ```
 
 ## 执行结果

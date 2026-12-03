@@ -108,7 +108,7 @@ claude -p \
   --tools default \
   --output-format json \
   --append-system-prompt "$(cat "$SYSTEM_PROMPT_FILE")" \
-  "先阅读 '$CONTEXT_PACKET'。按封包要求完成任务，把执行过程写入 '$EXECUTION_LOG'。完成后退出，不要反问。" \
+  "执行任务包 '$CONTEXT_PACKET' 中的命令。把过程写入 '$EXECUTION_LOG'。完成后退出。" \
   > "$RESULT_JSON"
 ```
 
@@ -139,7 +139,7 @@ claude -p `
   --tools default `
   --output-format json `
   --append-system-prompt (Get-Content -Raw $systemPromptFile) `
-  "先阅读 '$contextPacket'。按封包要求完成任务，把执行过程写入 '$executionLog'。完成后退出，不要反问。" |
+  "执行任务包 $contextPacket 中的命令。把过程写入 $executionLog。完成后退出。" |
   Set-Content -Path $resultJson
 ```
 

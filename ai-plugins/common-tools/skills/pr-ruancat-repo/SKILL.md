@@ -1,12 +1,13 @@
 ---
 name: pr-ruancat-repo
 description: >-
-  用于对 ruan-cat 相关仓库执行批量 Pull Request、跨仓库同步改动、为多个已克隆本地仓库规划 PR
-  策略、选择本地 git/Bash 与 GitHub API/MCP 混合执行方式的场景。触发关键词包括“批量 PR”
-  “多仓库同步改动”“对 ruan-cat 的仓库发 PR”“pr-ruancat-repo”。
+  对已克隆的 ruan-cat 仓库做批量修改。默认只在当前分支做本地 git commit，不新建分支，不开
+  GitHub PR。只有用户明确要求 PR 时才进入批量 PR，并在开 PR 后跟踪 GitHub Actions、Cloudflare
+  Worker 和 Vercel。意图无法判断时先用 grill-me 提问，不得动手。触发关键词包括“pr-ruancat-repo”
+  “批量改仓库”“本地提交”“批量 PR”“对 ruan-cat 的仓库发 PR”。
 user-invocable: true
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # PR ruan-cat Repo
@@ -15,6 +16,38 @@ metadata:
 
 核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界；仓库清单、复杂度评估、混合执行策略、脚本模板、输出模板等细则全部放在 `references/`，便于长期维护。
 
+## 默认路由（CRITICAL，先于一切 PR 流程）
+
+默认路由是 `local-commit`：在用户当前已经检出的分支上，按 `git-commit` 做本地提交。禁止因为本技能后文写了 PR 流程，就把任务改道成开 PR。
+
+先判定路由，再决定要不要读后面的阶段：
+
+1. 用户明确要求本地修改、git commit、git push、当前分支收口，或明确不要 PR：路由 = `local-commit`。只改当前工作副本，提交后停在原分支。用户要求推送时，只推当前分支。禁止 `git switch`、禁止新建来源分支、禁止 `gh pr create`。
+2. 用户明确要求批量 PR、开 PR、发 PR：路由 = `pull-request`。才进入下方阶段 1 及之后，并在 PR 开出后执行「云流水线跟踪」。
+3. 提示词同时像本地提交和开 PR，或只说「改这些仓库」而没有交付方式：停止。用 grill-me 只问这一件事，推荐项放在前面，选项至少包含「只在当前分支提交」和「开 PR」。用户答复前不改文件、不提交、不开 PR。
+
+`references/workflow-and-template.md` 只在路由已经是 `pull-request` 时读取。`local-commit` 不读那个文件，避免被其中的 PR 步骤带回错误路线。
+
+### 工作副本
+
+动手前记录 `git rev-parse --abbrev-ref HEAD`。共享工作副本上有其他未提交改动时，那些路径不暂存、不还原、不 stash。
+
+`local-commit` 全程不得切换分支。`pull-request` 若必须使用来源分支，结束前切回动手前的分支。切回失败就停在原地并报告，禁止覆盖他人改动。任务分支只有在改动已经进入目标分支，或用户确认放弃后，才删除本地分支和远端分支。不得把仓库留在任务分支上。
+
+### 云流水线跟踪
+
+只在 `pull-request` 且仓库数量大于 1，或用户明确说要跟踪流水线时执行。开完 PR 不算完成。
+
+每个仓库先读根目录 `AGENTS.md` 和 `README.md`，确认它实际使用的流水线。下面三类有则查，没有则在结果里写「该仓库没有此通道」：
+
+- GitHub Actions：`gh run list`、`gh run view`，记录失败步骤的错误原文和 run URL。
+- Cloudflare Workers：使用该仓库文档写明的 `cf` 或 `wrangler` 命令查看最近一次构建。
+- Vercel：使用该仓库文档写明的 `vercel` 命令查看最近一次部署。
+
+子代理发现失败且不能在自己的封包内修好时，把仓库、通道、命令、URL 和错误原文交回主代理。禁止子代理停在「PR 已打开」。
+
+派子代理前先按 `use-other-model` 写下代理数量和每个代理的模型。重复的定点修改禁止继承高价父模型。
+
 ## 首要原则（CRITICAL）
 
 在本技能中，**统一 PR 内容必须先调用 `git-commit` 技能协助生成 `commitMessage`**，再基于该 `commitMessage` 派生 `prTitle` 与 `prBody`。  
@@ -22,7 +55,7 @@ metadata:
 
 在真正选择 PR 手段前，**必须先评估目标仓库复杂度，并主动向用户索要已经克隆到本地的 GitHub 仓库路径**。本地仓库能显著提升规模识别、依赖判断、分支状态确认与批量修改效率。
 
-默认优先考虑 **本地 Bash 循环 + GitHub API/MCP** 的混合模式：本地负责批量检查、修改、提交与推送；远程 GitHub API/MCP 负责 PR 查询、创建、状态汇总与必要的远程元数据读取。
+只有路由已经是 `pull-request` 时，才使用 **本地 git + GitHub API/MCP** 的混合模式：本地负责检查、修改、提交与推送来源分支；远程负责 PR 查询、创建和云流水线状态。这个混合模式不是本技能的默认路由。
 
 对于**简单批量 PR 场景**（所有目标仓库有本地路径、变更内容统一、无需仓库级定制、用户确认 `gh` CLI 可用），优先使用**脚本自动化模式**——生成可本地执行的一次性 TypeScript 脚本（`batch-pr.ts`），替代 AI 逐仓库调用 `gh` CLI / GitHub MCP，可减少约 80–90% 的 token 消耗。
 
@@ -35,6 +68,8 @@ metadata:
 - 数据契约：[references/data-contracts.md](references/data-contracts.md)
 
 ## 工作流程
+
+阶段 1 及之后只属于 `pull-request`。`local-commit` 禁止进入这些阶段。
 
 ### 阶段 1：任务归一化（主 Agent）
 
@@ -373,8 +408,9 @@ metadata:
 否则 -> 标记失败并返回（无法确定目标分支）
 ```
 
-5. 发起 PR（GitHub API/MCP；必要时配合本地 git commit/push）。
-6. 返回标准结果对象：
+5. 发起 PR（GitHub API/MCP；必要时配合本地 git commit/push）。不得把共享工作副本留在来源分支上。
+6. 按「云流水线跟踪」查看该仓库的 GitHub Actions、Cloudflare Worker 和 Vercel。失败且无法在封包内修好时，把证据交回主代理，不要把 `status` 标成成功。
+7. 返回标准结果对象：
    - `repo`
    - `localPath`
    - `executionMode`
@@ -382,6 +418,7 @@ metadata:
    - `targetBranch`
    - `status` (`success` | `failed`)
    - `prUrl`（成功时）
+   - `pipeline`（GitHub Actions、Cloudflare、Vercel 的结论、URL 和失败原文；没有该通道时写明没有）
    - `reason`（失败时）
 
 ### 阶段 4：结果汇总（主 Agent）
@@ -392,6 +429,7 @@ metadata:
 4. 汇总模板使用 `references/workflow-and-template.md`。
 5. 额外输出：
    - 成功数 / 失败数
+   - 每个仓库的云流水线结论；失败必须带错误原文和 URL
    - 失败仓库重试建议（权限问题、分支不存在、仓库不可达）
 
 ### 阶段 5：收尾与可追溯性
@@ -401,7 +439,7 @@ metadata:
 3. 合并 PR 时优先保持线性历史：
    - GitHub PR 页面优先使用 rebase 合并。
    - 本地合并优先使用不产生额外合并节点的方式，例如 `git merge --ff-only`。
-4. PR 完成并确认已合并后，及时删除远程来源分支与本地来源分支。
+4. 改动已经进入目标分支，或用户确认放弃后，删除远程来源分支与本地来源分支，并确认工作副本停在动手前的分支。
 5. 若用户要求扩容/缩容默认仓库，提示修改 `references/target-repos.md`。
 
 ## 子代理调度规范（必须遵守）
@@ -410,6 +448,7 @@ metadata:
 
 - 一仓库一子代理，避免多仓库状态互相污染。
 - 子代理之间不得共享可变状态；统一内容由主 Agent 只读广播。
+- 子代理修不了的云流水线失败，连同错误原文交回主代理，不在子代理里换路线重开 PR。
 
 ### 并发策略
 
@@ -426,6 +465,10 @@ metadata:
 
 ## 强制要求
 
+- 先完成「默认路由」。路由不是 `pull-request` 时，禁止评估 PR 复杂度、禁止生成 PR 文案、禁止开 PR。
+- 意图不清时只用 grill-me 问路由，问完再动手。
+- 不得把共享工作副本留在任务分支上。任务结束后删除本次任务分支的本地和远端引用，工作副本回到动手前的分支。
+- `pull-request` 开出后必须跟踪 GitHub Actions、Cloudflare Worker 和 Vercel，不能写完 PR 就停。
 - 必须先评估目标仓库复杂度，再决定 PR 执行手段。
 - 必须主动向用户索要本地已克隆仓库路径；无法获取时才降级为远程识别。
 - 可以混合使用本地 git/Bash 与 GitHub API/MCP；不要把 `gh` CLI 作为唯一手段。
@@ -435,7 +478,7 @@ metadata:
 - 分支合并优先保持线性历史，避免产生额外 merge commit。
 - PR 合并完成后必须及时清理远程来源分支与本地来源分支。
 - 若用户要求"增删目标仓库"，只更新 `references/target-repos.md`，不在 `SKILL.md` 内硬编码。
-- 每次执行前必须先读取 `references/target-repos.md` 与 `references/workflow-and-template.md`。
+- 路由是 `pull-request` 时，才读取 `references/target-repos.md` 与 `references/workflow-and-template.md`。`local-commit` 不读这两份 PR 文件。
 - 每次执行前必须先读取 `git-commit` 技能与 `commit-types.ts`，再生成 `commitMessage`。
 - 在**阶段 2β（范围探索）**完成前，禁止直接进入脚本生成或子代理调度。必须先扫描目标仓库的文件结构，确认范围。
 - 在**阶段 2γ（设计规格生成）**完成前，禁止生成 `batch-pr.ts`。脚本必须依据 spec.md 中定义的转换规则生成。
