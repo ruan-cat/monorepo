@@ -23,6 +23,44 @@
 			"localHints": {
 				"observationIds": [6443]
 			}
+		},
+		{
+			"id": "skill-install-scripts-title-miss",
+			"query": "钩子安装判别收进技能脚本",
+			"capturedAt": "2026-12-03T05:04:00Z",
+			"failureKinds": ["fuzzy-only"],
+			"expected": {
+				"mustMatch": [
+					{
+						"topicKey": "git-hooks/skill-install-scripts",
+						"entity": "init-prettier-git-hooks",
+						"type": "decision",
+						"titleIncludes": ["钩子安装判别"]
+					}
+				]
+			},
+			"localHints": {
+				"observationIds": [6548]
+			}
+		},
+		{
+			"id": "allowbuilds-postinstall-title-miss",
+			"query": "依赖 postinstall 绕过 worktree 安装入口",
+			"capturedAt": "2026-12-03T05:04:00Z",
+			"failureKinds": ["zero-candidate"],
+			"expected": {
+				"mustMatch": [
+					{
+						"topicKey": "git-hooks/allowbuilds-postinstall",
+						"entity": "init-prettier-git-hooks",
+						"type": "gotcha",
+						"titleIncludes": ["postinstall"]
+					}
+				]
+			},
+			"localHints": {
+				"observationIds": [6549]
+			}
 		}
 	]
 }
