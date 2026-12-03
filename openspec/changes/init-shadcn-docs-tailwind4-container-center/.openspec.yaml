@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-03
+# 本变更只补 init-shadcn-docs-nuxt 技能的 Tailwind 4 容器居中口径。
+# 不改文档站运行时代码，不引入产品能力。specs 描述产品行为，因此跳过 delta。
+skip_specs: true
