@@ -12,7 +12,7 @@
 
 1. task-level verification
 2. change-level verification
-3. `/opsx:verify <change-name>` 或等价 OpenSpec strict validate
+3. `openspec validate <change-name> --strict`。安装了 `openspec-verify-change` 时，可以再跑那份只读核对
 4. regression check
 
 如果验证命令不存在，必须记录为“不可用”，不得伪造通过。

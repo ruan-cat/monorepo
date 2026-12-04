@@ -43,7 +43,7 @@
       "plugin": "common-tools",
       "name": "do-long-task",
       "description": "当用户要执行、续跑、交接或验收同目录含 spec.md、plan.md、handoff.md 的任务包时使用，包括任务包、交接文档、 docs/plan、docs/prompts、docs/one-use、简易长任务，以及大约 30 分钟到 1.5 小时、通常一次上下文就能做完的实施计划。 当复杂开发、修复、重构、迁移、验证或 OpenSpec change 需要跨 checkpoint 持续推进、上下文恢复，或需要把进度与失败记录 存放在具体 OpenSpec change 或 archive 目录内时也使用。当用户要求生成 Claude Code `/goal`、Codex `/goal` 或 do-long-task 长任务提示词时也使用。不要用于一次性短改、问答、简单格式化、changeset、发版日志，或尚未开始执行的纯计划讨论。 Use when executing, resuming, handing off, or accepting a task package that contains sibling spec.md, plan.md, and handoff.md, including docs/plan, docs/prompts, docs/one-use, and 30-minute to 1.5-hour implementation packages. Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or archive directory. Also use when asked to generate a Claude Code `/goal`, Codex `/goal`, or do-long-task prompt. Do not use for one-off edits, Q&A, formatting, changesets, release notes, or pure planning that has not started execution.",
-      "version": "1.5.1",
+      "version": "1.6.0",
       "entry": "ai-plugins/common-tools/skills/do-long-task/SKILL.md"
     },
     {
@@ -175,14 +175,6 @@
       "entry": "ai-plugins/dev-skills/skills/nitro-api-development/SKILL.md"
     },
     {
-      "id": "openspec",
-      "plugin": "dev-skills",
-      "name": "openspec",
-      "description": "OpenSpec 规范驱动开发助手 - 基于 OPSX 工作流的 AI 辅助编程框架。 在编写代码前与 AI 就需求达成一致，使用 Schema 驱动的工件依赖系统管理变更。 \n 触发条件（满足任意一项即触发）： 1. 用户提及 \"openspec\"、\"opsx\"、规范驱动开发、spec-driven 2. 用户想要开始新功能开发、重构或探索复杂需求 3. 用户抱怨 AI 理解偏差或频繁返工 4. 用户使用斜杠命令如 /opsx:new、/opsx:ff、/opsx:apply 等 5. 项目初始化或准备重大变更时 6. 需要生成 proposal、design、tasks 等规范文档时 7. 进入某个项目，需要检查项目级技能目录里是否还有用户不再使用的 openspec 局部技能 \n 推荐使用：改进现有项目（棕地开发）、需要高质量实现的关键功能、团队协作开发。 不推荐：快速原型验证（0→1 探索）、一次性小脚本、需求极度不明确的创新探索。",
-      "version": "1.4.0",
-      "entry": "ai-plugins/dev-skills/skills/openspec/SKILL.md"
-    },
-    {
       "id": "pr-ruancat-repo",
       "plugin": "common-tools",
       "name": "pr-ruancat-repo",
@@ -253,6 +245,14 @@
       "description": "在聊天里按问题选 Mermaid 图种，把结构、顺序、调用、状态或时间画清楚。用户说看不懂、理清结构、流程图、时序图、状态图、mermaid， 或回答里出现多步顺序、分支、调用链、状态变化、多个模块的职责时，先判断该用哪种图，再输出一张可读的图，然后写细节。 Use when an explanation has ordered steps, branches, a call sequence, state changes, a schema, or a timeline, and when the user cannot follow the prose. 一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。",
       "version": "1.0.0",
       "entry": "ai-plugins/common-tools/skills/use-mermaid/SKILL.md"
+    },
+    {
+      "id": "use-openspec",
+      "plugin": "dev-skills",
+      "name": "use-openspec",
+      "description": "本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、 文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。",
+      "version": "1.5.0",
+      "entry": "ai-plugins/dev-skills/skills/use-openspec/SKILL.md"
     },
     {
       "id": "use-other-model",

@@ -36,7 +36,7 @@
 - `AGENT_LONGTASK.md`
 - 当前 task 需要的 `references/*.md`
 - 当前 skill 的 `SKILL.md`
-- 业务项目内 `.claude/skills`、`.codex/skills`、`.agents/skills`、`.agent/skills` 中与 OpenSpec 相关的项目级 skill
+- 根目录 `AGENTS.md` 和 `openspec/config.yaml`。有 `use-openspec` 时再读它的任务写法，不读项目里的 `openspec-*` 副本
 - `proposal.md`
 - `design.md`
 - `specs/*/spec.md`

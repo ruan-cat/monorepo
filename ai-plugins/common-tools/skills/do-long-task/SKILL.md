@@ -14,7 +14,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.5.1"
+  version: "1.6.0"
 ---
 
 # do-long-task
@@ -53,8 +53,9 @@ OpenSpec 提示词保留：读取 OpenSpec 工件、只使用 `tasks.md`、小�
 
 ## 协作声明
 
-- 需要协作的全局技能是 `openspec`。执行 OpenSpec change 时，先使用 `openspec` 理解 `proposal.md`、`design.md`、`specs/` 和 `tasks.md` 的工件链。
-- 业务项目内如果存在项目级 OpenSpec 技能，必须先发现并读取，再执行 change。按项目根目录优先检查 `.claude/skills`、`.codex/skills`、`.agents/skills`、`.agent/skills` 中与 `openspec` 相关的技能入口；只读取当前任务需要的技能与 reference，不把外部分发 skill 的默认规则置于项目规则之上。
+- OpenSpec 工作流交给官方路由 `openspec`（Codex 为 `$openspec`，其他代理为 `/openspec`）。执行 change 时，用它理解 `proposal.md`、`design.md`、`specs/` 和 `tasks.md`。
+- 本仓库的补充规则读 `use-openspec`：文件级任务、试点批次、动态补全。不要把 `use-openspec` 当成创建 proposal、执行 apply 或归档的入口。
+- 项目规则以根目录 `AGENTS.md` 和 `openspec/config.yaml` 为准。不要为了执行 change 先去读 `.agents/skills`、`.claude/skills`、`.codex/skills` 或 `.agent/skills` 里的 `openspec-*` 副本。
 - 当检测到当前任务位于 `openspec/changes/<change>` 下时，必须以当前 OpenSpec 工件链为准，`tasks.md` 是唯一可执行任务源。
 - 长任务执行中发现遗漏任务时，先更新当前 change 的 `tasks.md`，再继续执行。
 - 不得只把遗漏任务写在聊天 checklist、`agent-progress.md` 或子代理报告里。
@@ -120,7 +121,7 @@ OpenSpec 执行模式下，必须先确定唯一的 OpenSpec change 根目录，
 
 OpenSpec change 再读：
 
-4. 业务项目内 `.claude/skills`、`.codex/skills`、`.agents/skills`、`.agent/skills` 中与 OpenSpec 相关的项目级技能
+4. 根目录 `AGENTS.md` 和 `openspec/config.yaml`。有 `use-openspec` 时再读它的任务写法，不读项目里的 `openspec-*` 副本
 5. 当前 OpenSpec change 的 `proposal.md`
 6. 当前 OpenSpec change 的 `design.md`
 7. 当前 OpenSpec change 的 `specs/*/spec.md`

@@ -32,14 +32,14 @@
 - `<change-name>`
 - `openspec/changes/<change-name>/tasks.md`
 - `<验证命令>` 或项目实际测试命令
-- 是否需要 `/opsx:verify <change-name>` 或其他 strict validate 命令
+- 是否需要 `openspec validate <change-name> --strict`。安装了 `openspec-verify-change` 时可以再跑那份只读核对
 
 ## 提示词必须保留的要素
 
 - 以 `/goal` 开头。
 - 明确目标是持续完成当前 OpenSpec change 的未完成任务。
 - 要求先读 `AGENT_LONGTASK.md`、相关 `references/*.md`、`proposal.md`、`design.md`、`specs/`、`tasks.md`、`agent-progress.md`、`agent-findings.md`。
-- 要求先发现并读取业务项目内与 OpenSpec 相关的项目级 skills；项目规则优先。
+- 项目规则读根目录 `AGENTS.md` 和 `openspec/config.yaml`。
 - 声明 `tasks.md` 是唯一任务源。
 - 要求每次只处理一个 task 或 checkpoint。
 - 发现遗漏任务时先补写 `tasks.md`；涉及用户可见行为先同步 `specs/`；涉及技术路线先同步 `design.md`。
@@ -61,7 +61,7 @@
 2. 合并重复的读取文件、验证和停止条件。
 3. 删除工具职责说明、长篇背景和历史约定。
 4. 保留路径、唯一任务源、动态补全、进度文件、失败记录、验证后完成。
-5. 保留项目级 OpenSpec skill、固定工件位置门禁、错位迁移、固定工件不可移动、过程文档落点、根目录无散落 markdown、progress/findings 摘要索引纪律。
+5. 保留固定工件位置门禁、错位迁移、固定工件不可移动、过程文档落点、根目录无散落 markdown、progress/findings 摘要索引纪律。
 
 如果用户指定 800 字、1000 字等更短限制，继续压缩表达，但不要删掉唯一任务源、验证和停止条件。
 
@@ -81,7 +81,7 @@
 4. `references/verification-and-failure.md`
 5. 当前 change 的 `proposal.md`、`design.md`、`specs/`、`tasks.md`、`agent-progress.md`、`agent-findings.md`
 
-若业务项目内存在与 OpenSpec 相关的项目级 skills，先读并以项目规则为准。
+项目规则读根目录 `AGENTS.md` 和 `openspec/config.yaml`。
 
 执行规则：
 
@@ -106,7 +106,7 @@
 
 启动 `/goal` 时，应要求 Claude Code 或 Codex：
 
-1. 先读取本 skill 入口和相关 reference，再读取业务项目内与 OpenSpec 相关的项目级 skills。
+1. 先读取本 skill 入口和相关 reference，再读根目录 `AGENTS.md` 与 `openspec/config.yaml`。
 2. 再确定唯一 active/archive change 根目录，扫描并处理错位的 `agent-progress.md` / `agent-findings.md`，然后读取当前 OpenSpec change 的 `proposal.md`、`design.md`、`specs/*/spec.md`、`tasks.md`、`agent-progress.md`、`agent-findings.md`。
 3. 持续执行 `tasks.md` 中未完成的任务，并把遗漏任务、规格变化或设计变化先写回对应 OpenSpec 工件。
 4. 不移动、不重命名、不日期化 OpenSpec 核心工件和 do-long-task 固定产物。

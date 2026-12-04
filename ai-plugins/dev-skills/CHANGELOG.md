@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [14.8.0] - 2026-12-05
+
+### Changed
+
+- **use-openspec**：由 `openspec`（`dev-skills`）重命名迁入，`metadata.version` 固定 `1.5.0`。
+- **openspec**：硬切迁出并停止发布，目录与 registry id 一并删除，不保留兼容壳。
+- 把 openspec 改名为 use-openspec，并把 do-long-task 升到 1.6.0
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.0`。
+
 ## [14.7.0] - 2026-12-05
 
 ### Changed

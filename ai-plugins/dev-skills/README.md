@@ -112,7 +112,7 @@ Codex 通过 `.codex-plugin/plugin.json` 加载本插件共享的 `skills/`。�
 - **init-shadcn-docs-nuxt**: 以「最小可用 + 快速稳定」为目标，为任意项目建立可长期维护的 `shadcn-docs-nuxt` 文档站；内含 Nuxt 配置模板、Tailwind 主题、MDC 语法说明与 Windows 构建假卡死排错手册
 - **init-release-base-relizy-and-bumpp**: 为任意 pnpm monorepo 接入 relizy + bumpp 组合发版方案：子包独立版本由 relizy 管理，根包版本由 bumpp 管理，GitHub Release 由 CI 工作流自动创建
 - **nitro-api-development**: 使用 Nitro v3 框架和 H3 编写服务端 API，适用于纯后端 Nitro 项目初始化、Vite 项目全栈化、Drizzle ORM 数据库交互与多平台部署
-- **openspec**: OpenSpec 规范驱动开发助手，基于 OPSX 工作流在编写代码前与 AI 就需求达成一致，使用 Schema 驱动的工件依赖系统管理变更
+- **use-openspec**: 本仓库的 OpenSpec 补充规则。工作流交给官方路由，本技能只保留文件级任务、试点批次和动态补全
 - **use-agent-browser**: 规范化使用 agent-browser CLI/MCP 完成浏览器验收与 Web 调试，覆盖 open/snapshot/@ref 工作流、等待与视口策略、Windows 启动失败降级链、验收会话分层与止损纪律、无障碍验收三件套与截图证据规范
 
 ## 安装
@@ -154,7 +154,7 @@ Codex 通过 `.codex-plugin/plugin.json` 加载本插件共享的 `skills/`。�
 | `init-shadcn-docs-nuxt`              | 搭建组件库文档、接入 shadcn-docs-nuxt、Nuxt 文档站                   |
 | `init-release-base-relizy-and-bumpp` | 接入 relizy + bumpp、monorepo 发版初始化、relizy.config、bump.config |
 | `nitro-api-development`              | 开发 Nitro 接口、全栈化 Vite、Drizzle ORM                            |
-| `openspec`                           | openspec、规范驱动开发、/opsx:new                                    |
+| `use-openspec`                       | 文件级任务、试点批次、OpenSpec 补充规则                              |
 | `use-agent-browser`                  | 浏览器验收、agent-browser、截图取证、视觉验证                        |
 
 ## 技能详情
@@ -209,17 +209,11 @@ Codex 通过 `.codex-plugin/plugin.json` 加载本插件共享的 `skills/`。�
 
 `references/` 目录含 API 参考、Cloudflare 环境变量、Mock 迁移指南、请求参数处理与 Vitest 测试规范。
 
-### openspec
+### use-openspec
 
-**版本**: `1.3.0`
+**版本**: `1.5.0`
 
-规范驱动开发四原则：**流动而非僵化、迭代而非瀑布、简单而非复杂、棕地优先**。
-
-斜杠命令入口：`/opsx:new`、`/opsx:ff`、`/opsx:apply`、`/opsx:continue`、`/opsx:explore` 等。
-
-执行中发现任务遗漏时，必须先回写当前 change 的 `tasks.md` 并运行 strict validate，再继续实现或验收。
-
-推荐场景：改进现有项目（棕地开发）、需要高质量实现的关键功能、团队协作开发。
+OpenSpec 工作流交给官方路由 `$openspec` 或 `/openspec`。本技能只补充文件级任务、试点批次和动态补全。发现任务遗漏时，先回写当前 change 的 `tasks.md`，再运行 `openspec validate <change> --strict`。
 
 ### use-agent-browser
 
@@ -269,7 +263,7 @@ dev-skills/
 │   ├── use-agent-browser/                   # agent-browser 浏览器自动化使用规范
 │   │   ├── SKILL.md
 │   │   └── references/                      # 命令手册、验收模板与五组实战案例集
-│   └── openspec/                            # 规范驱动开发助手
+│   └── use-openspec/                        # OpenSpec 补充规则
 │       ├── SKILL.md
 │       └── references/                      # 配置说明与任务编写指南
 ├── CHANGELOG.md                             # 版本更新日志

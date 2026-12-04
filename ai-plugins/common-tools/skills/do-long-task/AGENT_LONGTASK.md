@@ -20,7 +20,7 @@
 - 每次只处理一个 task 或一个明确 checkpoint。
 - 发现遗漏任务时，先判断是否属于当前 change；属于则先补写 `tasks.md`，再继续执行。
 - 改变用户可见行为时先同步 `specs/`；改变技术路线时先同步 `design.md`。
-- 业务项目内若存在项目级 OpenSpec skills，先按项目根目录优先读取相关入口，再执行当前 change；项目规则优先于外部分发 skill 默认规则。
+- 项目规则读根目录 `AGENTS.md` 和 `openspec/config.yaml`。有 `use-openspec` 时读它的任务写法。不把仓库里的 `openspec-*` 副本当成工作流入口。
 - OpenSpec 核心工件固定为 `proposal.md`、`design.md`、`tasks.md`、`specs/*/spec.md`；不得移动、重命名或日期化。
 - `agent-progress.md` 与 `agent-findings.md` 固定在具体 active/archive change 根目录；不得移动、重命名、日期化，也不得落在仓库根目录、普通 reports 目录或多个长任务共用的位置。
 - 新建或更新 `agent-progress.md` / `agent-findings.md` 前，先确定唯一 change 根目录并扫描错位文件；发现错位时先警告并迁移或合并到对应 active/archive change。
@@ -52,7 +52,7 @@
 2. 本文件 `AGENT_LONGTASK.md`。
 3. 按场景选中的 `references/*.md`。
 4. 简易任务包只读该目录的 `handoff.md`、`spec.md`、`plan.md`。
-5. OpenSpec 再读业务项目内 `.claude/skills`、`.codex/skills`、`.agents/skills`、`.agent/skills` 中与 OpenSpec 相关的项目级 skill。
+5. OpenSpec 再读根目录 `AGENTS.md` 和 `openspec/config.yaml`。有 `use-openspec` 时再读它的任务写法，不读项目里的 `openspec-*` 副本。
 6. OpenSpec 再读当前 change 的 `proposal.md`、`design.md`、`specs/`、`tasks.md`。
 7. 仅 OpenSpec 扫描工作区中的 `agent-progress.md` 和 `agent-findings.md`，先处理错位文件，再读取或创建 change 根目录内的固定产物。
 
