@@ -4,13 +4,13 @@ user-invocable: true
 description: >-
   当人在云端 deepseek-harness 面板里手开长任务，需要将会话标题改成 ct- 开头、用 git worktree 做隔离、向 GitHub 新开 PR，并在 PR 打开后删除这一份 worktree 时使用。
   会话名、从工作目录取日期分支、gh pr create 也走本技能。
-  开 PR 前阅读已安装的 antfu-create-pr/references/pr-body.md 和 visual-evidence.md。这两份读不到就停。
+  开 PR 前直接读这两条原文 URL，不要求本机或云端安装 antfu-create-pr。任一 URL 读不到就停。
   用户要求收紧当前 diff 时再读 antfu-simplify。using-git-worktrees 与 finishing-a-development-branch 不是本技能的依赖。
   监听已有 PR、Release 是否包含合并、dsh-schedule、私聊管理员，走 use-cloud-harness，不走本技能。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.1.4"
-  depends: "antfu-create-pr/references/pr-body.md antfu-create-pr/references/visual-evidence.md"
+  version: "0.1.5"
+  depends: "https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/pr-body.md https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/visual-evidence.md"
 ---
 
 # use-cloud-task
@@ -36,12 +36,12 @@ flowchart TD
 
 ## 依赖
 
-只有开 PR 时有依赖。写正文之前，打开已安装的这两个文件并读完。路径相对于全局技能目录 `~/.agents/skills/`。不要到产品仓库里找 monorepo 源码路径。
+只有开 PR 时有依赖。写正文之前，直接读取这两条原文并读完。不要到本机或云端的技能目录里找文件。Windows 和 Linux 都走同一条 URL。
 
-- `antfu-create-pr/references/pr-body.md`
-- `antfu-create-pr/references/visual-evidence.md`
+- https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/pr-body.md
+- https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/visual-evidence.md
 
-任一读不到就停在开 PR。回复里写上缺的路径。不要凭记忆写正文。不要读 `antfu-create-pr/SKILL.md` 后半段的 `rebase -i` 和守 CI。
+任一 URL 读不到就停在开 PR。回复里写上打不开的 URL。不要凭记忆写正文。不要读 `antfu-create-pr/SKILL.md` 后半段的 `rebase -i` 和守 CI。
 
 `using-git-worktrees` 和 `finishing-a-development-branch` 不是依赖。worktree 和删除按本技能下面的步骤做。不要去读它们，也不要执行它们的询问、原生工具、收尾菜单和「开 PR 后保留目录」。
 
@@ -112,7 +112,7 @@ git worktree add "<主检出父目录>/<仓库目录名>-<分支名>" -b "<分�
 
 ## 开 PR
 
-先读完上面两份参考再写正文。栏目取舍以 `pr-body.md` 为准：永远写 `Summary`、`User prompts`、`Verification`。变更图、架构与行为、风险、上线说明、截图只在能让评审更快时才加。不要为了填标题编内容。小改动就这三块。
+先读完上面两条 URL 再写正文。栏目取舍以 `pr-body.md` 为准：永远写 `Summary`、`User prompts`、`Verification`。变更图、架构与行为、风险、上线说明、截图只在能让评审更快时才加。不要为了填标题编内容。小改动就这三块。
 
 正文句子用简体中文，标题用这些英文字段。用 ASCII 连字符。
 
@@ -153,7 +153,7 @@ PR 标题用 Conventional Commits：小写、祈使、不加句号。不要把 `
 gh pr create --base <拉分支前记下的基线> --title "<标题>" --body-file <正文文件>
 ```
 
-有截图就为每个文件加 `--attach`，路径必须和正文里的路径一致。`gh` 没有 `--attach` 时，在已安装的 `antfu-create-pr` 目录执行它的 `scripts/upload-github-attachment.sh`，把打印出的附件 URL 写进正文。脚本失败就停，不把图片提交进仓库。
+有截图就为每个文件加 `--attach`，路径必须和正文里的路径一致。`gh` 没有 `--attach` 时，读取 https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/scripts/upload-github-attachment.sh 并按其用法上传，把打印出的附件 URL 写进正文。读不到或上传失败就停，不把图片提交进仓库。
 
 开完核对返回的 URL、base 和 head。有截图时打开 PR 确认图片能渲染。不要用匿名 GET 或 HEAD 去探附件 URL。不要等 CI。不要 `rebase -i`。不要 force push。不要推基线分支。钩子拒绝提交时，不要加 `--no-verify`。
 
@@ -180,7 +180,8 @@ git worktree remove <任务 worktree>
 | 说法                                                         | 实际                                                          |
 | ------------------------------------------------------------ | ------------------------------------------------------------- |
 | 再 curl 一次 3080，确认 harness 还活着                       | 会话已经在 harness 里。不要探 3080。只看 `uname` 是不是 Linux |
-| 两份 PR 参考我上次读过了                                     | 这一次开 PR 前要打开文件读完。缺文件就停                      |
+| 两份 PR 参考我上次读过了                                     | 这一次开 PR 前要重新读那两条 URL。读不到就停                  |
+| 本机没有 antfu-create-pr，所以开不了 PR                      | 不看本机文件。读上面的 raw URL                                |
 | 先去读 using-git-worktrees 或 finishing-a-development-branch | 它们不是依赖。按本技能的 worktree 和删除步骤做                |
 | 顺手改一下 use-cloud-harness                                 | 那份技能只监听已有 PR。本技能不改它                           |
 | 会话名我等下手工改                                           | 手改不算做完。没有 `set_session_title` 就停                   |
