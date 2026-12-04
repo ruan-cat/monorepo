@@ -637,6 +637,8 @@ importers:
         specifier: ^4.151.1
         version: 4.151.1(@types/node@22.19.15)
 
+  packages/dsh-tool-set-session-title: {}
+
   packages/generate-code-workspace:
     dependencies:
       '@ruan-cat/utils':
