@@ -42,8 +42,8 @@ jobs:
 
       - name: 在 .npmrc 内写入token
         run: |
-          cat << EOF > "$HOME/.npmrc"
-            //registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}
+          cat > "$HOME/.npmrc" << EOF
+          //registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}
           EOF
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -64,4 +64,5 @@ jobs:
           title: "📢 publish: release package(s)"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
