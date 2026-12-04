@@ -239,6 +239,14 @@
       "entry": "ai-plugins/common-tools/skills/use-memorix/SKILL.md"
     },
     {
+      "id": "use-mermaid",
+      "plugin": "common-tools",
+      "name": "use-mermaid",
+      "description": "在聊天里按问题选 Mermaid 图种，把结构、顺序、调用、状态或时间画清楚。用户说看不懂、理清结构、流程图、时序图、状态图、mermaid， 或回答里出现多步顺序、分支、调用链、状态变化、多个模块的职责时，先判断该用哪种图，再输出一张可读的图，然后写细节。 Use when an explanation has ordered steps, branches, a call sequence, state changes, a schema, or a timeline, and when the user cannot follow the prose. 一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。",
+      "version": "1.0.0",
+      "entry": "ai-plugins/common-tools/skills/use-mermaid/SKILL.md"
+    },
+    {
       "id": "use-other-model",
       "plugin": "common-tools",
       "name": "use-other-model",

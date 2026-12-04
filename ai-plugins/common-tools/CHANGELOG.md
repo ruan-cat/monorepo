@@ -19,6 +19,13 @@
 - **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
 - 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
 
+## [14.6.0] - 2026-12-04
+
+### Added
+
+- **use-mermaid**：新增技能，`metadata.version` `1.0.0`。按问题选择 Mermaid 图种，并在真实边界上加背景框。产物是聊天里的围栏图。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.6.0`。
+
 ## [14.5.10] - 2026-12-03
 
 ### Changed

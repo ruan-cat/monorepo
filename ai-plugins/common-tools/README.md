@@ -4,7 +4,7 @@
 
 ## 版本
 
-**当前版本**: `14.0.0`
+**当前版本**: `14.6.0`
 
 ⚠️ **use-memorix 3.0.0 破坏性变更**：
 
@@ -181,6 +181,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 - **use-cloud-harness**: 规定 deepseek-harness 的执行位置、PR 与 Release 谓词、醒来对齐、收尾 PR 基线和私聊；调度与谓词脚本在技能目录的 scripts/ 下
 - **use-other-model**: 指导主代理驱动其他 AI 模型（MiniMax、Gemini）完成任务，实现 50–80% token 节省
 - **use-memorix**: Memorix 日常权威入口，按 setup / platform / memory / session / retention / health / retrieval 七域渐进路由；读自动、写确认，归档有硬门，并治理项目黄金集、ZCode 检索候选与联邦导出
+- **use-mermaid**: 在聊天里按问题选择 Mermaid 图种，并在真实边界上加背景框。产物是围栏图，不生成 HTML 页面
 
 ### Hooks （钩子）
 
@@ -509,6 +510,7 @@ common-tools/
 │   │   └── references/                      # 目标仓库清单与执行模板
 │   ├── rebase2main/SKILL.md                # dev → main rebase 同步
 │   ├── release-ai-plugins/SKILL.md         # AI 插件多平台发版与文档同步
+│   ├── use-mermaid/SKILL.md                # 按问题选择 Mermaid 图种
 │   └── use-other-model/                     # 驱动其他 AI 模型
 │       ├── SKILL.md
 │       └── references/                      # 方案参考文档
