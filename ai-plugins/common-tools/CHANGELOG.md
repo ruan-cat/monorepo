@@ -19,6 +19,14 @@
 - **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
 - 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
 
+## [14.7.0] - 2026-12-05
+
+### Added
+
+- **use-cloud-task**：`metadata.version` `0.1.3` -> `0.1.4`。
+- 新增 use-cloud-task：云端手开长任务时改会话名、用 worktree 隔离、开普通 PR，并在拿到 PR URL 后删除该 worktree。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.7.0`。
+
 ## [14.6.0] - 2026-12-04
 
 ### Added

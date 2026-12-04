@@ -8,6 +8,13 @@
 
 - **init-shadcn-docs-nuxt**：`metadata.version` `1.9.4` -> `1.9.5`。Tailwind 4 容器居中改为 `@utility container { margin-inline: auto }`。`theme.container.center` 不再作为生效手段。
 
+## [14.7.0] - 2026-12-05
+
+### Added
+
+- `dev-skills` 技能树本身无内容变更，插件主版本随发布链路同步至 `14.7.0`。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.7.0`。
+
 ## [14.6.0] - 2026-12-04
 
 ### Added
