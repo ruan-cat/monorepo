@@ -593,6 +593,13 @@ VitePress 配置预设：
 
 1. `name`
 2. `description`
+3. `metadata.author`
+   - 固定值，只能是 `github.com/ruan-cat/monorepo`。
+   - 表示这份 `SKILL.md` 的源码归属本仓库。它不是个人署名，也不按技能、插件或生成器改写。
+   - 写在 `metadata` 下面，使用两格空格缩进，放在 `version` 和其他 metadata 键之前。
+   - 已经有 `author` 时，把值改成这个固定值。`version`、`generatedBy`、`template-version` 和其他键保留。
+   - `.agents/skills/` 里的 `openspec-apply-change`、`openspec-archive-change`、`openspec-ff-change`、`openspec-new-change` 不使用这个固定值，保持 `metadata.author: openspec`。
+   - 只补或改写这个字段时，不因此升级 `metadata.version`。技能行为有变更时，版本仍按原规则升级。
 
 ### 本项目推荐字段
 
@@ -608,6 +615,7 @@ VitePress 配置预设：
 name: your-skill-name
 description: 说明技能用途、触发时机与适用场景。
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.0.0"
 ---
 ```
@@ -620,6 +628,7 @@ name: your-skill-name
 description: 说明技能用途、触发时机与适用场景。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.0.0"
 ---
 ```
@@ -629,6 +638,7 @@ metadata:
 1. `name` 建议使用 kebab-case（小写英文和短横线）。
 2. `description` 要写清楚“做什么 + 什么时候用”。
 3. frontmatter 之后再编写正文指令，不要把正文内容写进 YAML 区域。
+4. 本仓库自己维护的 `SKILL.md` 都要带这个固定 `metadata.author`，包括 `ai-plugins/*/skills/`、`.agents/skills/` 里本仓库自己的技能，以及会复制出去的技能模板。上面四个 OpenSpec 工作流技能除外。不要写成顶层 `author`，不要使用 Tab 缩进，也不要写成其他账号或生成器名称。
 
 ## 经验教训：git-commit 技能执行规范
 
