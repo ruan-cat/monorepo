@@ -7,6 +7,7 @@ description: >-
   “批量改仓库”“本地提交”“批量 PR”“对 ruan-cat 的仓库发 PR”。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "2.1.0"
 ---
 

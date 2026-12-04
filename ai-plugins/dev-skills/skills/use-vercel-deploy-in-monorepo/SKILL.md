@@ -9,6 +9,7 @@ description: >-
   Shared Environment Variables, Node 22.x/24.x, Turbo task chains, Nitro artifacts,
   or Vercel deployment-log diagnosis.
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "2.2.0"
 ---
 

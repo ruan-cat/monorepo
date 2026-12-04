@@ -16,6 +16,7 @@ description: >-
   web debugging, Windows startup-failure fallbacks, or MCP transport-failure triage.
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.6.0"
 ---
 

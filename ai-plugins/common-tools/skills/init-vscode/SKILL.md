@@ -10,6 +10,7 @@ description: >-
   幽灵修改、团队规范、VSCode 启动慢、大仓库性能、文件监听降噪、搜索索引优化，都应该使用本技能。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "2.1.0"
 ---
 

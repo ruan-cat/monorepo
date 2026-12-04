@@ -7,7 +7,7 @@ description: >-
   不要把它用于实际修复 bug。
 template-version: "2.0.0"
 metadata:
-  author: openspec
+  author: github.com/ruan-cat/monorepo
   version: "1.0"
   generatedBy: "1.1.1"
 ---

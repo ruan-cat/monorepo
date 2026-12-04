@@ -6,6 +6,7 @@ description: >-
   relizy.config、bump.config、changelog.config、独立版本、GitHub Release 自动化。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "3.0.2"
 ---
 

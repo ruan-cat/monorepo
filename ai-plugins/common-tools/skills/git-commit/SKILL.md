@@ -15,6 +15,7 @@ description: >-
   禁止盲目重试或强推。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "2.0.0"
 ---
 

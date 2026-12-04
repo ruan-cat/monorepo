@@ -6,6 +6,7 @@ description: >-
   展示目录、Git 分支、模型、版本和上下文窗口使用情况。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "0.15.0"
 ---
 

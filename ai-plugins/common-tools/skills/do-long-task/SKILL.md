@@ -13,6 +13,7 @@ description: >-
   Do not use for one-off edits, Q&A, formatting, changesets, release notes, or pure planning that has not started execution.
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.5.1"
 ---
 

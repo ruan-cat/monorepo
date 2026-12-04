@@ -13,6 +13,7 @@ description: >-
   大屏 3D 渲染性能调优等排查场景。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.1.0"
 ---
 

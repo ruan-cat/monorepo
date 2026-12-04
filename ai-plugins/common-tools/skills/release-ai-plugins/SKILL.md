@@ -8,6 +8,7 @@ description: >-
   当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、
   skill-registry.json、MCP skill registry 或 registry stale 校验时使用。
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "2.2.0"
 ---
 

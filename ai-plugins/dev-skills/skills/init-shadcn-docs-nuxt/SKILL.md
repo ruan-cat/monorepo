@@ -13,6 +13,7 @@ description: >-
   `stream did not contain valid UTF-8`、`/_ipx` logo 404、prebuilt workflow 过度设计、Cloudflare Worker、`NITRO_PRESET`、`custom_domain` 等错误信号与场景。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.9.4"
 ---
 

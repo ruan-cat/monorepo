@@ -7,6 +7,7 @@ description: >-
   即使用户没有明确说 rebase，只要意图是把开发分支内容同步到 main，就应触发此技能。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "0.1.0"
 ---
 

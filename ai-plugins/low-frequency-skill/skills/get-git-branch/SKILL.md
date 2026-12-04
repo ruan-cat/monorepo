@@ -9,6 +9,7 @@ description: >-
   就应触发此技能。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "0.1.0"
 ---
 

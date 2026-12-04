@@ -3,6 +3,7 @@ name: init-tsconfig
 description: 通过 tsconfig.json 的合理配置降低 VSCode tsserver 的运行时内存占用，附 14 仓库实证策略矩阵与批量落地流程。当用户要求降低 tsserver 或 TypeScript 内存、优化 VSCode/IDE 内存占用、批量治理项目 tsconfig 时使用。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.0.0"
 ---
 

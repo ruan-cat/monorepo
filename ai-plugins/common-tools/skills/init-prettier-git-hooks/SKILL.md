@@ -7,6 +7,7 @@ description: >-
   也适用于修复任意目标仓库里已有的危险 post-commit。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "4.5.1"
 ---
 

@@ -2,6 +2,7 @@
 name: skill-hardening-from-incidents
 description: Use when upgrading, hardening, or creating skills from reports, incident reviews, historical lessons, agent-team feedback, or repeated workflow failures
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.5.0"
 user-invocable: true
 ---

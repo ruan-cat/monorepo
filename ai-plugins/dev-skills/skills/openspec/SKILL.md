@@ -16,6 +16,7 @@ description: >-
   推荐使用：改进现有项目（棕地开发）、需要高质量实现的关键功能、团队协作开发。
   不推荐：快速原型验证（0→1 探索）、一次性小脚本、需求极度不明确的创新探索。
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.4.0"
 ---
 

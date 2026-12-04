@@ -7,6 +7,7 @@ description: >-
   尤其适合批量为多个 VitePress 站点设计本地 SVG favicon，并显式配置 head。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.1.0"
 ---
 

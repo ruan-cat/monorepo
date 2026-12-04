@@ -6,6 +6,7 @@ description: >-
   进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、
   或咨询 Nitro 开发规范时使用此技能。
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.0.0"
 ---
 

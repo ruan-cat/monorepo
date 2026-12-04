@@ -1,6 +1,8 @@
 ---
 name: package-linter
 description: 校验和规范化 monorepo 中 Node 包的 package.json、tsup.config.ts、tsconfig.json 配置。在创建新包、修改包配置、审查包规范合规性、初始化新的工作区子包时使用。触发关键词：新建包、创建包、package.json、tsup 配置、包校验、包规范、初始化子包。
+metadata:
+  author: github.com/ruan-cat/monorepo
 ---
 
 # Package Linter - Monorepo 包规范校验

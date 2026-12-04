@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a project with AI memory documents (CLAUDE.md / AGENTS.md / GEMINI.md) and optional Memorix MCP access.
 template-version: "2.0.0"
 metadata:
-  author: openspec
+  author: github.com/ruan-cat/monorepo
   version: "1.0"
   generatedBy: "1.1.1"
 ---

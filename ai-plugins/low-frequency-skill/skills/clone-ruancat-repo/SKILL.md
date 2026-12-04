@@ -7,6 +7,7 @@ description: >-
   命令清单以 references/clone-commands.md 为唯一真实来源。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "0.2.1"
 ---
 

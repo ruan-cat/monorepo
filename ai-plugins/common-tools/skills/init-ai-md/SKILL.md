@@ -10,6 +10,7 @@ description: >-
   and manages the project-level record-bug-fix-memory skill.
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "25.0.1"
 ---
 

@@ -7,6 +7,7 @@ description: >-
   一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "1.0.0"
 ---
 

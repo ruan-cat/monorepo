@@ -7,6 +7,7 @@ description: >-
   "后台项目图标基础设施"时使用此技能。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "0.5.0"
 ---
 

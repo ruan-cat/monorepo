@@ -16,6 +16,7 @@ description: >-
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
 user-invocable: true
 metadata:
+  author: github.com/ruan-cat/monorepo
   version: "0.13.0"
 ---
 
