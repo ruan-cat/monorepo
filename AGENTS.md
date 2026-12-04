@@ -15,33 +15,7 @@
   - 参考作用：仓库级事故模式与验证证据写法的参考，减少重复踩坑；后续处理错误时，应先把这个技能作为历史事故模式、稳定基线、验证证据写法的参考来源之一。
   - 约束：不承担具体修复实现；解决错误后，应主动把新增的根因、关键误导点、有效修复、验证方式和后续约束补充回这个技能，并在需要时同步回根级 `AGENTS.md` 与 Memorix。
 
-- `openspec-apply-change`
-  - 路径：`.agents/skills/openspec-apply-change/SKILL.md`
-  - 用途：OpenSpec 变更中按任务实现代码。
-  - 触发时机：用户要开始、继续或推进实现，或处理 tasks 时。
-  - 参考作用：把 delta 与 tasks 落到代码。
-  - 约束：以变更工件为准，不跳过已约定的实现边界。
-
-- `openspec-archive-change`
-  - 路径：`.agents/skills/openspec-archive-change/SKILL.md`
-  - 用途：在实现完成后归档 OpenSpec 变更。
-  - 触发时机：用户要归档或结束某次变更时。
-  - 参考作用：闭环变更与归档结构。
-  - 约束：归档前宜配合 verify 与规范目录结构。
-
-- `openspec-ff-change`
-  - 路径：`.agents/skills/openspec-ff-change/SKILL.md`
-  - 用途：快速创建 OpenSpec 实现所需全部工件。
-  - 触发时机：用户要跳过逐步生成、一次性补齐 artifacts 时。
-  - 参考作用：加速从意图到可实施工件集。
-  - 约束：仍需人工审查质量与一致性。
-
-- `openspec-new-change`
-  - 路径：`.agents/skills/openspec-new-change/SKILL.md`
-  - 用途：以实验性工件流程创建新的 OpenSpec 变更。
-  - 触发时机：用户要新开功能、修复或重构类变更时。
-  - 参考作用：规范化变更入口与目录结构。
-  - 约束：遵循仓库 OpenSpec 约定与分支/命名策略。
+OpenSpec 工作流使用本机全局技能 `openspec`（Codex 为 `$openspec`，其他代理为 `/openspec`）。本仓库的补充规则在 `ai-plugins/dev-skills/skills/use-openspec`。不要在 `.agents/skills/` 再放 `openspec-*`。
 
 - `package-linter`
   - 路径：`.agents/skills/package-linter/SKILL.md`
@@ -598,7 +572,6 @@ VitePress 配置预设：
    - 表示这份 `SKILL.md` 的源码归属本仓库。它不是个人署名，也不按技能、插件或生成器改写。
    - 写在 `metadata` 下面，使用两格空格缩进，放在 `version` 和其他 metadata 键之前。
    - 已经有 `author` 时，把值改成这个固定值。`version`、`generatedBy`、`template-version` 和其他键保留。
-   - `.agents/skills/` 里的 `openspec-apply-change`、`openspec-archive-change`、`openspec-ff-change`、`openspec-new-change` 不使用这个固定值，保持 `metadata.author: openspec`。
    - 只补或改写这个字段时，不因此升级 `metadata.version`。技能行为有变更时，版本仍按原规则升级。
 
 ### 本项目推荐字段
@@ -638,7 +611,7 @@ metadata:
 1. `name` 建议使用 kebab-case（小写英文和短横线）。
 2. `description` 要写清楚“做什么 + 什么时候用”。
 3. frontmatter 之后再编写正文指令，不要把正文内容写进 YAML 区域。
-4. 本仓库自己维护的 `SKILL.md` 都要带这个固定 `metadata.author`，包括 `ai-plugins/*/skills/`、`.agents/skills/` 里本仓库自己的技能，以及会复制出去的技能模板。上面四个 OpenSpec 工作流技能除外。不要写成顶层 `author`，不要使用 Tab 缩进，也不要写成其他账号或生成器名称。
+4. 本仓库自己维护的 `SKILL.md` 都要带这个固定 `metadata.author`，包括 `ai-plugins/*/skills/`、`.agents/skills/` 里本仓库自己的技能，以及会复制出去的技能模板。不要写成顶层 `author`，不要使用 Tab 缩进，也不要写成其他账号或生成器名称。
 
 ## 经验教训：git-commit 技能执行规范
 
