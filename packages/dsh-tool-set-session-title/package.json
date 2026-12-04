@@ -1,0 +1,49 @@
+{
+	"name": "@ruan-cat/dsh-tool-set-session-title",
+	"version": "0.1.0",
+	"description": "给 deepseek-harness 当前会话钉一个标题。安装后模型工具名是 set_session_title。",
+	"type": "module",
+	"main": "./index.js",
+	"exports": {
+		".": "./index.js"
+	},
+	"files": [
+		"index.js",
+		"cordis.patch.yml",
+		"README.md"
+	],
+	"engines": {
+		"node": ">=22",
+		"dsh": ">=0.2.2-rc.5 <0.3.0"
+	},
+	"dsh": {
+		"bundle": {
+			"patch": "./cordis.patch.yml"
+		},
+		"manifestVersion": 1
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/",
+		"tag": "beta"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ruan-cat/monorepo.git",
+		"directory": "packages/dsh-tool-set-session-title"
+	},
+	"bugs": {
+		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"keywords": [
+		"dsh",
+		"dsh-plugin",
+		"deepseek-harness"
+	],
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
+	"license": "MIT"
+}

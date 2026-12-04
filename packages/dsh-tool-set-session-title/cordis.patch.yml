@@ -1,0 +1,3 @@
+- insert:
+    - id: tool-set-session-title
+      name: "@ruan-cat/dsh-tool-set-session-title"
