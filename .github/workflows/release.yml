@@ -54,6 +54,17 @@ jobs:
       - name: 安装全局的最新npm包
         run: npm install -g npm@latest
 
+      - name: 用 npm 首次发布还不存在的包
+        run: |
+          if npm view @ruan-cat/dsh-tool-set-session-title version >/dev/null 2>&1; then
+            echo "already on npm"
+          else
+            npm publish --access public ./packages/dsh-tool-set-session-title
+          fi
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       - name: 构建并发版
         id: changesets
         uses: changesets/action@v1
