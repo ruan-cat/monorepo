@@ -23,6 +23,11 @@
 @config "../../tailwind.config.js";
 @source "../../node_modules/shadcn-docs-nuxt";
 
+/* Tailwind 4 不读 theme.container.center。居中只写在这里，不另写插件。 */
+@utility container {
+	margin-inline: auto;
+}
+
 @layer base {
 	*,
 	::after,

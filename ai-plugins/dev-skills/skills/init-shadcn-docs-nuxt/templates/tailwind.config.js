@@ -34,6 +34,7 @@ export default {
 		"../../node_modules/shadcn-docs-nuxt/**/*.{vue,js,ts,mjs}",
 	],
 	theme: {
+		// Tailwind 4 忽略 center / padding / screens。居中以 CSS 模板的 @utility container 为准。
 		container: {
 			center: true,
 			padding: "2rem",

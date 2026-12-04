@@ -14,7 +14,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.9.4"
+  version: "1.9.5"
 ---
 
 # 初始化 `shadcn-docs-nuxt` 组件库文档
@@ -33,21 +33,21 @@ metadata:
 
 代码模板包含完整的注释说明，**注释中记录了每个配置项的根因、不配置的后果、以及历史事故**。使用时直接读取模板文件，不要跳过注释。
 
-| 模板文件                                                                 | 对应文档站文件            | 说明                             |
-| ------------------------------------------------------------------------ | ------------------------- | -------------------------------- |
-| [`templates/nuxt.config.minimal.ts`](templates/nuxt.config.minimal.ts)   | `nuxt.config.ts`          | 最小启动骨架                     |
-| [`templates/nuxt.config.full.ts`](templates/nuxt.config.full.ts)         | `nuxt.config.ts`          | 生产基线（默认保留 Nitro trace） |
-| [`templates/app.config.ts`](templates/app.config.ts)                     | `app.config.ts`           | 站点元信息与 UI 配置             |
-| [`templates/tailwind.config.js`](templates/tailwind.config.js)           | `tailwind.config.js`      | 完整 Tailwind + shadcn-vue 主题  |
-| [`templates/assets/css/tailwind.css`](templates/assets/css/tailwind.css) | `assets/css/tailwind.css` | CSS 入口 + 亮/暗主题变量         |
-| [`templates/assets/css/main.css`](templates/assets/css/main.css)         | `assets/css/main.css`     | 自定义样式示例                   |
-| [`templates/shims/debug.ts`](templates/shims/debug.ts)                   | `shims/debug.ts`          | debug ESM 兼容 shim              |
-| [`templates/workspace-aliases.ts`](templates/workspace-aliases.ts)       | `workspace-aliases.ts`    | 组件库源码别名函数               |
-| [`templates/plugins/ui-lib.ts`](templates/plugins/ui-lib.ts)             | `plugins/xxx.ts`          | Nuxt Plugin 注册模式             |
-| [`templates/package.json`](templates/package.json)                       | `package.json`            | 依赖与脚本基线                   |
-| [`templates/pnpm-workspace.yaml`](templates/pnpm-workspace.yaml)         | `pnpm-workspace.yaml`     | pnpm 12 基线（五块设置落点）     |
-| [`templates/prettierrc.json`](templates/prettierrc.json)                 | `.prettierrc`             | MDC 防护（兜底方案）             |
-| [`templates/prettierignore`](templates/prettierignore)                   | `.prettierignore`         | MDC 防护（主方案）               |
+| 模板文件                                                                 | 对应文档站文件            | 说明                                                                                |
+| ------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------- |
+| [`templates/nuxt.config.minimal.ts`](templates/nuxt.config.minimal.ts)   | `nuxt.config.ts`          | 最小启动骨架                                                                        |
+| [`templates/nuxt.config.full.ts`](templates/nuxt.config.full.ts)         | `nuxt.config.ts`          | 生产基线（默认保留 Nitro trace）                                                    |
+| [`templates/app.config.ts`](templates/app.config.ts)                     | `app.config.ts`           | 站点元信息与 UI 配置                                                                |
+| [`templates/tailwind.config.js`](templates/tailwind.config.js)           | `tailwind.config.js`      | 完整 Tailwind + shadcn-vue 主题。容器居中看 CSS 模板，不看 `theme.container.center` |
+| [`templates/assets/css/tailwind.css`](templates/assets/css/tailwind.css) | `assets/css/tailwind.css` | CSS 入口 + 亮/暗主题变量                                                            |
+| [`templates/assets/css/main.css`](templates/assets/css/main.css)         | `assets/css/main.css`     | 自定义样式示例                                                                      |
+| [`templates/shims/debug.ts`](templates/shims/debug.ts)                   | `shims/debug.ts`          | debug ESM 兼容 shim                                                                 |
+| [`templates/workspace-aliases.ts`](templates/workspace-aliases.ts)       | `workspace-aliases.ts`    | 组件库源码别名函数                                                                  |
+| [`templates/plugins/ui-lib.ts`](templates/plugins/ui-lib.ts)             | `plugins/xxx.ts`          | Nuxt Plugin 注册模式                                                                |
+| [`templates/package.json`](templates/package.json)                       | `package.json`            | 依赖与脚本基线                                                                      |
+| [`templates/pnpm-workspace.yaml`](templates/pnpm-workspace.yaml)         | `pnpm-workspace.yaml`     | pnpm 12 基线（五块设置落点）                                                        |
+| [`templates/prettierrc.json`](templates/prettierrc.json)                 | `.prettierrc`             | MDC 防护（兜底方案）                                                                |
+| [`templates/prettierignore`](templates/prettierignore)                   | `.prettierignore`         | MDC 防护（主方案）                                                                  |
 
 > Nuxt 4 路径见 [`references/nuxt4-upgrade.md`](references/nuxt4-upgrade.md) §1–§7；上表 nuxt.config / package.json 模板为 Nuxt 3 基线。
 

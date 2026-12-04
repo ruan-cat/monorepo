@@ -72,9 +72,17 @@ Tailwind 配置在 `shadcn-docs-nuxt` 文档站中有一个**硬性要求**：
 **排查顺序**：
 
 1. 检查 `tailwind content` 是否覆盖了 `shadcn-docs-nuxt`（最常见原因）
-2. 检查是否有自定义 `container` 规则覆盖了模板默认宽度
+2. 只有改了 `max-width` 或额外 padding，才会把内容挤窄
 3. 检查是否在 `main.css` 中添加了限制宽度的全局规则
 4. 检查 `app.config.ts` 中的 `aside` / `toc` 配置是否挤压了内容区域
+
+### "宽屏贴左"问题
+
+**现象**：宽屏下 `.container` 左右外边距都是 0，整栏贴在左边。
+
+**原因**：Tailwind 4 不读 `theme.container.center`。
+
+**做法**：在 CSS 入口的 `@source` 之后写 `@utility container { margin-inline: auto; }`。不另写 Tailwind 插件。
 
 ### 暗黑模式不切换
 

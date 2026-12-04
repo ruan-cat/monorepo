@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **init-shadcn-docs-nuxt**：`metadata.version` `1.9.4` -> `1.9.5`。Tailwind 4 容器居中改为 `@utility container { margin-inline: auto }`。`theme.container.center` 不再作为生效手段。
+
 ## [14.6.0] - 2026-12-04
 
 ### Added
