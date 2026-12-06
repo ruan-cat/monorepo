@@ -115,13 +115,27 @@ OpenSpec 工作流使用本机全局技能 `openspec`（Codex 为 `$openspec`，
 5. 报告最前面写明是哪个 AI 模型完成的。
 6. 日志代码块的语言写成 `log`。
 
-## 生成发版日志的操作规范
+## monorepo 包基于 changeset + GitHub workflow + PR 发版流程
 
-1. 没说 major、minor、patch 时，先用问题框问等级，再写。
-2. 运行 `pnpm dlx @changesets/cli add --empty`。把随机文件名改成 `YYYY-MM-DD-英文短横线名.md`。
-3. yaml 里写包名和等级。
-4. 正文只用有序列表，不用任何 markdown 标题。major 写清破坏性变更。minor 和 patch 各写短列表。
-5. 「生成更新日志」和「生成发版日志」是同一件事。
+这是本仓库 npm 包的发版流程。变更集推进 `main` 后，由 `.github/workflows/release.yml` 开 PR；合并方式只用 rebase。版本升级和 npm 发布由这个工作流执行。
+
+`release.yml` 只在推送到 `main` 时运行。存在未消费的变更集时，`changesets/action@v1` 开出 PR：标题和提交说明都是 `📢 publish: release package(s)`，head 分支是 `changeset-release/main`，版本命令是 `pnpm run version`。该 PR 以 rebase 合并进 `main` 后，下一次推送到 `main` 的 release 运行才会执行 `pnpm release`（`pnpm build && changeset publish`）。
+
+1. 在 `.changeset/` 编写符合 Changesets 规格的变更集，正文就是这次更新日志。没说 major、minor、patch 时，先用问题框问等级。运行 `pnpm dlx @changesets/cli add --empty`，把随机文件名改成 `YYYY-MM-DD-英文短横线名.md`。yaml 里写包名和等级。正文只用有序列表，不用任何 markdown 标题。major 写清破坏性变更。minor 和 patch 各写短列表。「生成更新日志」和「生成发版日志」都是写这份变更集。
+2. 提交 `.changeset/` 的改动并 git push。
+3. 在 dev 上做 rebase，使 dev 和 main 同步，远程两边一致，历史保持一条直线。用 `pnpm git:dev-2-main`。变更集进入 `main` 后，由 `release.yml` 生成待合并的 GitHub PR。
+4. 用 gh 监听这个 PR 的工作流，直到检查成功。
+5. 合并该 PR，方式只能是 rebase：`gh pr merge --rebase`。合并在 GitHub 上完成，合并结果以远程 main 的新提交为准。
+6. 回到本地，执行 `git fetch -p`（`pnpm git:fetch`），取回 main 的远程更新。
+7. 用 rebase 把 main 的修改接到 dev，并停在 dev。用 `pnpm git:main-2-dev`。
+8. 删除这次 changeset PR 的远端分支 `changeset-release/main`。只删这一条，留下的远程分支保持干净。
+
+发布配置：
+
+- `.changeset/config.json` 的 `access` 为 `public`，`baseBranch` 为 `main`。changelog 使用 `@svitejs/changesets-changelog-github-compact`。
+- 发布包的 `publishConfig.tag` 为 `beta`。
+- Node.js >= 22.14.0。pnpm 版本以根 `package.json` 的 `packageManager` 为准。`preinstall` 只允许 pnpm。
+- 当前 `release.yml` 到 `changesets/action` 为止。它不派发 `deploy-after-release`，也不运行 `scripts/sync-github-release.ts`。
 
 ## 终端操作注意事项（防卡住）
 
@@ -355,22 +369,15 @@ pnpm git:dev-2-main             # 将 dev 分支 rebase 到 main 并推送
 pnpm git:main-2-dev             # 将 main 分支 rebase 到 dev 并推送
 ```
 
-### 发版流程（Changesets）
+### 发版命令
+
+发包步骤见「monorepo 包基于 changeset + GitHub workflow + PR 发版流程」。下面几条由 `release.yml` 调用，本地发版按那一节执行。
 
 ```bash
-pnpm changeset:add              # 添加变更集用于版本升级
-pnpm changeset:version          # 升级版本并更新变更日志（包含 tag）
-pnpm changeset:publish          # 发布包到 npm
-pnpm release                    # 构建并发布到 npm（build + publish）
+pnpm changeset:add              # 交互式添加变更集。发版日志用 add --empty
+pnpm run version                # release.yml 的 version 命令
+pnpm release                    # release.yml 的 publish 命令：build 后 changeset publish
 ```
-
-发版工作流使用：
-
-- **Changesets** 进行版本管理
-- **@svitejs/changesets-changelog-github-compact** 生成变更日志
-- **主分支**：`main`
-- **自定义插件**：`@ruan-cat/release-toolkit` 提供基于 changelogen 的增强功能
-- **GitHub Release 同步**：通过 `scripts/sync-github-release.ts` 自动同步
 
 ### 部署
 
@@ -521,39 +528,9 @@ VitePress 配置预设：
 - 每个包含文档的包应有 `build:docs` 脚本
 - 文档构建依赖于包构建完成（Turbo 依赖链）
 
-### 发布工作流
+### 发版
 
-1. 在相关包中进行修改
-2. 运行 `pnpm changeset:add` 创建变更集
-3. 提交 `.changeset/` 中的变更集文件
-4. 准备发布时，运行 `pnpm changeset:version` 升级版本
-5. 运行 `pnpm release` 构建并发布
-
-**发布配置**：
-
-- 所有包发布到 npm，`"access": "public"`
-- 默认标签：`"tag": "beta"`
-- GitHub Actions 自动化：推送到 `main` 分支时自动发布
-- 发布后自动同步 GitHub Release
-- 发布后触发部署工作流（`deploy-after-release` 事件）
-
-### CI/CD 流水线
-
-**Release 流水线**（`.github/workflows/release.yml`）：
-
-1. 检出代码（fetch-depth: 0，获取完整历史）
-2. 安装 pnpm + Node.js 22.14.0
-3. 安装依赖并链接 Turbo 远程缓存
-4. 构建项目（`pnpm build`）
-5. 使用 Changesets Action 发布包
-6. 同步 GitHub Release（`scripts/sync-github-release.ts`）
-7. 触发部署工作流
-
-**环境要求**：
-
-- Node.js >= 22.14.0
-- pnpm 10.21.0（通过 packageManager 字段指定）
-- 仅允许使用 pnpm（通过 `preinstall` 脚本强制）
+npm 包发版只走「monorepo 包基于 changeset + GitHub workflow + PR 发版流程」。
 
 ## 代码规范
 
