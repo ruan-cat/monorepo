@@ -613,38 +613,12 @@ metadata:
 3. frontmatter 之后再编写正文指令，不要把正文内容写进 YAML 区域。
 4. 本仓库自己维护的 `SKILL.md` 都要带这个固定 `metadata.author`，包括 `ai-plugins/*/skills/`、`.agents/skills/` 里本仓库自己的技能，以及会复制出去的技能模板。不要写成顶层 `author`，不要使用 Tab 缩进，也不要写成其他账号或生成器名称。
 
-## 经验教训：git-commit 技能执行规范
-
-### 2026-07-02 — git-commit 技能执行违规复盘
-
-**问题现象**：AI agent 在执行 git-commit 分门别类拆分时，连续出现三次技能执行错误：
-
-- `style` 类型使用了 💅，但 `git-commit` 技能 `commit-types.ts` 规定 `style` 的 emoji 为 🌈
-- `publish` 发版时遗漏了 6 个 marketplace/plugin.json 版本文件同步
-- 反复 `git reset --soft` 补救导致提交过程混乱，最终推送时远端已有更新，触发 rebase 冲突
-
-**根因**：
-
-- 未查阅技能来源优先级（`git-commit` 技能要求先查 `commit-types.ts` 确认 emoji，而非凭记忆）
-- 未按 `release-ai-plugins` 技能要求同步全部版本文件
-- git 操作缺乏预规划，先提交再补救
-
-**后续约束**：
-
-1. 执行 `git-commit` 前**必须**读取技能目录 `references/commit-types.ts` 确认 emoji/type 映射，禁止凭记忆选取，也不要为查表联网
-2. `publish` 提交**必须**先同步所有版本文件（2 个 marketplace + 4 个 plugin.json），缺一不可
-3. git 操作**先规划再执行**，禁止反复 `reset --soft` 补救。一次性确认拆分方案、emoji、type、scope 全部正确后再提交
-4. 提交前先 `git fetch origin` 确认远端状态，避免 push 被拒后再处理 rebase
-5. 本地有未提交文件时**先 stash 再 rebase**，避免无关文件干扰冲突处理
-6. 多个 agent 共用同一工作副本时，`git add` 到 `git commit` 之间暂存区可能被并行提交清空。提交失败先看 `git status` 和 `HEAD`，禁止原命令重试或强推。队列步骤在 git-commit 技能 `references/shared-worktree-race.md`
-
-**案例文件**：`.agents/skills/record-bug-fix-memory/2026-07-02-git-commit-skill-violation.md`
-
 ## 仓库级排错经验索引
 
 详细记录均存放在 `.agents/skills/record-bug-fix-memory/` 案例文件中，根级 AI 记忆文档仅保留索引。
 
 - 2026-07-02 — 新建 `use-vercel-deploy-in-monorepo` skill 时的误判链：`2026-07-02-use-vercel-deploy-skill-pitfalls.md`
+- 2026-07-02 — git-commit 分门别类时 style 误用 💅、publish 漏同步 6 个版本文件、反复 reset 触发 rebase 冲突：`2026-07-02-git-commit-skill-violation.md`
 - 2026-06-30 — consola Node.js 24 ESM 解析失败：`2026-06-30-consola-node24-esm-resolve.md`
 - 2026-08-10 — `init-prettier-git-hooks` 将 AI 操作流程误做成迁移器产品：`2026-08-10-init-prettier-git-hooks-overengineering.md`
 - 2026-08-11 — Node.js 24 下 VitePress 宽 barrel 的 `consola` 间接解析与 utils 并行 tsup 清理声明竞态：`2026-08-11-vitepress-node24-pnpm-entrypoint.md`
@@ -652,4 +626,5 @@ metadata:
 - 2026-08-31 — 双 Qoder 会话并行重载打满机器 CPU：`2026-08-31-dual-qoder-session-cpu-saturation.md`
 - 2026-09-01 — shadcn-docs-nuxt Vercel Function runtime closure、Nuxt 世代漂移与 READY 口径误导：`2026-09-01-init-shadcn-docs-nuxt-vercel-runtime-closure.md`
 - 2026-11-15 — use-other-model 与 git-commit 组合委托提交的指令集冲突与修复：`2026-11-15-use-other-model-git-commit-conflict.md`
+- 2026-11-24 — 多 agent 共用工作副本时，暂存区会在 add 与 commit 之间被清空；失败先看 status 和 HEAD，步骤在 git-commit 的 `shared-worktree-race.md`：`2026-11-24-git-commit-shared-worktree-race.md`
 - 2026-12-02 — post-commit 无条件 restore 与 worktree 共享钩子：`2026-12-02-post-commit-worktree-shared-hooks.md`

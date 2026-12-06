@@ -105,7 +105,7 @@ metadata:
 - `2026-06-30-consola-node24-esm-resolve.md` — consola@3.4.2 在 Node.js 24 CI 下导致 automd 崩溃；前期尝试 pnpm patch 与运行时 index.js 垫片，最终通过 CJS wrapper 绕过 automd CLI 入口彻底规避
 - `2026-07-02-git-commit-broken-rename.md` — AI agent 在执行 git-commit 分门别类拆分时将文件移动误判为删除+新增两个独立提交，导致 rename 追踪断裂；修复方式为 soft reset + 合并暂存重提交
 
-- `2026-07-02-git-commit-skill-violation.md` — AI agent 在 git-commit 分门别类拆分时连续违反技能规范：emoji 错误（style 用 💅 而非 🌈）、publish 发版遗漏 6 个版本文件、反复 reset 补救导致 rebase 冲突；修复方式为先查阅 commit-types.ts 再提交、同步全部版本文件、stash 无关文件后 rebase
+- `2026-07-02-git-commit-skill-violation.md` — AI agent 在 git-commit 分门别类拆分时连续违反技能规范：emoji 错误（style 用 💅 而非 🌈）、publish 发版遗漏 6 个版本文件、反复 reset 补救导致 rebase 冲突；修复方式为先读本地 `references/commit-types.ts` 再提交、同步全部版本文件、stash 无关文件后 rebase。约束按提交类型、publish 版本、提交顺序分开写
 - `2026-07-02-use-vercel-deploy-skill-pitfalls.md` — 新建 use-vercel-deploy-in-monorepo skill 时因未先验证 Git 仓库连接、未追溯 bin 来源、通用 skill 写死 AI 客户端名称、模板形态与脚本不一致导致多次返工；修复方式为 Vercel CLI/API 实锤核对、按部署形态分层、明确依赖来源、删除硬编码、统一模板逻辑
 - `2026-07-02-sync-local-global-agents-skills-design-pitfalls.md` — 新建 sync-local-global-agents-skills 通用 skill 时把仓库源码路径与安装后路径混用，脚本位置、SKILL.md 示例、测试文件引用均出现偏差；修复方式为脚本迁入 skill 目录、文档使用相对路径、删除 monorepo 专属引用、重写计划与代码一致
 - `2026-08-10-init-prettier-git-hooks-overengineering.md` — 升级分发技能时把 AI 操作流程误做成迁移器产品，导致脚本、测试和复核过度膨胀；修复方式为先判定交付模型、用户要求收缩即废止旧架构，并以最小契约验证收口
@@ -116,6 +116,7 @@ metadata:
 - `2026-09-01-init-shadcn-docs-nuxt-vercel-runtime-closure.md` — shadcn-docs-nuxt 在 Vercel Function 的 `entities/decode` runtime closure、Nuxt 世代漂移与错误 READY 口径；修复方式为 manifest/override/构建边收敛，生产移除 Nitro externals 常驻配置，并用 Vercel HTTP、日志与可见浏览器证据闭环。
 - `2026-09-01-init-ai-md-over-modification.md` — init-ai-md 升级时把必要的行为迁移误做成整份技能重写，导致正常章节和标点被改动；修复方式为恢复 HEAD 基线后做最小定点 patch，并用 staged/unstaged diff 与验证命令收口。
 - `2026-11-15-use-other-model-git-commit-conflict.md` — use-other-model 与 git-commit 组合委托提交时的四处条款真空与两处技能缺陷；修复为提示词模板重写 + git-commit 1.1.0（终止条件修正/委托执行节）+ use-other-model 0.10.0（A-E 路由/git_commit_plan 对齐/异步验收条款）。
+- `2026-11-24-git-commit-shared-worktree-race.md` — 多个 agent 共用同一工作副本时，暂存区在 git add 与 git commit 之间会被并行提交清空。失败先看 status 和 HEAD。队列步骤留在 git-commit 的 `shared-worktree-race.md`，不写入根级 AGENTS.md 正文。
 - `2026-12-02-post-commit-worktree-shared-hooks.md` — post-commit 无条件 restore 会盖掉同一文件的未暂存内容；simple-git-hooks 2.13+ 在 linked worktree 安装时改写共享钩子。修复是只在行尾判断通过后写回 index blob，并禁止 worktree 默认安装。
 
 新增事故记录时，先创建独立案例文件，再在本索引追加一行摘要。**禁止**将完整事故正文直接写入 SKILL.md。

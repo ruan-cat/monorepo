@@ -1,3 +1,5 @@
+# 2026-07-02 git-commit 技能执行违规
+
 ## 现象
 
 AI agent 在执行 git-commit 分门别类拆分时，连续出现三次技能执行错误：
@@ -39,8 +41,16 @@ AI agent 在执行 git-commit 分门别类拆分时，连续出现三次技能�
 
 ## 教训
 
-1. **执行 git-commit 前必须先查阅 commit-types.ts**：禁止凭记忆选 emoji，必须通过 `commit-types.ts` 或远程 raw 确认映射关系
-2. **publish 提交必须先同步所有版本文件**：release-ai-plugins 技能要求 6 个文件（2 marketplace + 4 plugin.json），缺一不可
-3. **git 操作不要反复 reset**：先规划好拆分方案，确认 emoji/type/scope 全部正确后再执行提交，避免补救式 reset
-4. **提交前拉取远端**：`git fetch origin` 确认远端状态，避免 push 被拒后再处理 rebase
-5. **stash 无关文件再 rebase**：本地有未提交文件时，先 stash 再 rebase，避免无关文件干扰冲突处理
+### 提交类型来源
+
+执行 git-commit 前读取该技能 `references/commit-types.ts`。禁止凭记忆选 emoji。`style` 是 🌈。
+
+### publish 版本文件
+
+`publish` 提交前先同步 2 个 marketplace 和 4 个 plugin.json。只改 CHANGELOG 不算完成。
+
+### 提交与 rebase 顺序
+
+先确定拆分方案、emoji、type、scope，再提交。不要用反复 `git reset --soft` 补救。提交前 `git fetch origin`。本地有无关未提交文件时，先 stash 再 rebase。
+
+多个 agent 共用同一工作副本时的暂存区竞态，不是这次 emoji、publish、reset 事故。见 `2026-11-24-git-commit-shared-worktree-race.md`。
