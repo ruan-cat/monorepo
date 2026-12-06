@@ -227,7 +227,7 @@
       "plugin": "common-tools",
       "name": "use-cloud-task",
       "description": "当人在云端 deepseek-harness 面板里手开长任务，需要将会话标题改成 ct- 开头、用 git worktree 做隔离、向 GitHub 新开 PR，并在 PR 打开后删除这一份 worktree 时使用。 会话名、从工作目录取日期分支、gh pr create 也走本技能。 开 PR 前直接读这两条原文 URL，不要求本机或云端安装 antfu-create-pr。任一 URL 读不到就停。 用户要求收紧当前 diff 时再读 antfu-simplify。using-git-worktrees 与 finishing-a-development-branch 不是本技能的依赖。 监听已有 PR、Release 是否包含合并、dsh-schedule、私聊管理员，走 use-cloud-harness，不走本技能。",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "entry": "ai-plugins/common-tools/skills/use-cloud-task/SKILL.md"
     },
     {

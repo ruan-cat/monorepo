@@ -9,7 +9,7 @@ description: >-
   监听已有 PR、Release 是否包含合并、dsh-schedule、私聊管理员，走 use-cloud-harness，不走本技能。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.1.5"
+  version: "0.1.6"
   depends: "https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/pr-body.md https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/visual-evidence.md"
 ---
 
@@ -81,6 +81,26 @@ uname -s
 工具不在当前工具列表里就停。把「改名工具未安装」写进回复。禁止执行 `dsh session rename`，禁止编造别的改名命令，禁止改 harness 的 profile，禁止重启 deepseek-harness。手改会话名不算做完。
 
 标题改完再动 git。
+
+### 改名包
+
+`set_session_title` 来自 npm 包 `@ruan-cat/dsh-tool-set-session-title`。它装在 web profile 的 `dsh.profile.bundles` 里，调用 harness 已有的 `rename()`。源码在 monorepo 的 `packages/dsh-tool-set-session-title`。`0.2.1` 相对 `0.2.0` 只改了发布方式，工具行为相同。
+
+单次任务只做存在性检查：当前工具列表里有 `set_session_title` 就调用。没有就停。不要在任务里升级包，不要改 profile，不要重启 harness。
+
+维护者要核对或升级时另开一次，不要插进正在跑的任务。核对用：
+
+```bash
+dsh --profile web --dump-config
+```
+
+输出里要有 `id: tool-set-session-title`。版本看 profile `node_modules` 里这个包的 `package.json` 的 `version`。要换版本：
+
+```bash
+dsh plugin --profile web add @ruan-cat/dsh-tool-set-session-title@<版本>
+```
+
+然后重启 `deepseek-harness`。重启会打断当前会话。升级前先确认没有正在跑的云任务。不要用 `file:`。`link:` 只在包还没发到 npm 时用过，现行安装走上面的插件命令。
 
 ## worktree
 
@@ -185,6 +205,7 @@ git worktree remove <任务 worktree>
 | 先去读 using-git-worktrees 或 finishing-a-development-branch | 它们不是依赖。按本技能的 worktree 和删除步骤做                |
 | 顺手改一下 use-cloud-harness                                 | 那份技能只监听已有 PR。本技能不改它                           |
 | 会话名我等下手工改                                           | 手改不算做完。没有 `set_session_title` 就停                   |
+| 任务里顺手把改名包升到最新                                   | 停。单次任务只调用已安装的工具。升级会重启 harness            |
 | `dsh session rename` 应该能用                                | 这条命令不存在。`dsh session` 会被当成 profile 名             |
 | 日期补成两位更好排序                                         | 不补零。路径里已有的位数原样用                                |
 | 先问要不要开 worktree                                        | 身份通过就开。不要问                                          |
