@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- **use-agent-browser**：`metadata.version` `1.6.0` -> `1.7.0`。新增「Linux 专属规则」章节与 `references/cases-linux-clipboard-and-sandbox.md`，补上此前只有 Windows 专属规则、Linux 侧全靠现场踩坑的空白。
+  - `install --with-deps` 在非交互 shell 下无 sudo 必失败；有系统 Chrome 时只跑 `agent-browser install`。
+  - `args` 必须是字符串（数组报 `invalid type: sequence`），且项目级 `./agent-browser.json` 不接受该键。
+  - `doctor` 的 Launch test 不读 config 的 `args`，会长期假失败；判定以 `open` 能否出页面为准。
+  - `headed: true` 在无 `DISPLAY` 时仍是 `--headless`；给出 `/proc/<pid>/cmdline` 与 `/proc/<pid>/environ` 的判定法。
+  - 无头 Chrome 没有 X 剪贴板，`writeText` 报 `NotAllowedError`、`execCommand('copy')` 返回 `false`，剪贴板类验收会得到假通过；需要自起 Xvfb 并在收尾按 PID 清理。
+  - `navigator.clipboard.readText()` 无授权时挂起而非 reject；改用 textarea + `press Control+v` 读 `value`。
+  - 只读 `/usr/local` 导致 `npm install -g` EACCES 时改用 `--prefix ~/.local`。
+  - `pgrep -f` / `pgrep -fc` 会匹配到自身命令，进程存活判定改用 `comm` 精确匹配。
+
 ## [14.8.1] - 2026-12-06
 
 ### Changed
