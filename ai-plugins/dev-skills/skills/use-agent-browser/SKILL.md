@@ -6,7 +6,7 @@ description: >-
   （--no-sandbox、CDP 接管、headless 连接）、MCP 传输层故障三岔口分流（只读取证 → CLI 探活 → CDP 兜底）、
   四层超时模型、并发会话与 namespace 隔离、浏览器复用与版本核查、截图证据规范与进程收口、
   可视化默认（config headed 有头）、仿人指针 --input-mode human、highlight 元素高亮、
-  tab 聚合（--pin-tab 单窗口多 tab / session=窗口）。
+  tab 聚合（--pin-tab 单窗口多 tab / session=窗口）、Linux 容器内的剪贴板验收（Xvfb）与沙箱/headed 判定。
   当需要打开网页、浏览器自我验收、视觉验证、E2E 冒烟、前端页面调试、登录态操作、
   想让 agent 的浏览器「可见、光标会动、元素高亮、标签聚合」，
   或用户提到 agent-browser、agent browser、浏览器自动化、snapshot 截图取证、可视化有头浏览器，
@@ -14,10 +14,11 @@ description: >-
   Use when driving the agent-browser CLI/MCP for browser acceptance, visual verification,
   headed/visible defaults, human-like pointer movement, tab aggregation,
   web debugging, Windows startup-failure fallbacks, or MCP transport-failure triage.
+  Also use on Linux containers for clipboard verification (Xvfb), --no-sandbox config, and headed/DISPLAY checks.
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # use-agent-browser
@@ -43,6 +44,7 @@ SKILL.md 只保留入口纪律；以下参考文件按需加载，全部位于�
 | `references/cases-evidence-misjudgment.md` | 案例集：加载≠视觉、截图时机、快照≠截图、READY/200/保护页、console 第一信号、流式部分成功、单样本外推、归档缺图、URL 改写、移动视口门禁                          | 下验收结论前自检证据强度时                                |
 | `references/cases-waiting-animation.md`    | 案例集：headless CPU 炸弹、动画冻结无效、load 不可靠、等待策略表、SSR 诊断链、WebGL 假象                                                                        | 被测页面含动画/SSR/WebGL 时                               |
 | `references/cases-shell-tooling.md`        | 案例集：PowerShell eval 脏文件、@eN 引号、`--` 透传、set viewport 命令名、wait 写法时效、参数固化、hash 路由入口形态                                            | shell 层写法存疑或 eval 失败时                            |
+| `references/cases-linux-clipboard.md`      | 案例集：Linux 容器内无 sudo 的 `--with-deps`、`args` 类型、`doctor` 假失败、无 `DISPLAY` 的假 headed、无 X 剪贴板的假复制结论、`readText` 挂起与真实按键读法    | Linux 上验收剪贴板/有头/沙箱行为时                        |
 | `references/cases-process-governance.md`   | 案例集：进程拓扑与 prewarm 池、循环批量卡死、登记红线、清理边界、归属误判、配置≠拉起、三态归属、多版本共存 daemon 归属                                          | 涉及进程归属、残留或清理决策时                            |
 | `references/midscene-boundary.md`          | 与 VLM 方案的边界：什么场景才值得引入 Midscene 这类 VLM 驱动工具，本技能为何坚持零模型调用                                                                      | 用户问「要不要上 Midscene / 视觉模型」时                  |
 
@@ -166,6 +168,26 @@ agent-browser --session <task> close
 
 逐案细节见 `references/cases-windows-startup.md` 与 `references/cases-shell-tooling.md`。
 
+## Linux 专属规则（2026-12-07 实测）
+
+- **无 `sudo` 时跳过 `--with-deps`**：`agent-browser install --with-deps` 会调 `sudo apt-get`，非交互 shell 下直接失败（`sudo: a terminal is required`）。机器上已有可用 Chrome 时，只跑 `agent-browser install` 下载 Chrome for Testing 即可，缺的 `.so` 由系统 Chrome 那套依赖覆盖。装完 `doctor` 的 Launch test 仍可能 fail，见下一条。
+- **`--no-sandbox` 必须走 `args`，且是字符串**：容器 / 云主机常见 `No usable sandbox! ... unprivileged user namespaces` 致命退出。写进 user 级 `~/.agent-browser/config.json`：
+
+  ```json
+  { "$schema": "https://agent-browser.dev/schema.json", "headed": true, "args": "--no-sandbox" }
+  ```
+
+  `args` 写成数组（`["--no-sandbox"]`）会报 `invalid config file ... invalid type: sequence, expected a string`。**项目级 `./agent-browser.json` 不接受 `args`**（白名单外，忽略并告警），必须写 user 级或 `--config <path>`。
+
+- **`doctor` 的 Launch test 不读 config 的 `args`，别被它误导**：`doctor` 可能一直报 `Chrome exited early ... without writing DevToolsActivePort` 并提示「try --args "--no-sandbox"」，但真实 `agent-browser open` 用同一份 config 完全正常。**判定标准是 `open` 能不能出页面，不是 `doctor` 那一项**。其余 10 项 pass 即可继续。
+- **`headed: true` 不等于真出窗口**：没有 `DISPLAY` 时 Chrome 仍以 `--headless` 起。判定方法：`ps -eo pid,comm --no-headers | awk '$2=="chrome"'` 取主进程 PID，再 `tr '\0' '\n' < /proc/<pid>/cmdline | grep headless` 与 `tr '\0' '\n' < /proc/<pid>/environ | grep '^DISPLAY='`。注意 `pgrep -f` 会匹配到你自己那条 shell 命令，别用它判断。
+- **需要真实剪贴板时自起 Xvfb**：`Xvfb :101 -screen 0 1600x1000x24 -nolisten tcp &`，再 `export DISPLAY=:101` 后开 session。无 `DISPLAY` 的无头 Chrome 没有 X 剪贴板，`navigator.clipboard.writeText` 报 `NotAllowedError`、`document.execCommand('copy')` 返回 `false`——**这会让剪贴板类功能的验收结论完全失真**。收尾记得 `pkill -f "Xvfb :101"`，并用 `ps -eo pid,comm,args` 复查（`pgrep -fc` 会把自己算进去）。
+- **`navigator.clipboard.readText()` 在无授权时会挂起**，不要直接 await 它，否则整条 `eval` 超时。读剪贴板用真实按键：`eval` 造一个 textarea 并 `focus()` → `press Control+v` → 读 `textarea.value`。这条路不经过剪贴板读权限。
+- **`install -g` 在只读 `/usr/local` 上会 EACCES**：改用 `npm install -g <pkg> --prefix ~/.local`。`~/.local/bin` 通常已在 `~/.profile` 的 PATH 里，但当前 shell 的 `PATH` 未必包含，每条命令前 `export PATH="$HOME/.local/bin:$PATH"`。
+- **`--headed` 与 `config headed:true` 的叠加**：已写 config 时不必再传 `--headed`；两者都传也不冲突。真正决定出不出窗口的是 `DISPLAY` 是否存在。
+
+逐案细节见 `references/cases-linux-clipboard.md`。
+
 ## 启动失败分流（分离诊断）
 
 1. **先区分两类状态**：`doctor` Launch test 失败、daemon EOF、typed MCP `open` 无响应，只证明新建/接管链路异常，不证明现存会话不可用。
@@ -270,6 +292,14 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 | 把 `"inputMode": "human"` 写进 config.json  | 无效键被忽略；`--input-mode` 只能走 CLI 旗标（每 session 首条命令必带，粘性未验证，重要交互可重复带）                                                                                                      |
 | 指望 agent-browser 开 Chrome 原生彩色分组   | 不可达；用档位 A（`--cdp` + `--pin-tab` 单窗口多 tab）或档位 B（session=窗口）                                                                                                                             |
 | 共享 Chrome 时第二 session 才补 `--pin-tab` | 首条命令就必须带（上游 #1530），否则各会话互踩共享活动 tab                                                                                                                                                 |
+| Linux 上跑 `install --with-deps`            | 非交互 shell 无 sudo，必失败；有系统 Chrome 时只跑 `agent-browser install`                                                                                                                                 |
+| `args` 写成数组 `["--no-sandbox"]`          | 必须是字符串；写进项目级 `./agent-browser.json` 会被忽略                                                                                                                                                   |
+| 因 `doctor` Launch test 失败就判定不可用    | `doctor` 不读 config 的 `args`；以 `open` 能否出页面为准                                                                                                                                                   |
+| 只看 config `headed: true` 就当有头         | 无 `DISPLAY` 时仍是 `--headless`；查 `/proc/<pid>/cmdline` 与 `environ`                                                                                                                                    |
+| 无 `DISPLAY` 就验收剪贴板功能               | 无头 Chrome 无 X 剪贴板，按钮状态会给出假通过；自起 Xvfb 再验                                                                                                                                              |
+| 直接 await `navigator.clipboard.readText()` | 无授权时挂起致 `eval` 超时；用 textarea + `press Control+v`                                                                                                                                                |
+| `npm install -g` 撞 EACCES 就放弃           | 用 `--prefix ~/.local`，并 `export PATH="$HOME/.local/bin:$PATH"`                                                                                                                                          |
+| 用 `pgrep -f` / `pgrep -fc` 判进程存活      | 会匹配到自身命令；按 `comm` 精确匹配取 PID                                                                                                                                                                 |
 
 ## 完成自检清单
 
@@ -288,7 +318,9 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 - 已声明 tab 聚合档位（A 单窗口多 tab / B session=窗口 / C 用户 Chrome 混开），并记录对应隔离代价（A 档 cookies 共享、C 档需授权）。
 - 会话绑定已做（`AGENT_BROWSER_SESSION` env 或每条命令显式 `--session`），收工已复查 `~/.agent-browser/` 下本会话 `.pid` / `.port` 已释放。
 - 档位 A 已登记 Chrome 的 PID / 调试端口 / `user-data-dir`，并明确了 profile 目录与进程的清理责任。
+- Linux 上 `open` 成功即视为可用，未因 `doctor` 的 Launch test 失败而误判。
+- Linux 上验收剪贴板类功能时已确认有 `DISPLAY`（必要时自起 Xvfb），自起的 Xvfb 已按 PID 清理。
 
 ## 相关文件
 
-本技能为纯文档技能，无附属脚本。参考层为 `references/` 目录（命令手册、传输层故障三岔口、验收模板、验收纪律、五组实战案例集、与 VLM 方案的边界 `midscene-boundary.md`），加载时机见「渐进式加载地图」。命令语法以 `agent-browser skills get core` 的输出为最终权威；残留进程治理见 `cleanup-agent-team-node-processes` 技能（如已安装）。
+本技能为纯文档技能，无附属脚本。参考层含 Linux 容器内的剪贴板与沙箱案例（`references/cases-linux-clipboard.md`）。参考层为 `references/` 目录（命令手册、传输层故障三岔口、验收模板、验收纪律、五组实战案例集、与 VLM 方案的边界 `midscene-boundary.md`），加载时机见「渐进式加载地图」。命令语法以 `agent-browser skills get core` 的输出为最终权威；残留进程治理见 `cleanup-agent-team-node-processes` 技能（如已安装）。
