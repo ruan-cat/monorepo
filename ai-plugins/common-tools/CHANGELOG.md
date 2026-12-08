@@ -13,6 +13,10 @@
 
 ### Changed
 
+- **use-other-model**：`metadata.version` `0.14.2` -> `0.14.3`。shell 分叉扩到找命令、临时目录、传参、停进程和读 JSON，并补上方案 B 的嵌套标记清除、方案 C/D 的 bash 启动。不再只在硬门开头写一句选 shell。
+- **use-other-model**：`metadata.version` `0.14.1` -> `0.14.2`。dsh 与 pi 的喜鹊硬门按当前 shell 分叉：Windows PowerShell 用 `$env:`，云端 Linux bash 用 `export`。旗标和源站两边相同。Windows 桌面实机请求仍未验收。
+- **use-other-model**：`metadata.version` `0.14.0` -> `0.14.1`。Linux 上用 `auto/minimax-m3.1-flash` 验收 Claude Code、pi、dsh headless。喜鹊源站不带 `/v1`。dsh `0.2.2-rc.5` 把提供方写在 `llm-pi-ai.providers`，不使用未导出的 `/provider` 子路径。
+- **use-other-model**：`metadata.version` `0.13.0` -> `0.14.0`。用户点名 dsh headless 或 pi print 时进入硬门。没有同一条命令的冒烟记录就不启动，也不编造喜鹊地址。没点名时默认仍是方案 B。
 - **use-cloud-task**：`metadata.version` `0.1.5` -> `0.1.6`。写明会话标题由 `@ruan-cat/dsh-tool-set-session-title` 的 `set_session_title` 调用 harness 的 `rename()`。单次任务只检查工具在不在；升级包和重启 harness 不在任务里做。
 - **init-prettier-git-hooks**：`metadata.version` `4.4.0` -> `4.5.0`。安装和 post-commit 判别改为技能自带的 `scripts/install-simple-git-hooks.mjs` 与 `scripts/verify-post-commit-hook.mjs`。目标项目不要再复制这两份脚本。
 - **init-prettier-git-hooks**：`metadata.version` `4.3.0` -> `4.4.0`。跨仓库修复合同写入 `references/post-commit-repair.md`。修其他项目的 `simple-git-hooks.mjs` 时执行该合同，不依赖某一个仓库的本地脚本。
@@ -3043,9 +3047,7 @@ gemini --version  # 可选
 
 ```json
 {
-	"PostToolUse": [
-		{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }
-	],
+	"PostToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }],
 	"PreToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }]
 }
 ```
@@ -3057,10 +3059,7 @@ gemini --version  # 可选
 ```json
 {
 	"PreToolUse": [{ "command": "claude-notifier ..." }],
-	"Stop": [
-		{ "command": "bash .../task-complete-notifier.sh" },
-		{ "command": "bash .../cleanup-orphan-processes.sh" }
-	]
+	"Stop": [{ "command": "bash .../task-complete-notifier.sh" }, { "command": "bash .../cleanup-orphan-processes.sh" }]
 }
 ```
 
@@ -3263,10 +3262,7 @@ if (msg.role === "user") { ... }  // ❌ role 不在顶层
 // 正确：先解析为 TranscriptLine，再提取嵌套的 message
 const transcriptLine = JSON.parse(line) as TranscriptLine;
 
-if (
-	(transcriptLine.type === "user" || transcriptLine.type === "assistant") &&
-	transcriptLine.message
-) {
+if ((transcriptLine.type === "user" || transcriptLine.type === "assistant") && transcriptLine.message) {
 	messages.push(transcriptLine.message); // ✅ 提取真正的消息对象
 }
 ```

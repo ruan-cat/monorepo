@@ -14,10 +14,12 @@ description: >-
   或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。
   Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
+  用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
+  没有点名时仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.13.0"
+  version: "0.14.3"
 ---
 
 # Use Other Model
@@ -39,12 +41,13 @@ metadata:
 | 指定了 OpenCode provider / model            | C：`references/opencode-provider-launch-templates.md`                  |
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
+| 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |
 | 失败、重试、验收                            | `references/failure-routing.md`、`references/evidence-verification.md` |
 
 Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
 
-默认方案 B：用户当次没有点名 A、C、D、E 时，走方案 B（Claude Code 走喜鹊，默认模型 `group/super` 超级组），不改走 MCP、OpenCode 或 Cursor Task。用户当次点名了 A、C、D、E 中的某一条时，听用户的。
+默认方案 B：用户当次没有点名 A、C、D、E，也没有点名 dsh 或 pi 时，走方案 B（Claude Code 走喜鹊，默认模型 `group/super` 超级组），不改走 MCP、OpenCode、Cursor Task、dsh 或 pi。用户当次点名了 A、C、D、E 中的某一条时，听用户的。点名 dsh 或 pi 时只进入硬门，不把它们改成默认。
 
 ## 子代理数量与模型层级
 
@@ -123,6 +126,8 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
 - E 的返回仍然是 `AGENT_PROPOSED_*` 候选状态；异步（后台运行 + 完成通知）委托不减少主代理的验收义务，主代理收到完成通知后必须立即执行验收。
 - “模型可发现”不等于“本次 session 已选中”。同名模型需要区分 `provider/model`。
 - A-E 是调用路径，不代表模型强度。复杂诊断、安全审计和最终判断仍交给强模型/主代理。
+- 点名 dsh 或 pi 不是新的默认字母路径。只读 `references/dsh-pi-magpie-gate.md`，并使用那里已经验收的地址拼法。不要自行在源站后面加 `/v1`，也不要换一套网关。
+- 方案 B、C、D 和 dsh/pi 都按当前 shell 选整套写法：赋值、找命令、临时目录、传参、停进程、读 JSON。不要只改第一行赋值，后面仍抄另一种 shell。PowerShell 不跑 bash 的 `export` 和 `/tmp`。bash 不跑 `$env:` 和 `pwsh -File`，除非这次环境里真有 `pwsh`。
 
 详细能力合同、角色边界和身份等级见 [`references/delegation-contract.md`](references/delegation-contract.md)。
 
@@ -306,6 +311,7 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
 - **C：OpenCode provider** → `references/opencode-provider-launch-templates.md`
 - **D：OpenCode 默认/headless** → `references/opencode-headless-launch-templates.md`
 - **E：Cursor 宿主 Task** → `references/cursor-host-subagents.md`
+- **点名 dsh 或 pi** → `references/dsh-pi-magpie-gate.md`
 - **任务封包** → `references/context-packet-template.md`
 - **失败分流** → `references/failure-routing.md`
 - **独立验证** → `references/evidence-verification.md`

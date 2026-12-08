@@ -84,7 +84,11 @@
 
 ### 1. 仍然需要绕过嵌套会话检查
 
-方案 B 依旧依赖：
+方案 B 依旧依赖清掉嵌套会话标记。用当前 shell 的写法：
+
+```powershell
+Remove-Item Env:CLAUDECODE -ErrorAction SilentlyContinue
+```
 
 ```bash
 unset CLAUDECODE
@@ -238,9 +242,23 @@ unset CLAUDECODE
 
 ### Step 5: 使用标准启动模板
 
-直接使用 `claude-code-launch-templates.md` 中的 PowerShell 或 Bash 模板。
+直接使用 `claude-code-launch-templates.md` 里和当前 shell 对应的那一套。PowerShell 读 PowerShell 段，bash 读 Bash 段。不要因为某一段写在前面就拿去另一边执行。
 
-默认命令核心骨架如下：
+PowerShell 骨架：
+
+```powershell
+$claudeArgs = @(
+  "-p",
+  "--permission-mode", "bypassPermissions",
+  "--tools", "default",
+  "--output-format", "json",
+  "--append-system-prompt", "<硬约束系统提示>",
+  "<主提示>"
+)
+& claude @claudeArgs
+```
+
+bash 骨架：
 
 ```bash
 claude -p \

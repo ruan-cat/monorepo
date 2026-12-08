@@ -180,7 +180,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 - **release-ai-plugins**: 管理 `ai-plugins` 多插件与多平台（Claude/Cursor）插件商城版本与文档链接，负责版本同步、清单校验、更新日志与安装文档一致性
 - **use-cloud-harness**: 规定 deepseek-harness 的执行位置、PR 与 Release 谓词、醒来对齐、收尾 PR 基线和私聊；调度与谓词脚本在技能目录的 scripts/ 下
 - **use-cloud-task**: 在云端 deepseek-harness 手开长任务时，将会话标题改为 ct- 开头，用 git worktree 隔离，向 GitHub 开普通 PR，并在拿到 PR URL 后删除这一份 worktree
-- **use-other-model**: 指导主代理驱动其他 AI 模型（MiniMax、Gemini）完成任务，实现 50–80% token 节省
+- **use-other-model**: 委托到其他模型。没点名时走既定默认路径。用户点名 dsh headless 或 pi print 时先过硬门，没有冒烟记录不启动
 - **use-memorix**: Memorix 日常权威入口，按 setup / platform / memory / session / retention / health / retrieval 七域渐进路由；读自动、写确认，归档有硬门，并治理项目黄金集、ZCode 检索候选与联邦导出
 - **use-mermaid**: 在聊天里按问题选择 Mermaid 图种，并在真实边界上加背景框。产物是围栏图，不生成 HTML 页面
 

@@ -2,11 +2,23 @@
 
 本文件是方案 D 的直接启动参考。它使用 OpenCode 自己的默认模型选择链，不配置 Anthropic provider，也不把 OpenCode 包装成 Claude Code。
 
+## 先选 shell
+
+`opencode run` 的旗标两边相同。PowerShell 用反引号续行，bash 用反斜杠。当前是 bash 时不要跑 `pwsh -File`，除非这次环境里确实有 `pwsh`。
+
 ## 最小 smoke check
 
-在已经安装并登录 OpenCode 的当前 shell 中运行：
+在已经安装并登录 OpenCode 的当前 shell 中运行。
+
+PowerShell：
 
 ```powershell
+opencode run --format json --variant max "只回答 OPENCODE_DEFAULT_MODEL_SMOKE_OK，不调用工具，完成后退出。"
+```
+
+bash：
+
+```sh
 opencode run --format json --variant max "只回答 OPENCODE_DEFAULT_MODEL_SMOKE_OK，不调用工具，完成后退出。"
 ```
 
@@ -28,7 +40,7 @@ pwsh -File scripts/launch-opencode-headless.ps1 `
   -Variant max
 ```
 
-脚本直接执行以下等价命令：
+脚本直接执行以下等价命令。bash 用同一组旗标：
 
 ```powershell
 opencode run `
@@ -36,6 +48,15 @@ opencode run `
   --auto `
   --variant max `
   --dir "<repo-root>" `
+  "Act as an unattended coding agent. Read '<repo-root>/.use-other-model/task-001/context-packet.md' first, follow it exactly, verify the result, write execution-log.md, and exit without questions."
+```
+
+```sh
+opencode run \
+  --format json \
+  --auto \
+  --variant max \
+  --dir "<repo-root>" \
   "Act as an unattended coding agent. Read '<repo-root>/.use-other-model/task-001/context-packet.md' first, follow it exactly, verify the result, write execution-log.md, and exit without questions."
 ```
 
