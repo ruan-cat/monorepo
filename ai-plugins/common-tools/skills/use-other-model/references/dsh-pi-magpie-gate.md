@@ -8,18 +8,24 @@
 
 ## 先选 shell
 
-看这次真正启动 CLI 的 shell，用那一套赋值。旗标、源站、模型 id、补丁 YAML、pi 的模型 JSON 两边相同。
+看这次真正启动 CLI 的 shell。下面每一维都用那一套，不要只改赋值、后面仍抄另一种 shell。旗标、源站、模型 id、补丁 YAML、pi 的模型 JSON 两边相同。
 
-| 场合                                         | 赋值                  |
-| -------------------------------------------- | --------------------- |
-| Windows 本机 PowerShell                      | `$env:NAME = "value"` |
-| 云端 Linux 的 bash，或当前 shell 已经是 bash | `export NAME="value"` |
+| 维 | PowerShell | bash |
+| --- | --- | --- |
+| 场合 | Windows 本机 PowerShell | 云端 Linux，或当前 shell 已经是 bash |
+| 赋值 | `$env:NAME = "value"` | `export NAME="value"` |
+| 找命令 | `Get-Command dsh`, `pi`, `claude` | `command -v dsh` 等 |
+| 临时目录 | `$env:TEMP` | `${TMPDIR:-/tmp}` |
+| 用户主目录 | `$env:USERPROFILE` | `$HOME` |
+| dsh 默认家目录 | `Join-Path $env:USERPROFILE .dsh` | `$HOME/.dsh` |
+| pi 默认目录 | `Join-Path $env:USERPROFILE .pi/agent` | `$HOME/.pi/agent` |
+| 传参 | 参数数组，`& claude @args` | 反斜杠续行 |
+| 停本次进程树 | `taskkill /PID <pid> /T` | 只向本次进程组发信号 |
+| 读重定向 JSON | 先看 BOM，`FF FE` 按 UTF-16LE | 按 UTF-8 |
 
-Windows 任务不要写成 `export`。云端 Linux 任务不要写成 `$env:`。当前 shell 已经是 bash 时，即使人坐在 Windows 前，也用 `export`。聊天里贴出的赋值不会进正在跑的 shell，要在启动 CLI 的那个会话里再设一次。
+Windows 任务不要写成 `export`。云端 Linux 任务不要写成 `$env:`。当前 shell 已经是 bash 时，即使人坐在 Windows 前，也用 bash 这一列。聊天里贴出的赋值不会进正在跑的 shell，要在启动 CLI 的那个会话里再设一次。
 
-PowerShell 把命令参数放进数组再传，不要用 bash 的反斜杠续行。`--setting-sources` 后面不要传空字符串。用 `>` 把 JSON 重定向到文件时，先看 BOM：`FF FE` 是 UTF-16LE。
-
-补丁和 pi 的模型文件放在当次临时目录，或已忽略的 `.use-other-model/task-...`。不要提交。Windows 没有 `/tmp` 这条路径时，用 `$env:TEMP`。
+`--setting-sources` 后面不要传空字符串。补丁和 pi 的模型文件放在当次临时目录，或已忽略的 `.use-other-model/task-...`。不要提交。不要在 Windows 上写死 `/tmp`，不要在 Linux 上写死 `$env:TEMP`。
 
 ## 2026-12-08 验收
 

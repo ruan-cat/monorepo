@@ -43,7 +43,7 @@ Windows 冒烟和技能补丁见 `plan.md` 第 4 节。条件见 `spec.md` 第 6
 ### 执行状态
 
 - 包状态：用户已于 2026-12-08 23:21（Asia/Shanghai）同意 spec 第 7 节，并授权落地。
-- 落地范围：`use-other-model` `0.14.2`。点名 dsh 或 pi 时使用已验收的源站拼法。PowerShell 与 bash 按当前 shell 分叉。默认仍是方案 B。Windows 桌面实机请求未复测。
+- 落地范围：`use-other-model` `0.14.3`。点名 dsh 或 pi 时使用已验收的源站拼法。方案 B、C、D 与 dsh/pi 按当前 shell 分叉赋值、找命令、临时目录、传参、停进程和读 JSON。默认仍是方案 B。Windows 桌面实机请求未复测。
 - 2026-12-08 23:30（Asia/Shanghai）在本云环境安装 Claude Code `2.1.337`、pi `1.8.0`、dsh `0.2.2-rc.5`。模型 id `auto/minimax-m3.1-flash`。三条命令退出码都是 0，回复都是 `ok`。pi 在源站后加 `/v1` 的那一次退出码 1。密钥没有写入仓库。
 - 已确认失败：0。没有一条冒烟方案被执行后拒绝。
 - 云环境缺少 `skills`、`memorix`、`dsh`、`pi`、`claude`。`skills list -g -a codex` 无法运行。

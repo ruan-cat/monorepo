@@ -171,7 +171,7 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 另外，headless 不在命令行上选模型，出厂配置也不读桌面保存的密钥。桌面登记的 `dsh` 和 npm 全局 `dsh` 共用命令实现，不是同一个可执行文件。`desktop` 这个 profile 名字不属于 npm 全局命令。
 
-因此点名这两条 CLI 时只用这次验收过的源站，不要再加 `/v1`。密钥仍只来自当次环境。默认仍是方案 B。验收机器是 Linux。Windows 与云端 Linux 的旗标相同，环境变量写法跟当前 shell 走，不能只留 bash。
+因此点名这两条 CLI 时只用这次验收过的源站，不要再加 `/v1`。密钥仍只来自当次环境。默认仍是方案 B。验收机器是 Linux。Windows 与云端 Linux 的旗标相同。分叉不只有赋值：找命令、临时目录、家目录、传参、停进程和读 JSON 都跟当前 shell。方案 B、C、D 同一条规则。
 
 对应执行真值：`references/dsh-pi-magpie-gate.md`。
 

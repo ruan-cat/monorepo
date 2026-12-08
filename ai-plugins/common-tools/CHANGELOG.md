@@ -13,6 +13,7 @@
 
 ### Changed
 
+- **use-other-model**：`metadata.version` `0.14.2` -> `0.14.3`。shell 分叉扩到找命令、临时目录、传参、停进程和读 JSON，并补上方案 B 的嵌套标记清除、方案 C/D 的 bash 启动。不再只在硬门开头写一句选 shell。
 - **use-other-model**：`metadata.version` `0.14.1` -> `0.14.2`。dsh 与 pi 的喜鹊硬门按当前 shell 分叉：Windows PowerShell 用 `$env:`，云端 Linux bash 用 `export`。旗标和源站两边相同。Windows 桌面实机请求仍未验收。
 - **use-other-model**：`metadata.version` `0.14.0` -> `0.14.1`。Linux 上用 `auto/minimax-m3.1-flash` 验收 Claude Code、pi、dsh headless。喜鹊源站不带 `/v1`。dsh `0.2.2-rc.5` 把提供方写在 `llm-pi-ai.providers`，不使用未导出的 `/provider` 子路径。
 - **use-other-model**：`metadata.version` `0.13.0` -> `0.14.0`。用户点名 dsh headless 或 pi print 时进入硬门。没有同一条命令的冒烟记录就不启动，也不编造喜鹊地址。没点名时默认仍是方案 B。

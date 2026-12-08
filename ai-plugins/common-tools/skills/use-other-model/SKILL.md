@@ -19,7 +19,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.14.2"
+  version: "0.14.3"
 ---
 
 # Use Other Model
@@ -126,7 +126,8 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
 - E 的返回仍然是 `AGENT_PROPOSED_*` 候选状态；异步（后台运行 + 完成通知）委托不减少主代理的验收义务，主代理收到完成通知后必须立即执行验收。
 - “模型可发现”不等于“本次 session 已选中”。同名模型需要区分 `provider/model`。
 - A-E 是调用路径，不代表模型强度。复杂诊断、安全审计和最终判断仍交给强模型/主代理。
-- 点名 dsh 或 pi 不是新的默认字母路径。只读 `references/dsh-pi-magpie-gate.md`，并使用那里已经验收的地址拼法。不要自行在源站后面加 `/v1`，也不要换一套网关。当前 shell 是 PowerShell 就用 `$env:`，是 bash 就用 `export`。不要把云端 Linux 写成 PowerShell，也不要把 Windows 写成 bash。
+- 点名 dsh 或 pi 不是新的默认字母路径。只读 `references/dsh-pi-magpie-gate.md`，并使用那里已经验收的地址拼法。不要自行在源站后面加 `/v1`，也不要换一套网关。
+- 方案 B、C、D 和 dsh/pi 都按当前 shell 选整套写法：赋值、找命令、临时目录、传参、停进程、读 JSON。不要只改第一行赋值，后面仍抄另一种 shell。PowerShell 不跑 bash 的 `export` 和 `/tmp`。bash 不跑 `$env:` 和 `pwsh -File`，除非这次环境里真有 `pwsh`。
 
 详细能力合同、角色边界和身份等级见 [`references/delegation-contract.md`](references/delegation-contract.md)。
 
