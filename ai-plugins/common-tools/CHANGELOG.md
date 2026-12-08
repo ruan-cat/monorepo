@@ -3044,9 +3044,7 @@ gemini --version  # 可选
 
 ```json
 {
-	"PostToolUse": [
-		{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }
-	],
+	"PostToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }],
 	"PreToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }]
 }
 ```
@@ -3058,10 +3056,7 @@ gemini --version  # 可选
 ```json
 {
 	"PreToolUse": [{ "command": "claude-notifier ..." }],
-	"Stop": [
-		{ "command": "bash .../task-complete-notifier.sh" },
-		{ "command": "bash .../cleanup-orphan-processes.sh" }
-	]
+	"Stop": [{ "command": "bash .../task-complete-notifier.sh" }, { "command": "bash .../cleanup-orphan-processes.sh" }]
 }
 ```
 
@@ -3264,10 +3259,7 @@ if (msg.role === "user") { ... }  // ❌ role 不在顶层
 // 正确：先解析为 TranscriptLine，再提取嵌套的 message
 const transcriptLine = JSON.parse(line) as TranscriptLine;
 
-if (
-	(transcriptLine.type === "user" || transcriptLine.type === "assistant") &&
-	transcriptLine.message
-) {
+if ((transcriptLine.type === "user" || transcriptLine.type === "assistant") && transcriptLine.message) {
 	messages.push(transcriptLine.message); // ✅ 提取真正的消息对象
 }
 ```
