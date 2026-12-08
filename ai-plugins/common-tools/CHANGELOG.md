@@ -13,6 +13,7 @@
 
 ### Changed
 
+- **use-other-model**：`metadata.version` `0.14.0` -> `0.14.1`。Linux 上用 `auto/minimax-m3.1-flash` 验收 Claude Code、pi、dsh headless。喜鹊源站不带 `/v1`。dsh `0.2.2-rc.5` 把提供方写在 `llm-pi-ai.providers`，不使用未导出的 `/provider` 子路径。
 - **use-other-model**：`metadata.version` `0.13.0` -> `0.14.0`。用户点名 dsh headless 或 pi print 时进入硬门。没有同一条命令的冒烟记录就不启动，也不编造喜鹊地址。没点名时默认仍是方案 B。
 - **use-cloud-task**：`metadata.version` `0.1.5` -> `0.1.6`。写明会话标题由 `@ruan-cat/dsh-tool-set-session-title` 的 `set_session_title` 调用 harness 的 `rename()`。单次任务只检查工具在不在；升级包和重启 harness 不在任务里做。
 - **init-prettier-git-hooks**：`metadata.version` `4.4.0` -> `4.5.0`。安装和 post-commit 判别改为技能自带的 `scripts/install-simple-git-hooks.mjs` 与 `scripts/verify-post-commit-hook.mjs`。目标项目不要再复制这两份脚本。

@@ -2,48 +2,108 @@
 
 用户当次点名 `dsh`、`deepseek-harness`、`dsh --profile headless`、`pi`、`pi -p` 或 `pi --print` 时才读本文件。没有点名就回到方案 B，不要用本文件改道。
 
-本文件不是启动模板。它不提供已经对喜鹊验收过的地址。
+密钥只进入当次进程环境。不写进仓库，不写进证据正文，不回显。桌面模型页里保存的密钥不要当成 headless 已可用。出厂 headless 不读那份凭据库。
 
-## 禁止
+不要新增启动脚本。下面的命令是官方 CLI 加上一次验收过的配置。不要换成别的 magpie 产品或本机反代端口。
 
-- 把 dsh 或 pi 当成方案 B 的替代默认。
-- 为 dsh 或 pi 编写喜鹊地址。方案 B 里 Claude Code 的源站拼法只属于那条路径。pi-ai 发模型请求时是否原样使用配置里的地址，没有验收记录。两种拼法不能互相抄。
-- 把桌面模型页里保存的密钥当成 headless 可用。出厂 headless 不读那份凭据库。
-- 新增启动脚本。先跑官方命令。没有原始命令失败，不写 wrapper。
-- 用 npm 全局 `dsh` 启动或修改名为 `desktop` 的 profile。
-- 把别的 magpie 产品或本机反代端口写成喜鹊。
+## 2026-12-08 验收
 
-## 启动前必须同时满足
+Linux，Node.js `v22.23.5`。模型目录来自 `GET https://magpie.ruan-cat.com/v1/models`，HTTP 200。MiniMax Flash 对应的 id 是 `auto/minimax-m3.1-flash`。提示词都是要求只回复 `ok`。
 
-1. 用户当次要执行 dsh headless 或 pi print，不是只在讨论能不能用。
-2. 当前任务证据里已有一次冒烟：同一条命令、退出码 0、stdout 能看出模型 id 就是这次要使用的渠道模型。没有这份记录就停止，写明缺冒烟。不要改走 A、C、D、E 来假装这条路径已经完成。
-3. 密钥只进入当次进程环境。不写进仓库文件，不写进证据正文，不回显。
-4. 地址一次只试一种。失败就停，把状态码和路径形状记进任务证据目录。不要连试几种再挑一个。
+| CLI | 版本 | 结果 |
+| --- | --- | --- |
+| Claude Code | `2.1.337` | 退出码 0，JSON `result` 为 `ok`，`modelUsage` 含 `auto/minimax-m3.1-flash`。stderr 有 `unrecognized_model`，请求仍然成功 |
+| pi | `1.8.0` | 地址不带 `/v1` 时退出码 0，stdout 为 `ok`，stderr 为空。地址写成带 `/v1` 时退出码 1，HTTP 404 |
+| dsh | `0.2.2-rc.5` | 退出码 0，stdout 为 `ok`，stderr 为空。包声明 `engines.node >=24.9.0`，这次在 `v22.23.5` 上仍跑完 |
 
-## 命令形状
+这三台都走 Anthropic Messages。源站都是 `https://magpie.ruan-cat.com`，不要自行再加 `/v1`。pi 和 dsh 的客户端会自己补 `/v1/messages`。
 
-下面只说明官方入口长什么样。它们还没有对喜鹊验收。
+npm 上的 `0.2.2-rc.5` 没有导出 `@deepseek-ai/dsh-llm-pi-ai/provider`。用这个子路径会在启动时导入失败。配置写在已有的 `llm-pi-ai` 行的 `providers` 上。
 
-dsh：
+## Claude Code
+
+沿用方案 B 的环境变量。四个模型变量和 `--model` 一起写成渠道 id。源站不带路径后缀。
 
 ```sh
-dsh --version
-dsh --profile headless --help
-dsh --profile headless "<任务>"
+export ANTHROPIC_BASE_URL="https://magpie.ruan-cat.com"
+export ANTHROPIC_MODEL="auto/minimax-m3.1-flash"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="auto/minimax-m3.1-flash"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="auto/minimax-m3.1-flash"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="auto/minimax-m3.1-flash"
+claude -p \
+  --setting-sources local \
+  --permission-mode bypassPermissions \
+  --output-format json \
+  --bare \
+  --model "auto/minimax-m3.1-flash" \
+  "Reply with exactly the single word ok."
 ```
 
-`dsh --version` 必须自己退出。桌面窗口被拉起来时，这条命令不能用来调度。
+用户没点 MiniMax Flash 时，方案 B 的默认模型仍是 `group/super`。stderr 里的 `unrecognized_model` 单独出现不算失败。要同时看退出码、`is_error` 和 `modelUsage` 里的 id。
 
-完成要同时看进程退出码。使用 `--json` 时还要看 `final.reason.kind` 是否为 `completed`。工具结果完成只表示工具返回了。headless 的一次任务字段里没有 `--model`。新会话的提供方和模型来自该 profile 的默认模型。桌面登记的 `dsh` 和 npm 全局 `dsh` 共用命令实现，可执行文件不同。冒烟前先记下实际执行的是哪一条。
+## pi
 
-pi：
+模型文件放在 `PI_CODING_AGENT_DIR` 指向的目录，不放进仓库。`apiKey` 用 `$变量名`，不要写字面密钥。`baseUrl` 不带 `/v1`。
+
+```json
+{
+  "providers": {
+    "xique": {
+      "baseUrl": "https://magpie.ruan-cat.com",
+      "api": "anthropic-messages",
+      "apiKey": "$MAGPIE_KEY",
+      "models": [
+        {
+          "id": "auto/minimax-m3.1-flash",
+          "name": "MiniMax M3.1 Flash",
+          "input": ["text"],
+          "contextWindow": 200000,
+          "maxTokens": 1024
+        }
+      ]
+    }
+  }
+}
+```
 
 ```sh
-pi --help
-pi --model "<provider/id>" -p "<任务>"
+pi --provider xique --model "auto/minimax-m3.1-flash" -p "Reply with exactly the single word ok."
 ```
 
-模型配置在 pi 自己的模型文件里，地址字段名是 `baseUrl`。不要把 dsh 的配置嵌进去。
+模型 id 本身带斜杠。`--provider` 和 `--model` 分开写，不要把 `xique/auto/...` 合成一个字符串再交给只按第一个斜杠拆分的参数。
+
+## dsh headless
+
+一次任务没有 `--model`。默认模型写在补丁里。密钥用 `apiKeyEnv` 指向当次环境变量。
+
+```yaml
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      xique:
+        displayName: Xique
+        apiKeyEnv: MAGPIE_KEY
+        api: anthropic-messages
+        baseURL: https://magpie.ruan-cat.com
+        models:
+          - id: auto/minimax-m3.1-flash
+            name: MiniMax M3.1 Flash
+            contextWindow: 200000
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: xique
+    model: auto/minimax-m3.1-flash
+```
+
+```sh
+dsh --profile headless --patch "<补丁文件>" --approval-policy never "Reply with exactly the single word ok."
+```
+
+补丁文件不要放进仓库。`config` 会整段替换该行，所以这一行只保留这次要用的提供方。完成看退出码。使用 `--json` 时还要看 `final.reason.kind` 是否为 `completed`。
+
+`dsh --version` 必须自己退出。桌面窗口被拉起来时，不要用那条命令调度。npm 全局 `dsh` 不能启动或修改名为 `desktop` 的 profile。这次验收的是 npm `0.2.2-rc.5`，不是桌面安装包里的那条可执行文件。
 
 ## 验收
 

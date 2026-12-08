@@ -167,11 +167,11 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 ## 13. 为什么 dsh 和 pi 不能抄方案 B 的地址
 
-2026-12-08 的文档核对确认两件事。`dsh --profile headless` 和 `pi -p` 都有一次任务的官方入口。方案 B 已经对喜鹊验收过的源站拼法属于 Claude Code：客户端自己补路径。dsh 的 pi-ai 适配器写明模型请求使用配置里的地址原文，列模型时的路径归一不作用于这次请求。把方案 B 的地址抄进 dsh 或 pi，等于换了一套客户端却沿用另一套拼法。
+2026-12-08 先按文档核对，再在 Linux 上用 MiniMax Flash（目录 id `auto/minimax-m3.1-flash`）各跑了一次只回复 `ok` 的请求。Claude Code `2.1.337`、pi `1.8.0`、npm `dsh` `0.2.2-rc.5` 都在源站 `https://magpie.ruan-cat.com` 上退出码 0。pi 把源站写成带 `/v1` 时得到 404，因为客户端还会再补 `/v1/messages`。dsh `0.2.2-rc.5` 没有导出 `dsh-llm-pi-ai/provider`，提供方要写在 `llm-pi-ai` 行的 `providers` 里。
 
 另外，headless 不在命令行上选模型，出厂配置也不读桌面保存的密钥。桌面登记的 `dsh` 和 npm 全局 `dsh` 共用命令实现，不是同一个可执行文件。`desktop` 这个 profile 名字不属于 npm 全局命令。
 
-因此点名这两条 CLI 时只进入硬门：没有同一条命令的冒烟记录，就不启动，也不编地址。默认仍是方案 B。
+因此点名这两条 CLI 时只用这次验收过的源站，不要再加 `/v1`。密钥仍只来自当次环境。默认仍是方案 B。
 
 对应执行真值：`references/dsh-pi-magpie-gate.md`。
 
