@@ -33,7 +33,7 @@ git diff --check -- docs/plan/2026-12-4-use-other-model-with-dsh
 
 期望：第一列只含本目录四个文件；第二列为空；第三列无空白错误。
 
-另外用搜索确认报告没有密钥字段的赋值。不要把搜索pattern写进会匹配占位说明的过宽表达式；只找真实赋值形态。
+另外用搜索确认报告没有密钥字段的赋值。不要把搜索 pattern 写进会匹配占位说明的过宽表达式；只找真实赋值形态。
 
 ## 4. 下一包，现在不要开工
 
@@ -41,7 +41,7 @@ git diff --check -- docs/plan/2026-12-4-use-other-model-with-dsh
 
 建议顺序：
 
-1. 用户在 Windows 桌面用 **Manage dsh Command…** 执行 Install。新开终端。
+1. 用户在 Windows 桌面用 **Manage dsh Command……** 执行 Install。新开终端。
 2. 记录 `where dsh`、`dsh --version`、About 里的版本。确认进程退出且没有打开桌面窗口。若 PATH 上还有 npm 全局 `dsh`，两条都记录，并写明冒烟用的是哪一条。
 3. 先跑 `dsh --profile headless --help`，以本机帮助为准，不要用 master 文档覆盖本机没有的旗标。
 4. 用和方案 B 相同的当次密钥注入方式，做一次最小提示。提示只要求回复一个词，并回显模型 id。密钥不进文件、不进 handoff。

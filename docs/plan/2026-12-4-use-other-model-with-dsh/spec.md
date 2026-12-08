@@ -42,7 +42,7 @@
 2. master 的 headless README 要求：完成同时看退出码 0 和 `--json` 里的 `final.reason.kind === completed`。
 3. master 的 headless 字段表没有 `--model`。新代理的提供方和模型来自 `@deepseek-ai/dsh-agent-default-model`。
 4. 出厂 headless profile 关闭凭据库。桌面里保存的密钥默认不参与 headless。API key 看启动环境、当前目录 `.env`、`$DSH_HOME/.env`。
-5. 桌面 **Manage dsh Command…** 是可选登记。Windows 改当前用户 PATH。命令在桌面关闭时可用，并且不打开桌面窗口。这是 master 文档的陈述，用户机器要再用 `dsh --version` 核对。
+5. 桌面 **Manage dsh Command……** 是可选登记。Windows 改当前用户 PATH。命令在桌面关闭时可用，并且不打开桌面窗口。这是 master 文档的陈述，用户机器要再用 `dsh --version` 核对。
 6. npm `dsh` 拒绝启动和改写名为 `desktop` 的 profile。桌面自带命令在程序退出后可以管理该 profile 的插件。
 7. `@deepseek-ai/dsh-llm-pi-ai` 是 pi-ai 适配器。自定义路由要自带 `api`、`baseURL`、`models`。模型请求使用配置里的 `baseURL` 原文。`anthropic-messages` 只在列模型时把带不带 `/v1` 归一。
 8. `pi` 的 main 参数解析包含 `-p` / `--print` 和 `--model`。

@@ -10,20 +10,20 @@
 
 1. 喜鹊已经有一条跑通记录：`use-other-model` 方案 B 用 Claude Code 的 `claude -p`，把 `ANTHROPIC_BASE_URL` 设为 `https://magpie.ruan-cat.com`，模型设为 `group/super`。记录在技能自己的 `references/design-memory.md`，实测日期是 2026-11-28 到 2026-11-29。这次云任务没有重跑这条命令。
 2. DeepSeek Harness 有官方一次任务模式：`dsh --profile headless "<任务>"`。它跑一个新会话，把最终答案打到 stdout，然后退出。这是和 `claude -p` 同一类的调度形状。npm `0.2.2-rc.5` 的 README 已经有这一行；更细的 `--json`、权限和凭据合同来自 master 的 `packages/bundle/headless/README.md`。
-3. 桌面版可以打开 `dsh` 命令，菜单是 **Manage dsh Command…**。打开之后，普通 profile 的命令实现和 npm 上的 `dsh` 相同，入口都是 `runCli()`。载体不相同：桌面命令用 Electron 的 Node 模式，npm 全局命令用系统 Node。`desktop` 这个 profile 名字只属于桌面安装；npm 全局 `dsh` 不能启动它，也不能改它的插件。
+3. 桌面版可以打开 `dsh` 命令，菜单是 **Manage dsh Command……**。打开之后，普通 profile 的命令实现和 npm 上的 `dsh` 相同，入口都是 `runCli()`。载体不相同：桌面命令用 Electron 的 Node 模式，npm 全局命令用系统 Node。`desktop` 这个 profile 名字只属于桌面安装；npm 全局 `dsh` 不能启动它，也不能改它的插件。
 4. dsh 没有去调用 `pi` 这个命令。多供应商模型适配器是 `@deepseek-ai/dsh-llm-pi-ai`，底层库是 pi-ai。`pi` 自己的命令仍然存在，而且带 `-p` / `--print` 和 `--model`。论「一条命令换一个模型」，`pi -p` 比 `dsh --profile headless` 更接近 `claude -p`。
 5. 这次不能把 dsh 或 pi 写成 `use-other-model` 的新默认路径。本云环境没有 `dsh`、`pi`、`claude`，也没有喜鹊密钥。`group/super` 打到 pi-ai 的 Anthropic Messages 上是否被喜鹊接受，没有新的请求证据。技能源码保持 `0.13.0`，本包只交调研和后续合同。
 
 ## 2. 这次问的六件事
 
-| 问题 | 结论 | 证据等级 |
-| --- | --- | --- |
-| 别的 agent 能不能快速打喜鹊 | Claude Code 有旧实测。OpenCode 方案 C 的模板允许写 Anthropic 兼容地址，但模板里的地址是占位符。pi 和 dsh 从协议形状上看可以指向自建网关，对 `magpie.ruan-cat.com` 未实测 | 旧实测只覆盖方案 B |
-| dsh 能不能像 `claude -p` 一样当调研子代理 | 命令形状可以。模型不在命令行上选，而在 profile 的默认模型里。headless 默认不读桌面保存的密钥 | 官方文档，未在本机执行 |
-| Windows 桌面升到最新后能不能开 CLI | 能开，而且是安装后的可选项，不是升级自动出现 | 桌面 README。用户机器上的 About 版本这次读不到 |
-| 桌面 `dsh` 和 npm `dsh` 是不是同一个 CLI | 同一套命令实现，不是同一个可执行文件，profile 权限也不相同 | 桌面 README 与 CLI README |
-| dsh 是不是包了一层 pi CLI | 包的是 pi-ai 库，不是 `pi` 进程 | 包说明与发布说明 |
-| 现在要不要改 `use-other-model` | 不要。先审这份合同，再在 Windows 上做一次不落密钥的冒烟 | 本报告第 8 节 |
+| 问题                                      | 结论                                                                                                                                                                     | 证据等级                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| 别的 agent 能不能快速打喜鹊               | Claude Code 有旧实测。OpenCode 方案 C 的模板允许写 Anthropic 兼容地址，但模板里的地址是占位符。pi 和 dsh 从协议形状上看可以指向自建网关，对 `magpie.ruan-cat.com` 未实测 | 旧实测只覆盖方案 B                             |
+| dsh 能不能像 `claude -p` 一样当调研子代理 | 命令形状可以。模型不在命令行上选，而在 profile 的默认模型里。headless 默认不读桌面保存的密钥                                                                             | 官方文档，未在本机执行                         |
+| Windows 桌面升到最新后能不能开 CLI        | 能开，而且是安装后的可选项，不是升级自动出现                                                                                                                             | 桌面 README。用户机器上的 About 版本这次读不到 |
+| 桌面 `dsh` 和 npm `dsh` 是不是同一个 CLI  | 同一套命令实现，不是同一个可执行文件，profile 权限也不相同                                                                                                               | 桌面 README 与 CLI README                      |
+| dsh 是不是包了一层 pi CLI                 | 包的是 pi-ai 库，不是 `pi` 进程                                                                                                                                          | 包说明与发布说明                               |
+| 现在要不要改 `use-other-model`            | 不要。先审这份合同，再在 Windows 上做一次不落密钥的冒烟                                                                                                                  | 本报告第 8 节                                  |
 
 ## 3. 本环境实际跑过的检查
 
@@ -63,13 +63,13 @@ fatal: no upstream configured for branch 'dev'
 
 `ai-plugins/common-tools/skills/use-other-model/SKILL.md` 版本 `0.13.0`。用户没点名时走方案 B。
 
-| 路径 | 和喜鹊的关系 |
-| --- | --- |
-| A，MCP | 取决于连接器，技能没有喜鹊专用 MCP |
-| B，`claude -p` | 已记录打到喜鹊 `group/super`，退出码 0，`modelUsage` 含这个 id |
+| 路径                      | 和喜鹊的关系                                                              |
+| ------------------------- | ------------------------------------------------------------------------- |
+| A，MCP                    | 取决于连接器，技能没有喜鹊专用 MCP                                        |
+| B，`claude -p`            | 已记录打到喜鹊 `group/super`，退出码 0，`modelUsage` 含这个 id            |
 | C，OpenCode 指定 provider | 模板可以写 Anthropic 兼容 base URL。对喜鹊源站没有和方案 B 同级的实测记录 |
-| D，OpenCode 默认模型 | 不经过喜鹊 |
-| E，Cursor Task | 用宿主模型清单，不经过喜鹊 |
+| D，OpenCode 默认模型      | 不经过喜鹊                                                                |
+| E，Cursor Task            | 用宿主模型清单，不经过喜鹊                                                |
 
 2026-11-15 的事故已经说明：再加一条委托路径时，等待、验收和工作树冻结必须同时写清。见 `.agents/skills/record-bug-fix-memory/2026-11-15-use-other-model-git-commit-conflict.md`。这次不把未实测的 dsh 插进 A-E。
 
@@ -94,13 +94,13 @@ dsh --profile headless "run the tests"
 
 和 `claude -p` 的差距：
 
-| 能力 | `claude -p` 方案 B | `dsh --profile headless` |
-| --- | --- | --- |
-| 一次进程、打完退出 | 有 | 有 |
-| 命令行指定模型 | `--model group/super`，四个环境变量一起锁 | master 文档的 headless 字段表没有 `--model`。新会话读 `@deepseek-ai/dsh-agent-default-model` 的 `provider` 和 `model` |
-| 密钥从哪来 | 当次环境变量，问完即用 | headless 模板默认关掉凭据库。API key 路线依次看启动环境、当前目录 `.env`、`$DSH_HOME/.env`。桌面里保存的密钥默认被忽略，文件本身不改 |
-| 结构化输出 | `--output-format json` | `--json` |
-| 对喜鹊的请求证据 | 2026-11-29 有 | 没有 |
+| 能力               | `claude -p` 方案 B                        | `dsh --profile headless`                                                                                                             |
+| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 一次进程、打完退出 | 有                                        | 有                                                                                                                                   |
+| 命令行指定模型     | `--model group/super`，四个环境变量一起锁 | master 文档的 headless 字段表没有 `--model`。新会话读 `@deepseek-ai/dsh-agent-default-model` 的 `provider` 和 `model`                |
+| 密钥从哪来         | 当次环境变量，问完即用                    | headless 模板默认关掉凭据库。API key 路线依次看启动环境、当前目录 `.env`、`$DSH_HOME/.env`。桌面里保存的密钥默认被忽略，文件本身不改 |
+| 结构化输出         | `--output-format json`                    | `--json`                                                                                                                             |
+| 对喜鹊的请求证据   | 2026-11-29 有                             | 没有                                                                                                                                 |
 
 headless 包自己写的限制里，和 Windows 调研任务直接相关的一条是：带额外可写目录时，ACL 后端会在工具要起子进程时拒绝这次调用；模型请求本身仍会发出。文件系统工具另有授权检查。大规模改仓库前要先读本机 `dsh --profile headless --help`，不要拿 master 文档代替本机帮助。
 
@@ -108,7 +108,7 @@ headless 包自己写的限制里，和 Windows 调研任务直接相关的一�
 
 master `apps/desktop/README.md` 写明：
 
-- **Manage dsh Command…** 在 **Check for Updates…** 下面，提供 Install、Repair、Remove。
+- **Manage dsh Command……** 在 **Check for Updates……** 下面，提供 Install、Repair、Remove。
 - Windows 把命令登记到当前用户 PATH。已经有一条 `dsh` 时，切换前要确认。优先级更高的那条会报出它所在的位置。
 - 装完要新开一个终端，再跑 `dsh --version`。
 - 这条命令使用桌面已安装的运行时，桌面关着也能跑，并且不会打开桌面窗口。
@@ -162,7 +162,7 @@ dsh 的 pi-ai 适配器允许一条目录里没有的路由。这种路由必须
 headless 新会话用的默认模型配置形状（官方例子，不是喜鹊配置）是：
 
 ```yaml
-- name: '@deepseek-ai/dsh-agent-default-model'
+- name: "@deepseek-ai/dsh-agent-default-model"
   config:
     provider: deepseek
     model: deepseek-chat
