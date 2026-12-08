@@ -10,9 +10,9 @@
 
 看这次真正启动 CLI 的 shell，用那一套赋值。旗标、源站、模型 id、补丁 YAML、pi 的模型 JSON 两边相同。
 
-| 场合 | 赋值 |
-| --- | --- |
-| Windows 本机 PowerShell | `$env:NAME = "value"` |
+| 场合                                         | 赋值                  |
+| -------------------------------------------- | --------------------- |
+| Windows 本机 PowerShell                      | `$env:NAME = "value"` |
 | 云端 Linux 的 bash，或当前 shell 已经是 bash | `export NAME="value"` |
 
 Windows 任务不要写成 `export`。云端 Linux 任务不要写成 `$env:`。当前 shell 已经是 bash 时，即使人坐在 Windows 前，也用 `export`。聊天里贴出的赋值不会进正在跑的 shell，要在启动 CLI 的那个会话里再设一次。
