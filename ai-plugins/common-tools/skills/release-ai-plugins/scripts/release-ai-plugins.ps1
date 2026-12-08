@@ -506,11 +506,9 @@ function New-ChangelogSection {
     $hasSkill = $false
     foreach ($sc in $SkillChanges) {
         if ($sc.Plugin -eq $PluginLabel) {
-            if ($sc.Old -eq $sc.New) {
-                # 版本未变化（transition 固定版本）时不写无意义的 x -> x 行，交由 transition 行说明。
-                continue
-            }
-            if ($sc.Old) {
+            if ($sc.Old -and ($sc.Old -eq $sc.New)) {
+                $lines.Add('- **' + $sc.Name + '**：`metadata.version` 保持 `' + $sc.New + '`。')
+            } elseif ($sc.Old) {
                 $lines.Add('- **' + $sc.Name + '**：`metadata.version` `' + $sc.Old + '` -> `' + $sc.New + '`。')
             } else {
                 $lines.Add('- **' + $sc.Name + '**：新增技能，`metadata.version` 初始化为 `' + $sc.New + '`。')
