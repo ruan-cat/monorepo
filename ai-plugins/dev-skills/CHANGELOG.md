@@ -16,6 +16,10 @@
   - 只读 `/usr/local` 导致 `npm install -g` EACCES 时改用 `--prefix ~/.local`。
   - `pgrep -f` / `pgrep -fc` 会匹配到自身命令，进程存活判定改用 `comm` 精确匹配。
 
+### Changed
+
+- **init-shadcn-docs-nuxt**：`metadata.version` `1.9.5` -> `1.9.6`。宽屏贴左补上三句：不要为居中再加 `padding-inline`；只加 `margin-inline: auto` 不算布局变窄；这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`。
+
 ## [14.8.2] - 2026-12-08
 
 ### Changed

@@ -17,3 +17,12 @@
 - [x] [修改] `ai-plugins/dev-skills/skills/init-shadcn-docs-nuxt/references/tailwind-css.md` - 在「布局变窄」后新增「宽屏贴左」：现象是外边距为 0，原因是 Tailwind 4 不读 `theme.container.center`，做法是 CSS `@utility container`。把「布局变窄」第 2 步收窄为「改了 max-width 或额外 padding 才会挤窄」
 - [x] [修改] `ai-plugins/dev-skills/skills/init-shadcn-docs-nuxt/SKILL.md` - 将 `metadata.version` 从落地当时的补丁加一。若当时仍是 `1.9.4`，改为 `1.9.5`。在 Tailwind 配置导航处加一句：容器居中看 CSS 模板，不看 `theme.container.center`
 - [x] [修改] `ai-plugins/dev-skills/CHANGELOG.md` - 为 `init-shadcn-docs-nuxt` 增加一条：Tailwind 4 容器居中改为 `@utility container { margin-inline: auto }`，`theme.container.center` 不再作为生效手段
+
+## 补漏
+
+> 2026-12-09 核对 design 后补上。tasks 原文验收句较短，下面三句当时没进 reference。
+
+- [x] [修改] `ai-plugins/dev-skills/skills/init-shadcn-docs-nuxt/references/tailwind-css.md` - 「布局变窄」第 2 步写明只加 `margin-inline: auto` 不是挤窄；「宽屏贴左」写明不要为居中再加 `padding-inline`，并写明这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`
+- [x] [修改] `ai-plugins/dev-skills/skills/init-shadcn-docs-nuxt/SKILL.md` - 将 `metadata.version` 从 `1.9.5` 升到 `1.9.6`
+- [x] [修改] `ai-plugins/dev-skills/CHANGELOG.md` - 在 `[Unreleased]` 记录 `1.9.5` -> `1.9.6` 与上述三句
+- [x] [修改] `ai-plugins/skill-registry.json` - 用 registry generator 重新生成，使 `init-shadcn-docs-nuxt` 的版本与 `1.9.6` 一致

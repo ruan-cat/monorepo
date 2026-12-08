@@ -72,7 +72,7 @@ Tailwind 配置在 `shadcn-docs-nuxt` 文档站中有一个**硬性要求**：
 **排查顺序**：
 
 1. 检查 `tailwind content` 是否覆盖了 `shadcn-docs-nuxt`（最常见原因）
-2. 只有改了 `max-width` 或额外 padding，才会把内容挤窄
+2. 只有改了 `max-width` 或额外 padding，才会把内容挤窄。只加 `margin-inline: auto` 不是这个问题
 3. 检查是否在 `main.css` 中添加了限制宽度的全局规则
 4. 检查 `app.config.ts` 中的 `aside` / `toc` 配置是否挤压了内容区域
 
@@ -82,7 +82,9 @@ Tailwind 配置在 `shadcn-docs-nuxt` 文档站中有一个**硬性要求**：
 
 **原因**：Tailwind 4 不读 `theme.container.center`。
 
-**做法**：在 CSS 入口的 `@source` 之后写 `@utility container { margin-inline: auto; }`。不另写 Tailwind 插件。
+**做法**：在 CSS 入口的 `@source` 之后写 `@utility container { margin-inline: auto; }`。不另写 Tailwind 插件。不要为了居中再加 `padding-inline`。
+
+这是接入时要检查的一项，不是运行时热修。已有站点不会自动居中，要把同一段 `@utility` 放进该站点自己的 `assets/css/tailwind.css`。
 
 ### 暗黑模式不切换
 
