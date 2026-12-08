@@ -20,6 +20,14 @@
 
 - **init-shadcn-docs-nuxt**：`metadata.version` `1.9.5` -> `1.9.6`。宽屏贴左补上三句：不要为居中再加 `padding-inline`；只加 `margin-inline: auto` 不算布局变窄；这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`。
 
+## [14.8.3] - 2026-12-09
+
+### Changed
+
+- **init-shadcn-docs-nuxt**：`metadata.version` 保持 `1.9.6`。
+- 发布 use-other-model 0.14.3 的 dsh/pi 喜鹊硬门，以及 init-shadcn-docs-nuxt 1.9.6 的 Tailwind 4 容器居中说明。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.3`。
+
 ## [14.8.2] - 2026-12-08
 
 ### Changed
