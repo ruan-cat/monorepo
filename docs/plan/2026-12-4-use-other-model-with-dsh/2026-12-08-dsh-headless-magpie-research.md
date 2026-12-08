@@ -6,6 +6,8 @@
 
 读取时间：2026-12-08 22:54 起，Asia/Shanghai。上游文档对应的 Git 提交是 `deepseek-ai/deepseek-harness` 的 `da0d984`，也就是 GitHub Release `v0.2.3-alpha.4`（npm `alpha` 标签，发布时间 2026-12-05 22:21，Asia/Shanghai）。npm `latest` 仍是 `0.2.2-rc.5`（2026-11-18 21:17，Asia/Shanghai）。下面凡是写「master 文档」的，都指 `da0d984` 上的 README，不自动等于用户 Windows 桌面正在跑的那一版。
 
+2026-12-08 23:21（Asia/Shanghai）用户同意路由政策并授权落地。落地的是硬门，不是已验证的启动命令。技能版本改为 `0.14.0`。下文第 1 节第 5 条和第 11 节保留授权前的研究包边界。
+
 ## 1. 结论
 
 1. 喜鹊已经有一条跑通记录：`use-other-model` 方案 B 用 Claude Code 的 `claude -p`，把 `ANTHROPIC_BASE_URL` 设为 `https://magpie.ruan-cat.com`，模型设为 `group/super`。记录在技能自己的 `references/design-memory.md`，实测日期是 2026-11-28 到 2026-11-29。这次云任务没有重跑这条命令。

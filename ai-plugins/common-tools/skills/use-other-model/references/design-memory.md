@@ -165,7 +165,17 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 对应执行真值：`references/claude-code-launch-templates.md`、`references/environment-variables.md`。
 
-## 13. 维护规则
+## 13. 为什么 dsh 和 pi 不能抄方案 B 的地址
+
+2026-12-08 的文档核对确认两件事。`dsh --profile headless` 和 `pi -p` 都有一次任务的官方入口。方案 B 已经对喜鹊验收过的源站拼法属于 Claude Code：客户端自己补路径。dsh 的 pi-ai 适配器写明模型请求使用配置里的地址原文，列模型时的路径归一不作用于这次请求。把方案 B 的地址抄进 dsh 或 pi，等于换了一套客户端却沿用另一套拼法。
+
+另外，headless 不在命令行上选模型，出厂配置也不读桌面保存的密钥。桌面登记的 `dsh` 和 npm 全局 `dsh` 共用命令实现，不是同一个可执行文件。`desktop` 这个 profile 名字不属于 npm 全局命令。
+
+因此点名这两条 CLI 时只进入硬门：没有同一条命令的冒烟记录，就不启动，也不编地址。默认仍是方案 B。
+
+对应执行真值：`references/dsh-pi-magpie-gate.md`。
+
+## 14. 维护规则
 
 本文件只保存**当前仍然成立的设计原因**，不保存旧版全文。
 

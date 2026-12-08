@@ -53,6 +53,7 @@ use-other-model/
 | C：OpenCode provider      | 显式 provider/API key/baseURL/`provider/model`  |
 | D：OpenCode 默认/headless | 默认模型链路、未指定 `--model` 的 headless 调用 |
 | E：宿主原生子代理         | 宿主原生 Task/Agent 工具且支持指定模型          |
+| 点名 dsh 或 pi            | 只进入硬门；没有冒烟记录不启动                  |
 
 完整证据合同见 `references/delegation-contract.md`。
 
