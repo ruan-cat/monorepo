@@ -9,7 +9,7 @@ description: >-
   skill-registry.json、MCP skill registry 或 registry stale 校验时使用。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # AI Plugins 发布流程
