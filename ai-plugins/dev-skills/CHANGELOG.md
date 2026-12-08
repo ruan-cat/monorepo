@@ -6,7 +6,7 @@
 
 ### Added
 
-- **use-agent-browser**：`metadata.version` `1.6.0` -> `1.7.0`。新增「Linux 专属规则」章节与 `references/cases-linux-clipboard-and-sandbox.md`，补上此前只有 Windows 专属规则、Linux 侧全靠现场踩坑的空白。
+- **use-agent-browser**：`metadata.version` `1.6.0` -> `1.7.0`。新增「Linux 专属规则」章节与 `references/cases-linux-clipboard.md`，补上此前只有 Windows 专属规则、Linux 侧全靠现场踩坑的空白。
   - `install --with-deps` 在非交互 shell 下无 sudo 必失败；有系统 Chrome 时只跑 `agent-browser install`。
   - `args` 必须是字符串（数组报 `invalid type: sequence`），且项目级 `./agent-browser.json` 不接受该键。
   - `doctor` 的 Launch test 不读 config 的 `args`，会长期假失败；判定以 `open` 能否出页面为准。
@@ -15,6 +15,13 @@
   - `navigator.clipboard.readText()` 无授权时挂起而非 reject；改用 textarea + `press Control+v` 读 `value`。
   - 只读 `/usr/local` 导致 `npm install -g` EACCES 时改用 `--prefix ~/.local`。
   - `pgrep -f` / `pgrep -fc` 会匹配到自身命令，进程存活判定改用 `comm` 精确匹配。
+
+## [14.8.2] - 2026-12-08
+
+### Changed
+
+- `dev-skills` 技能树本身无内容变更，插件主版本随发布链路同步至 `14.8.2`。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.2`。
 
 ## [14.8.1] - 2026-12-06
 
