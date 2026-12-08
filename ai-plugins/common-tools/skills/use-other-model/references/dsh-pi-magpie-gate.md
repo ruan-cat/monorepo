@@ -4,11 +4,26 @@
 
 密钥只进入当次进程环境。不写进仓库，不写进证据正文，不回显。桌面模型页里保存的密钥不要当成 headless 已可用。出厂 headless 不读那份凭据库。
 
-不要新增启动脚本。下面的命令是官方 CLI 加上一次验收过的配置。不要换成别的 magpie 产品或本机反代端口。
+不要新增启动脚本。下面的旗标和配置是官方 CLI 加上一次验收过的地址。不要换成别的 magpie 产品或本机反代端口。
+
+## 先选 shell
+
+看这次真正启动 CLI 的 shell，用那一套赋值。旗标、源站、模型 id、补丁 YAML、pi 的模型 JSON 两边相同。
+
+| 场合 | 赋值 |
+| --- | --- |
+| Windows 本机 PowerShell | `$env:NAME = "value"` |
+| 云端 Linux 的 bash，或当前 shell 已经是 bash | `export NAME="value"` |
+
+Windows 任务不要写成 `export`。云端 Linux 任务不要写成 `$env:`。当前 shell 已经是 bash 时，即使人坐在 Windows 前，也用 `export`。聊天里贴出的赋值不会进正在跑的 shell，要在启动 CLI 的那个会话里再设一次。
+
+PowerShell 把命令参数放进数组再传，不要用 bash 的反斜杠续行。`--setting-sources` 后面不要传空字符串。用 `>` 把 JSON 重定向到文件时，先看 BOM：`FF FE` 是 UTF-16LE。
+
+补丁和 pi 的模型文件放在当次临时目录，或已忽略的 `.use-other-model/task-...`。不要提交。Windows 没有 `/tmp` 这条路径时，用 `$env:TEMP`。
 
 ## 2026-12-08 验收
 
-Linux，Node.js `v22.23.5`。模型目录来自 `GET https://magpie.ruan-cat.com/v1/models`，HTTP 200。MiniMax Flash 对应的 id 是 `auto/minimax-m3.1-flash`。提示词都是要求只回复 `ok`。
+只在 Linux、Node.js `v22.23.5` 上跑过请求。模型目录来自 `GET https://magpie.ruan-cat.com/v1/models`，HTTP 200。MiniMax Flash 对应的 id 是 `auto/minimax-m3.1-flash`。提示词都是要求只回复 `ok`。Windows 桌面实机没有复测；下面的 PowerShell 是同一套旗标的写法，不是第二条验收记录。
 
 | CLI         | 版本         | 结果                                                                                                                     |
 | ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -22,9 +37,36 @@ npm 上的 `0.2.2-rc.5` 没有导出 `@deepseek-ai/dsh-llm-pi-ai/provider`。用
 
 ## Claude Code
 
-沿用方案 B 的环境变量。四个模型变量和 `--model` 一起写成渠道 id。源站不带路径后缀。
+沿用方案 B 的环境变量。四个模型变量和 `--model` 一起写成渠道 id。源站不带路径后缀。密钥从当次的 `MAGPIE_KEY` 读，不写字面量。
+
+PowerShell：
+
+```powershell
+if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }
+$env:ANTHROPIC_API_KEY = $env:MAGPIE_KEY
+$env:ANTHROPIC_AUTH_TOKEN = $env:MAGPIE_KEY
+$env:ANTHROPIC_BASE_URL = "https://magpie.ruan-cat.com"
+$env:ANTHROPIC_MODEL = "auto/minimax-m3.1-flash"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "auto/minimax-m3.1-flash"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "auto/minimax-m3.1-flash"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "auto/minimax-m3.1-flash"
+$claudeArgs = @(
+  "-p",
+  "--setting-sources", "local",
+  "--permission-mode", "bypassPermissions",
+  "--output-format", "json",
+  "--bare",
+  "--model", "auto/minimax-m3.1-flash",
+  "Reply with exactly the single word ok."
+)
+& claude @claudeArgs
+```
+
+bash：
 
 ```sh
+export ANTHROPIC_API_KEY="$MAGPIE_KEY"
+export ANTHROPIC_AUTH_TOKEN="$MAGPIE_KEY"
 export ANTHROPIC_BASE_URL="https://magpie.ruan-cat.com"
 export ANTHROPIC_MODEL="auto/minimax-m3.1-flash"
 export ANTHROPIC_DEFAULT_OPUS_MODEL="auto/minimax-m3.1-flash"
@@ -66,7 +108,19 @@ claude -p \
 }
 ```
 
+PowerShell：
+
+```powershell
+$env:PI_CODING_AGENT_DIR = Join-Path $env:TEMP "pi-agent-xique"
+New-Item -ItemType Directory -Force -Path $env:PI_CODING_AGENT_DIR | Out-Null
+pi --provider xique --model "auto/minimax-m3.1-flash" -p "Reply with exactly the single word ok."
+```
+
+bash：
+
 ```sh
+export PI_CODING_AGENT_DIR="${TMPDIR:-/tmp}/pi-agent-xique"
+mkdir -p "$PI_CODING_AGENT_DIR"
 pi --provider xique --model "auto/minimax-m3.1-flash" -p "Reply with exactly the single word ok."
 ```
 
@@ -97,13 +151,24 @@ pi --provider xique --model "auto/minimax-m3.1-flash" -p "Reply with exactly the
     model: auto/minimax-m3.1-flash
 ```
 
+PowerShell：
+
+```powershell
+$env:DSH_HOME = Join-Path $env:TEMP "dsh-home"
+$patch = Join-Path $env:TEMP "xique.patch.yml"
+dsh --profile headless --patch $patch --approval-policy never "Reply with exactly the single word ok."
+```
+
+bash：
+
 ```sh
-dsh --profile headless --patch "<补丁文件>" --approval-policy never "Reply with exactly the single word ok."
+export DSH_HOME="${TMPDIR:-/tmp}/dsh-home"
+dsh --profile headless --patch "$patch" --approval-policy never "Reply with exactly the single word ok."
 ```
 
 补丁文件不要放进仓库。`config` 会整段替换该行，所以这一行只保留这次要用的提供方。完成看退出码。使用 `--json` 时还要看 `final.reason.kind` 是否为 `completed`。
 
-`dsh --version` 必须自己退出。桌面窗口被拉起来时，不要用那条命令调度。npm 全局 `dsh` 不能启动或修改名为 `desktop` 的 profile。这次验收的是 npm `0.2.2-rc.5`，不是桌面安装包里的那条可执行文件。
+`dsh --version` 必须自己退出。桌面窗口被拉起来时，不要用那条命令调度。先确认这次命中的是哪一条：PowerShell 用 `Get-Command dsh`，bash 用 `command -v dsh`。npm 全局 `dsh` 不能启动或修改名为 `desktop` 的 profile。喜鹊请求这次验收的是 Linux 上的 npm `0.2.2-rc.5`。Windows 桌面菜单登记的 `dsh.cmd` 旗标与它相同，实机请求还没有复测。
 
 ## 验收
 
