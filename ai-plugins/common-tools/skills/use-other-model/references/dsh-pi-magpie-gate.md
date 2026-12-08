@@ -10,11 +10,11 @@
 
 Linux，Node.js `v22.23.5`。模型目录来自 `GET https://magpie.ruan-cat.com/v1/models`，HTTP 200。MiniMax Flash 对应的 id 是 `auto/minimax-m3.1-flash`。提示词都是要求只回复 `ok`。
 
-| CLI | 版本 | 结果 |
-| --- | --- | --- |
-| Claude Code | `2.1.337` | 退出码 0，JSON `result` 为 `ok`，`modelUsage` 含 `auto/minimax-m3.1-flash`。stderr 有 `unrecognized_model`，请求仍然成功 |
-| pi | `1.8.0` | 地址不带 `/v1` 时退出码 0，stdout 为 `ok`，stderr 为空。地址写成带 `/v1` 时退出码 1，HTTP 404 |
-| dsh | `0.2.2-rc.5` | 退出码 0，stdout 为 `ok`，stderr 为空。包声明 `engines.node >=24.9.0`，这次在 `v22.23.5` 上仍跑完 |
+| CLI         | 版本         | 结果                                                                                                                     |
+| ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code | `2.1.337`    | 退出码 0，JSON `result` 为 `ok`，`modelUsage` 含 `auto/minimax-m3.1-flash`。stderr 有 `unrecognized_model`，请求仍然成功 |
+| pi          | `1.8.0`      | 地址不带 `/v1` 时退出码 0，stdout 为 `ok`，stderr 为空。地址写成带 `/v1` 时退出码 1，HTTP 404                            |
+| dsh         | `0.2.2-rc.5` | 退出码 0，stdout 为 `ok`，stderr 为空。包声明 `engines.node >=24.9.0`，这次在 `v22.23.5` 上仍跑完                        |
 
 这三台都走 Anthropic Messages。源站都是 `https://magpie.ruan-cat.com`，不要自行再加 `/v1`。pi 和 dsh 的客户端会自己补 `/v1/messages`。
 
@@ -47,22 +47,22 @@ claude -p \
 
 ```json
 {
-  "providers": {
-    "xique": {
-      "baseUrl": "https://magpie.ruan-cat.com",
-      "api": "anthropic-messages",
-      "apiKey": "$MAGPIE_KEY",
-      "models": [
-        {
-          "id": "auto/minimax-m3.1-flash",
-          "name": "MiniMax M3.1 Flash",
-          "input": ["text"],
-          "contextWindow": 200000,
-          "maxTokens": 1024
-        }
-      ]
-    }
-  }
+	"providers": {
+		"xique": {
+			"baseUrl": "https://magpie.ruan-cat.com",
+			"api": "anthropic-messages",
+			"apiKey": "$MAGPIE_KEY",
+			"models": [
+				{
+					"id": "auto/minimax-m3.1-flash",
+					"name": "MiniMax M3.1 Flash",
+					"input": ["text"],
+					"contextWindow": 200000,
+					"maxTokens": 1024
+				}
+			]
+		}
+	}
 }
 ```
 
