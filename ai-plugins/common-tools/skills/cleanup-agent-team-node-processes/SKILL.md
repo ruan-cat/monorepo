@@ -3,9 +3,10 @@ name: cleanup-agent-team-node-processes
 description: |-
   Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes.
   当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。
+  也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.0.0"
+  version: "2.1.0"
 user-invocable: true
 ---
 
@@ -22,6 +23,8 @@ user-invocable: true
 WorkBuddy 会通过 daemon 启动 prewarm 池，池内再启动命令包装器、Node MCP 服务和原生 agent-browser worker。进程数量多只能触发审计，不能证明泄漏或空闲；本技能按单次不可变进程快照分组。命令行不可见时，脚本只在 daemon→sidecar→MCP server→非 WorkBuddy 子树结构完整且存在同级池分支时输出 `topology-inferred` 中置信度审计对象，不生成虚构的 pool ID。高置信度显式池可用唯一 pool ID 或 PID；中置信度拓扑池只能用精确根 PID。两者都必须在监听器观察成功、子树无保护角色，并由操作者分别确认该池不是当前会话和已经空闲后，才生成停止计划。
 
 本技能用于 agent team 运行后的事后清理，不用于日常进程管理。
+
+Windows 进程清理由 `scripts/agent-team-node-cleanup.ps1` 承担。git worktree 清理由 `scripts/worktree-cleanup.mjs` 承担，Linux 云任务和本机 Windows 用同一份脚本、同一套门禁。worktree 脚本不调用 PowerShell 清理入口，也不改 `use-cloud-task` 里“这一次自己创建的检出”的删除步骤。
 
 第一判断不是“有没有目标进程名”，而是资源消耗是否确实来自当前 agent run 的残留进程。若高 CPU、磁盘或内存来自 `Code.exe`、`rg.exe`、`tsserver.js`、文件 watcher、AI 索引器、Windows Defender、构建产物或缓存目录，应转为 VSCode 排除规则、搜索索引、文件监听、TypeScript Server、Defender 排除项或缓存治理，不执行清理。
 
@@ -171,6 +174,38 @@ try {
 
 > 执行前对照 [`references/common-mistakes.md`](references/common-mistakes.md) 逐条自检；每一条都对应历史踩坑场景，命中任意一条立即停止并回到审计步骤。
 
+## git worktree 清洁
+
+在主检出里运行。脚本用调用者的当前目录识别“当前会话”；人如果正站在某个 worktree 里启动脚本，那一棵会留下来。候选只来自当前仓库的 `git worktree list`，不扫全机，不删除未登记的目录。
+
+默认 dry-run，只把 JSON 打到标准输出：
+
+```bash
+node scripts/worktree-cleanup.mjs --repo "<主检出>"
+```
+
+核对每条记录的 `layout`、`decision`、`blockers`、`stopPids` 和 `branchAction`。字段含义见 [`references/worktree-cleanup.md`](references/worktree-cleanup.md)。
+
+显式 `--apply` 时，批量处理主检出的直接同级目录，且目录名能对上 `<仓库目录名>-<分支>` 或 detached 的 `<仓库目录名>-<分支>-pr-base`。仓库内 `.worktrees/` 与 `worktrees/` 不进这批，必须再点名一个路径：
+
+```bash
+node scripts/worktree-cleanup.mjs --repo "<主检出>" --apply
+node scripts/worktree-cleanup.mjs --repo "<主检出>" --worktree "<主检出>/.worktrees/<名字>" --apply
+```
+
+每一棵单独过门禁，一棵失败或被阻断不影响下一棵：
+
+- 不是主检出，也不是调用者当前所在的 worktree。
+- `git status --porcelain` 没有已跟踪改动，也没有未忽略的未跟踪文件。被忽略的 `node_modules` 不挡删除。
+- `git worktree list` 显示 `locked` 时不删。
+- 进程快照失败时不删。cwd 读不到的进程不当成占用，也不据此杀进程。
+- cwd 确实在这一棵里时：保护角色（IDE、编辑器、用户终端、语言服务、MCP、gateway）不杀；有监听端口的不杀；父进程还活着的不杀。这三种都会让这一棵留下。
+- 只停止同时满足这些条件的进程：cwd 在这一棵里，父进程已死或在非 Windows 上已被 init 收养，无监听，不是保护角色，也不在当前清理进程链上。停止后再次采样仍有占用，就留下目录。
+- 删除目录只用 `git worktree remove`，不传 `--force`，不执行 `git worktree prune`。remove 被拒绝就留下这一棵并写入 `error`。
+- 目录删掉之后才处理本地分支。detached 的 `-pr-base` 没有分支要处理。相对 upstream 没有独有提交时用 `git branch -d`。没有 upstream、仍有未推送提交，或 `-d` 被拒绝，就改名为 `leftover/<原名>-<短sha>`。不删除远程分支，也不改 `main`、`master` 和主检出当前分支。
+
+禁止参数是 `--force` 和 `--prune`。脚本发现这两个参数会直接退出，不会去列 worktree。
+
 ## 完成条件
 
 - 目标 PID 已停止，且 `Verification.RemainingCandidatePids` 为空；未停止的 PID 已逐个说明阻断原因。
@@ -179,12 +214,18 @@ try {
 - 清理决策来自脚本输出和 Windows 进程证据，不依赖具体 AI 模型、外部模型 CLI 或模型生成的报告。
 - 受保护的长期服务、用户浏览器、编辑器和开发服务器未被误停。
 - WorkBuddy Apply 只影响唯一选中池的冻结子树；核心进程、其他池、UI / renderer、外部 agent-browser、bash 和 PID 复用实例均未进入停止结果，respawn 已单独报告。
+- worktree `--apply` 只删除报告里 `directoryRemoved: true` 的路径。`decision` 为 `blocked` 或 `keep` 的路径还在。远程分支还在。临时进程快照不留在仓库里。
 
 ## 资源索引
 
 | 路径                                    | 用途                                            |
 | :-------------------------------------- | :---------------------------------------------- |
 | `scripts/agent-team-node-cleanup.ps1`   | Windows PowerShell 审计与门禁清理脚本。         |
+| `scripts/worktree-cleanup.mjs`          | Linux 与 Windows 共用的 git worktree 清洁入口。 |
+| `scripts/worktree-plan.mjs`             | 布局、占用和分支动作的纯判断。不删目录。        |
+| `scripts/process-snapshot.mjs`          | 读取 Linux `/proc` 或调用 Windows 快照脚本。    |
+| `scripts/read-process-snapshot.ps1`     | Windows 进程快照。只由 worktree 入口调用。      |
+| `references/worktree-cleanup.md`        | worktree dry-run / apply 的字段和门禁。         |
 | `scripts/lib/`                          | 入口按固定顺序加载的私有实现模块。              |
 | `references/dry-run-field-reference.md` | dry-run 输出字段字典与 `Summary` 兼容字段说明。 |
 | `references/stuck-one-shot-recovery.md` | 卡死一次性 Node CLI 受限恢复的完整命令与门禁。  |
