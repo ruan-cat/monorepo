@@ -1,51 +1,106 @@
 name: Cloud PR Prettier
 
 on:
+  # 云任务会连续推代码。每次推送都安装依赖并写回，会多出一条格式化提交，写回还会再触发一轮。
+  # 只在草稿变成可评审时自动跑一次。直接打开的可评审 PR 不会收到这个事件，用手动运行补一次。
   pull_request:
     branches:
       - dev
     types:
-      - opened
-      - synchronize
-      - reopened
       - ready_for_review
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 要格式化的同仓 Pull Request 编号
+        required: true
+        type: string
 
 permissions:
   contents: write
   pull-requests: read
 
 concurrency:
-  group: cloud-pr-prettier-${{ github.event.pull_request.number }}
+  group: cloud-pr-prettier-${{ github.event.pull_request.number || inputs.pr_number }}
   cancel-in-progress: true
 
 jobs:
   format-pr:
     name: 格式化 PR 改动
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
 
     steps:
+      - name: 解析要格式化的 PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "PR 编号必须是数字。"
+            exit 1
+          fi
+          view="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json isCrossRepository,headRefOid,baseRefOid,headRefName,baseRefName,number)"
+          if [ "$(jq -r '.isCrossRepository' <<<"$view")" = "true" ]; then
+            echo "fork PR 不执行写回。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base_name="$(jq -r '.baseRefName' <<<"$view")"
+          if [ "$base_name" != "dev" ]; then
+            echo "只格式化目标分支为 dev 的 PR，当前目标是 ${base_name}。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "skip=false"
+            echo "head_sha=$(jq -r '.headRefOid' <<<"$view")"
+            echo "base_sha=$(jq -r '.baseRefOid' <<<"$view")"
+            echo "head_ref=$(jq -r '.headRefName' <<<"$view")"
+            echo "number=$(jq -r '.number' <<<"$view")"
+          } >> "$GITHUB_OUTPUT"
+
       - name: 检出 PR head 提交
+        if: steps.pr.outputs.skip == 'false'
         uses: actions/checkout@v6
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          # 钉住触发事件的 head SHA，避免检出分支最新尖端或 pull_request 的 merge commit。
-          ref: ${{ github.event.pull_request.head.sha }}
+          # 钉住解析到的 head SHA，避免检出分支最新尖端或 pull_request 的 merge commit。
+          ref: ${{ steps.pr.outputs.head_sha }}
           fetch-depth: 0
 
+      - name: 跳过已经格式化过的提交
+        id: gate
+        if: steps.pr.outputs.skip == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          author="$(git log -1 --format='%an')"
+          subject="$(git log -1 --format='%s')"
+          if [ "$author" = "github-actions[bot]" ] && [[ "$subject" == "🌈 style: 自动格式化 PR #"*" 改动" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "当前提交已是自动格式化结果，不再安装依赖。"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
       - name: 初始化 monorepo 环境
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false'
         uses: ./.github/actions/setup-monorepo
         with:
           with-vercel: "false"
           install-flags: "--frozen-lockfile"
 
       - name: 提取并精准格式化 PR 文件
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
         run: node .github/workflows/cloud-pr-prettier.mjs
 
       - name: 暂存并检查格式化结果
         id: diff
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false'
         shell: bash
         run: |
           FILE_LIST="$RUNNER_TEMP/cloud-pr-prettier-files.zlist"
@@ -67,13 +122,13 @@ jobs:
           fi
 
       - name: 构建提交校验运行时
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
         run: pnpm --filter "@ruan-cat/commitlint-config..." build
 
       - name: 提交格式化结果
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
@@ -83,8 +138,8 @@ jobs:
           git status --short
 
       - name: 推送格式化提交到 PR head
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
         env:
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REF: ${{ steps.pr.outputs.head_ref }}
         shell: bash
         run: git push origin "HEAD:${HEAD_REF}"
