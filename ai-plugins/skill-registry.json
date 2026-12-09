@@ -26,8 +26,8 @@
       "id": "cleanup-agent-team-node-processes",
       "plugin": "common-tools",
       "name": "cleanup-agent-team-node-processes",
-      "description": "Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。",
-      "version": "2.0.0",
+      "description": "Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。 也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。",
+      "version": "2.1.0",
       "entry": "ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/SKILL.md"
     },
     {
