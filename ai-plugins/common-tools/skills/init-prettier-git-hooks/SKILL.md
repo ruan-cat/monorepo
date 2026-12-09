@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.5.1"
+  version: "4.5.2"
 ---
 
 # 初始化 Prettier + Git Hooks
@@ -149,10 +149,10 @@ git status --short
 
 ## 6. GitHub PR 云端格式化（无条件安装）
 
-将 `templates/cloud-pr-prettier.yml` 无条件复制到目标项目的 `.github/workflows/`；不得把该模板当作可选安装项。在同仓 PR 的安全 job 内，模板校准 PR head 后必须无条件执行 `pnpm install --frozen-lockfile`，不得依赖 `setup-js` 的 `auto-install` 或通过条件跳过依赖安装；fork PR 仍按下方安全边界跳过写回 job。该工作流必须满足以下边界：
+将 `templates/cloud-pr-prettier.yml` 无条件复制到目标项目的 `.github/workflows/`；不得把该模板当作可选安装项。决定格式化之后，必须在已检出的 PR head 上执行 `pnpm install --frozen-lockfile`，不得依赖 `setup-js` 的 `auto-install`。fork PR，以及 head 已经是本工作流自己的格式化提交时，在安装前退出。该工作流必须满足以下边界：
 
-1. 使用 `pull_request` 事件（`opened`、`synchronize`、`reopened`、`ready_for_review`）和按 PR 编号的 concurrency；禁止为了取得写权限改用 `pull_request_target`，也不要在不检查仓库归属时执行来自 fork 的代码。
-2. 仅当 `github.event.pull_request.head.repo.full_name == github.repository` 时允许提交和推送。fork PR 只能执行只读检查，不能把不受信任的代码与写权限放进同一个 job。
+1. 只在 `pull_request` 的 `ready_for_review`，以及带 PR 编号输入的 `workflow_dispatch` 上运行，并用该编号做 concurrency。禁止监听 `opened`、`synchronize`、`reopened`：云任务会连续推送，每次同步都安装依赖并写回。禁止为了取得写权限改用 `pull_request_target`，也不要在不检查仓库归属时执行来自 fork 的代码。
+2. 仅当 PR head 仓库等于当前仓库时允许提交和推送。`ready_for_review` 用 `github.event.pull_request.head.repo.full_name == github.repository` 跳过 job；`workflow_dispatch` 用 `gh pr view` 的 `isCrossRepository` 在安装前退出。fork PR 不能把不受信任的代码与写权限放进写回路径。
 3. 不得引用目标仓库的本地 composite action 或 monorepo 专用初始化动作。环境初始化按 sxzz `setup-js` 的可迁移顺序执行：checkout PR head → `pnpm/action-setup` → `actions/setup-node`（Node 版本、pnpm cache）→ `pnpm install`。默认使用 `--frozen-lockfile`；没有 lockfile 或项目明确要求例外时，才由项目维护者显式关闭。
 4. 工作流应从 `package.json#packageManager` 或仓库现有配置识别 Node/pnpm 版本；不要把某个 monorepo 的私有包名、filter、脚本或 action 路径写进通用模板。Action 版本应固定到已审查的版本（生产仓库优先使用不可变 SHA，并保留版本注释）。
 5. 只取得 `base.sha...head` 之间的可格式化文件，逐个调用项目本地 `pnpm exec prettier --experimental-cli --no-parallel --write`；不得格式化整个仓库，也不得把 lockfile、生成物或用户未修改文件加入提交。

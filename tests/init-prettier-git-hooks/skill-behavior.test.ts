@@ -4,38 +4,70 @@ import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
 const root = resolve(import.meta.dirname, "../..");
-const skillRoot = resolve(root, "ai-plugins/common-tools/skills/init-prettier-git-hooks");
+const skillRoot = resolve(
+	root,
+	"ai-plugins/common-tools/skills/init-prettier-git-hooks",
+);
 const skill = readFileSync(resolve(skillRoot, "SKILL.md"), "utf8");
 const templateRoot = resolve(skillRoot, "templates");
 const referencesRoot = resolve(skillRoot, "references");
-const prettierTemplate = readFileSync(resolve(templateRoot, "prettier.config.mjs"), "utf8");
-const lintStagedTemplate = readFileSync(resolve(templateRoot, "lint-staged.config.mjs"), "utf8");
-const simpleGitHooksTemplate = readFileSync(resolve(templateRoot, "simple-git-hooks.mjs"), "utf8");
+const prettierTemplate = readFileSync(
+	resolve(templateRoot, "prettier.config.mjs"),
+	"utf8",
+);
+const lintStagedTemplate = readFileSync(
+	resolve(templateRoot, "lint-staged.config.mjs"),
+	"utf8",
+);
+const simpleGitHooksTemplate = readFileSync(
+	resolve(templateRoot, "simple-git-hooks.mjs"),
+	"utf8",
+);
 
-const registry = JSON.parse(readFileSync(resolve(root, "ai-plugins/skill-registry.json"), "utf8")) as {
+const registry = JSON.parse(
+	readFileSync(resolve(root, "ai-plugins/skill-registry.json"), "utf8"),
+) as {
 	skills: Array<{ id: string; version: string }>;
 };
-const registeredVersion = registry.skills.find((entry) => entry.id === "init-prettier-git-hooks")?.version;
+const registeredVersion = registry.skills.find(
+	(entry) => entry.id === "init-prettier-git-hooks",
+)?.version;
 
 const templateSources = () =>
-	readdirSync(templateRoot).map((name) => readFileSync(resolve(templateRoot, name), "utf8"));
+	readdirSync(templateRoot).map((name) =>
+		readFileSync(resolve(templateRoot, name), "utf8"),
+	);
 const referenceSources = () =>
-	readdirSync(referencesRoot).map((name) => readFileSync(resolve(referencesRoot, name), "utf8"));
+	readdirSync(referencesRoot).map((name) =>
+		readFileSync(resolve(referencesRoot, name), "utf8"),
+	);
 
 const scriptSources = () =>
-	readdirSync(resolve(skillRoot, "scripts")).map((name) => readFileSync(resolve(skillRoot, "scripts", name), "utf8"));
-const distributedSources = () => [skill, ...templateSources(), ...referenceSources(), ...scriptSources()];
+	readdirSync(resolve(skillRoot, "scripts")).map((name) =>
+		readFileSync(resolve(skillRoot, "scripts", name), "utf8"),
+	);
+const distributedSources = () => [
+	skill,
+	...templateSources(),
+	...referenceSources(),
+	...scriptSources(),
+];
 
 describe("init-prettier-git-hooks v4 分发边界", () => {
 	test("分发操作说明、配置模板、历史引用和两支判别脚本", () => {
-		for (const directory of [resolve(skillRoot, "src"), resolve(root, "tests/init-prettier-git-hooks/fixtures")]) {
+		for (const directory of [
+			resolve(skillRoot, "src"),
+			resolve(root, "tests/init-prettier-git-hooks/fixtures"),
+		]) {
 			expect(existsSync(directory), directory).toBe(false);
 		}
 		expect(readdirSync(resolve(skillRoot, "scripts")).sort()).toEqual([
 			"install-simple-git-hooks.mjs",
 			"verify-post-commit-hook.mjs",
 		]);
-		expect(skill).not.toMatch(/\b(?:attestation|planDigest|runtime verifier|事务)\b/i);
+		expect(skill).not.toMatch(
+			/\b(?:attestation|planDigest|runtime verifier|事务)\b/i,
+		);
 
 		expect(readdirSync(templateRoot).sort()).toEqual([
 			".editorconfig",
@@ -61,7 +93,10 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 	});
 
 	test("锁定 1.0.1 并使用顶层字符串插件", () => {
-		expect(registeredVersion, "skill-registry.json 必须登记 init-prettier-git-hooks").toBeDefined();
+		expect(
+			registeredVersion,
+			"skill-registry.json 必须登记 init-prettier-git-hooks",
+		).toBeDefined();
 		expect(skill).toContain(`version: "${registeredVersion}"`);
 		expect(skill).toContain("prettier-plugin-lint-md@1.0.1");
 		expect(skill).toMatch(/package\.json[\s\S]*lockfile[\s\S]*运行时解析/);
@@ -69,7 +104,9 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(prettierTemplate).toContain('plugins: ["prettier-plugin-lint-md"]');
 
 		for (const source of [skill, prettierTemplate]) {
-			expect(source).not.toContain('import prettierPluginLintMd from "prettier-plugin-lint-md";');
+			expect(source).not.toContain(
+				'import prettierPluginLintMd from "prettier-plugin-lint-md";',
+			);
 			expect(source).not.toContain("plugins: [prettierPluginLintMd]");
 		}
 		expect(prettierTemplate).not.toMatch(/import\s+.*lint-md/);
@@ -86,9 +123,13 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(jsdoc).toMatch(/\^1\.0\.1[\s\S]*1\.0\.3[\s\S]*\.cjs/);
 		expect(jsdoc).toMatch(/VSCode[\s\S]*require\.resolve[\s\S]*静默/);
 		expect(jsdoc).toMatch(/对象[\s\S]*experimental CLI[\s\S]*字符串/);
-		expect(jsdoc).toMatch(/override[\s\S]*resolveConfig\(\)\.plugins[\s\S]*顶层/);
+		expect(jsdoc).toMatch(
+			/override[\s\S]*resolveConfig\(\)\.plugins[\s\S]*顶层/,
+		);
 		expect(jsdoc).toMatch(/精确锁定[\s\S]*1\.0\.1[\s\S]*顶层字符串/);
-		expect(jsdoc).toMatch(/--plugin prettier-plugin-lint-md[\s\S]*不重复|不重复[\s\S]*--plugin/);
+		expect(jsdoc).toMatch(
+			/--plugin prettier-plugin-lint-md[\s\S]*不重复|不重复[\s\S]*--plugin/,
+		);
 		expect(jsdoc).toMatch(/真实 Markdown 输出|实际 Markdown 输出/);
 		expect(skill).toMatch(/完整 JSDoc[\s\S]*不得[\s\S]*(?:删除|压缩|简化)/);
 	});
@@ -110,12 +151,16 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 	test("区分三条加载链路并保留 Hook 与 LF 安全规则", () => {
 		const commandSources = [
 			skill,
-			...readdirSync(templateRoot).map((name) => readFileSync(resolve(templateRoot, name), "utf8")),
+			...readdirSync(templateRoot).map((name) =>
+				readFileSync(resolve(templateRoot, name), "utf8"),
+			),
 		];
 		const activeCommands = commandSources.flatMap((source) =>
-			[...source.matchAll(/^\s*(?:"[^"]+"|[A-Za-z_$][\w$-]*)\s*:\s*"([^"]*--experimental-cli[^"]*)"/gm)].map(
-				(match) => match[1],
-			),
+			[
+				...source.matchAll(
+					/^\s*(?:"[^"]+"|[A-Za-z_$][\w$-]*)\s*:\s*"([^"]*--experimental-cli[^"]*)"/gm,
+				),
+			].map((match) => match[1]),
 		);
 
 		expect(skill).toMatch(/普通 CLI[\s\S]*experimental CLI[\s\S]*VSCode/);
@@ -125,8 +170,12 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 			expect(command.match(/--no-parallel/g), command).toHaveLength(1);
 			expect(command).not.toContain("--plugin prettier-plugin-lint-md");
 		}
-		expect(skill).toMatch(/诊断|隔离验证[\s\S]*--plugin prettier-plugin-lint-md/);
-		expect(skill).toMatch(/`pnpm exec lint-staged --debug` 不是只读检查[\s\S]*只有用户授权后/);
+		expect(skill).toMatch(
+			/诊断|隔离验证[\s\S]*--plugin prettier-plugin-lint-md/,
+		);
+		expect(skill).toMatch(
+			/`pnpm exec lint-staged --debug` 不是只读检查[\s\S]*只有用户授权后/,
+		);
 		expect(simpleGitHooksTemplate).toMatch(
 			/经用户明确授权后，执行一次本技能的 `scripts\/install-simple-git-hooks\.mjs`/,
 		);
@@ -136,7 +185,24 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(simpleGitHooksTemplate).not.toContain("npx simple-git-hooks");
 		expect(simpleGitHooksTemplate).not.toContain("pnpm exec simple-git-hooks");
 		expect(lintStagedTemplate).toContain("WorkTankWorkerError");
-		expect(skill).toMatch(/\.gitattributes[\s\S]*\.editorconfig[\s\S]*endOfLine/);
+		expect(skill).toMatch(
+			/\.gitattributes[\s\S]*\.editorconfig[\s\S]*endOfLine/,
+		);
+	});
+
+	test("云端格式化不在每次推送时写回", () => {
+		const workflow = readFileSync(
+			resolve(templateRoot, "cloud-pr-prettier.yml"),
+			"utf8",
+		);
+
+		expect(workflow).toMatch(/types:\s*\[ready_for_review\]/);
+		expect(workflow).toContain("workflow_dispatch:");
+		expect(workflow).toContain("pr_number:");
+		expect(workflow).not.toMatch(/types:\s*\[[^\]]*synchronize/);
+		expect(workflow).not.toMatch(/types:\s*\[[^\]]*\bopened\b/);
+		expect(workflow).not.toMatch(/types:\s*\[[^\]]*\breopened\b/);
+		expect(skill).toMatch(/禁止监听 `opened`、`synchronize`、`reopened`/);
 	});
 
 	test("禁止对外分发内容泄漏内部证据路径", () => {
