@@ -197,7 +197,7 @@ Codex 通过 `.codex-plugin/plugin.json` 加载本插件共享的 `skills/`。�
 
 ### nitro-api-development
 
-**版本**: `0.13.5`
+**版本**: `1.1.0`
 
 核心规范：
 
@@ -206,6 +206,7 @@ Codex 通过 `.codex-plugin/plugin.json` 加载本插件共享的 `skills/`。�
 3. 响应格式：`{ success, code, message, data }` 标准结构
 4. 错误处理：所有 handler 必须使用 `try-catch`
 5. 无状态原则：所有持久化通过数据库
+6. 上游：执行前读取 antfu/skills 的 nitro 索引；碰到几个主题就各读一份 reference；冲突以本技能为准
 
 `references/` 目录含 API 参考、Cloudflare 环境变量、Mock 迁移指南、请求参数处理与 Vitest 测试规范。
 
