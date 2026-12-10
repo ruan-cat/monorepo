@@ -6,9 +6,13 @@ description: >-
   排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks，
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
+  跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。
+compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.0.6"
+  version: "4.1.0"
+  dependencies:
+    - pr-ruancat-repo
 ---
 
 # use-memorix
@@ -23,18 +27,20 @@ metadata:
 
 ## 触发路由
 
-| 用户信号                                                              | 进入域    |
-| :-------------------------------------------------------------------- | :-------- |
-| 想精简 hooks、setup 后降噪、问哪些事件该删                            | setup     |
-| 用户已装 MCP 且要排障、mode 不对、Node ABI、shim 劫持、WorkBuddy 断连 | platform  |
-| 存一条记忆、搜记忆、看详情、resolve                                   | memory    |
-| 恢复上次会话、开始/结束 session、交接、handoff                        | session   |
-| 准备归档、清理候选、判断 stale / orphan                               | retention |
-| doctor、WAL、VACUUM、CodeGraph、dashboard、数据库大小                 | health    |
-| embedding 评测、黄金集、检索失效、ZCode 候选捕获、联邦导出            | retrieval |
-| 用户明确要求全局 / 跨项目记忆                                         | long-term |
+| 用户信号                                                                | 进入域    |
+| :---------------------------------------------------------------------- | :-------- |
+| 想精简 hooks、setup 后降噪、问哪些事件该删                              | setup     |
+| 用户已装 MCP 且要排障、mode 不对、Node ABI、shim 劫持、WorkBuddy 断连   | platform  |
+| 存一条记忆、搜记忆、看详情、resolve、当前项目没有就跨仓库找 observation | memory    |
+| 恢复上次会话、开始/结束 session、交接、handoff                          | session   |
+| 准备归档、清理候选、判断 stale / orphan                                 | retention |
+| doctor、WAL、VACUUM、CodeGraph、dashboard、数据库大小                   | health    |
+| embedding 评测、黄金集、检索失效、ZCode 候选捕获、联邦导出              | retrieval |
+| 用户明确要求写入或查阅 long-term 全局记忆                               | long-term |
 
 一次只进一个域；跨域时按「先诊断、再写入」顺序拆成两轮，不把多个写操作混在一次确认里。
+
+跨项目找已有 observation 走 memory 域，步骤在 `references/memory-operations.md` 的「读取路径」。本技能不写克隆根、不写目录别名、不写任何仓库绝对路径。路径只读全局技能 `pr-ruancat-repo` 的 `references/target-repos.md`。当前项目已有非 fuzzy 命中就停在当前项目。当前项目是 0 或只有 fuzzy 时，按那份清单里磁盘上还在的目录各搜一次，未检出的行跳过。这一档跑完之前不要说找不到。写入仍只锁当前工作区的 `--cwd`。long-term 是另一张表，没有 search，不拿它代替这次跨项目 observation 检索。
 
 收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。零候选或 fuzzy-only 之前，先对同一句跑 `--quality fast`。fast 已有 title 时，这是路由或排序问题，本轮不写「数据缺失」黄金集草案。两档都漏，才进入 reference 的收尾漏检。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且两档都漏（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
 
@@ -77,16 +83,16 @@ metadata:
 
 ## 七域渐进路由
 
-| 域        | reference                                | 何时加载                                                            |
-| :-------- | :--------------------------------------- | :------------------------------------------------------------------ |
-| setup     | `references/setup-and-hooks.md`          | hooks 降噪、setup/升级后的回归检查                                  |
-| platform  | `references/platform-and-mcp.md`         | 用户已要求时的 MCP 校准、mode、ABI、shim、WorkBuddy 启动链          |
-| memory    | `references/memory-operations.md`        | context/search/detail/store/resolve 的读写与判读                    |
-| session   | `references/session-and-reasoning.md`    | session 生命周期、handoff、reasoning 路由                           |
-| retention | `references/retention-and-archive.md`    | 归档候选、快照/预演、cleanup 边界                                   |
-| health    | `references/health-and-storage.md`       | doctor/status、WAL、VACUUM、CodeGraph、dashboard                    |
-| retrieval | `references/retrieval-and-golden-set.md` | embedding、黄金集、ZCode 捕获、审核、联邦导出、收尾漏检草案         |
-| long-term | `references/long-term.md`                | 用户明确要求全局 / 跨项目记忆；approve 时机；long-term 写入后的验证 |
+| 域        | reference                                | 何时加载                                                                                    |
+| :-------- | :--------------------------------------- | :------------------------------------------------------------------------------------------ |
+| setup     | `references/setup-and-hooks.md`          | hooks 降噪、setup/升级后的回归检查                                                          |
+| platform  | `references/platform-and-mcp.md`         | 用户已要求时的 MCP 校准、mode、ABI、shim、WorkBuddy 启动链                                  |
+| memory    | `references/memory-operations.md`        | context/search/detail/store/resolve 的读写与判读                                            |
+| session   | `references/session-and-reasoning.md`    | session 生命周期、handoff、reasoning 路由                                                   |
+| retention | `references/retention-and-archive.md`    | 归档候选、快照/预演、cleanup 边界                                                           |
+| health    | `references/health-and-storage.md`       | doctor/status、WAL、VACUUM、CodeGraph、dashboard                                            |
+| retrieval | `references/retrieval-and-golden-set.md` | embedding、黄金集、ZCode 捕获、审核、联邦导出、收尾漏检草案                                 |
+| long-term | `references/long-term.md`                | 用户明确要求写入或查阅 long-term；approve 时机；写入后的验证。跨项目找 observation 不进此域 |
 
 不要一次性加载上表全部 reference；先按上表选一个，执行后再决定是否需要第二个。
 
@@ -136,6 +142,8 @@ metadata:
 - 不隐藏或改写官方七技能，不声称本技能拥有官方 setup/升级所有权。
 - 不用静态 JSON、registry 或 `skills add` 冒充插件真假验证。
 - 不在 CLI `--cwd` 核对通过之前写入；不默认用 MCP 做日常读写。
+- 不在本技能写入克隆根、目录别名或仓库绝对路径。跨项目 observation 检索先读 `pr-ruancat-repo/references/target-repos.md`，不把那张表抄进来。
+- 不把「切全局 scope」当成 observation 的全库搜索。跨项目 observation 走清单上的多次 `--cwd`。long-term 只在用户明确要求时进入。
 - 不把 `filesModified` 留给自动抽取，写完不回读。
 - 不追加第二条记忆去纠正同一实体里已有的结论。
 - 不把「写完检索不到，不补第二条」当成收尾完成。零候选或 fuzzy-only 仍要进入下一轮 retrieval 草案；确认前不写 `cases.json`。

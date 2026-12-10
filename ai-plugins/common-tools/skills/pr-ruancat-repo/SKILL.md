@@ -6,22 +6,23 @@ description: >-
   只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。
   交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。
   授权执行后禁止停在工件、禁止等用户再催一次提交。
-  触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交。
+  本技能是仓库名到本机目录的唯一登记处，允许写入会过期的 Windows 绝对路径；use-memorix 跨项目检索只读 references/target-repos.md，不另抄地址。
+  触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交、仓库本地路径、克隆目录。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.2.1"
+  version: "2.3.0"
 ---
 
 # PR ruan-cat Repo
 
 对已克隆的 ruan-cat 仓库做批量修改。默认在当前已经检出的分支上提交。只有用户原文明确要求开 PR 时，才使用后文。
 
-核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界。仓库清单、复杂度评估、混合执行策略、脚本模板和输出模板放在 `references/`。这些参考文件只属于 `pull-request`。
+核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界。仓库清单放在 `references/target-repos.md`，任何路由都可以读。复杂度评估、混合执行策略、脚本模板和输出模板放在其余 `references/`，那些文件只属于 `pull-request`。
 
 ## 默认路由（CRITICAL，先于一切 PR 流程）
 
-先判定路由。路由不是 `pull-request` 时，只执行本节，读完就停。后文不读、不抄进计划、不交给子代理。
+先判定路由。路由不是 `pull-request` 时，只执行本节和 `references/target-repos.md`，然后停。后文不读、不抄进计划、不交给子代理。`target-repos.md` 是本机路径清单，读它不是进入后文。
 
 违反字面要求就是违反本技能。调用本技能不等于要求开 PR。
 
@@ -54,6 +55,14 @@ metadata:
 
 禁止：`git switch`、`git checkout -b`、`git switch -c`、新建来源分支、`git worktree add`、`gh pr create`、为了少冲突把仓库留在别的分支上。
 
+### 本机路径清单（任何路由都可读）
+
+本技能允许记录大多数容易过时、冗杂的仓库地址，包括硬编码的 Windows 目录。这些地址只写在 `references/target-repos.md`。`SKILL.md` 不重复维护每一条路径。
+
+`use-memorix` 要跨项目检索时，必须自己打开那份清单，按「本地目录」列取 `--cwd`。不要把路径抄进 `use-memorix`。格子为 `未检出` 或目录已经不在磁盘上时，跳过该行。发现路径过期，只改 `target-repos.md`。
+
+读这份清单不等于开 PR，也不等于 `local-commit`。
+
 ### 借口
 
 | 借口                                            | 事实                                                             |
@@ -70,7 +79,7 @@ metadata:
 - 计划里出现来源分支、`batch-pr.ts`、`gh pr create`
 - 目标文件已经改了，汇报里没有 commit
 - 为了提交去新建分支或 worktree
-- 用户没说开 PR，却去读 `references/workflow-and-template.md` 或 `references/target-repos.md`
+- 用户没说开 PR，却去读 `references/workflow-and-template.md`，或按后文去开 PR。`references/target-repos.md` 只拿来查本机路径，任何路由都可以读
 
 看到任一条：停在当前分支，从计划里去掉 PR 步骤，按上面的四步做完。
 
@@ -100,7 +109,7 @@ metadata:
 
 统一 PR 内容必须先调用 `git-commit` 技能协助生成 `commitMessage`，再基于该 `commitMessage` 派生 `prTitle` 与 `prBody`。不要跳过 `git-commit` 技能直接手写提交文案。
 
-进入本段之前，路由必须已经是 `pull-request`。先评估目标仓库复杂度，并主动向用户索要已经克隆到本地的 GitHub 仓库路径。本地仓库能显著提升规模识别、依赖判断、分支状态确认与批量修改效率。
+进入本段之前，路由必须已经是 `pull-request`。先评估目标仓库复杂度。本地路径以 `references/target-repos.md` 为准；只有未检出或磁盘上已经没有的仓库，才向用户要那一条路径。
 
 使用本地 git + GitHub API/MCP 的混合模式：本地负责检查、修改、提交与推送来源分支；远程负责 PR 查询、创建和云流水线状态。
 
@@ -121,8 +130,8 @@ metadata:
 ### 阶段 1：任务归一化（主 Agent）
 
 1. 读取用户目标，拆成"本次统一改动意图"的一句话描述。
-2. 主动向用户索要已经克隆到本地的目标仓库路径；若用户暂时无法提供，再退回远程仓库元数据识别。
-3. 读取 `references/target-repos.md`，获得默认仓库集合。
+2. 读取 `references/target-repos.md` 的仓库名和本地目录。目录存在就用它。格子是 `未检出` 或磁盘上没有这个目录时，只向用户要这一条路径；用户给不出，再退回远程仓库元数据识别。不要每次把整张表再问一遍。
+3. 同一份清单就是默认仓库集合。
 4. 合并用户输入约束：
    - 若用户指定仓库白名单：取交集。
    - 若用户指定排除仓库：从集合中剔除。
@@ -182,7 +191,7 @@ metadata:
 
 ### 探索目标
 
-对每个目标仓库执行以下扫描，生成 `scopeAnalysis` JSON：
+对每个目标仓库执行以下扫描，生成 `scopeAnalysis` JSON。`localPath` 以 `references/target-repos.md` 的「本地目录」为准，下面的值只说明字段形状。
 
 ```json
 {
@@ -190,7 +199,7 @@ metadata:
 		"repos": [
 			{
 				"repo": "ruan-cat/notes",
-				"localPath": "D:/code/ruan-cat/notes",
+				"localPath": "<target-repos.md 里该仓库的本地目录>",
 				"status": "in-scope",
 				"affectedFiles": [".github/workflows/ci.yaml", ".github/workflows/vercel-deploy-tool.yaml"],
 				"fileCount": 2,
@@ -326,15 +335,14 @@ metadata:
 
 1. **创建强制工作目录**：**必须**在工作目录或当前项目根目录下创建 `batch-pr-<YYYY-MM-DD>/` 目录。AI 生成的所有产物文件全部写入该目录。用户后续在此目录中执行脚本。
 
-2. **生成 `pr-config.json`**：包含仓库列表、本地路径、来源分支名、PR 标题。格式如下：
-3. **生成 `pr-config.json`**：包含仓库列表、本地路径、来源分支名、PR 标题。格式如下：
+2. **生成 `pr-config.json`**：包含仓库列表、本地路径、来源分支名、PR 标题。`localPath` 从 `references/target-repos.md` 抄，不把示例路径当成第二份登记。格式如下：
 
    ```json
    {
    	"repos": [
    		{
    			"repo": "ruan-cat/notes",
-   			"localPath": "D:/code/ruan-cat/notes",
+   			"localPath": "<target-repos.md 里该仓库的本地目录>",
    			"sourceBranch": "feat/update-vitepress-config"
    		}
    	],
@@ -343,7 +351,7 @@ metadata:
    }
    ```
 
-4. **生成 `pr-body.md`**：面向用户的 PR 正文 Markdown。聚焦"改动了什么 + 为什么改 + 如何验证"。正文中建议包含：
+3. **生成 `pr-body.md`**：面向用户的 PR 正文 Markdown。聚焦"改动了什么 + 为什么改 + 如何验证"。正文中建议包含：
 
    ```markdown
    ## 改动内容
@@ -359,9 +367,9 @@ metadata:
    - 构建、测试或人工检查步骤
    ```
 
-5. **生成 `commit-message.txt`**：从阶段 2 冻结的 `commitMessage` 写入纯文本文件，**不带 Emoji**（`gh` CLI 创建的 PR 标题会独立使用 emoji，commit 内容保持干净）。例如：`feat(config): update vitepress base path configuration`。
+4. **生成 `commit-message.txt`**：从阶段 2 冻结的 `commitMessage` 写入纯文本文件，**不带 Emoji**（`gh` CLI 创建的 PR 标题会独立使用 emoji，commit 内容保持干净）。例如：`feat(config): update vitepress base path configuration`。
 
-6. **生成 `batch-pr.ts`**：以 `references/batch-pr-script.ts` 为参考模板，根据本次任务的实际情况生成**定制化**的 TypeScript 脚本：
+5. **生成 `batch-pr.ts`**：以 `references/batch-pr-script.ts` 为参考模板，根据本次任务的实际情况生成**定制化**的 TypeScript 脚本：
    - 必须将 `pr-config.json` 中的仓库列表直接嵌入脚本（或用读取 `pr-config.json` 的方式）。
    - 必须硬编码 `prTitle` 和 `sourceBranch`。
    - 默认使用脚本自身所在目录作为工作目录（通过 `import.meta.url` 解析），确保用户从任意目录执行都不会读错配置。
@@ -373,7 +381,7 @@ metadata:
    - 必须支持 per-repo 差异化文件（`commit-message--<repo_safe>.txt`、`pr-body--<repo_safe>.md`），读取优先级：per-repo 文件 > 通用文件。
    - 建议内建任务相关残留改动的自动清理：若工作树中的未提交文件全部被 `transformations[]` 规则覆盖，可安全 `git reset --hard HEAD` 后重跑；否则保留跳过行为，避免覆盖用户真实改动。
 
-7. **生成 `pr-transform.json`（如有转换规则）**：从 `scopeAnalysis.transformations[]` 写入独立 JSON 文件，格式如下：
+6. **生成 `pr-transform.json`（如有转换规则）**：从 `scopeAnalysis.transformations[]` 写入独立 JSON 文件，格式如下：
 
    ```json
    {
@@ -388,7 +396,7 @@ metadata:
    }
    ```
 
-8. **生成 per-repo 差异化文件（可选）**：当某仓库需要与其他仓库不同的 commit 或 PR 正文时，按以下命名规则额外生成覆盖文件：
+7. **生成 per-repo 差异化文件（可选）**：当某仓库需要与其他仓库不同的 commit 或 PR 正文时，按以下命名规则额外生成覆盖文件：
 
    ```plain
    commit-message--<repo_safe>.txt   # 例如：commit-message--ruan-cat__notes.txt
@@ -397,7 +405,7 @@ metadata:
 
    其中 `<repo_safe>` 为 repo 标识中的 `/` 替换为 `__`。脚本读取时**优先使用 per-repo 文件**，不存在时回退到通用文件。
 
-9. **生成待修改文件（可选）**：在 `changes/` 子目录下以 `<repo_safe>` 格式组织待拷贝文件：
+8. **生成待修改文件（可选）**：在 `changes/` 子目录下以 `<repo_safe>` 格式组织待拷贝文件：
 
    ```plain
    changes/ruan-cat__notes/    # per-repo 优先
@@ -406,10 +414,10 @@ metadata:
 
    脚本执行顺序为：inline 转换 → per-repo changes 拷贝 → 通用 changes 拷贝。
 
-10. **验证产出物**：
-    - 确保所有文件在同一目录下。
-    - 确保 `pr-config.json` 中的路径**均为有效绝对路径**。
-    - 对 `batch-pr.ts` 做**语法快速检查**（如 `npx tsx --eval 'import "./batch-pr.ts"'` 或直接 `npx tsc --noEmit batch-pr.ts`），确保无误。
+9. **验证产出物**：
+   - 确保所有文件在同一目录下。
+   - 确保 `pr-config.json` 中的路径**均为有效绝对路径**。
+   - 对 `batch-pr.ts` 做**语法快速检查**（如 `npx tsx --eval 'import "./batch-pr.ts"'` 或直接 `npx tsc --noEmit batch-pr.ts`），确保无误。
 
 ### 阶段 3b：用户本地执行
 
@@ -525,15 +533,15 @@ metadata:
 - 不得把共享工作副本留在任务分支上。任务结束后删除本次任务分支的本地和远端引用，工作副本回到动手前的分支。
 - `pull-request` 开出后必须跟踪 GitHub Actions、Cloudflare Worker 和 Vercel，不能写完 PR 就停。
 - 必须先评估目标仓库复杂度，再决定 PR 执行手段。
-- 必须主动向用户索要本地已克隆仓库路径；无法获取时才降级为远程识别。
+- 本地路径先读 `references/target-repos.md`。只有 `未检出` 或磁盘上已经没有的那几条，才向用户要路径；整表都要不到时才降级为远程识别。
 - 可以混合使用本地 git/Bash 与 GitHub API/MCP；不要把 `gh` CLI 作为唯一手段。
 - 批量跨仓库 PR 的默认高效模式是本地 Bash 循环 + 远程 GitHub API/MCP。
 - 来源分支名在所有仓库保持一致。
 - 单仓库失败不影响整体任务，继续处理剩余仓库。
 - 分支合并优先保持线性历史，避免产生额外 merge commit。
 - PR 合并完成后必须及时清理远程来源分支与本地来源分支。
-- 若用户要求"增删目标仓库"，只更新 `references/target-repos.md`，不在 `SKILL.md` 内硬编码。
-- 路由是 `pull-request` 时，才读取 `references/target-repos.md` 与 `references/workflow-and-template.md`。`local-commit` 不读这两份 PR 文件。
+- 若用户要求"增删目标仓库"或改本机目录，只更新 `references/target-repos.md`，不在 `SKILL.md` 内硬编码路径。
+- `references/target-repos.md` 任何路由都可以读，它登记会过期的本机地址。`references/workflow-and-template.md` 仍只在 `pull-request` 时读取。`local-commit` 不读 workflow 文件。
 - 每次开 PR 前必须先读取 `git-commit` 技能与 `references/commit-types.ts`，再生成 `commitMessage`。
 - 在**阶段 2β（范围探索）**完成前，禁止直接进入脚本生成或子代理调度。必须先扫描目标仓库的文件结构，确认范围。
 - 在**阶段 2γ（设计规格生成）**完成前，禁止生成 `batch-pr.ts`。脚本必须依据 spec.md 中定义的转换规则生成。
