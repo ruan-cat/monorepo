@@ -1,39 +1,82 @@
 ---
 name: pr-ruancat-repo
 description: >-
-  对已克隆的 ruan-cat 仓库做批量修改。默认只在当前分支做本地 git commit，不新建分支，不开
-  GitHub PR。只有用户明确要求 PR 时才进入批量 PR，并在开 PR 后跟踪 GitHub Actions、Cloudflare
-  Worker 和 Vercel。意图无法判断时先用 grill-me 提问，不得动手。触发关键词包括“pr-ruancat-repo”
-  “批量改仓库”“本地提交”“批量 PR”“对 ruan-cat 的仓库发 PR”。
+  对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。
+  调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。
+  只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。
+  交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。
+  授权执行后禁止停在工件、禁止等用户再催一次提交。
+  触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.1.0"
+  version: "2.2.1"
 ---
 
 # PR ruan-cat Repo
 
-批量对多个固定仓库发起统一内容 PR 的技能。
+对已克隆的 ruan-cat 仓库做批量修改。默认在当前已经检出的分支上提交。只有用户原文明确要求开 PR 时，才使用后文。
 
-核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界；仓库清单、复杂度评估、混合执行策略、脚本模板、输出模板等细则全部放在 `references/`，便于长期维护。
+核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界。仓库清单、复杂度评估、混合执行策略、脚本模板和输出模板放在 `references/`。这些参考文件只属于 `pull-request`。
 
 ## 默认路由（CRITICAL，先于一切 PR 流程）
 
-默认路由是 `local-commit`：在用户当前已经检出的分支上，按 `git-commit` 做本地提交。禁止因为本技能后文写了 PR 流程，就把任务改道成开 PR。
+先判定路由。路由不是 `pull-request` 时，只执行本节，读完就停。后文不读、不抄进计划、不交给子代理。
 
-先判定路由，再决定要不要读后面的阶段：
+违反字面要求就是违反本技能。调用本技能不等于要求开 PR。
 
-1. 用户明确要求本地修改、git commit、git push、当前分支收口，或明确不要 PR：路由 = `local-commit`。只改当前工作副本，提交后停在原分支。用户要求推送时，只推当前分支。禁止 `git switch`、禁止新建来源分支、禁止 `gh pr create`。
-2. 用户明确要求批量 PR、开 PR、发 PR：路由 = `pull-request`。才进入下方阶段 1 及之后，并在 PR 开出后执行「云流水线跟踪」。
-3. 提示词同时像本地提交和开 PR，或只说「改这些仓库」而没有交付方式：停止。用 grill-me 只问这一件事，推荐项放在前面，选项至少包含「只在当前分支提交」和「开 PR」。用户答复前不改文件、不提交、不开 PR。
+### 判定
 
-`references/workflow-and-template.md` 只在路由已经是 `pull-request` 时读取。`local-commit` 不读那个文件，避免被其中的 PR 步骤带回错误路线。
+1. 用户原文要求本地修改、git commit、git push、当前分支收口，或明确不要 PR：路由 = `local-commit`。
+2. 用户原文写明开 PR、发 PR、批量 PR：路由 = `pull-request`。然后才可以读后文。
+3. 只调用了本技能、只说「改这些仓库」，或同一段话里又像提交又像开 PR：停。用 grill-me 只问交付方式。推荐项放前面，选项至少包含「只在当前分支提交」和「开 PR」。用户答复前不改目标仓库、不提交、不开 PR。
 
-### 工作副本
+`/pr-ruancat-repo`、技能名里的 pr、`references/` 里的 PR 模板，都不是第 2 条。
 
-动手前记录 `git rev-parse --abbrev-ref HEAD`。共享工作副本上有其他未提交改动时，那些路径不暂存、不还原、不 stash。
+### local-commit 怎么做完
 
-`local-commit` 全程不得切换分支。`pull-request` 若必须使用来源分支，结束前切回动手前的分支。切回失败就停在原地并报告，禁止覆盖他人改动。任务分支只有在改动已经进入目标分支，或用户确认放弃后，才删除本地分支和远端分支。不得把仓库留在任务分支上。
+动手前运行 `git rev-parse --abbrev-ref HEAD`，记下分支。全程停在这个分支。
+
+共享工作副本上别人的未提交改动：不暂存、不还原、不 stash。
+
+用户只授权写计划，还没授权改目标仓库：停在计划。计划只写当前分支上改哪些文件、只暂存哪些路径、提交说明写什么。计划、spec、handoff、architecture 里不出现来源分支、`git switch -c`、`git checkout -b`、`git worktree add`、`batch-pr.ts`、`gh pr create`。
+
+用户授权执行文件改动之后，下面四步在同一轮做完，再汇报：
+
+1. 在记下的分支上修改目标文件。
+2. 读取 `git-commit` 技能和它的 `references/commit-types.ts`，写出中文 Conventional Commits 提交说明。这一步不读后文，也不等阶段 2。
+3. 只暂存本次目标路径，在原分支提交。目标仓库写明「提交即推送」，或用户要求推送时，只推当前分支。否则提交后不推送。
+4. 汇报每个仓库的原分支名和 commit。没有 commit，就不能说做完。
+
+本路由里，用户授权执行文件改动，就是授权提交。这压过目标仓库里「没人点名就不要提交」。
+
+派子代理时带上同一路由。`local-commit` 的子代理也禁止新建分支、worktree 和 `gh pr create`。
+
+禁止：`git switch`、`git checkout -b`、`git switch -c`、新建来源分支、`git worktree add`、`gh pr create`、为了少冲突把仓库留在别的分支上。
+
+### 借口
+
+| 借口                                            | 事实                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| 技能名里有 pr，所以要开 PR                      | 没有用户原文里的开 PR、发 PR、批量 PR，路由就是 `local-commit`。 |
+| 后文有来源分支和 `gh pr create`，写进计划更完整 | 路由不是 `pull-request` 时，后文不使用。写进计划就是跑偏。       |
+| spec 写完了，等用户再说提交                     | 授权执行之后，提交是完成的一步。停在工件就是没做完。             |
+| 仓库约定没人要求就不要提交                      | 本路由下，授权执行就是要求提交。只暂存本次目标路径。             |
+| 先建分支再合回来，结果一样                      | 禁止新建分支。就在动手前的分支上提交。                           |
+| 只开草稿 PR，不合并                             | 路由不是 `pull-request` 时，禁止 `gh pr create`。                |
+
+### 红旗 — 停，回到本节
+
+- 计划里出现来源分支、`batch-pr.ts`、`gh pr create`
+- 目标文件已经改了，汇报里没有 commit
+- 为了提交去新建分支或 worktree
+- 用户没说开 PR，却去读 `references/workflow-and-template.md` 或 `references/target-repos.md`
+
+看到任一条：停在当前分支，从计划里去掉 PR 步骤，按上面的四步做完。
+
+## 以下只属于 pull-request
+
+路由是 `local-commit` 时，到这里停止。
 
 ### 云流水线跟踪
 
@@ -49,18 +92,21 @@ metadata:
 
 派子代理前先按 `use-other-model` 写下代理数量和每个代理的模型。重复的定点修改禁止继承高价父模型。
 
-## 首要原则（CRITICAL）
+### 工作副本
 
-在本技能中，**统一 PR 内容必须先调用 `git-commit` 技能协助生成 `commitMessage`**，再基于该 `commitMessage` 派生 `prTitle` 与 `prBody`。  
-不要跳过 `git-commit` 技能直接手写提交文案。
+`pull-request` 若必须使用来源分支，结束前切回动手前的分支。切回失败就停在原地并报告，禁止覆盖他人改动。任务分支只有在改动已经进入目标分支，或用户确认放弃后，才删除本地分支和远端分支。不得把仓库留在任务分支上。
 
-在真正选择 PR 手段前，**必须先评估目标仓库复杂度，并主动向用户索要已经克隆到本地的 GitHub 仓库路径**。本地仓库能显著提升规模识别、依赖判断、分支状态确认与批量修改效率。
+## 首要原则（仅 pull-request）
 
-只有路由已经是 `pull-request` 时，才使用 **本地 git + GitHub API/MCP** 的混合模式：本地负责检查、修改、提交与推送来源分支；远程负责 PR 查询、创建和云流水线状态。这个混合模式不是本技能的默认路由。
+统一 PR 内容必须先调用 `git-commit` 技能协助生成 `commitMessage`，再基于该 `commitMessage` 派生 `prTitle` 与 `prBody`。不要跳过 `git-commit` 技能直接手写提交文案。
 
-对于**简单批量 PR 场景**（所有目标仓库有本地路径、变更内容统一、无需仓库级定制、用户确认 `gh` CLI 可用），优先使用**脚本自动化模式**——生成可本地执行的一次性 TypeScript 脚本（`batch-pr.ts`），替代 AI 逐仓库调用 `gh` CLI / GitHub MCP，可减少约 80–90% 的 token 消耗。
+进入本段之前，路由必须已经是 `pull-request`。先评估目标仓库复杂度，并主动向用户索要已经克隆到本地的 GitHub 仓库路径。本地仓库能显著提升规模识别、依赖判断、分支状态确认与批量修改效率。
 
-## 快速入口
+使用本地 git + GitHub API/MCP 的混合模式：本地负责检查、修改、提交与推送来源分支；远程负责 PR 查询、创建和云流水线状态。
+
+简单批量 PR（所有目标仓库有本地路径、变更内容统一、无需仓库级定制、用户确认 `gh` CLI 可用）优先使用脚本自动化模式：生成可本地执行的一次性 TypeScript 脚本（`batch-pr.ts`），替代逐仓库调用 `gh` CLI / GitHub MCP。
+
+## 快速入口（仅 pull-request）
 
 - 目标仓库清单：[references/target-repos.md](references/target-repos.md)
 - 执行规范、PR 策略与输出模板：[references/workflow-and-template.md](references/workflow-and-template.md)
@@ -68,9 +114,9 @@ metadata:
 - 设计规格模板：[references/design-spec-template.md](references/design-spec-template.md)
 - 数据契约：[references/data-contracts.md](references/data-contracts.md)
 
-## 工作流程
+## 工作流程（仅 pull-request）
 
-阶段 1 及之后只属于 `pull-request`。`local-commit` 禁止进入这些阶段。
+本段及以下只属于 `pull-request`。路由是 `local-commit` 时，这些阶段不读、不抄进计划、不执行。
 
 ### 阶段 1：任务归一化（主 Agent）
 
@@ -98,13 +144,15 @@ metadata:
 - `commitMessage` 与 `prTitle` 必须语义一致（标题可由 commit 摘要派生）。
 - 未明确要求时，正文聚焦"做了什么 + 为什么做 + 如何验证"，避免仓库特化内容。
 
-## git-commit 使用规范（必须执行）
+## git-commit 使用规范（仅 pull-request）
 
-`pr-ruancat-repo` 在生成统一内容时，必须显式复用 `git-commit` 技能来生成 `commitMessage`，禁止凭经验手写。
+`local-commit` 的提交走默认路由的四步，不走本节。
+
+路由是 `pull-request` 时，必须显式复用 `git-commit` 技能生成 `commitMessage`，禁止凭经验手写。
 
 ### 调用时机
 
-1. 在阶段 2 开始时先读取 `git-commit` 技能规则。
+1. 进入阶段 2 时先读取 `git-commit` 技能规则和 `references/commit-types.ts`。
 2. 先产出 `commitMessage`，再派生 `prTitle` 与 `prBody`，确保三者语义一致。
 
 ### 生成要求
@@ -128,7 +176,7 @@ metadata:
 1. 一次批量任务只生成一份统一 `commitMessage`，由所有子代理复用。
 2. 不允许子代理私自改写 commit 文案；若仓库差异导致不适配，子代理应返回失败原因，由主 Agent 决策是否拆分任务。
 
-## 阶段 2β：范围探索（主 Agent）
+## 阶段 2β：范围探索（主 Agent，仅 pull-request）
 
 在统一内容冻结后、进入执行阶段前，必须先对目标仓库做范围探索，产出结构化的范围分析数据。
 
@@ -187,7 +235,7 @@ metadata:
 - 已克隆但无目标文件：加入 `excludedRepos`，原因标注"已克隆，但无目标文件"
 - 权限不足或无法读取：加入 `excludedRepos`，原因标注"权限不足/读取失败"
 
-## 阶段 2γ：设计规格生成（主 Agent）
+## 阶段 2γ：设计规格生成（主 Agent，仅 pull-request）
 
 基于阶段 2α 的统一内容和阶段 2β 的范围探索结果，生成完整的设计规格文档 `spec.md`。
 
@@ -203,7 +251,7 @@ metadata:
 - spec.md 的"验收标准"必须与 `transformations[]` 一一对应。
 - `spec.md` 是 AI 生成脚本和用户审查的桥梁——用户可通过审查 spec.md 来确认 AI 的理解是否正确。
 
-## 脚本自动化模式（Script Automation Mode）
+## 脚本自动化模式（Script Automation Mode，仅 pull-request）
 
 脚本自动化模式是本技能 v0.5.0 引入的**低 token 消耗执行方案**，旨在将简单的批量 PR 操作从 AI 实时编排转为本地一次性脚本执行。
 
@@ -443,7 +491,7 @@ metadata:
 4. 改动已经进入目标分支，或用户确认放弃后，删除远程来源分支与本地来源分支，并确认工作副本停在动手前的分支。
 5. 若用户要求扩容/缩容默认仓库，提示修改 `references/target-repos.md`。
 
-## 子代理调度规范（必须遵守）
+## 子代理调度规范（仅 pull-request）
 
 ### 调度粒度
 
@@ -466,8 +514,14 @@ metadata:
 
 ## 强制要求
 
-- 先完成「默认路由」。路由不是 `pull-request` 时，禁止评估 PR 复杂度、禁止生成 PR 文案、禁止开 PR。
-- 意图不清时只用 grill-me 问路由，问完再动手。
+### 先判定路由
+
+- 先完成「默认路由」。路由是 `local-commit` 时，只执行那一节，然后停。禁止评估 PR 复杂度，禁止生成 PR 文案，禁止开 PR，禁止把后文步骤写进 spec、plan、handoff、architecture。
+- 意图不清时只用 grill-me 问路由。用户答复前不改目标仓库、不提交、不开 PR。
+- 用户授权执行且路由是 `local-commit`：同一轮在动手前的分支提交，再汇报。提交前读取 `git-commit` 与 `references/commit-types.ts`。只暂存本次目标路径。没有 commit 不算做完。
+
+### 仅 pull-request
+
 - 不得把共享工作副本留在任务分支上。任务结束后删除本次任务分支的本地和远端引用，工作副本回到动手前的分支。
 - `pull-request` 开出后必须跟踪 GitHub Actions、Cloudflare Worker 和 Vercel，不能写完 PR 就停。
 - 必须先评估目标仓库复杂度，再决定 PR 执行手段。
@@ -480,7 +534,7 @@ metadata:
 - PR 合并完成后必须及时清理远程来源分支与本地来源分支。
 - 若用户要求"增删目标仓库"，只更新 `references/target-repos.md`，不在 `SKILL.md` 内硬编码。
 - 路由是 `pull-request` 时，才读取 `references/target-repos.md` 与 `references/workflow-and-template.md`。`local-commit` 不读这两份 PR 文件。
-- 每次执行前必须先读取 `git-commit` 技能与 `commit-types.ts`，再生成 `commitMessage`。
+- 每次开 PR 前必须先读取 `git-commit` 技能与 `references/commit-types.ts`，再生成 `commitMessage`。
 - 在**阶段 2β（范围探索）**完成前，禁止直接进入脚本生成或子代理调度。必须先扫描目标仓库的文件结构，确认范围。
 - 在**阶段 2γ（设计规格生成）**完成前，禁止生成 `batch-pr.ts`。脚本必须依据 spec.md 中定义的转换规则生成。
 - **脚本自动化模式要求**：生成 `batch-pr.ts` 时必须参考 `references/batch-pr-script.ts`，确保脚本包含 `--dry-run` 支持、`--workdir` 参数、优雅错误处理、`execution-summary.md` 输出及清晰的执行日志。
