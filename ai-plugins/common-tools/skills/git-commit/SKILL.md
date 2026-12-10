@@ -16,7 +16,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Git Commit
@@ -178,7 +178,7 @@ identityCheck:
      - 不输出 Co-authored-by 检测日志，也不因为提交信息里有或没有该字段而失败。
      - 带邮箱的 `Co-authored-by` 交给执行 agent 自己的系统提示词。本技能不主动补写。
      - 若提交结果里已经出现 `Co-authored-by`，保持原样，不要删掉或替换。
-   - **提交前记下 `HEAD`**：`git rev-parse HEAD`。失败、退出码非 0，或提交后的暂存区 / `HEAD` 与预期不符时，先跑 `git status --short --branch`、`git rev-parse HEAD`、`git log -1 --oneline --stat`。`HEAD` 变了或暂存区空了，就停止重试。禁止 `git push --force`、`git reset --hard`，禁止对范围外路径 `git restore` 或 `git checkout --`。
+   - **提交前记下 `HEAD` 和分支名**：`git rev-parse HEAD`，再加 `git branch --show-current`。执行 `git commit` 之前再读一次分支名，和记下的不一致就停，不要提交。`main` 被快进到同一提交时，`HEAD` 哈希不会变，只看哈希发现不了 `rebase2main` 已经把工作副本切走。失败、退出码非 0，或提交后的暂存区 / `HEAD` / 分支名与预期不符时，先跑 `git status --short --branch`、`git rev-parse HEAD`、`git log -1 --oneline --stat`。`HEAD` 变了、分支名变了，或暂存区空了，就停止重试。禁止 `git push --force`、`git reset --hard`，禁止对范围外路径 `git restore` 或 `git checkout --`。
    - **共享工作副本**：命中 `references/shared-worktree-race.md` 的条件时，禁止把待提交内容留在共享暂存区里直接 `git commit`。按该文件做存储、排序、弹出、清洁。普通单代理提交仍用下面的 `commit-message.txt`。
    - **使用 `--trailer` 参数追加**：执行 `git commit -F commit-message.txt` 时：
      - 仅当 `Assisted-by` 条件满足时，追加一条 `--trailer "Assisted-by: AGENT_NAME / MODEL_VERSION"`。
@@ -189,7 +189,7 @@ identityCheck:
    - **复核提交结果**：
      - `git log -1 --format=%B`
      - `git status --short --branch`
-     - 若 commit 过程中出现 warning、hook 改写了文件、或最终提交信息与预期不一致，不能直接宣称完成，必须先修正。失败后的重试禁令见上面「提交前记下 `HEAD`」。
+     - 若 commit 过程中出现 warning、hook 改写了文件、或最终提交信息与预期不一致，不能直接宣称完成，必须先修正。失败后的重试禁令见上面「提交前记下 `HEAD` 和分支名」。
    - **🛑 不要推送**：执行完提交后，**不要执行 `git push`**。推送操作由用户自行决定并执行。
 
 10. **重复下一个提交，直到封包/计划内的 groups 全部提交完成**

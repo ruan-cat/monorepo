@@ -21,6 +21,13 @@
 - **nitro-api-development**：`metadata.version` `1.0.0` -> `1.1.0`。执行前读取 `antfu/skills` 的 nitro 索引；当前任务碰到几个主题，就各读一份对应 reference。处理器导入、`readBody`、`ApiResponse`、Drizzle/`useDb(event)`、OpenAPI 路径与 `compatibilityDate` 对象与上游冲突时，以本技能为准。索引或 reference 读不到时继续执行本技能已有规则，并写明打不开的 URL。
 - **init-shadcn-docs-nuxt**：`metadata.version` `1.9.5` -> `1.9.6`。宽屏贴左补上三句：不要为居中再加 `padding-inline`；只加 `margin-inline: auto` 不算布局变窄；这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`。
 
+## [14.8.11] - 2026-12-11
+
+### Changed
+
+- `dev-skills` 技能树本身无内容变更，插件主版本随发布链路同步至 `14.8.11`。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.11`。
+
 ## [14.8.10] - 2026-12-11
 
 ### Changed

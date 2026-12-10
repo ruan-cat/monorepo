@@ -43,8 +43,11 @@
 
    ```powershell
    git rev-parse HEAD
+   git branch --show-current
    git diff --cached --name-only -z
    ```
+
+   分支名也要记下。后面每次准备 `git commit` 时再读一次。名字和这里不同就停，不要提交，也不要 pop。`HEAD` 哈希相同不能证明还在原分支。
 
    路径列表为空就不要 stash。把这份以 NUL 分隔的路径原样写入 `<git-dir>/gcq/<token>.paths`。
 
@@ -67,7 +70,7 @@ git stash list --format="%gd%x09%H%x09%s"
 - 只保留主题里含有 `gcq|<utc>|<你的 token>` 的行。
 - 按 `<utc>` 从早到晚排。
 - 一次只处理最早的一条。处理下一条之前，重新列表并重新核对 hash。
-- 不匹配 `gcq|` 的 stash 是用户自己的，禁止 `pop`、`drop`、`clear`。
+- 不匹配 `gcq|` 的 stash 禁止 `pop`、`drop`、`clear`。主题含 `rebase2main|` 的是同步 main 时暂时收走的工作区，同样不许动。
 
 ## 弹出并提交
 
@@ -96,7 +99,7 @@ git stash list --format="%gd%x09%H%x09%s"
 
    - 你的路径缺失：停止。先看 `git status --short --branch`、`git rev-parse HEAD`、`git log -1 --stat`，再看 `git stash list` 里还有没有你的 token。
 
-6. 路径一致才提交：
+6. 路径一致，并且 `git branch --show-current` 仍等于存储前记下的分支名，才提交。分支名变了就停。不要提交，不要把队列 pop 到这条新分支上。
 
    ```powershell
    git commit -F "<git-dir>/gcq/<token>.txt" --trailer "Assisted-by: <AGENT> / <MODEL>"
