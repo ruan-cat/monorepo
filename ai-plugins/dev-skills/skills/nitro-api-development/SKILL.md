@@ -4,15 +4,51 @@ description: >-
   使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、
   为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM
   进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、
-  或咨询 Nitro 开发规范时使用此技能。
+  咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.0.0"
+  version: "1.1.1"
+  depends: "https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md"
 ---
 
 # Nitro v3 接口开发技能规范
 
 本技能用于指导使用 Nitro v3 框架编写服务端接口，包括项目初始化、配置、接口编写规范、数据库交互和多平台部署等完整流程。
+
+## 上游技能 [CRITICAL]
+
+写作、改配置或排障之前，先读取上游索引原文。当前任务碰到几个主题，就按索引表各读一份对应的 reference。不要读取这次任务没有碰到的 reference，也不要用本机已经安装的同名技能代替这些读取。
+
+索引：
+
+https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md
+
+索引正文是一张表，reference 用相对路径。把相对路径接到 `https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/` 后面。路由任务读 `https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/references/core-routing.md`。缓存、KV、任务、WebSocket、数据库、OpenAPI、部署、迁移各自只读表中对应的那一个文件。
+
+GitHub 网页地址换成原文地址再读：把 `https://github.com/<owner>/<repo>/blob/<ref>/<path>` 换成 `https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>`。这次上游固定是 `antfu/skills` 的 `main`。只打开索引里、本次任务碰到的那些文件。
+
+回复里写出实际读过的 raw URL。索引读不到时，继续执行本技能已有章节，并写上打不开的 URL。某一份 reference 读不到时，不要凭记忆补写那个主题的上游 API；本技能已经写明的规则继续执行，并写上打不开的 URL。
+
+上游索引生成于 2026-09-25，对应 Nitro v3 beta `3.0.260903`。本技能没有写的框架能力按上游原文做：route rules、缓存、KV、任务、WebSocket、资源、渲染、插件、部署预设、v2 到 v3 迁移。这些主题仍要满足下面的冲突表。
+
+### 冲突以本技能为准
+
+上游原文与下表冲突时，按下表「本技能」列写。
+
+| 主题              | 上游原文                                                                                                               | 本技能                                                                                                                                           |
+| :---------------- | :--------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 处理器导入        | `import { defineHandler } from "nitro"`                                                                                | `import { defineHandler, readBody } from "nitro/h3"`                                                                                             |
+| 请求体            | 写明 H3 v2 已去掉 `readBody`，改用 `event.req.json()`、`text()`、`formData()`                                          | 继续使用 `readBody`。细则见 [references/request-params-handling.md](references/request-params-handling.md)                                       |
+| 响应与错误        | 示例直接返回业务对象，失败抛 `HTTPError`                                                                               | 返回 `ApiResponse` / `PageData`。handler 使用 try-catch，失败返回 `ApiResponse<null>`                                                            |
+| 数据库            | `experimental.database` 与 `useDatabase()`（`nitro/database`，db0）                                                    | Drizzle ORM 与 `useDb(event)`。禁止在模块顶层创建连接                                                                                            |
+| OpenAPI           | 默认 `/_openapi.json`、`/_scalar`、`/_swagger`；production 默认关闭；示例把 version 写成字面量，并用 `defineRouteMeta` | 按 10.3：`/openapi.json`、`/scalar`、`production: "prerender"`、`version: pkg.version`。`defineRouteMeta` 不替换这套配置，也不替换 `ApiResponse` |
+| compatibilityDate | 描述为单个 `YYYY-MM-DD`，也可用 `NITRO_COMPATIBILITY_DATE`                                                             | 对象形式，同时保留 cloudflare 与 vercel，日期 `2024-09-19`，并保留官方链接注释                                                                   |
+| imports           | 写明 v3 已删除 `imports` 选项                                                                                          | `nitro.config.ts` 模板继续保留 `imports: false`                                                                                                  |
+| 配置文件位置      | 用 Vite 构建时，把 Nitro 选项放进 `vite.config.ts` 的 `nitro` 键                                                       | `nitro()` 放进 Vite 插件。本技能要求的配置仍写在 `nitro.config.ts`                                                                               |
+
+两边一致的部分保持原样：包名是 `nitro`，处理器用 `defineHandler`，关闭自动导入，`serverDir` 必须显式设置。本技能模板中的值是 `serverDir: "server"`。`getQuery` 等 H3 工具从 `nitro/h3` 导入。
+
+表中没有的新冲突，仍以本技能已经写下的项目规范为准，并在回复里写明冲突的两边。
 
 ## 1. 适用场景
 
@@ -62,6 +98,8 @@ export default defineHandler(async (event) => {
 	// ...
 });
 ```
+
+> 上游索引把 `defineHandler` 放在 `"nitro"`，并写 H3 v2 已去掉 `readBody`。这里仍从 `nitro/h3` 导入 `defineHandler` 与 `readBody`。见「上游技能」。
 
 ### 5.2 返回值类型约束
 
@@ -142,6 +180,8 @@ const result = await db.insert(table).values(body).returning();
 
 ### 9.1 核心原则：永远通过 `useDb(event)` 获取数据库实例
 
+> 上游 `references/features-database.md` 使用 `useDatabase()` 与 db0。数据库仍按本节使用 Drizzle 与 `useDb(event)`。
+
 **严禁**在模块顶层或全局作用域直接创建 Drizzle 数据库连接实例：
 
 ```typescript
@@ -187,6 +227,8 @@ export default defineHandler(async (event) => {
 不要仅凭 `server/` 目录、单独安装了 `vite`，或单独安装了 `nitro` 判定项目类型。
 
 ### 10.3 纯 Nitro API 基础配置 [CRITICAL]
+
+> 上游 OpenAPI 默认是 `/_openapi.json` 与 `/_scalar`，production 默认关闭，示例把 version 写成字面量。本节的路径、`prerender` 与 `pkg.version` 保持不变。`compatibilityDate` 保持对象形式。`imports: false` 保留。
 
 纯 Nitro API 项目的 `nitro.config.ts` 必须从 `package.json` 读取版本号，并固定启用 OpenAPI、`/openapi.json` 与 `/scalar`。如果 `package.json` 没有 `version`，先在该文件补充有效的 SemVer 版本（项目没有既有发版约定时使用 `0.1.0`），再使用 `pkg.version`；不得在配置中写死文档版本。`openAPI.meta.title` 与 `description` 必须改为当前项目的名称和接口用途，不能保留示例文本。
 
@@ -323,4 +365,5 @@ rollupConfig: {
 - **接口测试**: [references/vitest-testing.md](references/vitest-testing.md) - Vitest + Nitro 接口测试配置和模板
 - **目录结构规范**: [references/directory-structure.md](references/directory-structure.md) - 扁平/模块化目录形态与路径映射规则
 - **常见陷阱与正误对照**: [references/common-pitfalls.md](references/common-pitfalls.md) - 14 条陷阱速览与错误/正确写法对照表
+- **上游 Nitro 技能**: 先读 https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md ，再按「上游技能」为每个碰到的主题读一份 reference。冲突以本技能为准
 - **官方文档**: https://v3.nitro.build/
