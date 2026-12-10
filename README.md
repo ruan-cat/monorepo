@@ -2,32 +2,94 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ruan-cat/monorepo)
 
-这里存放了阮喵喵封装的`依赖包`和`各种小工具`，以 monorepo 的形式存储。
+阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。Node.js 要求 `>=22.14.0`，包管理器是 `pnpm@12.4.1`。
 
-## 文档站部署
+主要的包和其他包之间，谁依赖谁：
 
-本仓五个 VitePress 文档站不再用 Vercel 推送 dist。公开地址是 `utils.ruan-cat.com`、`vitepress-preset.ruan-cat.com`、`ccntf.ruan-cat.com`、`dm.ruan-cat.com`、`vc.ruan-cat.com`。main 合并不部署这五个文档站。Turbo 远程缓存仍使用 Vercel token。
+```mermaid
+flowchart TB
+  subgraph primary ["主要的包"]
+    vercel["vercel-deploy"]
+    domains["domains"]
+    preset["vitepress 预设"]
+    utilsPkg["utils"]
+  end
+  subgraph other ["其他包"]
+    notifier["claude-notifier"]
+    vuepress["vuepress 预设"]
+    releasePkg["release-toolkit"]
+    commitlintPkg["commitlint"]
+  end
+  vercel -->|运行| utilsPkg
+  vercel -->|开发| preset
+  domains -->|开发| preset
+  domains -->|开发| vuepress
+  notifier -->|开发| preset
+  preset -->|运行| utilsPkg
+  vuepress -->|运行| utilsPkg
+  releasePkg -->|运行| commitlintPkg
+  commitlintPkg -->|运行| utilsPkg
+```
 
-本仓根目录不再锁定 `vercel` devDependency。需要在本仓直接调用 vercel CLI（例如 `vercel deployment ls`、`vercel-deploy-tool` 自检等）时，请使用 `pnpm dlx vercel@latest` 按需拉起，或在外部全局安装。
+还有两个包只在运行时依赖 `utils`：
 
-<!--
-  带有ruan-cat风味的monorepo包仓库。一个基于pnpm+monorepo架构的node仓库。子项目包括vitepress预设配置、taze预设配置、claude code插件商城、claude code通知工具等。
- -->
+```mermaid
+flowchart TB
+  tazePkg["taze 配置"] -->|运行| utilsPkg["utils"]
+  genPkg["工作区生成"] -->|运行| utilsPkg
+```
 
-## `@ruan-cat/utils`
+`skill-router-mcp`、`cf-build-notifier`、`dsh-tool-set-session-title`、`vite-plugin-ts-alias` 的 `package.json` 里没有指向这批包的 `workspace:` 依赖。箭头指向被依赖的包。`运行` 来自 `dependencies`，`开发` 来自 `devDependencies`。
 
-工具包项目。
+先 `pnpm install`，再 `pnpm build`。已发布的 npm 包使用 `beta` 标签，发版用 changeset。维护约定在 [AGENTS.md](./AGENTS.md)。
 
-<!-- automd:badges color="yellow" name="@ruan-cat/utils" -->
+## 文档站
 
-[![npm version](https://img.shields.io/npm/v/@ruan-cat/utils?color=yellow)](https://npmjs.com/package/@ruan-cat/utils)
-[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/utils?color=yellow)](https://npm.chart.dev/@ruan-cat/utils)
+五个 VitePress 文档站：
 
-<!-- /automd -->
+- [utils.ruan-cat.com](https://utils.ruan-cat.com)
+- [vitepress-preset.ruan-cat.com](https://vitepress-preset.ruan-cat.com)
+- [ccntf.ruan-cat.com](https://ccntf.ruan-cat.com)
+- [dm.ruan-cat.com](https://dm.ruan-cat.com)
+- [vc.ruan-cat.com](https://vc.ruan-cat.com)
 
-## `@ruan-cat/vercel-deploy-tool`
+[ccntf.ruan-cat.com](https://ccntf.ruan-cat.com) 和 [claude-notifier.ruan-cat.com](https://claude-notifier.ruan-cat.com) 是同一个站。
 
-vercel 部署工具。
+文档站不再把构建产物推到 Vercel。main 合并不部署这五个文档站。Turbo 远程缓存仍使用 Vercel token。
+
+根目录不再锁定 `vercel` devDependency。要在这个仓库里用 Vercel CLI，执行 `pnpm dlx vercel@latest`。
+
+## AI 插件
+
+[![Claude Code Plugin Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fruan-cat%2Fmonorepo%2Fmain%2F.claude-plugin%2Fmarketplace.json&query=%24.metadata.version&label=Claude%20Code%20Plugin&color=blueviolet&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAyQzYuNDggMiAyIDYuNDggMiAxMnM0LjQ4IDEwIDEwIDEwIDEwLTQuNDggMTAtMTBTMTcuNTIgMiAxMiAyem0wIDE4Yy00LjQyIDAtOC0zLjU4LTgtOHMzLjU4LTggOC04IDggMy41OCA4IDgtMy41OCA4LTggOHoiLz48cGF0aCBkPSJNMTIgNmMtMy4zMSAwLTYgMi42OS02IDZzMi42OSA2IDYgNiA2LTIuNjkgNi02LTIuNjktNi02LTZ6bTAgMTBjLTIuMjEgMC00LTEuNzktNC00czEuNzktNCA0LTQgNCAxLjc5IDQgNC0xLjc5IDQtNCA0eiIvPjwvc3ZnPg==)](https://github.com/ruan-cat/monorepo/tree/main/.claude-plugin)
+
+三套插件分别进入 Claude Code、Cursor、Codex 的市场。版本以 [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json) 的 `metadata.version` 为准，Cursor 市场用同一个版本号。
+
+- [`common-tools`](./ai-plugins/common-tools/README.md)：日常会用到的通用工具
+- [`dev-skills`](./ai-plugins/dev-skills/README.md)：工程化开发技能
+- [`low-frequency-skill`](./ai-plugins/low-frequency-skill/README.md)：不常用、也不常改的技能
+
+全部技能见 [`ai-plugins/skill-registry.json`](./ai-plugins/skill-registry.json)。
+
+安装，以及三个市场怎么加，从这里进：
+
+- [安装本仓库技能](./ai-plugins/docs/use-vercel-skills-install.md)
+- [AI Plugins 使用总览](./ai-plugins/docs/README.md)
+- [Claude Code 插件市场](./.claude-plugin/README.md)
+- [Cursor 插件市场](./.cursor-plugin/README.md)
+- [Codex 插件市场](./.agents/plugins/README.md)
+
+## 主要的包
+
+### [`@ruan-cat/skill-router-mcp`](./packages/skill-router-mcp)
+
+面向 ChatGPT Web Developer Mode 的只读 Skill Router MCP Worker。线上地址 <https://skill-router-mcp.1219043956.workers.dev>。不发布到 npm。
+
+[![source](https://img.shields.io/badge/source-skill--router--mcp-yellow)](./packages/skill-router-mcp)
+
+### [`@ruan-cat/vercel-deploy-tool`](./packages/vercel-deploy-tool)
+
+自用的 Vercel 部署工具，用来部署复杂项目。文档在 <https://vc.ruan-cat.com>。
 
 <!-- automd:badges color="yellow" name="@ruan-cat/vercel-deploy-tool" -->
 
@@ -36,9 +98,15 @@ vercel 部署工具。
 
 <!-- /automd -->
 
-## `@ruan-cat/vitepress-preset-config`
+### [`@ruan-cat/cf-build-notifier`](./packages/cf-build-notifier)
 
-vitepress 预设。
+Cloudflare Workers 构建失败或取消时发邮件。实现是 Nitro v3 的 `cloudflare:queue` runtime hook，发信走 `send_email` binding。不发布到 npm。
+
+[![source](https://img.shields.io/badge/source-cf--build--notifier-yellow)](./packages/cf-build-notifier)
+
+### [`@ruan-cat/vitepress-preset-config`](./packages/vitepress-preset-config)
+
+VitePress 项目的预设配置。文档在 <https://vitepress-preset.ruan-cat.com>。
 
 <!-- automd:badges color="yellow" name="@ruan-cat/vitepress-preset-config" -->
 
@@ -47,20 +115,44 @@ vitepress 预设。
 
 <!-- /automd -->
 
-## `@ruan-cat/vuepress-preset-config`
+### [`@ruan-cat/utils`](./packages/utils)
 
-vuepress 预设。
+工具集合，js 和 ts 都直接提供。文档在 <https://utils.ruan-cat.com>。
 
-<!-- automd:badges color="yellow" name="@ruan-cat/vuepress-preset-config" -->
+<!-- automd:badges color="yellow" name="@ruan-cat/utils" -->
 
-[![npm version](https://img.shields.io/npm/v/@ruan-cat/vuepress-preset-config?color=yellow)](https://npmjs.com/package/@ruan-cat/vuepress-preset-config)
-[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/vuepress-preset-config?color=yellow)](https://npm.chart.dev/@ruan-cat/vuepress-preset-config)
+[![npm version](https://img.shields.io/npm/v/@ruan-cat/utils?color=yellow)](https://npmjs.com/package/@ruan-cat/utils)
+[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/utils?color=yellow)](https://npm.chart.dev/@ruan-cat/utils)
 
 <!-- /automd -->
 
-## `@ruan-cat/claude-notifier`
+### [`@ruan-cat/domains`](./packages/domains)
 
-在 Claude Code 任务完成后，发送 Windows 系统通知。
+为 `ruancat6312.top` 和 `ruan-cat.com` 准备域名常量。文档在 <https://dm.ruan-cat.com>。
+
+<!-- automd:badges color="yellow" name="@ruan-cat/domains" -->
+
+[![npm version](https://img.shields.io/npm/v/@ruan-cat/domains?color=yellow)](https://npmjs.com/package/@ruan-cat/domains)
+[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/domains?color=yellow)](https://npm.chart.dev/@ruan-cat/domains)
+
+<!-- /automd -->
+
+## 其他包
+
+### [`@ruan-cat/dsh-tool-set-session-title`](./packages/dsh-tool-set-session-title)
+
+给 deepseek-harness 当前会话钉一个标题。安装后模型工具名是 `set_session_title`。
+
+<!-- automd:badges color="yellow" name="@ruan-cat/dsh-tool-set-session-title" -->
+
+[![npm version](https://img.shields.io/npm/v/@ruan-cat/dsh-tool-set-session-title?color=yellow)](https://npmjs.com/package/@ruan-cat/dsh-tool-set-session-title)
+[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/dsh-tool-set-session-title?color=yellow)](https://npm.chart.dev/@ruan-cat/dsh-tool-set-session-title)
+
+<!-- /automd -->
+
+### [`@ruan-cat/claude-notifier`](./packages/claude-notifier)
+
+在 Claude Code 任务完成后，发送 Windows 系统的全局通知。文档在 <https://ccntf.ruan-cat.com>，同一站点也使用 <https://claude-notifier.ruan-cat.com>。
 
 <!-- automd:badges color="yellow" name="@ruan-cat/claude-notifier" -->
 
@@ -69,20 +161,9 @@ vuepress 预设。
 
 <!-- /automd -->
 
-## `@ruan-cat/release-toolkit`
+### [`@ruan-cat/commitlint-config`](./configs-package/commitlint-config)
 
-基于 changelogen 增强 changesets 工作流的发布工具包，提供语义化提交解析和 GitHub Release 同步功能。
-
-<!-- automd:badges color="yellow" name="@ruan-cat/release-toolkit" -->
-
-[![npm version](https://img.shields.io/npm/v/@ruan-cat/release-toolkit?color=yellow)](https://npmjs.com/package/@ruan-cat/release-toolkit)
-[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/release-toolkit?color=yellow)](https://npm.chart.dev/@ruan-cat/release-toolkit)
-
-<!-- /automd -->
-
-## `@ruan-cat/commitlint-config`
-
-commitlint 配置。
+一份 `commitlint.config.cjs`。
 
 <!-- automd:badges color="yellow" name="@ruan-cat/commitlint-config" -->
 
@@ -91,20 +172,20 @@ commitlint 配置。
 
 <!-- /automd -->
 
-## `@ruan-cat/generate-code-workspace`
+### [`@ruan-cat/release-toolkit`](./packages/release-toolkit)
 
-生成工作区配置文件。
+基于 changelogen 增强 changesets 工作流的发布工具包，提供语义化提交解析和 GitHub Release 同步。
 
-<!-- automd:badges color="yellow" name="@ruan-cat/generate-code-workspace" -->
+<!-- automd:badges color="yellow" name="@ruan-cat/release-toolkit" -->
 
-[![npm version](https://img.shields.io/npm/v/@ruan-cat/generate-code-workspace?color=yellow)](https://npmjs.com/package/@ruan-cat/generate-code-workspace)
-[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/generate-code-workspace?color=yellow)](https://npm.chart.dev/@ruan-cat/generate-code-workspace)
+[![npm version](https://img.shields.io/npm/v/@ruan-cat/release-toolkit?color=yellow)](https://npmjs.com/package/@ruan-cat/release-toolkit)
+[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/release-toolkit?color=yellow)](https://npm.chart.dev/@ruan-cat/release-toolkit)
 
 <!-- /automd -->
 
-## `@ruan-cat/taze-config`
+### [`@ruan-cat/taze-config`](./configs-package/taze-config)
 
-taze 配置。
+一份 `taze.config.ts`。
 
 <!-- automd:badges color="yellow" name="@ruan-cat/taze-config" -->
 
@@ -113,9 +194,9 @@ taze 配置。
 
 <!-- /automd -->
 
-## `@ruan-cat/vite-plugin-ts-alias`
+### [`@ruan-cat/vite-plugin-ts-alias`](./vite-plugins/vite-plugin-ts-alias)
 
-将 tsconfig.paths 配置转换成 vite 的 alias 路径别名。
+把 tsconfig paths 转成 Vite alias。
 
 <!-- automd:badges color="yellow" name="@ruan-cat/vite-plugin-ts-alias" -->
 
@@ -124,16 +205,24 @@ taze 配置。
 
 <!-- /automd -->
 
-## AI 插件市场
+### [`@ruan-cat/generate-code-workspace`](./packages/generate-code-workspace)
 
-[![Claude Code Plugin Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fruan-cat%2Fmonorepo%2Fmain%2F.claude-plugin%2Fmarketplace.json&query=%24.metadata.version&label=Claude%20Code%20Plugin&color=blueviolet&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAyQzYuNDggMiAyIDYuNDggMiAxMnM0LjQ4IDEwIDEwIDEwIDEwLTQuNDggMTAtMTBTMTcuNTIgMiAxMiAyem0wIDE4Yy00LjQyIDAtOC0zLjU4LTgtOHMzLjU4LTggOC04IDggMy41OCA4IDgtMy41OCA4LTggOHoiLz48cGF0aCBkPSJNMTIgNmMtMy4zMSAwLTYgMi42OS02IDZzMi42OSA2IDYgNiA2LTIuNjkgNi02LTIuNjktNi02LTZ6bTAgMTBjLTIuMjEgMC00LTEuNzktNC00czEuNzktNCA0LTQgNCAxLjc5IDQgNC0xLjc5IDQtNCA0eiIvPjwvc3ZnPg==)](https://github.com/ruan-cat/monorepo/tree/main/.claude-plugin)
+按 `pnpm-workspace.yaml` 生成 VS Code 工作区文件。
 
-本仓库提供多平台 AI 插件与技能分发，当前支持 Claude Code、Cursor 与 Codex。
+<!-- automd:badges color="yellow" name="@ruan-cat/generate-code-workspace" -->
 
-### 文档入口
+[![npm version](https://img.shields.io/npm/v/@ruan-cat/generate-code-workspace?color=yellow)](https://npmjs.com/package/@ruan-cat/generate-code-workspace)
+[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/generate-code-workspace?color=yellow)](https://npm.chart.dev/@ruan-cat/generate-code-workspace)
 
-- [`ai-plugins/docs/use-vercel-skills-install.md`](./ai-plugins/docs/use-vercel-skills-install.md)
-- [`ai-plugins/docs/README.md`](./ai-plugins/docs/README.md)
-- [`.claude-plugin/README.md`](./.claude-plugin/README.md)
-- [`.cursor-plugin/README.md`](./.cursor-plugin/README.md)
-- [`.agents/plugins/README.md`](./.agents/plugins/README.md)
+<!-- /automd -->
+
+### [`@ruan-cat/vuepress-preset-config`](./packages/vuepress-preset-config)
+
+VuePress 项目的预设配置。
+
+<!-- automd:badges color="yellow" name="@ruan-cat/vuepress-preset-config" -->
+
+[![npm version](https://img.shields.io/npm/v/@ruan-cat/vuepress-preset-config?color=yellow)](https://npmjs.com/package/@ruan-cat/vuepress-preset-config)
+[![npm downloads](https://img.shields.io/npm/dm/@ruan-cat/vuepress-preset-config?color=yellow)](https://npm.chart.dev/@ruan-cat/vuepress-preset-config)
+
+<!-- /automd -->
