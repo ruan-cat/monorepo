@@ -178,8 +178,8 @@
       "id": "pr-ruancat-repo",
       "plugin": "common-tools",
       "name": "pr-ruancat-repo",
-      "description": "对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。 调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。 只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。 交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。 授权执行后禁止停在工件、禁止等用户再催一次提交。 触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交。",
-      "version": "2.2.1",
+      "description": "对已克隆的 ruan-cat 仓库做批量修改。默认只在当前分支做本地 git commit，不新建分支，不开 GitHub PR。只有用户明确要求 PR 时才进入批量 PR，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。意图无法判断时先用 grill-me 提问，不得动手。触发关键词包括“pr-ruancat-repo” “批量改仓库”“本地提交”“批量 PR”“对 ruan-cat 的仓库发 PR”。",
+      "version": "2.1.0",
       "entry": "ai-plugins/common-tools/skills/pr-ruancat-repo/SKILL.md"
     },
     {

@@ -29,7 +29,6 @@
 
 ### Changed
 
-- **pr-ruancat-repo**：`metadata.version` `2.2.0` -> `2.2.1`。
 - nitro-api-development 执行前读取 antfu nitro 技能原文，冲突以本技能为准
 - 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.7`。
 
