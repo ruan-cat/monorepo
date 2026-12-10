@@ -7,10 +7,11 @@ description: >-
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
   跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。
+  日常 search 第一跳不带 --quality（balanced）。同一条 query 是 0 或只有 fuzzy 时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.1.0"
+  version: "4.2.0"
   dependencies:
     - pr-ruancat-repo
 ---
@@ -40,9 +41,9 @@ metadata:
 
 一次只进一个域；跨域时按「先诊断、再写入」顺序拆成两轮，不把多个写操作混在一次确认里。
 
-跨项目找已有 observation 走 memory 域，步骤在 `references/memory-operations.md` 的「读取路径」。本技能不写克隆根、不写目录别名、不写任何仓库绝对路径。路径只读全局技能 `pr-ruancat-repo` 的 `references/target-repos.md`。当前项目已有非 fuzzy 命中就停在当前项目。当前项目是 0 或只有 fuzzy 时，按那份清单里磁盘上还在的目录各搜一次，未检出的行跳过。这一档跑完之前不要说找不到。写入仍只锁当前工作区的 `--cwd`。long-term 是另一张表，没有 search，不拿它代替这次跨项目 observation 检索。
+跨项目找已有 observation 走 memory 域，步骤在 `references/memory-operations.md` 的「读取路径」。本技能不写克隆根、不写目录别名、不写任何仓库绝对路径。路径只读全局技能 `pr-ruancat-repo` 的 `references/target-repos.md`。第一跳不带 `--quality`，这是 `balanced`。同一 `--cwd`、同一 query 是 0 或只有 fuzzy 时，必须再跑 `--quality thorough`，然后才能离开这个根。当前项目在 thorough 之后仍没有非 fuzzy 命中，才按清单里磁盘上还在的目录各搜；每个根同样先 `balanced` 再 `thorough`。未检出的行跳过。`fast` 只用于刚写入记录的收尾对照，不能代替 `thorough`。这一档跑完之前不要说找不到。写入仍只锁当前工作区的 `--cwd`。long-term 是另一张表，没有 search，不拿它代替这次跨项目 observation 检索。
 
-收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。零候选或 fuzzy-only 之前，先对同一句跑 `--quality fast`。fast 已有 title 时，这是路由或排序问题，本轮不写「数据缺失」黄金集草案。两档都漏，才进入 reference 的收尾漏检。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且两档都漏（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
+收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。这轮收尾只为刚写入的记录：零候选或 fuzzy-only 之前，先对同一句跑 `--quality fast`，用来对照词法通道。fast 已有 title 时，这是路由或排序问题，本轮不写「数据缺失」黄金集草案。找一条已经存在的记忆时，fast 不算尽力；同一 query 在该根上是 0 或只有 fuzzy，必须再跑 `--quality thorough`。两档都漏，才进入 reference 的收尾漏检。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且两档都漏（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
 
 ## 全局安全门：读自动，写确认
 

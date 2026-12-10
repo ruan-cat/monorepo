@@ -19,20 +19,22 @@ context、search、detail 属于纯读取，直接执行，不需要额外确认
 ## 读取路径
 
 1. 先执行本文件「项目绑定硬门」，再看 handoff 和记忆条目。
-2. 先搜当前工作区。query 用标题原词或 ASCII 标识符，不用意图式中文长句。命令是 `memorix search --cwd <当前工作区绝对路径> --query "<标题原词或 ASCII 标识符>" --json`。
+2. 先搜当前工作区，不带 `--quality`。这是 `balanced`。query 用标题原词或 ASCII 标识符，不用意图式中文长句。命令是 `memorix search --cwd <当前工作区绝对路径> --query "<标题原词或 ASCII 标识符>" --json`。禁止把 `--quality fast` 当作第一跳。
 3. 全文索引覆盖 title、narrative、facts、concepts。query 写成标题原词，仍可能命中正文。不要把「没命中标题」说成「正文没查」。
 4. `matchedFields` 只含 `fuzzy` 的条目按 0 命中。当前项目前 10 里有非 fuzzy 命中，就停在当前项目，逐条 detail。
-5. 当前项目是 0 或只有 fuzzy 时，打开全局技能 `pr-ruancat-repo/references/target-repos.md`。对每一行「本地目录」在磁盘上存在、且不是当前工作区的仓库，用同一条 query 各跑一次 `memorix search --cwd <该目录> --json`。格子是 `未检出` 的行跳过。不要让用户先点名仓库。不要只再搜 1 个仓库。这一档跑完之前，不要说找不到。
-6. 本技能不抄那份清单里的路径。路径过期只改 `pr-ruancat-repo` 的清单，不写进本文件。
-7. 一次 search 只覆盖这个 `--cwd` 的 git 根，以及 `~/.memorix/data/.project-aliases.json` 里已经与它同组的项目 id。别名表不是路径清单。
-8. 清单档仍全部是 0 或只有 fuzzy 时，把 query 换成任务里的一个专名或文件名，先搜当前项目，再搜清单里其余存在的根，然后停止。
-9. 命中后逐条 detail。结论写上来源仓库名。搜索结果是索引摘要，不足以判断内容是否真相关。
+5. 当前项目这一条 query 是 0 或只有 fuzzy 时，立刻用同一 `--cwd`、同一 query 再跑 `memorix search --cwd <当前工作区绝对路径> --query "<同一句>" --quality thorough --json`。`thorough` 会做查询扩展。这一步没跑，不能说当前项目找不到，也不能改走清单。
+6. `thorough` 之后当前项目仍是 0 或只有 fuzzy 时，打开全局技能 `pr-ruancat-repo/references/target-repos.md`。对每一行「本地目录」在磁盘上存在、且不是当前工作区的仓库，用同一条 query 先跑不带 `--quality` 的 `memorix search --cwd <该目录> --json`。该根仍是 0 或只有 fuzzy，再对这个根跑同一 query 的 `--quality thorough`。格子是 `未检出` 的行跳过。不要让用户先点名仓库。不要只再搜 1 个仓库。这一档的 `balanced` 和 `thorough` 都跑完之前，不要说找不到。
+7. 本技能不抄那份清单里的路径。路径过期只改 `pr-ruancat-repo` 的清单，不写进本文件。
+8. 一次 search 只覆盖这个 `--cwd` 的 git 根，以及 `~/.memorix/data/.project-aliases.json` 里已经与它同组的项目 id。别名表不是路径清单。
+9. 清单档的 `thorough` 仍全部是 0 或只有 fuzzy 时，把 query 换成任务里的一个专名或文件名。每个根先不带 `--quality`，仍空再 `--quality thorough`。顺序是当前项目，然后清单里其余存在的根。然后停止。
+10. 命中后逐条 detail。结论写上来源仓库名。搜索结果是索引摘要，不足以判断内容是否真相关。
 
 本轮刚写入、要做收尾验证的记录，只搜写入时那个 `--cwd`。不要为了收尾去扫清单。
 
 判读规则：
 
 - `matchedFields` 只含 `fuzzy` 的条目按 0 命中处理，不要当成证据。
+- 说找不到之前，同一 `--cwd`、同一 query 必须已经跑过 `--quality thorough`。`--quality fast` 只用于刚写入记录的收尾对照，不能代替 `thorough`。
 - 判断某主题是否已入库，用 `memory detail --id <N>`，不要用 search 未命中去反证「不存在」。detail 要带那条命中所在仓库的 `--cwd`。
 - 搜索结果里的分数与通道只说明排序，不说明事实正确性；结论必须回到详情正文。
 - 跨项目 observation 走上面的清单档，并在结论里标注来源仓库。long-term 是另一张表，没有 search；用户明确要求全局长期记忆时才进 long-term 域，用 `list --all`。不要把 observation 检索改写成 long-term。
