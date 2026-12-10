@@ -22,7 +22,8 @@
     新插件主版本号，格式 MAJOR.MINOR.PATCH，如 8.3.3。必填（配合 -Skill / -NewSkill / -Summary 使用时）。
 
 .PARAMETER Skill
-    需要升级 metadata.version 的技能名（逗号分隔或重复传入）。省略时由脚本从
+    需要升级 metadata.version 的技能名（逗号分隔）。不要把 -Skill 写两次：
+    Windows PowerShell 5.1 会报 ParameterAlreadyBound。省略时由脚本从
     git diff HEAD 与未跟踪文件自动发现最近修改的 skill，发现不到即失败。
     仅允许升级显式列出或确实修改过的技能，禁止默认升级未修改技能。
 
@@ -38,7 +39,7 @@
     CHANGELOG 条目日期，格式 YYYY-MM-DD，默认今天。
 
 .PARAMETER NewSkill
-    新增的技能名（逗号分隔或重复传入）。触发 README 阻断验收：对应插件 README.md 必须包含该技能名，否则直接失败。
+    新增的技能名（逗号分隔，不要重复写 -NewSkill）。触发 README 阻断验收：对应插件 README.md 必须包含该技能名，否则直接失败。
     新技能缺少 metadata.version 时初始化为 0.1.0。
 
 .PARAMETER DryRun
@@ -262,7 +263,7 @@ if (($SkillList.Count -gt 0 -or $NewSkillList.Count -gt 0 -or $Summary) -and -no
 }
 
 foreach ($name in ($SkillList + $NewSkillList)) {
-    if (-not $name) { Fail "技能名不能为空（-Skill / -NewSkill 以逗号分隔或重复传入多个技能）" }
+    if (-not $name) { Fail "技能名不能为空（-Skill / -NewSkill 用逗号分隔多个技能，不要重复写同一个参数）" }
     if ($name -notmatch '^[a-z0-9][a-z0-9-]*$') { Fail ("非法技能名: " + $name) }
 }
 

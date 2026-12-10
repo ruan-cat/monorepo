@@ -9,7 +9,7 @@ description: >-
   skill-registry.json、MCP skill registry 或 registry stale 校验时使用。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.2.1"
+  version: "2.2.2"
 ---
 
 # AI Plugins 发布流程
@@ -24,13 +24,13 @@ metadata:
 ## 固定输入
 
 - `-Version`：插件主版本，必须为 `MAJOR.MINOR.PATCH`。
-- `-Skill`：确实修改过的 skill 名称，可重复或逗号分隔；省略时由脚本根据 Git 变更自动发现。
+- `-Skill`：确实修改过的 skill 名称，多个用逗号分隔；省略时由脚本根据 Git 变更自动发现。不要把 `-Skill` 写两次。Windows PowerShell 5.1 会报 `ParameterAlreadyBound`。
 - `-ChangeType`：`added`、`major`、`minor` 或 `patch`，用于升级每个被修改 skill 的
   `metadata.version`。
 - `-Summary`：写入三个 CHANGELOG 的简短说明。
 - `-NewSkill`：新增 skill 名称；对应插件根 README 必须先包含该名称。
 - `-Apply`：明确允许写文件；未指定时为 DryRun。
-- `-RenameSkill old=new`：技能改名；可重复或逗号分隔。旧 id 必须已从 working tree 消失。
+- `-RenameSkill old=new`：技能改名，多组用逗号分隔。旧 id 必须已从 working tree 消失。`-NewSkill`、`-MoveSkill`、`-RemoveSkill`、`-SkillVersion` 同样只接受逗号，不要重复写同一个参数。
 - `-MoveSkill id=plugin`：技能跨插件迁移；id 不变，目标 plugin 只允许三个已知值。
 - `-RemoveSkill id`：删除技能；Apply 时同时删除目录与 registry entry。
 - `-SkillVersion id=x.y.z`：精确设置版本，不参与 bump；用于 transition 与本次显式发布的技能。

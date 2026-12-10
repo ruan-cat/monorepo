@@ -25,6 +25,14 @@
 - **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
 - 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
 
+## [14.8.12] - 2026-12-11
+
+### Changed
+
+- **release-ai-plugins**：`metadata.version` `2.2.1` -> `2.2.2`。
+- powershell -File 下多技能只用逗号，不要重复写同一个参数
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.12`。
+
 ## [14.8.11] - 2026-12-11
 
 ### Changed
