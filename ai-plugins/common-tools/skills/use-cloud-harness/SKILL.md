@@ -6,7 +6,7 @@ description: >-
   也用于 dsh-pr-release-predicate、dsh-schedule、任务包 ops/ 里的一次性 root 命令，以及有人要用人工放行、对调 compare、未发版的默认分支、watch.yaml、n8n、停掉定时任务或手写 schedule 文件来绕过不成立的谓词。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # use-cloud-harness
