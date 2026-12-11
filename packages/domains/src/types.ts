@@ -80,6 +80,8 @@ export const projects = [
 	{ name: "drill-doc", description: "钻头文档" },
 	{ name: "rmmv-api-doc", description: "rmmv api文档" },
 	{ name: "sundry", description: "杂项项目" },
+	{ name: "common", description: "通用工作区的工作笔记站点" },
+	{ name: "qq-bot-task", description: "QQ 群 markdown 任务即时公网站点" },
 ] as const;
 
 /** 项目名称列表 */

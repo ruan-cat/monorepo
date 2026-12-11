@@ -331,4 +331,26 @@ export const projectLikeDomainSet: ProjectLikeDomainSet = {
 			description: "rmmv的api文档，用工具生成的文档。由于仓库庞大，故选择用vercel工作流克隆并部署文档。",
 		},
 	],
+	/** 通用工作区工作笔记 */
+	common: [
+		{
+			topLevelDomain: "ruan-cat.com",
+			secondLevelDomain: "common",
+			order: 1,
+			deployPlatform: "cloudflare",
+			description:
+				"通用工作区的工作笔记站点。Cloudflare Worker 名称是 common-docs，由 Workers Builds 部署，生产分支是 dev。",
+		},
+	],
+	/** QQ 群任务公网站点 */
+	"qq-bot-task": [
+		{
+			topLevelDomain: "ruan-cat.com",
+			secondLevelDomain: "qq-bot-task",
+			order: 1,
+			deployPlatform: "cloudflare",
+			description:
+				"QQ 群 markdown 任务即时公网站点。域名接在 Cloudflare，源站是 VPS 上的 qq-bot-task-web，经 cloudflared 隧道发布。",
+		},
+	],
 };
