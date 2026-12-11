@@ -118,6 +118,7 @@ metadata:
 - `2026-11-15-use-other-model-git-commit-conflict.md` — use-other-model 与 git-commit 组合委托提交时的四处条款真空与两处技能缺陷；修复为提示词模板重写 + git-commit 1.1.0（终止条件修正/委托执行节）+ use-other-model 0.10.0（A-E 路由/git_commit_plan 对齐/异步验收条款）。
 - `2026-11-24-git-commit-shared-worktree-race.md` — 多个 agent 共用同一工作副本时，暂存区在 git add 与 git commit 之间会被并行提交清空。失败先看 status 和 HEAD。队列步骤留在 git-commit 的 `shared-worktree-race.md`，不写入根级 AGENTS.md 正文。
 - `2026-12-02-post-commit-worktree-shared-hooks.md` — post-commit 无条件 restore 会盖掉同一文件的未暂存内容；simple-git-hooks 2.13+ 在 linked worktree 安装时改写共享钩子。修复是只在行尾判断通过后写回 index blob，并禁止 worktree 默认安装。
+- `2026-12-11-use-other-model-claude-console-window.md` — use-other-model 在无控制台宿主里用 `Start-Process` 启动 `claude.exe` 且不带 `-WindowStyle Hidden`，每个进程一扇空黑窗。修复是两套 PowerShell 模板补上 `Hidden`，并用 `scripts/smoke-claude-no-window.ps1` 锁住。
 
 新增事故记录时，先创建独立案例文件，再在本索引追加一行摘要。**禁止**将完整事故正文直接写入 SKILL.md。
 

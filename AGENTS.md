@@ -605,3 +605,4 @@ metadata:
 - 2026-11-15 — use-other-model 与 git-commit 组合委托提交的指令集冲突与修复：`2026-11-15-use-other-model-git-commit-conflict.md`
 - 2026-11-24 — 多 agent 共用工作副本时，暂存区会在 add 与 commit 之间被清空；失败先看 status 和 HEAD，步骤在 git-commit 的 `shared-worktree-race.md`：`2026-11-24-git-commit-shared-worktree-race.md`
 - 2026-12-02 — post-commit 无条件 restore 与 worktree 共享钩子：`2026-12-02-post-commit-worktree-shared-hooks.md`
+- 2026-12-11 — use-other-model 的 Windows `Start-Process` 不带 `-WindowStyle Hidden` 时，每个 `claude.exe` 一扇空黑窗：`2026-12-11-use-other-model-claude-console-window.md`
