@@ -6,7 +6,7 @@ description: >-
   也用于 dsh-pr-release-predicate、dsh-schedule、任务包 ops/ 里的一次性 root 命令，以及有人要用人工放行、对调 compare、未发版的默认分支、watch.yaml、n8n、停掉定时任务或手写 schedule 文件来绕过不成立的谓词。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # use-cloud-harness
@@ -205,7 +205,11 @@ python3 scripts/dsh-schedule delete-current --task-dir <提示词最后一行的
 
 提示词只替换这一处路径。不要写仓库名、PR 号、一次性 root 命令，也不要把对齐步骤、谓词条件、`gh` 命令或删除命令再写一遍。业务写在任务包的 `plan.md`。任务包不要写「只读本目录」，那会挡住已安装的 use-cloud-harness 和它目录里的脚本。
 
-`create` 当时把提示词复制进任务。之后改仓库里的提示词文件，不会改已经在跑的任务。要换正文，在正在读的这份 SKILL.md 所在目录执行 `python3 scripts/dsh-schedule edit --id <id> --prompt-file <同一个提示词文件>`。创建或修改成功后看脚本打出的那一行，再用面板「自动化任务 → 已开启」核对正文，不只核对标题。醒来流程里不要重复 create。
+`create` 当时把提示词复制进任务。之后改仓库里的提示词文件，不会改已经在跑的任务。要换正文，在正在读的这份 SKILL.md 所在目录执行 `python3 scripts/dsh-schedule edit --id <id> --prompt-file <同一个提示词文件>`。
+
+创建或修改成功之后，执行者自己立刻再跑一次 `python3 scripts/dsh-schedule list`。验收是列表里有这次的标题、状态是 active、间隔秒等于刚传入的值、工作区等于 `--cwd`。这四项对上之前，不许说任务已经出现在「已开启」。不要把刷新面板交给用户。面板只是目录的视图，目录回读才是验收。脚本打出的创建行不能代替这次 `list`。醒来流程里不要重复 create。
+
+启动令牌仍不打印、不写进提示词、不写进参数。脚本先读 `ActiveEnterTimestamp` 之后的 journal。这段没有 `token=` 时，再读该单元最近 2000 行，优先 `dsh web:` 那一行。窄窗口为空不是服务没起来，不要为此重启 deepseek-harness。
 
 **不做什么：**
 
@@ -377,6 +381,9 @@ add、commit、push、`gh pr create` 任一步失败就停。暂存名单里有�
 - 删除或替换 `/usr/local/sbin/dsh-admin-dm`
 - 把某一个任务包的仓库、PR 号、一次性命令或定时任务编号写进本技能后当成通用步骤
 - 新建提示词只写「本技能」，写成当前仓库里的技能路径，或把对齐、谓词、删除命令写进提示词
+- 创建或修改之后没有自己 `list` 回读，就说面板上已经有这条任务
+- 把刷新「已开启」交给用户当验收
+- `ActiveEnterTimestamp` 之后没有令牌，就重启 deepseek-harness，或者不再读更早的 `dsh web:` 行
 - 改了仓库里的提示词文件，却没有 `edit` 正在跑的任务，就当作云上已经换成新正文
 - 本地去做调度、对齐、谓词、私聊或 SSH
 - 当前仓库没有技能目录时，改去找 use-vps，或假设 `.agents/skills/use-cloud-harness` 在任务仓库里

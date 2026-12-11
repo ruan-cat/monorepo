@@ -110,17 +110,26 @@ def connect() -> str:
     return cookie.split(";", 1)[0]
 
 
+def journal_tokens(args: list[str]) -> list[str]:
+    log = subprocess.check_output(args, text=True, errors="replace")
+    web = re.findall(r"dsh web:.*token=([A-Za-z0-9._~-]+)", log)
+    if web:
+        return web
+    return re.findall(r"token=([A-Za-z0-9._~-]+)", log)
+
+
 def launch_token() -> str:
     started = subprocess.check_output(
         ["systemctl", "show", "-p", "ActiveEnterTimestamp", "--value", UNIT],
         text=True,
     ).strip()
-    log = subprocess.check_output(
-        ["journalctl", "-u", UNIT, "--since", started, "--no-pager", "-o", "cat"],
-        text=True,
-        errors="replace",
+    found = journal_tokens(
+        ["journalctl", "-u", UNIT, "--since", started, "--no-pager", "-o", "cat"]
     )
-    found = re.findall(r"token=([A-Za-z0-9._~-]+)", log)
+    if not found:
+        found = journal_tokens(
+            ["journalctl", "-u", UNIT, "-n", "2000", "--no-pager", "-o", "cat"]
+        )
     if not found:
         raise SystemExit("journal 里没有这次启动的令牌")
     return found[-1]
