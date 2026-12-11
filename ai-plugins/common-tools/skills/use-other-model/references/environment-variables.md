@@ -161,4 +161,4 @@ $env:ANTHROPIC_AUTH_TOKEN = "<api-key>"
 4. **实际启动命令优先参考 `claude-code-launch-templates.md`**
 
 如果只是处理 provider 配置，本文件足够。
-如果要真正启动方案 B，请跳转到 `claude-code-launch-templates.md`。Windows 必须使用其中带 `-WindowStyle Hidden` 的 `Start-Process`。
+如果要真正启动方案 B 的 `claude -p`，请跳转到 `claude-code-launch-templates.md`。Windows 的后台 `-p` 必须使用其中带 `-WindowStyle Hidden` 的 `Start-Process`。三条同时成立的可见 lead 不走这套，见 `SKILL.md` 的「交互式 Claude 队伍」。

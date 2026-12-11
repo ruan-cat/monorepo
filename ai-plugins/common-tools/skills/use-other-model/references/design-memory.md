@@ -161,7 +161,7 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 - `--bare` 挡不住这份用户设置，仍会读到旧网关并返回中文 403「此 API Key 已过期」。
 - 方案 B 必须用 `--setting-sources local` 避开用户设置，才能把喜鹊源站地址发出去；`ANTHROPIC_BASE_URL` 只写 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`。
 - 不指定模型时，请求体里的模型会变成 `claude-opus-5-5`，喜鹊目录里没有这个 id；必须显式把模型设成渠道模型，四个模型变量写同一个值。
-- 默认渠道模型选 `group/super` 超级组，不绑死单一具体渠道（如早期实测用的 `catpaw/deepseek-v4-pro`）。2026-11-29 实测 `claude -p --model group/super` 在喜鹊返回退出码 0、`modelUsage` 含 `group/super`；超级组由网关聚合多模型，避免单一渠道下线或涨价时整体失效。用户在任务里点名别的渠道模型时，四个变量一起换。
+- 单独的 `claude -p` 默认渠道模型选 `group/super` 超级组，不绑死单一具体渠道（如早期实测用的 `catpaw/deepseek-v4-pro`）。2026-11-29 实测 `claude -p --model group/super` 在喜鹊返回退出码 0、`modelUsage` 含 `group/super`；超级组由网关聚合多模型，避免单一渠道下线或涨价时整体失效。用户在任务里点名别的渠道模型时，四个变量一起换。交互式 lead 不用这一档，见第 16 节。
 
 对应执行真值：`references/claude-code-launch-templates.md`、`references/environment-variables.md`。
 
@@ -194,4 +194,16 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 同一天在 Windows PowerShell 5.1 上的对照：不带 `Hidden` 的 `Start-Process -RedirectStandardOutput`，新增可见控制台数量是 1，窗口标题是 `claude.exe` 的路径；加上 `-WindowStyle Hidden` 后数量是 0，`--version` 仍退出 0，stdout 仍是版本号。长驻的 `cmd.exe ping` 在带 `Hidden` 时同样是 0。因此不需要 `ProcessStartInfo`、异步管道或手工引号。launcher 红线继续有效：这个症状只允许加 `-WindowStyle Hidden`。
 
-对应执行真值：`references/claude-code-launch-templates.md`。验收脚本：`scripts/smoke-claude-no-window.ps1`。
+对应执行真值：`references/claude-code-launch-templates.md`。验收脚本：`scripts/smoke-claude-no-window.ps1`。这条只约束后台 `claude -p`。可见交互式 lead 见第 16 节，不用 `Hidden`。
+
+## 16. 为什么交互式 lead 用喜鹊旗舰，并且窗口必须可见
+
+2026-12-11 的探测：`claude -p` 即使带上 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`，模型文本也可以声称队友已回复，但 `~/.claude/teams/` 没有新目录。官方说明同样要求交互式会话才会拉起队友。所以 `-p` 保持工人，不能升成 lead。
+
+`Hidden` 加 stdout 重定向会得到一扇空窗口，或者完全看不见。人守不住这场队伍。lead 必须留在可见终端里，环境变量只放在当次进程，不写用户设置。
+
+`group/super` 仍是单独 `claude -p` 的默认，用来避免绑死单一渠道。lead 要的是旗舰判断，所以另用喜鹊旗舰档（kimi、deepseek pro、minimax M4、glm 5.4 这一档）。具体 id 当次从目录对上，触发规则里不写死某一个 id。同一场进程里的队友继承这套变量。便宜工人在队伍外另开 `-p`。
+
+主代理是人正在用的这场会话里的执行者。不把某一种桌面 harness 写成所有任务的方向和验收主体。宿主原生子代理只在用户点名那条路径时使用。
+
+对应执行真值：`SKILL.md` 的「交互式 Claude 队伍」。

@@ -13,6 +13,7 @@
 
 ### Changed
 
+- **use-other-model**：`metadata.version` `0.14.4` -> `0.14.5`。当前会话的主代理在三条同时成立时主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰档，不等用户写出功能名。单独的 `claude -p` 仍是工人，默认 `group/super`。后台模板的隐藏窗口不用于这场 lead。主代理不绑定某一种 harness。方案 B 旧合同在三条成立时让路给可见 lead。密钥留到这次执行结束。队伍路径自己请求喜鹊模型目录。Windows DeepSeek Flash 快照改放到 `references/reports/`，`technical-reports.md` 只留索引。
 - **use-other-model**：`metadata.version` `0.14.3` -> `0.14.4`。Windows 无控制台宿主里，方案 B 的 `Start-Process` 不带 `-WindowStyle Hidden` 时，每个 `claude.exe` 弹出一扇空黑窗。两套 PowerShell 模板补上该参数。验收脚本 `scripts/smoke-claude-no-window.ps1`。
 - **cleanup-agent-team-node-processes**：`metadata.version` `2.0.0` -> `2.1.0`。Linux 云任务和本机 Windows 增加 git worktree 两段式清洁。候选只来自当前仓库的 `git worktree list`。显式 `--apply` 批量处理主检出同级的 `<仓库名>-<分支>` 与 `-pr-base`；`.worktrees/` 与 `worktrees/` 必须点名。只停止 cwd 落在目标里的孤儿进程。目录删除不用 `--force`，不跑 `git worktree prune`。本地分支在相对 upstream 没有独有提交时用 `git branch -d` 删除，否则改名为 `leftover/<原名>-<短sha>`。不删除远程分支。原有 Windows 进程清理脚本不变。
 - **use-other-model**：`metadata.version` `0.14.2` -> `0.14.3`。shell 分叉扩到找命令、临时目录、传参、停进程和读 JSON，并补上方案 B 的嵌套标记清除、方案 C/D 的 bash 启动。不再只在硬门开头写一句选 shell。
@@ -25,6 +26,14 @@
 - **init-prettier-git-hooks**：`metadata.version` `4.2.0` -> `4.3.0`。可选 post-commit 改为只还原行尾幽灵；无条件 `git restore --worktree` 不再作为安全示例。linked worktree 安装会写共享钩子，默认不在 worktree 里安装。
 - **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
 - 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
+
+## [14.8.14] - 2026-12-11
+
+### Changed
+
+- **use-other-model**：`metadata.version` 保持 `0.14.5`。
+- 交互式 Claude 队伍按三条门槛走喜鹊旗舰，报告收进 references/reports
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.8.14`。
 
 ## [14.8.13] - 2026-12-11
 

@@ -134,7 +134,8 @@ unset CLAUDECODE
 
 ### 1. 默认启动模式
 
-- 使用 **非交互** 的 `claude -p`
+- 三条同时成立时，第一个进程改走 `SKILL.md` 的「交互式 Claude 队伍」：可见交互式 `claude`，无 `-p`，无 `-WindowStyle Hidden`，喜鹊旗舰档。下面的非交互条款只在任一条件不成立时使用。
+- 任一条件不成立时，使用 **非交互** 的 `claude -p`
 - 让子会话收到完整任务后一次性执行
 - 输出写入 JSON 结果文件和 execution log
 
@@ -171,7 +172,7 @@ unset CLAUDECODE
 启动前主代理至少要准备：
 
 0. **Magpie key（每次执行先索取）**
-   - 每次技能执行只问一次，问完才启动第一个 `claude -p`；同一次执行里的后续进程复用这一次的 key，下一次执行必须重新索取。已经存在的 `MAGPIE_KEY` 不能代替这次询问。
+   - 每次技能执行只问一次。三条同时成立时，问完才启动可见交互式 lead；任一条件不成立时，问完才启动第一个 `claude -p`。同一次执行里的后续进程复用这一次的 key，下一次执行必须重新索取。已经存在的 `MAGPIE_KEY` 不能代替这次询问。这次执行结束前，密钥留在主代理进程环境里。不在 lead 刚启动时清掉，否则后面的 `-p` 无法继承。
    - 本机用平台提问工具向用户索取。
    - 云上 `dshsvc` 用 QQ 私聊交互：出站 `dsh-admin-dm` 私聊管理员发问并记秒级时间戳，入站 `dsh-admin-key-read` 只取 `is_group=0 / session_id=管理员 / private_direction=0（收到的）/ timestamp>发问时刻` 的最新一条（按 `sequence`），`private_direction=1` 是发出的问句不能当回复，有限轮询、超时即停；用户没回复就停止，不读 `/etc/dsh-magpie.env`、不读现成 key。
    - 读回的 key 只写当次进程环境变量，不落盘、不回显完整值。细节见 use-vps 技能的 dsh-admin-key-read 模板与主代理任务包冻结合同。
@@ -242,7 +243,7 @@ unset CLAUDECODE
 
 ### Step 5: 使用标准启动模板
 
-直接使用 `claude-code-launch-templates.md` 里和当前 shell 对应的那一套。PowerShell 读 PowerShell 段，bash 读 Bash 段。不要因为某一段写在前面就拿去另一边执行。
+三条同时成立时不要套下面的 `-p` 骨架，改走 `SKILL.md` 的「交互式 Claude 队伍」。下面的骨架只用于 `claude -p`。直接使用 `claude-code-launch-templates.md` 里和当前 shell 对应的那一套。PowerShell 读 PowerShell 段，bash 读 Bash 段。不要因为某一段写在前面就拿去另一边执行。
 
 PowerShell 骨架：
 

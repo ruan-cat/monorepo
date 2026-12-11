@@ -80,7 +80,7 @@
 
 Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
 
-方案 B 是 unattended coding agent，不是普通问答会话。弱执行模型只接收压平后的动作包，不负责解释整套 skill。
+方案 B 是 unattended coding agent，不是普通问答会话。弱执行模型只接收压平后的动作包，不负责解释整套 skill。三条同时成立时的可见交互式队伍写在 `SKILL.md`，不走这两套后台模板。
 
 ### C：OpenCode provider 模式
 
@@ -143,8 +143,8 @@ Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
   - 兼容保留的旧模板入口；优先级低于当前启动模板和任务合同。
 
 - `technical-reports.md`
-  - 外部历史技术方案与 token 节省分析；只在追溯背景时读取。
-  - 网络不可用或链接失效时，不影响当前 skill 的正常执行。
+  - 报告索引。随技能保存的正文在 `reports/`，外部链接仍写在索引里。
+  - 只在追溯背景时读取。网络不可用或链接失效时，不影响当前 skill 的正常执行。
 
 ## 渐进披露原则
 

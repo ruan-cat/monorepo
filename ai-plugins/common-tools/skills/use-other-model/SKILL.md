@@ -16,10 +16,12 @@ description: >-
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
   用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
   没有点名时仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
+  至少两路结果必须互相质疑、且人看得到窗口时，当前会话的主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰，不等用户写出功能名。单独的 claude -p 仍是工人。
+  When two or more results must challenge each other and a person can see the window, the current session's main agent opens a visible interactive Claude Code team on a Magpie flagship model without waiting for a feature name. A standalone claude -p stays a worker.
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.14.4"
+  version: "0.14.5"
 ---
 
 # Use Other Model
@@ -42,12 +44,13 @@ metadata:
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
 | 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
+| 至少两路结果必须互相质疑，且人看得到窗口    | 「交互式 Claude 队伍」。渠道仍是方案 B                                 |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |
 | 失败、重试、验收                            | `references/failure-routing.md`、`references/evidence-verification.md` |
 
 Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
 
-默认方案 B：用户当次没有点名 A、C、D、E，也没有点名 dsh 或 pi 时，走方案 B（Claude Code 走喜鹊，默认模型 `group/super` 超级组），不改走 MCP、OpenCode、Cursor Task、dsh 或 pi。用户当次点名了 A、C、D、E 中的某一条时，听用户的。点名 dsh 或 pi 时只进入硬门，不把它们改成默认。
+默认方案 B：用户当次没有点名 A、C、D、E，也没有点名 dsh 或 pi 时，走方案 B（Claude Code 走喜鹊）。单独的 `claude -p` 默认模型是 `group/super`。「交互式 Claude 队伍」三条同时成立时，主代理改开可见的交互式 lead，默认模型改为喜鹊旗舰档。不改走 MCP、OpenCode、宿主原生子代理、dsh 或 pi。用户当次点名了 A、C、D、E 中的某一条时，听用户的。点名 dsh 或 pi 时只进入硬门，不把它们改成默认。
 
 ## 子代理数量与模型层级
 
@@ -107,6 +110,32 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
 - 把复杂根因、安全判断、架构取舍或最终合并决定下放给弱执行模型。
 
 用户已经给出完整 `opencode run` / `claude -p` / `skills add` 命令时，默认尊重原命令，不为了“更稳”自动扩张成 wrapper、agent team、发布流程或同步 fallback。
+
+## 交互式 Claude 队伍
+
+本节由人正在用的这场会话里的主代理执行。技能文件不会自己启动进程。主代理不绑定某一种桌面或云端 harness。用户没写出功能名，也没写出「开队伍」，都不是跳过本节的理由。
+
+三条同时成立才开可见的交互式 lead：
+
+1. 至少两路可以并行的工作。
+2. 一路的结果必须被另一路质疑或对照之后，才能进入最终答案。各写各的文件、互不引用，不算这一条。
+3. 人看得到即将打开的窗口。没有可见终端时，这一条不成立。
+
+缺任何一条就走 `claude -p`，或当前 harness 自己的子任务。不要为了凑队伍把独立改文件升成 lead。三条已经成立时直接开，不要再用「先问再派」把这场队伍停住。先按下面的目录对上旗舰 id，再用一句话说为什么这次要开，并带上这个 id。不再问第二次。
+
+启动的是可见的交互式 `claude`，参数里没有 `-p` / `--print`。只在这个进程上设置 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`，不写进 `~/.claude/settings.json`。窗口必须可见。后台模板的 `-WindowStyle Hidden` 和 stdout 重定向只用于 `claude -p`。Windows 上没有 tmux 时队友留在这个可见终端的进程内，不要改成分屏。
+
+`-p` 不能升成 lead。2026-12-11 的探测：`-p` 加上这个环境变量后，模型文本可以声称队友已回复，但 `~/.claude/teams/` 没有新目录。模型自述不是队伍证据。证据是这场 lead 新建的 team 目录，或它留下的任务列表。
+
+渠道仍是方案 B。`--setting-sources local`。源站只写 `https://magpie.ruan-cat.com`。密钥先索取，只放主代理当次进程环境。这次执行结束前留在那里，供这场 lead 和后续 `-p` 继承。不写入 `~/.claude/settings.json`，不写入启动脚本，不写进仓库。`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 只设在 lead 那个进程上。这场执行里的 lead 和 `-p` 都结束后，再从主代理进程环境清掉密钥。四个模型变量写同一个 id：`ANTHROPIC_MODEL`、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`。
+
+lead 默认是喜鹊旗舰档：kimi、deepseek pro、minimax M4、glm 5.4。启动前在本机请求 `GET https://magpie.ruan-cat.com/v1/models`，请求头 `x-api-key` 用当次密钥。这是目录地址，可以带 `/v1/models`。`ANTHROPIC_BASE_URL` 仍然只写源站。不要把响应或密钥写入仓库，也不要为了查目录改走 dsh 或 pi。用户没点名时按上面四档的顺序对 id：某一档只接受对得上该档、且 id 不含 `flash` 的项。该档对上多条时，用这一档里字典序第一条，并在那一句原因里写出选中的 id。四档都对不上就停，写出相近 id。不要改填 `group/super`，也不要改填 flash。用户点名时四个变量一起换成那个 id。
+
+同一场交互式进程里的队友用这套旗舰变量。单独的 `claude -p` 仍是：用户没点名就用 `group/super`。便宜工人在队伍外面另开 `-p`。
+
+首条消息写进任务目录的文本文件，内容包含要开的队友、各自负责的范围、交回候选结论。队友不要改同一个文件。Windows 上再写一个不含密钥的启动脚本，用变量把整段消息交给 `claude --setting-sources local`。然后开一扇可见的 `powershell` 执行该脚本，并保持窗口。不要用 `Start-Process -ArgumentList` 直接传带空格的消息：PowerShell 5.1 会拆开，对方只能看到第一个词。脚本路径含空格时，把引号写进对应参数本身。Linux 上在人正在看的终端里执行同一条 `claude`，没有 `-p`。
+
+lead 交回的是候选。最终验收仍由这场主会话的主代理做。主代理收不到队伍内部的实时消息，只在 lead 结束后收结果。
 
 ## A-E 路由
 
@@ -217,7 +246,7 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
 | 诊断协作者   | 强           | 独立采证、候选假设、复现        | 不替主代理定案                     |
 | 审计型子代理 | 强且独立     | 冻结工作树后的只读复核          | 不修改实现、不沿用执行者结论当证据 |
 
-补充：弱 execution agent 只能使用 `Weak Executor Packet`，`decision_budget = 0`；诊断、审计、路由、preflight 与最终验收不得下放给弱模型。
+补充：弱 execution agent 只能使用 `Weak Executor Packet`，`decision_budget = 0`；诊断、审计、路由、preflight 与最终验收不得下放给弱模型。上表的主代理是人正在用的这场会话里的执行者，不绑定某一种 harness。某个宿主的原生子代理只在用户点名该路径时进入，不因此成为所有任务的验收主体。
 
 推荐顺序：
 
@@ -235,7 +264,7 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
   - [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md)
   - [`references/frontend-browser-verification-template.md`](references/frontend-browser-verification-template.md)
 
-每次执行先索取 key：本机用平台提问框，云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停），问完才启动第一个 `claude -p`，同次执行复用，下一次执行重新问。key 只写当次进程环境变量。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。Windows 的 `Start-Process` 必须带 `-WindowStyle Hidden`。无控制台宿主里少了它，每个 `claude.exe` 都会弹出一扇空黑窗。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
+每次执行先索取 key：本机用平台提问框，云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停）。问完才启动第一个进程。三条同时成立时，第一个进程是「交互式 Claude 队伍」里的可见 `claude`，无 `-p`、无 `-WindowStyle Hidden`，模型用喜鹊旗舰档。任一条件不成立时，第一个进程才是 `claude -p`。同次执行复用，下一次执行重新问。key 只写当次进程环境变量。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。Windows 上 `claude -p` 的 `Start-Process` 必须带 `-WindowStyle Hidden`。无控制台宿主里少了它，每个后台 `claude.exe` 都会弹出一扇空黑窗。交互式 lead 不用这套后台模板，见「交互式 Claude 队伍」。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
 
 ### Launcher 复杂度红线
 

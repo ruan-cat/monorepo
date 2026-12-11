@@ -147,7 +147,9 @@ use-other-model/
 │   ├── case-study-git-commits.md
 │   ├── faq.md
 │   ├── code-templates.md
-│   └── technical-reports.md
+│   ├── technical-reports.md
+│   └── reports/
+│       └── 2026-12-11-windows-deepseek-flash-cli-snapshot.md
 └── scripts/
     ├── smoke-opencode-provider.ps1
     ├── smoke-opencode.ps1

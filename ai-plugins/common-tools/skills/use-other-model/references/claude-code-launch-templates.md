@@ -176,6 +176,8 @@ wait "$CLAUDE_PID"
 
 验收脚本是 `scripts/smoke-claude-no-window.ps1`。静态检查两处 `Start-Process` 都有 `Hidden`；本机有 `claude` 时，再实测 `--version` 的新增可见控制台数量为 0。
 
+交互式 lead 不使用下面两套后台模板。可见窗口、无 `-p`、喜鹊旗舰档的规则在 `SKILL.md` 的「交互式 Claude 队伍」。下面模板继续服务 `claude -p`，`Hidden` 保持不变。
+
 ## PowerShell 模板：通用套
 
 本机交互会话的 key 用平台提问工具索取，只从 `$env:MAGPIE_KEY` 读取，绝不写字面量。
