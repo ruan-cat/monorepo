@@ -309,4 +309,17 @@ CI 的 vitest 用 html reporter，失败摘要不进 Actions 日志，排障只�
 日志原文是：Failed to resolve entry for package "@ruan-cat/utils"。干净环境里这个包的入口指向 dist/index.js，文档构建前没有先执行 packages/utils 和 packages/vitepress-preset-config 的 build。
 是不是你的 cloudflare worker 内的部署写法有问题啊？你没有考虑这个 monorepo 项目的依赖包之间的拓扑关系么？是不是你其他的几个文档项目也缺少了拓扑构建的前缀任务呢？你是不是要合理的给每个子包的 docs 文档构建任务安排好合理的 turbo.json 构建前缀关系呢？要不要加上很多的 turbo.json ？你打算怎么优雅的处置这个缺陷呢？
 
-## 017 <!-- TODO: -->
+## 017 <!-- TODO: --> 让 vitepress-preset-config 的 changelog
+
+1. 针对 packages\vitepress-preset-config\package.json 这个子包。
+2. 我需要 https://github.com/nuxt-ui-templates/changelog 这个项目所展现的能力。
+3. 我们这个子包会专门检索到 CHANGELOG.md 这个文件，生成一个 html，最终效果类似于 https://vitepress-preset.ruan-cat.com/CHANGELOG.html 这样。我对这个纯 markdown 渲染的页面不满意了，我要更好看的效果，我需要类似于 https://changelog-template.nuxt.dev/ 的效果。
+
+## 018 <!-- TODO: --> packages\domains 维护
+
+packages\domains\package.json 子包：
+增加 common.ruan-cat.com 这个域名。
+增加 qq-bot-task.ruan-cat.com 这个域名。
+这些域名用 cloudflare worker 完成部署的。
+
+## 018 <!-- TODO: -->
