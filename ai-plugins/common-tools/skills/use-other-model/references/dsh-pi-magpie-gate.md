@@ -68,6 +68,8 @@ $claudeArgs = @(
 & claude @claudeArgs
 ```
 
+上面是前台冒烟，不是方案 B 后台模板。后台启动抄 `claude-code-launch-templates.md`，Windows 的 `Start-Process` 必须带 `-WindowStyle Hidden`。
+
 bash：
 
 ```sh

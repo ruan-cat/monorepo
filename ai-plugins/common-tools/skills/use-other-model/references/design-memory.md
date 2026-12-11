@@ -185,3 +185,13 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 - 某个原因已经过时：明确写替代原因或删除本文件中的旧解释，同时确保当前执行规则没有依赖它。
 - 需要逐字追溯旧版本：那属于源仓库维护期 archive 的职责，不属于独立分发 skill 的运行时需求。
 - 本文件与当前 `SKILL.md` / 专题 reference 冲突时，应立即修复漂移；不能长期保留双真值。
+
+## 15. 为什么 Windows 的 Start-Process 必须带 Hidden
+
+2026-12-11 的现象是：用方案 B 启动 Claude Code 后，桌面上叠着多扇标题为 claude 的空黑窗。
+
+`claude.exe` 是 Windows 控制台子系统程序，二进制里没有 `AllocConsole` 这个字符串。方案 B 的 PowerShell 模板用 `Start-Process` 把 stdout/stderr 重定向到文件，又没有 `-WindowStyle Hidden`。代理宿主经常没有自己的控制台。这种组合下，每个 `claude.exe` 都会分到一扇新的可见控制台；输出已经进文件，所以窗口是空的。一次委托起几个进程，就有几扇。
+
+同一天在 Windows PowerShell 5.1 上的对照：不带 `Hidden` 的 `Start-Process -RedirectStandardOutput`，新增可见控制台数量是 1，窗口标题是 `claude.exe` 的路径；加上 `-WindowStyle Hidden` 后数量是 0，`--version` 仍退出 0，stdout 仍是版本号。长驻的 `cmd.exe ping` 在带 `Hidden` 时同样是 0。因此不需要 `ProcessStartInfo`、异步管道或手工引号。launcher 红线继续有效：这个症状只允许加 `-WindowStyle Hidden`。
+
+对应执行真值：`references/claude-code-launch-templates.md`。验收脚本：`scripts/smoke-claude-no-window.ps1`。

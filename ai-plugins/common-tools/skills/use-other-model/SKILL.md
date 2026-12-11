@@ -19,7 +19,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.14.3"
+  version: "0.14.4"
 ---
 
 # Use Other Model
@@ -235,7 +235,7 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
   - [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md)
   - [`references/frontend-browser-verification-template.md`](references/frontend-browser-verification-template.md)
 
-每次执行先索取 key：本机用平台提问框，云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停），问完才启动第一个 `claude -p`，同次执行复用，下一次执行重新问。key 只写当次进程环境变量。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
+每次执行先索取 key：本机用平台提问框，云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停），问完才启动第一个 `claude -p`，同次执行复用，下一次执行重新问。key 只写当次进程环境变量。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。Windows 的 `Start-Process` 必须带 `-WindowStyle Hidden`。无控制台宿主里少了它，每个 `claude.exe` 都会弹出一扇空黑窗。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
 
 ### Launcher 复杂度红线
 

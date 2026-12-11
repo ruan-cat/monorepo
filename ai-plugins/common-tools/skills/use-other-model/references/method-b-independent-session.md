@@ -258,6 +258,8 @@ $claudeArgs = @(
 & claude @claudeArgs
 ```
 
+Windows 后台启动不要执行上面的 `& claude`。执行 `claude-code-launch-templates.md` 里带 `-WindowStyle Hidden` 的 `Start-Process`。不带 `Hidden` 时，每个进程一扇空黑窗。
+
 bash 骨架：
 
 ```bash

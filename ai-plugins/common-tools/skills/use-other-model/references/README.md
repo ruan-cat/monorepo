@@ -78,6 +78,8 @@
 6. 失败时读 `failure-routing.md`
 7. 最终验收读 `evidence-verification.md`
 
+Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
+
 方案 B 是 unattended coding agent，不是普通问答会话。弱执行模型只接收压平后的动作包，不负责解释整套 skill。
 
 ### C：OpenCode provider 模式

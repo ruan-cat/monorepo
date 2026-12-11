@@ -151,6 +151,7 @@ use-other-model/
 └── scripts/
     ├── smoke-opencode-provider.ps1
     ├── smoke-opencode.ps1
+    ├── smoke-claude-no-window.ps1
     └── launch-opencode-headless.ps1
 ```
 

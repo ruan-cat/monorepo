@@ -168,6 +168,14 @@ trap cleanup EXIT
 wait "$CLAUDE_PID"
 ```
 
+## Windows 无可见控制台
+
+`claude.exe` 是 Windows 控制台子系统程序。方案 B 的 PowerShell 经常跑在没有自己控制台的宿主里。不带 `-WindowStyle Hidden` 的 `Start-Process` 把 stdout 重定向到文件时，每个进程新开一扇可见控制台。输出已经进文件，所以窗口是空的、黑的。开几个进程就有几扇。
+
+两套 PowerShell 模板都必须带 `-WindowStyle Hidden`。它只隐藏窗口，不改变参数、stdout 文件、退出码和 `taskkill /PID /T`。不要删掉这个参数，也不要为了藏窗口改成 `ProcessStartInfo` 或自己拼引号。
+
+验收脚本是 `scripts/smoke-claude-no-window.ps1`。静态检查两处 `Start-Process` 都有 `Hidden`；本机有 `claude` 时，再实测 `--version` 的新增可见控制台数量为 0。
+
 ## PowerShell 模板：通用套
 
 本机交互会话的 key 用平台提问工具索取，只从 `$env:MAGPIE_KEY` 读取，绝不写字面量。
@@ -211,7 +219,7 @@ $claudeArgs = @(
   $taskPrompt
 )
 
-$proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru `
+$proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru -WindowStyle Hidden `
   -WorkingDirectory $workdir -RedirectStandardOutput $stdoutTmp -RedirectStandardError $stderrTmp
 try {
   if (-not $proc.WaitForExit(120000)) { throw "claude 超时" }
@@ -286,7 +294,7 @@ $claudeArgs = @(
   $taskPrompt
 )
 
-$proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru `
+$proc = Start-Process -FilePath "claude" -ArgumentList $claudeArgs -PassThru -WindowStyle Hidden `
   -WorkingDirectory $workdir -RedirectStandardOutput $stdoutTmp -RedirectStandardError $stderrTmp
 try {
   if (-not $proc.WaitForExit(120000)) { throw "claude 超时" }
@@ -326,7 +334,7 @@ PowerShell 的 `>` 重定向可能把 JSON 写成 UTF-16。解析前先看 BOM�
 
 两套模板都记下本次 `claude` 的 PID，并在成功、失败、超时和主代理中断的 `finally` 里只结束这棵进程树：
 
-- Windows 用 `Start-Process -PassThru`，结束时 `taskkill /PID <pid> /T`。
+- Windows 用 `Start-Process -WindowStyle Hidden -PassThru`，结束时 `taskkill /PID <pid> /T`。不带 `Hidden` 时，无控制台宿主会为每个 `claude.exe` 弹出一扇空黑窗。
 - Linux 用独立进程组启动，结束时只向该进程组发终止信号。
 - 杀完再采样这个 PID，还在就写入 execution log。不得扩大成全机清理，禁止按 `node.exe`、`claude.exe` 或 `claude` 的名字扫全机；`cleanup-agent-team-node-processes` 只作为用户事后点名的审计工具，不接进默认收尾。
 

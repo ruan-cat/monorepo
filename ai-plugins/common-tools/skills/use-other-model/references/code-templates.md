@@ -114,6 +114,8 @@ claude -p \
 
 ## C. PowerShell 启动脚本模板 (`execute-task.ps1`)
 
+Windows 后台启动不要抄下面的裸 `claude -p`。抄 `claude-code-launch-templates.md`，`Start-Process` 必须带 `-WindowStyle Hidden`，否则每个进程一扇空黑窗。
+
 ```powershell
 $ErrorActionPreference = "Stop"
 
