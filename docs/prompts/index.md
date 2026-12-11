@@ -313,9 +313,17 @@ CI 的 vitest 用 html reporter，失败摘要不进 Actions 日志，排障只�
 
 1. 针对 packages\vitepress-preset-config\package.json 这个子包。
 2. 我需要 https://github.com/nuxt-ui-templates/changelog 这个项目所展现的能力。
-3. 我们这个子包会专门检索到 CHANGELOG.md 这个文件，生成一个 html，最终效果类似于 https://vitepress-preset.ruan-cat.com/CHANGELOG.html 这样。我对这个纯 markdown 渲染的页面不满意了，我要更好看的效果，我需要类似于 https://changelog-template.nuxt.dev/ 的效果。
+3. 本地下载仓库代码，便于你精准看清楚源码，补充上下文：
+   - 在 D:\code\store 目录内：
+   - 运行 `git clone --depth=1 --no-single-branch https://github.com/nuxt-ui-templates/changelog changelog__nuxt-ui-templates` 命令。
+4. 需要安装 nuxt ui 这个组件库来实现时，你就应该大胆的安装并且实现。vitepress-preset-config 允许依赖这个生产环境组件库包。
+   - 如果需要依赖，那么你应该做好合理的按需导入，避免生产环境的最终依赖包含了全部的组件。别给我带来难以忍受的冗余。
+5. 注意你是在 vitepress 内实现这个自定义组件，你给我注意清楚关于 SSR 和客户端渲染 vue 组件的事情，别给我搞得无法渲染。
+6. 我们这个子包会专门检索到 CHANGELOG.md 这个文件，生成一个 html，最终效果类似于 https://vitepress-preset.ruan-cat.com/CHANGELOG.html 这样。我对这个纯 markdown 渲染的页面不满意了，我要更好看的效果，我需要类似于 https://changelog-template.nuxt.dev/ 的效果。
+7. 你自己就应该设计好一个合理的，基于本地多个子包项目的本地浏览器实际视觉验证和测试，确保你的新功能不会出错。
+8. 你确定本地做完了，闭环了，你就该去 .changeset 写变更集的发版更新日志。
 
-## 018 <!-- TODO: --> packages\domains 维护
+## 018 <!-- 已完成 cursor --> packages\domains 维护
 
 packages\domains\package.json 子包：
 增加 common.ruan-cat.com 这个域名。
