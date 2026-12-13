@@ -1,6 +1,6 @@
 ## 终端操作注意事项（防卡住）
 
-下面只针对 Windows PowerShell。
+仅当操作系统是 Windows，且当前 shell 是 PowerShell 时使用。其他平台不加载本文件。不要把某一台机器的绝对路径写进公共指令。
 
 1. 命令参数很长时拆开。一次传 2 到 3 个路径。能用通配符就不要把文件名排成一串。
 2. 用 `pnpm run build` 和 `pnpm run test`。不要用 `npx`。`npx` 被中断时会问 `Terminate batch job (Y/N)?`，然后卡住。
