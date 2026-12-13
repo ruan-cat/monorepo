@@ -1,0 +1,330 @@
+import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import {
+	syncMain,
+	withSyncLock,
+} from "../../rebase2main/scripts/sync-main.mjs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { setTimeout as delay } from "node:timers/promises";
+
+const repo = "ruan-cat/monorepo";
+const machine =
+	"D:/store/WorkBuddy/2026-6-30-common/.agents/skills/use-vps/scripts/update-main-skills.ps1";
+const execute = promisify(execFile);
+
+async function run(bin, args, timeout = 60000) {
+	try {
+		const { stdout, stderr } = await execute(bin, args, {
+			timeout,
+			windowsHide: true,
+			maxBuffer: 8_000_000,
+			env: {
+				...process.env,
+				GIT_TERMINAL_PROMPT: "0",
+				GH_PROMPT_DISABLED: "1",
+			},
+		});
+		return { code: 0, out: stdout.trim(), err: stderr };
+	} catch (e) {
+		return {
+			code: e.killed ? "timeout" : (e.code ?? "error"),
+			out: e.stdout ?? "",
+			err: e.stderr ?? "",
+		};
+	}
+}
+
+function check(ok, message) {
+	if (!ok) throw Error(message);
+}
+function clean(value) {
+	return value
+		.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "")
+		.replaceAll(process.env.USERPROFILE || "\0", "~")
+		.replace(
+			/^.*(?:authorization|token|password|secret|api.key|:\/\/[^/\s]+@).*$/gim,
+			"***REMOVED***",
+		)
+		.trim();
+}
+
+export async function release(
+	sha,
+	apply,
+	io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock },
+) {
+	const task = () => runRelease(sha, apply, io);
+	if (!apply) return task();
+	return io.withSyncLock(task);
+}
+
+async function runRelease(sha, apply, io) {
+	const log = io.log;
+	check(/^[0-9a-f]{40}$/.test(sha), "需要审阅过的 40 位提交 SHA");
+	async function cmd(bin, ...args) {
+		const r = await io.run(bin, args);
+		check(
+			r.code === 0,
+			bin + " " + args[0] + " 退出 " + r.code + " " + clean(r.err).slice(-300),
+		);
+		return r.out;
+	}
+	const git = (...a) => cmd("git", ...a);
+	async function local() {
+		check(
+			(await git("branch", "--show-current")) === "dev" &&
+				(await git("rev-parse", "HEAD")) === sha,
+			"必须位于已审阅的 dev 提交",
+		);
+		for (const flag of [
+			"MERGE_HEAD",
+			"REBASE_HEAD",
+			"CHERRY_PICK_HEAD",
+			"REVERT_HEAD",
+			"rebase-merge",
+			"rebase-apply",
+		]) {
+			check(
+				!io.existsSync(await git("rev-parse", "--git-path", flag)),
+				"存在未结束的 Git 操作",
+			);
+		}
+		check(
+			!(await git("diff", "--cached", "--name-only")) &&
+				!/gcq\||rebase2main\|/.test(await git("stash", "list", "--format=%s")),
+			"暂存区或提交队列非空",
+		);
+		check(
+			!(await git(
+				"status",
+				"--porcelain",
+				"--",
+				"ai-plugins",
+				".claude-plugin",
+				".cursor-plugin",
+				".agents/plugins",
+			)),
+			"发布目录仍有未提交内容",
+		);
+	}
+	async function remote(branch) {
+		return (
+			await git("ls-remote", "--exit-code", "--heads", "origin", branch)
+		).split(/\s/)[0];
+	}
+	for (const a of [[], ["--push"]]) {
+		const url = await git("remote", "get-url", ...a, "--all", "origin");
+		check(
+			/^(https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)ruan-cat\/monorepo(\.git)?$/.test(
+				url,
+			),
+			"origin 不匹配",
+		);
+	}
+	await local();
+	await git("diff", "--check", sha + "^", sha);
+	await cmd(
+		process.execPath,
+		"ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs",
+		"--check",
+	);
+	const dev = await remote("dev");
+	check(
+		dev !== sha &&
+			(await git("rev-list", "--parents", "-1", sha)) === sha + " " + dev,
+		"只接受 dev 上一个待发提交；已有推送先查进度，不重复运行",
+	);
+	const paths = await git("diff", "--name-only", dev, sha);
+	const ids = new Set(
+		[...paths.matchAll(/^ai-plugins\/[^/]+\/skills\/([^/]+)\//gm)].map(
+			(m) => m[1],
+		),
+	);
+	check(ids.size > 0, "没有技能变更");
+	log("待发布技能", [...ids].join(", "));
+	const main = await remote("main");
+	check((await git("rev-parse", "main")) === main, "本地 main 与远端不一致");
+	await git("merge-base", "--is-ancestor", main, sha);
+	io.syncMain(sha, main, false, "dev", false);
+	check(io.existsSync(machine), "找不到主力机更新脚本");
+	await cmd("gh", "auth", "status", "--hostname", "github.com");
+	await cmd(
+		"powershell",
+		"-NoProfile",
+		"-Command",
+		"Get-Command skills -ErrorAction Stop | Out-Null",
+	);
+	log("预检通过", sha, "main 待同步范围", main + ".." + sha);
+	if (!apply) return;
+	async function workflows(branch, names) {
+		const done = new Set();
+		for (let i = 0; i < 60; i++) {
+			const rows = JSON.parse(
+				await cmd(
+					"gh",
+					"run",
+					"list",
+					"--repo",
+					repo,
+					"--branch",
+					branch,
+					"--commit",
+					sha,
+					"--event",
+					"push",
+					"--limit",
+					"50",
+					"--json",
+					"workflowName,headSha,headBranch,status,conclusion,url",
+				),
+			);
+			for (const name of names) {
+				const row = rows.find(
+					(r) =>
+						r.workflowName === name &&
+						r.headSha === sha &&
+						r.headBranch === branch,
+				);
+				if (!row || row.status !== "completed") {
+					done.delete(name);
+					continue;
+				}
+				if (done.has(name) && row.conclusion === "success") continue;
+				log(name, row.conclusion, row.url);
+				check(row.conclusion === "success", name + " 未通过");
+				done.add(name);
+			}
+			if (done.size === names.length) return;
+			if (i % 4 === 0)
+				log("等待", names.filter((n) => !done.has(n)).join(", "));
+			await io.delay(15000);
+		}
+		throw Error(branch + " 工作流超时，请按 SHA 核实");
+	}
+	await local();
+	check(
+		(await remote("dev")) === dev && (await remote("main")) === main,
+		"推送前远端已变化，请交回模型核对",
+	);
+	log("推送 dev", sha);
+	await git("push", "origin", sha + ":refs/heads/dev");
+	await workflows("dev", ["CI", "AI Plugins Skill Registry Check"]);
+	check((await remote("dev")) === sha, "dev 已变化，停止安装");
+	await local();
+	const ps = (...args) =>
+		io.run(
+			"powershell",
+			["-NoProfile", "-ExecutionPolicy", "Bypass", ...args],
+			600000,
+		);
+	async function install() {
+		let blocked = false;
+		for (const group of ["dev-skills", "common-tools"]) {
+			const line =
+				"skills add https://github.com/" +
+				repo +
+				"/tree/dev/ai-plugins/" +
+				group +
+				"/skills --skill '*' -g -y -a claude-code -a codex";
+			const r = await ps("-Command", line + "; exit $LASTEXITCODE");
+			const out = clean(r.out + "\n" + r.err);
+			const hit = /safe-delete|SAFE_DELETE_BULK_CONFIRM_REQUIRED/i.test(out);
+			const summary = out
+				.split(/\r?\n/)
+				.filter((l) =>
+					/installed\s+\d+\s+skills?|safe-delete|SAFE_DELETE_BULK_CONFIRM_REQUIRED/i.test(
+						l,
+					),
+				)
+				.slice(-3);
+			log(group, r.code, summary.join(" ") || out.slice(-250));
+			if (hit && typeof r.code === "number") blocked = true;
+			else
+				check(
+					r.code === 0 &&
+						/installed\s+[1-9]\d*\s+skills?/i.test(summary.join(" ")),
+					group + " 安装失败或缺少摘要",
+				);
+		}
+		return blocked;
+	}
+	const [client, server] = await Promise.allSettled([
+		install(),
+		ps("-File", machine),
+	]);
+	const result = server.value;
+	log(
+		"主力机",
+		result?.code ?? "异常",
+		result ? clean(result.out + "\n" + result.err).slice(-280) : "",
+	);
+	if (client.status === "rejected") throw client.reason;
+	check(
+		(await remote("dev")) === sha && (await remote("main")) === main,
+		"远端提交变化，停止同步",
+	);
+	await local();
+	check((await git("rev-parse", "main")) === main, "main 已变化");
+
+	try {
+		io.syncMain(sha, main, true);
+		log("main", sha);
+	} catch (e) {
+		throw Error(
+			"交回模型：dev 和安装阶段已执行，先核对远端 main 和 Release，不得重跑。" +
+				e.message,
+		);
+	}
+	await workflows("main", ["Release"]);
+	try {
+		const res = await (io.fetch ?? fetch)(
+			"https://skills.sh/api/search?q=ruan-cat/monorepo&limit=50",
+			{
+				signal: AbortSignal.timeout(3000),
+			},
+		);
+		const data = await res.json();
+		check(res.ok && Array.isArray(data.skills), "无索引");
+		for (const id of ids) {
+			const entry = data.skills.find(
+				(s) => s.source === repo && (s.skillId === id || s.name === id),
+			);
+			log(
+				"索引",
+				id,
+				entry
+					? entry.version || "已收录，版本未知"
+					: "本次未检出，可能尚未同步",
+			);
+		}
+	} catch {
+		log("索引暂不可核实，跳过，不影响发布");
+	}
+	check(
+		!client.value &&
+			result?.code === 0 &&
+			/SUMMARY dev-skills=0 common-tools=0\b/.test(result.out) &&
+			/SSH_RC=0\b/.test(result.out),
+		"发布已推送，安装拦截或主力机异常或缺少摘要，禁止重跑",
+	);
+	log("发布流程通过", sha);
+}
+
+if (
+	process.argv[1] &&
+	import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
+	const [sha, flag, ...extra] = process.argv.slice(2);
+	try {
+		check(
+			!extra.length && (!flag || flag === "--apply"),
+			"仅支持 SHA [--apply]",
+		);
+		await release(sha, flag === "--apply");
+	} catch (e) {
+		console.error("停止", e.message);
+		process.exitCode = 1;
+	}
+}

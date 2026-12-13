@@ -1,8 +1,7 @@
 ---
 name: rebase2main
 description: >-
-  将当前开发分支（通常是 dev）的提交通过 git rebase 同步到 main 分支，推送到远端，
-  然后切回原分支。未暂存的修改先做一次专用 stash，完成后再弹回原分支。
+  将已审阅的开发分支提交同步到 main。默认只快进，不切分支、不收走工作区。遇到竞态或分叉交回模型。
   暂存区非空、stash 里已有 git-commit 的 gcq 队列、或已有未弹回的 rebase2main 条目时停止。
   当用户提及「同步到 main」「rebase 到 main」「更新 main」
   「推送到主分支」「把 dev 合到 main」等关键词时使用此技能。
@@ -10,14 +9,36 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # Rebase to Main
 
-将当前开发分支的提交以 rebase 方式同步到 main 分支，推送远端，再切回原分支。未暂存的修改不是停止条件：先放进一次专用 stash，同步结束后只把这一次 stash 弹回原分支。暂存区和别人的提交队列要让路。
+## 共享目录默认路径
 
-## 工作流程
+先核对仓库和推送授权。固定本次审阅的分支名、提交和 main 基线，不在执行时重新取值。核对 `git log --oneline main..dev` 和远端 origin。普通未暂存及未跟踪文件原地保留。已有暂存、提交队列、未完成 Git 操作或 main 被检出时停止。无需新建 worktree。
+
+在目标仓库根执行，脚本路径指向本技能的 [sync-main.mjs](scripts/sync-main.mjs)。用实际分支替换 dev。预检和执行使用同一组输入。
+
+```powershell
+$scriptPath = Join-Path $HOME ".agents/skills/rebase2main/scripts/sync-main.mjs"
+$source = "dev"
+$sha = git rev-parse "refs/heads/$source"
+$base = git rev-parse refs/heads/main
+node $scriptPath $source $sha $base
+# 仅预检通过且用户已授权推送时执行
+node $scriptPath $source $sha $base --apply
+```
+
+仅快进时，普通推送固定 SHA，回读成功后用 Git 引用事务核对 HEAD 指向、按旧值推进本地 main。要求 Git 支持 `symref-verify`。与完整发布共用 Git 公共目录下的同步锁；该锁只能协调遵守它的脚本。禁止抢锁、强推或在失败后自动切换到下方流程。
+
+## 模型接管
+
+1. 停止写入，查 `git status --short --branch`、`git ls-remote origin refs/heads/main`、`git log --left-right --oneline main...dev` 和操作归属。远端已达到目标时不要重推。先核对本地旧值、其他代理及 Release，再单独处理本地引用。
+2. 分叉时核对双方独有提交和冲突路径，给出保留双方修改的方案。能确认独占且授权覆盖时才手动合并冲突，检查实际 diff 和测试。需改写远端历史、涉及他人工作或无法判断取舍时停下询问。不能中止他人的 rebase、弹出他人的 stash 或删除他人的锁。
+3. 下方仅适用于用户明确选择传统 rebase 且确认独占的情况。先确认结果允许普通 push。工作区共享时禁止执行。
+
+## 独占目录的传统手动流程
 
 1. **记录当前分支，并更新远端引用**
 
@@ -138,7 +159,7 @@ rebase 冲突或 push 被拒绝，都不是丢弃未提交内容的理由。
 
 ## 和其他技能的边界
 
-本技能会把共享工作副本的 `HEAD` 切到 `main`，再切回来。只在用户要同步 `main` 时使用。
+只有独占目录的传统手动流程会切换分支。只在用户要同步 main 时使用。
 
 - `git-commit` 用 `gcq|` 保护暂存区。看到 `gcq|` 或暂存区非空，本技能停。不要 pop、drop 别人的 `gcq|`。`main` 和原分支指向同一提交时，只比较 `HEAD` 哈希看不出分支已经被切走。
 - `pr-ruancat-repo` 的 local-commit 要求停在原分支，并且不 stash 别人的未提交改动。那个流程里不要调用本技能。

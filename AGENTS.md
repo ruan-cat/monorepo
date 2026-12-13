@@ -562,6 +562,24 @@ npm 包发版只走「monorepo 包基于 changeset + GitHub workflow + PR 发版
 2. `user-invocable`
    - 当技能需要允许用户主动调用时，设置为 `true`。
 
+### 技能依赖声明
+
+当 Skill 的正常执行必须调用其他技能、加载其脚本或读取外部资源时，在 YAML 头部的 `metadata.dependencies` 中声明全部必需依赖。仅供参考的可选资源不列入，没有依赖时省略此字段。
+
+1. `metadata.dependencies` 是本仓库的扩展约定。值必须是字符串，禁止使用 YAML 数组、顶层 `dependencies` 或旧字段 `metadata.depends`。
+2. 内部技能填写其 `SKILL.md` 的 `name`，不写本机路径。外部资源填写可直接访问的完整 URL。
+3. 多项依赖用空格分隔。较长的列表可用 YAML 折叠标量 `>-` 分行书写，解析后仍须是一个字符串。
+4. 在技能正文说明何时调用依赖、怎样检查依赖是否可用，以及缺失时如何处理。不要假设宿主会根据该字段自动安装或加载依赖。
+
+例如，完整发布既需要提交审阅，也需要同步主分支。
+
+```yaml
+metadata:
+  author: github.com/ruan-cat/monorepo
+  version: "2.3.0"
+  dependencies: "git-commit rebase2main"
+```
+
 ### 参考模板（普通 Skill）
 
 ```yaml

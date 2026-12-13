@@ -16,16 +16,22 @@ description: >-
   从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
   用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
-  独立支线、后台委托、分批并行或喜鹊模型快速选型时先读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
+  单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
   方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。
   On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.16.0"
+  version: "0.17.0"
 ---
 
 # Use Other Model
+
+## 快速委托（先看这里）
+
+用户说“另开一个代理”“继续主线”或“技能迭代发布”时，直接按 [固定委托流程](references/quick-delegation.md) 的五步做。只有一个支线时读完该页即可，遇到指定工具再按需查对应路径。无需判断自己属于强模型还是弱模型。只要求执行原命令时直接执行，不增加委托。
+
+批量、分组和模型榜单查询走下方独立支线规则。用户明确指定的路径、授权边界和停止条件始终有效。
 
 ## 目标
 
@@ -35,7 +41,7 @@ metadata:
 
 ## 触发路由
 
-独立支线、主线需继续推进、分批并行或喜鹊快速选型，先读 [独立支线委托](references/independent-side-task.md)。该模式的宿主选择、同级继承、具体型号及验收时机优先于下文默认规则。技能发布仅一个一级子代理。确定性执行委托沿用弱执行合同。
+分批并行或喜鹊快速选型，先读 [独立支线委托](references/independent-side-task.md)。单支线快速流程和分批模式的宿主选择、同级继承、具体型号及验收时机优先于下文默认规则。技能发布仅一个一级子代理。确定性执行委托沿用弱执行合同。
 
 先对上用户信号，再打开右边那一个文件。一次只进一条路径。
 
@@ -180,7 +186,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - 不需要执行过程中询问用户。
 - 任意意外情况都可以安全停止并交回主代理。
 
-强主代理必须先选定委托路径，完成 preflight、范围冻结和失败策略，再生成 `Weak Executor Packet`。弱执行模型收到的包必须包含 `DECISION_BUDGET: 0`、`EXACT_ACTIONS`、`STOP_IF` 和固定 `RETURN` schema。
+主代理须先确认委托路径、工具可用性、范围和失败策略，再生成 `Weak Executor Packet`。能力有限时只采用已确认步骤，不能补全的决定交回用户。弱执行模型收到的包必须包含 `DECISION_BUDGET: 0`、`EXACT_ACTIONS`、`STOP_IF` 和固定 `RETURN` schema。
 
 弱执行模型禁止：
 

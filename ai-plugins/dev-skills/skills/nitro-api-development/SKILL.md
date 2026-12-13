@@ -7,8 +7,8 @@ description: >-
   咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.1.1"
-  depends: "https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md"
+  version: "1.1.2"
+  dependencies: "https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md"
 ---
 
 # Nitro v3 接口开发技能规范
@@ -114,7 +114,12 @@ return { success: true, code: 200, msg: "ok", data: result }; // msg 拼错也�
 
 // ✅ 正确：用类型注解标注响应变量 → TypeScript 会严格检查每个字段
 import type { ApiResponse } from "./types";
-const response: ApiResponse<typeof result> = { success: true, code: 200, message: "ok", data: result };
+const response: ApiResponse<typeof result> = {
+	success: true,
+	code: 200,
+	message: "ok",
+	data: result,
+};
 return response; // 如果字段名/类型不符合 ApiResponse，编译期立即报错
 ```
 
@@ -170,7 +175,10 @@ const list = data.map((item) => ({
 // 从你的 Schema 文件导入 Insert 类型
 import type { NewYourEntity } from "./schema";
 
-const body = (await readValidatedBody(event, insertSchema.parse)) as unknown as NewYourEntity;
+const body = (await readValidatedBody(
+	event,
+	insertSchema.parse,
+)) as unknown as NewYourEntity;
 const result = await db.insert(table).values(body).returning();
 ```
 

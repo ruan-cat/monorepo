@@ -10,12 +10,15 @@ description: >-
   明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.3.0"
+  version: "2.4.0"
+  dependencies: "git-commit rebase2main"
 ---
 
 # AI Plugins 发布流程
 
-这是一个高频、可复现的发布入口。发布编排仍使用同目录的
+**完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)，按“准备 → 审阅提交 → 运行 → 核对”执行。提交后的固定步骤由 `scripts/complete-release.mjs` 串联。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装。
+
+本地版本准备使用同目录的
 `scripts/release-ai-plugins.ps1`；默认 DryRun，只有显式 `-Apply` 才允许写文件。
 `ai-plugins/skill-registry.json` 的唯一 canonical authority 是
 `scripts/generate-skill-registry.mjs`。兼容入口 `scripts/generate-skill-registry.ps1`
@@ -140,9 +143,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 明确要求完整技能迭代发布时，按 [完整技能迭代发布流程](references/full-skill-release-workflow.md) 串联下述本地步骤、提交、推送、CI、安装与同步。普通版本更新及本地检查不触发远端流程。
 
 本技能负责插件版本号、CHANGELOG、三平台清单、README/安装文档同步，以及本地 working tree
-到 deterministic registry 的生成与校验。PowerShell 继续负责发布编排；Node 只接管 Skill Registry
-的文本解析与 JSON canonical ownership。本次边界不扩展为重写整个 release 脚本，也不把其他 manifest
-JSON 顺手迁移到新框架。
+到 deterministic registry 的生成与校验。PowerShell 负责本地版本准备；Registry 生成器负责规范化 JSON。
+提交后的推送、工作流检查、安装、分支同步与索引回读由 [完整发布脚本](scripts/complete-release.mjs) 执行。
 
 它不负责 GitHub commit SHA 解析、Cloudflare KV/R2 发布、Worker 部署、MCP session/cache 或增量 registry 数据库。
 
@@ -160,7 +162,7 @@ CLI 或官方安装验证后才能标记已验证。受账号、客户端或环�
 - 参考字段矩阵、CHANGELOG 格式、Codex smoke test 和 exact-commit 规则见
   [`references/release-contract.md`](references/release-contract.md)。
 
-## 唯一入口
+## 本地版本准备入口
 
 在仓库根目录执行：
 

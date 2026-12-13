@@ -2,6 +2,30 @@
 
 仅在明确要求完整发布时进入。逐项核对提交、推送、安装、主力机更新与同步授权。缺少授权就停在对应操作前。遇到仓库不明、已有同目标发布、命令不一致或工作流失败时停止并保留脱敏错误。不得扩大修改范围。
 
+## 四步执行
+
+1. **准备**。在 Windows 的 `ruan-cat/monorepo` 根目录、`dev` 分支运行。按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 填写实际版本、技能、变更级别和说明，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG 和 registry。不要复制示例版本号。
+2. **审阅提交**。按 `git-commit` 只提交本次已验证的发布文件。核对 `git show --stat HEAD`、实际 diff 和 `git log --oneline main..dev`。下方脚本只接受远端 dev 之后一个已审阅的普通提交、可快进的 main 和空暂存区。多提交、分叉或部分已发布时按后文逐项核实，不要压缩历史或重复发布。
+3. **运行**。在同一仓库根用 Node 22 执行以下预检，确认 SHA 和同步范围。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～6 步，不再手动重复。
+
+```powershell
+$entry = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/complete-release.mjs"
+$sha = git rev-parse HEAD
+node $entry $sha
+# 仅在已获完整授权、预检通过后单独执行
+node $entry $sha --apply
+```
+
+4. **核对**。按下方回报字段核对脚本输出。脚本非零或中断时，先查远端 dev/main SHA、相应工作流、残留进程和专用 stash，再决定尚未执行的步骤。已推送的提交禁止重新从头跑。索引只返回名称时写“已收录，版本未知”。
+
+## 共享目录和模型接管
+
+完整发布依赖同级 `rebase2main/scripts/sync-main.mjs`，与独立同步互斥。锁只协调这两个入口；其他代理仍能修改文件。自动同步只快进，不切分支、不做 stash。遇到分叉、锁占用、暂存区变化、分支或远端变化，立即转交模型按 rebase2main 的“模型接管”核对。交接原提交、最后成功步骤和脱敏错误。先核对远端实际 SHA 和工作流，已生效的步骤不得重新执行。
+
+skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、缺字段或网络异常均不重试、不等待收录、不影响发布退出码，不推断发布失败或已同步。以远端 SHA 和对应工作流为准。
+
+## 自动执行顺序和异常规则
+
 主力机固定更新命令如下。
 
 `powershell -NoProfile -ExecutionPolicy Bypass -File D:\store\WorkBuddy\2026-6-30-common\.agents\skills\use-vps\scripts\update-main-skills.ps1`
