@@ -7,9 +7,10 @@ description: >-
   skill-registry.json discovery manifest for Skill Router MCP.
   当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、
   skill-registry.json、MCP skill registry 或 registry stale 校验时使用。
+  明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.2.2"
+  version: "2.3.0"
 ---
 
 # AI Plugins 发布流程
@@ -135,6 +136,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 ```
 
 ## 使用边界
+
+明确要求完整技能迭代发布时，按 [完整技能迭代发布流程](references/full-skill-release-workflow.md) 串联下述本地步骤、提交、推送、CI、安装与同步。普通版本更新及本地检查不触发远端流程。
 
 本技能负责插件版本号、CHANGELOG、三平台清单、README/安装文档同步，以及本地 working tree
 到 deterministic registry 的生成与校验。PowerShell 继续负责发布编排；Node 只接管 Skill Registry

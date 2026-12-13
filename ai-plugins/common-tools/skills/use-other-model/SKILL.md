@@ -16,13 +16,13 @@ description: >-
   从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
   用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
-  没有点名时仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
+  独立支线、后台委托、分批并行或喜鹊模型快速选型时先读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
   方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。
   On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.15.0"
+  version: "0.16.0"
 ---
 
 # Use Other Model
@@ -35,6 +35,8 @@ metadata:
 
 ## 触发路由
 
+独立支线、主线需继续推进、分批并行或喜鹊快速选型，先读 [独立支线委托](references/independent-side-task.md)。该模式的宿主选择、同级继承、具体型号及验收时机优先于下文默认规则。技能发布仅一个一级子代理。确定性执行委托沿用弱执行合同。
+
 先对上用户信号，再打开右边那一个文件。一次只进一条路径。
 
 | 用户信号                                    | 进入                                                                   |
@@ -44,7 +46,7 @@ metadata:
 | 指定了 OpenCode provider / model            | C：`references/opencode-provider-launch-templates.md`                  |
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
-| 从外部委托 Cursor / Grok Build              | Grok Build CLI：`references/grok-build-cli.md`                        |
+| 从外部委托 Cursor / Grok Build              | Grok Build CLI：`references/grok-build-cli.md`                         |
 | 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
 | 方案 B 下，两路结果需互相质疑且窗口可见     | 「交互式 Claude 队伍」                                                 |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |

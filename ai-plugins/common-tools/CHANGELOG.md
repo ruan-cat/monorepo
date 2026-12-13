@@ -27,6 +27,15 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [14.10.0] - 2026-12-14
+
+### Changed
+
+- **use-other-model**：`metadata.version` `0.15.0` -> `0.16.0`。
+- **release-ai-plugins**：`metadata.version` `2.2.2` -> `2.3.0`。
+- 新增独立支线委托、喜鹊模型快速选型和完整技能迭代发布流程
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `14.10.0`。
+
 ## [14.9.0] - 2026-12-13
 
 ### Changed
@@ -3163,7 +3172,9 @@ gemini --version  # 可选
 
 ```json
 {
-	"PostToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }],
+	"PostToolUse": [
+		{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }
+	],
 	"PreToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }]
 }
 ```
@@ -3175,7 +3186,10 @@ gemini --version  # 可选
 ```json
 {
 	"PreToolUse": [{ "command": "claude-notifier ..." }],
-	"Stop": [{ "command": "bash .../task-complete-notifier.sh" }, { "command": "bash .../cleanup-orphan-processes.sh" }]
+	"Stop": [
+		{ "command": "bash .../task-complete-notifier.sh" },
+		{ "command": "bash .../cleanup-orphan-processes.sh" }
+	]
 }
 ```
 
@@ -3378,7 +3392,10 @@ if (msg.role === "user") { ... }  // ❌ role 不在顶层
 // 正确：先解析为 TranscriptLine，再提取嵌套的 message
 const transcriptLine = JSON.parse(line) as TranscriptLine;
 
-if ((transcriptLine.type === "user" || transcriptLine.type === "assistant") && transcriptLine.message) {
+if (
+	(transcriptLine.type === "user" || transcriptLine.type === "assistant") &&
+	transcriptLine.message
+) {
 	messages.push(transcriptLine.message); // ✅ 提取真正的消息对象
 }
 ```
