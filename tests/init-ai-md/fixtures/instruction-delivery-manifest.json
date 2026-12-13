@@ -1,0 +1,46 @@
+{
+	"files": [
+		{
+			"relativePath": "instructions/common/01-language.md",
+			"bytes": 1046,
+			"sha256": "e939252e284ebaf3f7cec19a5c8405e448068f4688bafb6171afa575114fff38",
+			"target": "需要中文沟通的 Agent"
+		},
+		{
+			"relativePath": "instructions/capabilities/02-codegraph.md",
+			"bytes": 786,
+			"sha256": "555ec352ef7e79887ba73fb0618aa47bd5d131c451d4aa8564ad5e4b1d892a90",
+			"target": "使用 CodeGraph 的编程 Agent"
+		},
+		{
+			"relativePath": "instructions/common/03-git.md",
+			"bytes": 905,
+			"sha256": "a94b5d7bce8fd055e06e29237c592ad7d810cd633323c161c3a481483380be6c",
+			"target": "能执行 Git 或云端操作的 Agent"
+		},
+		{
+			"relativePath": "instructions/capabilities/04-memorix.md",
+			"bytes": 868,
+			"sha256": "842195174bf313fc6b19229ec8b866da5ccff2d10e35792c98559ce0e2ce0df1",
+			"target": "已配置 Memorix 的 Agent"
+		},
+		{
+			"relativePath": "instructions/common/05-engineering.md",
+			"bytes": 3097,
+			"sha256": "bed80bc4d6a524ee7a269ea81a94be752a416cca34b48e6a14d63e61f1f59700",
+			"target": "负责编码或排障的 Agent"
+		},
+		{
+			"relativePath": "instructions/harnesses/06-workbuddy.md",
+			"bytes": 737,
+			"sha256": "4c92a7075a1c1271aaede5471ee5813314a8e0d560b68745700ddd9922c2a3bc",
+			"target": "WorkBuddy 中文版和 WorkBuddy AI 国际版"
+		},
+		{
+			"relativePath": "instructions/platforms/windows.md",
+			"bytes": 745,
+			"sha256": "ec1afc08ecd14f605f2475963a5d6539a1a2975e68d58f33e1b4f91198365dd0",
+			"target": "仅 Windows 且使用 PowerShell"
+		}
+	]
+}
