@@ -61,6 +61,10 @@ OpenSpec 工作流使用本机全局技能 `openspec`（Codex 为 `$openspec`，
   - 参考作用：读自动、写确认；归档硬门；官方七个 `memorix-*` skills 保持可见，只做边界路由与只读审计。
   - 约束：不自动执行 setup / probe / archive / cleanup / VACUUM / 配置修复 / dashboard 常驻启动；不把 `MEMORIX_DATA_DIR` 指向项目 `.memorix/`。
 
+- `use-other-model`
+  - 路径：`ai-plugins/common-tools/skills/use-other-model/SKILL.md`
+  - 用途：从外部主代理委托 Cursor / Grok Build 时，以本仓库的技能文件为准，默认调用 Grok Build CLI `grok`。单次任务用无头模式，需要在同一会话双向通信时用 `grok agent stdio`。主代理独立验收实际改动和测试结果。
+
 ## 对外分发 skill 的目录与路径约束
 
 在 `ai-plugins/common-tools/skills`、`ai-plugins/dev-skills/skills` 或 `ai-plugins/low-frequency-skill/skills` 下新建对外分发 skill 时，必须区分**仓库源码视角**与**安装后技能视角**。skill 安装后会被同步到用户机的 `~/.agents/skills/<skill-name>/` 目录，因此脚本、文档和示例都应以该安装目录为基准：
