@@ -4,7 +4,7 @@
 
 ## 版本
 
-**当前版本**: `14.7.0`
+**当前版本**: `14.8.15`
 
 ⚠️ **use-memorix 3.0.0 破坏性变更**：
 
@@ -12,10 +12,12 @@
 - `use-memorix` 是 Memorix 日常权威入口：七域渐进路由、读自动写确认、归档硬门、health/WAL/CodeGraph、黄金集与检索捕获。
 - 官方七个 `memorix-*` skills 保持可见，安装与升级仍由 Memorix 官方 setup/升级负责。
 
-⚠️ **init-ai-md 22.0.0 破坏性变更**：
+⚠️ **init-ai-md 26.0.0 破坏性变更**：
 
-- 以后只维护项目根目录的 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 会被清空为 `@AGENTS.md` 重定向。
-- 每次执行都会移除「获取技术栈对应的上下文」章节，并迁移或无条件安装 `record-bug-fix-memory`。
+- 仍是一个技能入口，按意图选择全局、项目或迁移。只问答时不写文件。
+- 项目模式只按仓库里能核对的事实维护根目录 `AGENTS.md`。没有事实时可以零新增。
+- 不再无条件安装技能、补写通用模板或整节覆盖。`CLAUDE.md` / `GEMINI.md` 不再默认清空成重定向；旧入口有独有内容时先预览，确认后才改。
+- 编号模板 `01`、`02`、`03`、`04`、`06`、`07`、`08`、`10` 已退役。公共正文在 `instructions/`，项目产物在 `templates/project-*.md`。本插件版本不因此发布。
 
 ## Codex 插件市场
 
@@ -169,7 +171,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 - **git-commit**: 创建高质量 Git 提交，支持 Conventional Commits 规范、Emoji、破坏性变更格式、暂存区优先与多提交拆分；只追加 `Assisted-by`，不再生成或审核 `Co-authored-by`
 - **add-favicon**: 为文档站或 monorepo 批量站点补全本地 `favicon.svg`，优先参考 Iconify/Lucide 风格，保持透明背景、简洁线性和显式 `head` 配置
 - **do-long-task**: 面向两类长任务。OpenSpec change 仍以 `tasks.md` 为任务源，并维护该 change 的 `agent-progress.md` / `agent-findings.md`。同目录 `spec.md`、`plan.md`、`handoff.md` 的简易任务包以 `plan.md` 为任务源、以 `handoff.md` 为状态文件，不另建 OpenSpec 进度文件。也支持为这两类工件生成 1500 字以内的 Claude Code `/goal` 与 Codex `/goal` 提示词
-- **init-ai-md**: 以 `AGENTS.md` 为唯一事实来源初始化、迁移和增量更新 AI 记忆文件，并将 `CLAUDE.md` / `GEMINI.md` 固定为重定向文件
+- **init-ai-md**: 按意图维护 AI 记忆。全局模式只改已授权指令源，项目模式只按事实维护根目录 `AGENTS.md`，迁移模式先预览再逐项确认。只问答时不写文件
 - **init-linux-cloud-agent-env**: 初始化云 linux 环境的 AI agent 基础设施：安装 Anthropic Python MCP cli、按模板安装并验证 github/skill-router-mcp/vercel/Neon 四款 MCP、安装 gh cli 与 vercel cli，并提供基于 github pr 的云任务执行规范
 - **init-prettier-git-hooks**: 初始化基于 lint-staged + simple-git-hooks + prettier 的 Git 提交前代码格式化流程
 - **init-vscode**: 初始化或更新 VSCode 配置文件（`extensions.json`、`settings.json`），支持 monorepo 和单体项目，智能合并现有配置
@@ -499,9 +501,15 @@ common-tools/
 │   │   ├── references/                      # 长任务细则：执行纪律、OpenSpec、子代理、验证、/goal 提示词
 │   │   └── evals/
 │   ├── git-commit/SKILL.md                 # 高质量 Git 提交
-│   ├── init-ai-md/                          # 初始化 AI 记忆文件
+│   ├── init-ai-md/                          # 按意图维护 AI 记忆
 │   │   ├── SKILL.md
-│   │   └── templates/                       # 各类记忆章节模板 + record-bug-fix-memory 子技能
+│   │   ├── instructions/                    # 七份可选择的公共正文
+│   │   │   ├── common/
+│   │   │   ├── capabilities/
+│   │   │   ├── harnesses/
+│   │   │   └── platforms/
+│   │   ├── references/
+│   │   └── templates/                       # 项目事实模板 + 可选 record-bug-fix-memory
 │   ├── init-prettier-git-hooks/SKILL.md    # Prettier + Git Hooks 初始化
 │   ├── init-vscode/SKILL.md                # VSCode 配置初始化
 │   ├── install-mcp/SKILL.md                # AI agent MCP 配置清单与调度

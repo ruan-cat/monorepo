@@ -24,8 +24,8 @@
 - **init-prettier-git-hooks**：`metadata.version` `4.4.0` -> `4.5.0`。安装和 post-commit 判别改为技能自带的 `scripts/install-simple-git-hooks.mjs` 与 `scripts/verify-post-commit-hook.mjs`。目标项目不要再复制这两份脚本。
 - **init-prettier-git-hooks**：`metadata.version` `4.3.0` -> `4.4.0`。跨仓库修复合同写入 `references/post-commit-repair.md`。修其他项目的 `simple-git-hooks.mjs` 时执行该合同，不依赖某一个仓库的本地脚本。
 - **init-prettier-git-hooks**：`metadata.version` `4.2.0` -> `4.3.0`。可选 post-commit 改为只还原行尾幽灵；无条件 `git restore --worktree` 不再作为安全示例。linked worktree 安装会写共享钩子，默认不在 worktree 里安装。
-- **init-ai-md 22.0.0（破坏性变更）**：改为只维护根目录 `AGENTS.md`；`CLAUDE.md` 与 `GEMINI.md` 清空为 `@AGENTS.md` 重定向。
-- 删除已废弃的「获取技术栈对应的上下文」模板和章节处理；旧版 `record-bug-fix-memory` 自动迁移到 `.agents/skills`，缺失时无条件安装。
+- **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
+- 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
 ## [14.8.15] - 2026-12-11
 
