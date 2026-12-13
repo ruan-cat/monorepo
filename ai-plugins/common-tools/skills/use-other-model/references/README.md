@@ -58,7 +58,7 @@
   - 最多一次且必须改变失败条件的重试规则
   - weak execution 的未预定义失败直接返回主代理
 
-## A-E 路径
+## 委托路径
 
 ### A：MCP
 
@@ -103,6 +103,12 @@ Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
 - `cursor-host-subagents.md`
 
 只在用户要求 Cursor Task 子代理或指定模型时读取。slug 来自当前会话清单；文件里的列表是 2026-11-24 快照。
+
+### 外部委托 Grok Build CLI
+
+- `grok-build-cli.md`
+
+从任意宿主委托 Cursor / Grok Build 时，使用 `grok` 的无头模式或 ACP。主代理负责回收事件、文件和独立验收结果。
 
 ### 点名 dsh 或 pi
 

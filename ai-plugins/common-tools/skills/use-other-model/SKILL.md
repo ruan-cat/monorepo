@@ -13,15 +13,16 @@ description: >-
   独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查，
   或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。
   Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。
+  从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
   用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
   没有点名时仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
-  至少两路结果必须互相质疑、且人看得到窗口时，当前会话的主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰，不等用户写出功能名。单独的 claude -p 仍是工人。
-  When two or more results must challenge each other and a person can see the window, the current session's main agent opens a visible interactive Claude Code team on a Magpie flagship model without waiting for a feature name. A standalone claude -p stays a worker.
+  方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。
+  On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.14.5"
+  version: "0.15.0"
 ---
 
 # Use Other Model
@@ -43,14 +44,17 @@ metadata:
 | 指定了 OpenCode provider / model            | C：`references/opencode-provider-launch-templates.md`                  |
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
+| 从外部委托 Cursor / Grok Build              | Grok Build CLI：`references/grok-build-cli.md`                        |
 | 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
-| 至少两路结果必须互相质疑，且人看得到窗口    | 「交互式 Claude 队伍」。渠道仍是方案 B                                 |
+| 方案 B 下，两路结果需互相质疑且窗口可见     | 「交互式 Claude 队伍」                                                 |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |
 | 失败、重试、验收                            | `references/failure-routing.md`、`references/evidence-verification.md` |
 
-Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
+Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
 
-默认方案 B：用户当次没有点名 A、C、D、E，也没有点名 dsh 或 pi 时，走方案 B（Claude Code 走喜鹊）。单独的 `claude -p` 默认模型是 `group/super`。「交互式 Claude 队伍」三条同时成立时，主代理改开可见的交互式 lead，默认模型改为喜鹊旗舰档。不改走 MCP、OpenCode、宿主原生子代理、dsh 或 pi。用户当次点名了 A、C、D、E 中的某一条时，听用户的。点名 dsh 或 pi 时只进入硬门，不把它们改成默认。
+从任意宿主把 Cursor / Grok Build 当作执行代理时，默认在后台启动 `grok`，显式选择 `grok-4.7` 和 `high`。单次任务走无头模式，需要在同一会话双向通信时走 `grok agent stdio`。按 [Grok Build CLI](references/grok-build-cli.md) 冻结工具范围和轮次预算，核对原始进程的终态后再独立验收产物。只有用户明确要求可见桌面操作时才走桌面，优先复用已打开的窗口。
+
+默认方案 B：没有命中其他路由时，走方案 B（Claude Code 走喜鹊）。单独的 `claude -p` 默认模型是 `group/super`。「交互式 Claude 队伍」三条同时成立时，主代理改开可见的交互式 lead，默认模型改为喜鹊旗舰档。用户当次点名执行载体或路径时按路由表执行。
 
 ## 子代理数量与模型层级
 
@@ -113,6 +117,8 @@ Cursor 路径只读 E 的那一份。slug 必须来自当前会话的模型清�
 
 ## 交互式 Claude 队伍
 
+本节适用于选中方案 B 的任务。
+
 本节由人正在用的这场会话里的主代理执行。技能文件不会自己启动进程。主代理不绑定某一种桌面或云端 harness。用户没写出功能名，也没写出「开队伍」，都不是跳过本节的理由。
 
 三条同时成立才开可见的交互式 lead：
@@ -172,11 +178,11 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - 不需要执行过程中询问用户。
 - 任意意外情况都可以安全停止并交回主代理。
 
-强主代理必须先完成 A-E 选路、preflight、范围冻结和失败策略，再生成 `Weak Executor Packet`。弱执行模型收到的包必须包含 `DECISION_BUDGET: 0`、`EXACT_ACTIONS`、`STOP_IF` 和固定 `RETURN` schema。
+强主代理必须先选定委托路径，完成 preflight、范围冻结和失败策略，再生成 `Weak Executor Packet`。弱执行模型收到的包必须包含 `DECISION_BUDGET: 0`、`EXACT_ACTIONS`、`STOP_IF` 和固定 `RETURN` schema。
 
 弱执行模型禁止：
 
-- 自己选择 A-E、模型层级或实现方案。
+- 自己选择委托路径、模型层级或实现方案。
 - 自己读取本 skill 的 references 来补全流程。
 - 自己扩大读写范围、换工具、换 provider/model 或安装依赖。
 - 自己恢复未预定义的失败。
@@ -213,7 +219,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
    - 弱 execution agent 必须由主代理把完整合同压平成 `Weak Executor Packet`；弱模型不得自己读取 references、选路或补计划。
 
 5. **运行最小 smoke check**
-   - B/C/D 的命令模板分别按需读取对应 reference。
+   - 按需从所选路由的 reference 读取命令模板。
    - `--auto` 不是默认开关；只读任务不开启，写任务只有在用户明确授权、范围可枚举且可回滚时使用。
 
 6. **执行任务并保留原始证据**
@@ -321,7 +327,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - [ ] 工作目录、路径、模型身份、权限和验收规则在调用前已冻结。
 - [ ] 跨工作区不可达时在模型调用前得到 `PREFLIGHT_BLOCKED`。
 - [ ] 弱模型任务满足 weak-executor 适用门槛，且实际收到 `DECISION_BUDGET: 0`、`EXACT_ACTIONS`、`STOP_IF` 和固定 `RETURN` schema。
-- [ ] 弱模型没有自行读取 references、选 A-E、扩 scope、换 provider/model 或恢复未预定义失败。
+- [ ] 弱模型没有自行读取 references、选择委托路径、扩 scope、换 provider/model 或恢复未预定义失败。
 - [ ] 退出码 0 但存在权限拒绝、工具错误、缺失产物或 verifier 失败时，没有标成功。
 - [ ] changed files 精确匹配预期集合且全部位于 write allowlist。
 - [ ] 原始 stdout/stderr/JSONL 独立可复核，派生摘要未覆盖原始证据。
@@ -340,6 +346,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - **C：OpenCode provider** → `references/opencode-provider-launch-templates.md`
 - **D：OpenCode 默认/headless** → `references/opencode-headless-launch-templates.md`
 - **E：Cursor 宿主 Task** → `references/cursor-host-subagents.md`
+- **外部委托 Grok Build CLI** → `references/grok-build-cli.md`
 - **点名 dsh 或 pi** → `references/dsh-pi-magpie-gate.md`
 - **任务封包** → `references/context-packet-template.md`
 - **失败分流** → `references/failure-routing.md`

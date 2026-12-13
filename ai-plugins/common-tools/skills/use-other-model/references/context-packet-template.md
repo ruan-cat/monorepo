@@ -66,6 +66,7 @@
 
 - Tool allowlist: `<tool-or-recorded-limitation>`
 - Skill allowlist: `<skill-or-recorded-limitation>`
+- For a bounded task, state which inputs are already supplied in full, which reads are still needed, and how to proceed if a tool is unavailable.
 - If the CLI cannot enforce an allowlist, record that limitation instead of pretending it is enforced.
 
 ## Verification commands
@@ -79,6 +80,7 @@
 ## Budgets
 
 - Time: `<limit>`
+- Agent turns, when supported: `<limit including tool calls and the final reply>`
 - Token: `<limit-or-unavailable>`
 - Retry limit: `1`
 
