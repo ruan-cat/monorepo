@@ -15,15 +15,23 @@ metadata:
 
 **实测战绩**：2026-09-05 于 14 个仓库（单体/solution/composite/monorepo 子包/nitro extends 五种形态）全部零回归落地，15 个提交推送。
 
+## 怎么用
+
+- 「VSCode 的 TypeScript 语言服务内存占用很高。只读检查当前仓库的 tsconfig，告诉我哪些配置值得改、哪些该跳过。」核对项目形态、继承和作用范围，给出建议与待验证项即停。只查看现有信息，可用项目编译器的 `--showConfig` 解析有效配置。不要运行可能写缓存或生成文件的类型检查。
+- 「请优化当前仓库中 app 和 node 的 tsconfig，保留已有配置，并验证两边的类型检查。」先判定形态，再完整执行下方五步，交付配置差异和验证结果。
+- 仅需定位构建或类型错误时，先走项目原有排障流程。修改用户级 VSCode 设置、扩大到其他项目或子包、提交及推送均需相应授权。
+
+实施入口：[判定形态](#项目形态判定先判定再下配置) → [按顺序执行五步](#标准执行流程每仓库-5-步) → [按实际验证交付](#验收标准)。混合形态或跳过理由有疑问时，查[历史矩阵](./references/strategy-matrix.md)。
+
 ## 核心配置（按降内存贡献排序）
 
-|  #  | 配置                                                                                  | 作用机制                                           | 适用面                            |
-| :-: | :------------------------------------------------------------------------------------ | :------------------------------------------------- | :-------------------------------- |
-|  1  | `incremental: true` + `tsBuildInfoFile: "./node_modules/.cache/tsconfig.tsbuildinfo"` | 增量编译缓存，消除 tsserver 全量重复编译的内存峰值 | 一切真实编译单元                  |
-|  2  | `skipLibCheck: true`                                                                  | 跳过 node_modules 内 `.d.ts` 全量类型检查          | 已有则不动；没有则加              |
-|  3  | `include` / `exclude` 显式限定                                                        | 缩小 tsserver 文件收集面                           | include 已显式的只加 exclude 缺项 |
-|  4  | `assumeChangesOnlyAffectDirectDependencies: true`                                     | 变更只重查直接依赖                                 | **仅 monorepo 子包**              |
-|  5  | 用户级 settings 配套（见下）                                                          | 进程级降内存                                       | 一次性全局                        |
+|  #  | 配置                                                                                  | 作用机制                                  | 适用面                            |
+| :-: | :------------------------------------------------------------------------------------ | :---------------------------------------- | :-------------------------------- |
+|  1  | `incremental: true` + `tsBuildInfoFile: "./node_modules/.cache/tsconfig.tsbuildinfo"` | 复用增量编译缓存，tsserver 内存收益另测   | 一切真实编译单元                  |
+|  2  | `skipLibCheck: true`                                                                  | 跳过 node_modules 内 `.d.ts` 全量类型检查 | 已有则不动；没有则加              |
+|  3  | `include` / `exclude` 显式限定                                                        | 缩小 tsserver 文件收集面                  | include 已显式的只加 exclude 缺项 |
+|  4  | `assumeChangesOnlyAffectDirectDependencies: true`                                     | 变更只重查直接依赖                        | **仅 monorepo 子包**              |
+|  5  | 用户级 settings 配套（见下）                                                          | 进程级降内存                              | 一次性全局                        |
 
 用户级 settings.json 配套（一次性，不属于 tsconfig 但同任务链路）：
 
@@ -52,17 +60,20 @@ metadata:
 ## 标准执行流程（每仓库 5 步）
 
 ```text
-1. 基线对照  → 改前跑 tsc（或项目自带 typecheck），记录 exit 码与错误数
-2. 幂等核查  → grep '"incremental"' tsconfig.json，已有则跳过改写
+1. 基线对照  → 改前跑 tsc（或项目自带 typecheck），记录命令、退出码、诊断明细和文件覆盖
+2. 幂等核查  → 搜索 "incremental" 并检查有效配置，已有设置或 composite 时按形态保留
 3. 兜底确认  → 确认原文件在 git HEAD 中（代替 .bak 备份）；gitignore 确认含 *.tsbuildinfo
 4. 改写      → 只增不删，插入块带注释标记（日期 + 任务来源）；缓存统一写 node_modules/.cache/
-5. 验证闭环  → 改后 tsc 错误数与基线一致 = 零回归；确认 tsbuildinfo 生成
+5. 验证闭环  → 同口径比较诊断、退出码与文件覆盖，确认 tsbuildinfo 生成
 ```
+
+检查目标配置的 `extends`、`references` 和有效选项。保留已有的 `incremental`（包括显式 `false`）、自定义缓存路径及其他选项。若现有设置与目标冲突，说明证据后停在建议阶段。只在获准范围内追加，保留 JSONC 注释、继承和项目引用。缺少 `*.tsbuildinfo` 忽略规则时只在授权范围内补齐，并检查实际缓存路径是否被忽略。
 
 ### L1 验收判定（关键纪律）
 
-- **错误数对照**：改后 `error TS` 计数 === 改前基线 → 零回归。**既有错误不是回归**（很多项目裸 tsc 本来就报错，真实类型链路可能是 vue-tsc / IDE）。
-- **优先用项目自带 typecheck**：有 `vue-tsc` 用 `pnpm typecheck`，裸 `tsc` 对 `.vue` 项目是假阴性（TS2307 是工具链限制）。
+- **错误对照**：保留历史 `error TS` 计数口径，同时逐项对照诊断文件、错误码、消息和位置。错误总数相同也可能一减一增。既有错误单列，出现新增诊断或退出结果恶化时如实报告。
+- **覆盖对照**：改前和改后都核对实际子配置的有效选项及文件覆盖。用项目编译器支持的 `--showConfig` 查看有效配置，必要时用 `--listFilesOnly` 核对实际文件集。发现项目源码、必要声明或子配置失去覆盖时，先解释并验证其合理性。类型检查通过但覆盖未核实，只能报告已完成的检查。
+- **优先用项目自带 typecheck**：有 `vue-tsc` 用 `pnpm typecheck`，裸 `tsc` 可能漏查 `.vue` 文件或出现模块解析错误。遇到 TS2307，核对项目类型链路后再判断原因。
 - **管道后的 `$?` 不可信**：`cmd | tail` 后取到的是 tail 的退出码，用 `(cmd > log 2>&1; echo $?)` 结构。
 - build 链路验证：根 tsconfig 的消费者是 tsc 本身，monorepo 根的 turbo build 不经过根配置——build N/A 要给依据，不装样子。
 
@@ -85,7 +96,9 @@ metadata:
 
 ## 验收标准
 
-- [ ] 每个改写过的 tsconfig 都有改前/改后错误数对照记录
+- [ ] 每个改写过的 tsconfig 都有改前/改后命令、退出码、诊断及文件覆盖对照
 - [ ] 所有 tsbuildinfo 正常生成且被 gitignore 覆盖
 - [ ] 判定跳过的仓库有明确依据（形态 + 原因）
-- [ ] 提交遵循 Conventional Commits（`🔨 build(tsconfig)`），push 前经用户确认
+- [ ] 获授权提交时遵循 Conventional Commits（`🔨 build(tsconfig)`），push 前经用户确认
+
+交付时逐项目列出改写、跳过及理由，说明已验证的类型检查、构建和缓存证据。实际 tsserver 内存收益需在同等 IDE 工况下测量，未测量时标注待验证。
