@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
+import { sameOutside } from "./compare-outside.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const home = homedir();
@@ -142,9 +143,12 @@ function inspect(link = false) {
 				text.split("<!-- magpie:end -->").length === 2,
 			"受管区异常 " + a,
 		);
-		const rest = text.replace(block, "");
-		if (json) json.personalization.customPrompt = rest;
-		outside[a] = json ?? rest;
+		if (json) delete json.personalization.customPrompt;
+		outside[a] = {
+			prefix: text.slice(0, match.index),
+			suffix: text.slice(match.index + match[0].length),
+			config: json,
+		};
 		if (normalize(match[1]) !== expected) dirty.push(a);
 	}
 	return { outside, dirty };
@@ -245,9 +249,12 @@ distribution_skill: install-skills
 		env: { ...process.env, MAGPIE_NO_ACCOUNTS: "1", MAGPIE_NO_KEYCHAIN: "1" },
 	});
 	const after = inspect();
-	requireTrue(isDeepStrictEqual(before.outside, after.outside), "受管区外发生变化，请对照备份");
+	for (const a of agents) {
+		requireTrue(sameOutside(before.outside[a], after.outside[a]), a + " 受管区外发生变化，请对照备份");
+		if (!isDeepStrictEqual(before.outside[a], after.outside[a])) console.log(a + " 受管区前减少一个分隔换行");
+	}
 	requireTrue(result.status === 0 && !after.dirty.length, "同步未通过，请核查资料库和目标 " + after.dirty.join(", "));
-	console.log("五目标已核验，受管区外未变");
+	console.log("五目标已核验，手写正文和其他配置未变");
 }
 try {
 	main();
