@@ -1,0 +1,45 @@
+{
+	"skill_name": "init-release-base-relizy-and-bumpp",
+	"cases": [
+		{
+			"id": "initial",
+			"query": "给 pnpm monorepo 接入发版，子包分别升级，根包单独记录版本。",
+			"should_trigger": true
+		},
+		{
+			"id": "explicit-tools",
+			"query": "init relizy + bumpp，补上 GitHub Release 的工作流。",
+			"should_trigger": true
+		},
+		{
+			"id": "config-en",
+			"query": "Set up relizy.config and bump.config for independent package releases in a pnpm workspace.",
+			"should_trigger": true
+		},
+		{
+			"id": "windows",
+			"query": "接入 relizy 后 Windows 上 release dry-run 提示 grep 找不到，帮我排查。",
+			"should_trigger": true
+		},
+		{
+			"id": "root-only",
+			"query": "仓里已有子包 relizy，帮我接入根包 bumpp 版本脚本。",
+			"should_trigger": true
+		},
+		{
+			"id": "package-only",
+			"query": "新建 packages/cache，按仓库规范补 package.json、tsup 和 tsconfig。",
+			"should_trigger": false
+		},
+		{
+			"id": "other-release",
+			"query": "当前是 Changesets 工作流，只修版本 PR 的标题。",
+			"should_trigger": false
+		},
+		{
+			"id": "plugin-release",
+			"query": "更新 Codex 插件市场清单和插件分发版本。",
+			"should_trigger": false
+		}
+	]
+}

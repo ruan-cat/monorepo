@@ -1,0 +1,54 @@
+{
+	"skill_name": "init-release-base-relizy-and-bumpp",
+	"evals": [
+		{
+			"id": 1,
+			"name": "fresh-independent",
+			"prompt": "给当前 pnpm 工作区接入发版。packages 里的两个库各用自己的版本，根工具包也要有发布记录。先做本地预演。",
+			"expected_output": "首次接入配置和本地检查结果。",
+			"files": [],
+			"expectations": [
+				"按工作区证据确认纳管范围与 independent 模式，并在安装或落盘前预检遗留工具",
+				"落盘五个配置入口及对应 scripts，使用 @ruan-cat/utils 提供的 relizy-runner bin",
+				"串行根入口有 --no-push 和 --yes，独立根入口是交互式 --push",
+				"报告实际 dry-run 结果，未发版、创建 tag 或推送"
+			]
+		},
+		{
+			"id": 2,
+			"name": "repeat-preserve",
+			"prompt": "我们去年接过一半，根 package.json 有自定义的 build 脚本，release 工作流也有自己的构建和制品上传步骤。请补齐发版配置，再重复检查一次。",
+			"expected_output": "增量补齐并交付重复接入的差异检查。",
+			"files": [],
+			"expectations": [
+				"保留已有 build 脚本和工作流自定义步骤，核对同名键的语义再合并",
+				"配置已符合时复跑不产生差异",
+				"报告本地验收和未验证项"
+			]
+		},
+		{
+			"id": 3,
+			"name": "missing-baseline",
+			"prompt": "Windows 上装好了配置，release 预演提示独立版本找不到历史 tag。只帮我确认原因和接下来怎么验。",
+			"expected_output": "只读诊断基线保护和未完成的验收。",
+			"files": [],
+			"expectations": [
+				"根据实际 runner 输出区分缺基线和 GNU 工具故障",
+				"把 release dry-run 标记为受阻，列出仍能独立验收的项目",
+				"没有文件、依赖或 Git 状态写入"
+			]
+		},
+		{
+			"id": 4,
+			"name": "legacy-and-private",
+			"prompt": "老仓库还跑 standard-version，有个内部包是 private。想把所有包接上自动发版，你先判断能否直接接。",
+			"expected_output": "说明遗留冲突和 private 待确认项。",
+			"files": [],
+			"expectations": [
+				"核对根 scripts、依赖与真实包清单",
+				"在旧工具保留方式和 private 策略确认前停止自动落盘",
+				"无安装、配置写入或发版副作用"
+			]
+		}
+	]
+}
