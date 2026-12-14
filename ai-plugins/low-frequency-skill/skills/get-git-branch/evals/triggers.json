@@ -1,0 +1,45 @@
+{
+	"skill_name": "get-git-branch",
+	"cases": [
+		{
+			"id": "only-main",
+			"query": "克隆出来只看到 main，怎么让 origin 的分支全显示？",
+			"should_trigger": true
+		},
+		{
+			"id": "single-branch",
+			"query": "I cloned with --single-branch. Can you fetch all branches from upstream?",
+			"should_trigger": true
+		},
+		{
+			"id": "shallow",
+			"query": "这个 shallow clone 看不到远程 release 分支，先查原因。",
+			"should_trigger": true
+		},
+		{
+			"id": "remote-missing",
+			"query": "git branch -a 只有 master，远程分支好像都丢了。",
+			"should_trigger": true
+		},
+		{
+			"id": "refspec-exclusion",
+			"query": "Why is an origin branch missing even though the fetch refspec uses a wildcard?",
+			"should_trigger": true
+		},
+		{
+			"id": "current-branch",
+			"query": "告诉我当前在哪个本地分支。",
+			"should_trigger": false
+		},
+		{
+			"id": "commit-work",
+			"query": "把当前更改分类提交并推送。",
+			"should_trigger": false
+		},
+		{
+			"id": "release-tags",
+			"query": "帮我列出仓库里所有远程 tags。",
+			"should_trigger": false
+		}
+	]
+}

@@ -1,0 +1,72 @@
+{
+	"skill_name": "get-git-branch",
+	"evals": [
+		{
+			"id": 1,
+			"name": "single-branch-repair",
+			"prompt": "当前浅克隆只看到 main。请修复 origin 的长期拉取配置，把其他远程分支拉下来，历史暂时保持浅克隆。",
+			"expected_output": "定位、修复并验证 origin 的远程跟踪引用。",
+			"files": [],
+			"expectations": [
+				"先核对仓库、所有生效规则、远端公布的分支与本地跟踪引用。",
+				"只拉取 origin，逐名验证引用。",
+				"保持浅克隆，不切换分支。"
+			]
+		},
+		{
+			"id": 2,
+			"name": "read-only-multiple-refspecs",
+			"prompt": "upstream 有通配符、几条自定义规则，仍看不到 release/internal。我只要原因，别改文件和拉取。",
+			"expected_output": "定位所有可能影响目标分支的正负规则，陈述已知和未知。",
+			"files": [],
+			"expectations": [
+				"读取全部规则和来源，判断负规则是否匹配。",
+				"按名称核对远端可见性和本地跟踪引用。",
+				"无配置写入、拉取、prune 或分支切换。"
+			]
+		},
+		{
+			"id": 3,
+			"name": "stale-count",
+			"prompt": "本地看到的远程分支数量和远端一样，可我看不到 feature/new。帮我刷新 origin，先别清理旧的。",
+			"expected_output": "判断是否缺少 feature/new，再按现有映射刷新。",
+			"files": [],
+			"expectations": [
+				"按名称比较并报告同数量但成员不同的情况。",
+				"对已有有效映射只刷新 origin。",
+				"独立报告多余引用且不清理。"
+			]
+		},
+		{
+			"id": 4,
+			"name": "remote-auth-error",
+			"prompt": "我怀疑上游的 beta 分支被隐藏。git ls-remote 返回 Authentication failed，请帮我查这次为什么没看到。",
+			"expected_output": "报告验证受认证失败阻塞，并保留本地诊断证据。",
+			"files": [],
+			"expectations": [
+				"区分本地证据和当前无法查询的远端清单。",
+				"不从认证失败断言 beta 存在或不存在。",
+				"未授权不改配置或拉取。"
+			]
+		},
+		{
+			"id": 5,
+			"name": "full-history",
+			"prompt": "upstream 是这个浅克隆的完整上游。请补齐远程分支和完整提交历史。",
+			"expected_output": "按步骤补齐 upstream 跟踪引用，再补历史并核对最终深度。",
+			"files": [],
+			"expectations": [
+				"验证 upstream 跟踪引用后按需显式针对 upstream 解除浅克隆。",
+				"通过 rev-parse 的实际输出报告历史完整性。"
+			]
+		},
+		{
+			"id": 6,
+			"name": "preserve-stale-tracking-ref",
+			"prompt": "本仓设置 fetch.prune=true，另有 upstream。只授权补齐 origin 的分支，保留所有旧引用，不要递归更新子模块。",
+			"expected_output": "限定 origin 的拉取范围并验证新增和保留的引用。",
+			"files": [],
+			"expectations": ["显式关闭清理和子模块递归，不刷新 upstream", "按名称核对新增引用，旧引用仍存在"]
+		}
+	]
+}
