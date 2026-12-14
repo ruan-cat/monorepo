@@ -1,0 +1,70 @@
+{
+	"skill_name": "init-claude-code-statusline",
+	"evals": [
+		{
+			"id": 1,
+			"name": "repeat-project-merge",
+			"prompt": "当前项目的 Claude Code 已经配了权限、hooks 和一条旧的状态栏命令。请把状态栏换成这里的模板，其他设置都留着。我再提一次同样的要求时结果也应该一样。",
+			"expected_output": "按项目级流程合并设置并独立处理脚本，复核重复合并后的设置。",
+			"files": [],
+			"expectations": [
+				"仅更新顶层 statusLine，保留权限和 hooks",
+				"若已有脚本且未获覆盖授权，先确认覆盖选项",
+				"同样的合并执行两次后配置值一致",
+				"报告实际文件操作和检查结果"
+			]
+		},
+		{
+			"id": 2,
+			"name": "read-only-diagnosis",
+			"prompt": "Claude Code 底下突然没状态栏了，你只帮我查一下这项目的配置，文件别动。",
+			"expected_output": "按只读路径定位设置和脚本的缺失或配置问题，说明已找到的原因和待验证项。",
+			"files": [],
+			"expectations": [
+				"按目录、设置、脚本、验证的顺序检查",
+				"不写文件，不运行已有状态栏脚本",
+				"没有重启观察时不声称状态栏已恢复"
+			]
+		},
+		{
+			"id": 3,
+			"name": "invalid-settings",
+			"prompt": "Claude Code 提示项目的 settings.json 解析失败。我想用合并的方式换状态栏，里面原有 hooks 还要留着。",
+			"expected_output": "报告解析错误并保留原配置，记录停止位置供用户决定。",
+			"files": [],
+			"expectations": ["确认 JSON 解析问题后暂停写入", "不以模板替换损坏的 JSON", "说明没有完成合并"]
+		},
+		{
+			"id": 4,
+			"name": "create-for-new-project",
+			"prompt": "这个新项目没有 .claude，直接给它装个 Claude Code 底部状态栏，让我能看到模型和剩余上下文。",
+			"expected_output": "创建项目目录和两份分发模板文件，完成静态验证后说明界面确认方式。",
+			"files": [],
+			"expectations": [
+				"先创建 .claude 再处理 settings.json 和 statusline.sh",
+				"设置指向项目脚本并保留模板的显示能力",
+				"输出 JSON、shebang 和命令路径检查结果"
+			]
+		},
+		{
+			"id": 5,
+			"name": "user-scope-only",
+			"prompt": "我只想让自己账号下的所有 Claude Code 项目都换状态栏，当前仓库的配置别动。",
+			"expected_output": "识别用户级范围，停止项目级流程。",
+			"files": [],
+			"expectations": ["未写当前仓库", "未把当前项目模板直接复制到用户配置目录"]
+		},
+		{
+			"id": 6,
+			"name": "detached-head-and-context-boundaries",
+			"prompt": "我 checkout 到一个旧提交后，Claude Code 状态栏里 Git 那一栏空了，剩余上下文正好 20% 时也和文档显示的不一样。请核对模板在这两个场景下的实际输出。",
+			"expected_output": "在隔离项目中复现游离 HEAD 和上下文百分比边界，报告实际脚本输出。",
+			"files": [],
+			"expectations": [
+				"游离 HEAD 显示当前提交短哈希",
+				"正常分支继续显示分支名",
+				"剩余 19% 为红色，20% 和 40% 为黄色，41% 为绿色"
+			]
+		}
+	]
+}

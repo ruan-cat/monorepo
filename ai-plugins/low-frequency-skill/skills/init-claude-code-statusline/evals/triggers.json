@@ -1,0 +1,45 @@
+{
+	"skill_name": "init-claude-code-statusline",
+	"cases": [
+		{
+			"id": "zh-init",
+			"query": "给这个项目配置一下 Claude Code 的状态栏。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-update",
+			"query": "底部状态栏不显示模型了，先看看 Claude Code 项目配置。",
+			"should_trigger": true
+		},
+		{
+			"id": "en-install",
+			"query": "Set up a Claude Code status line for this repository that displays the model and context remaining.",
+			"should_trigger": true
+		},
+		{
+			"id": "en-update",
+			"query": "Update the Claude Code statusLine in this repo but keep the existing hooks.",
+			"should_trigger": true
+		},
+		{
+			"id": "terminal-prompt",
+			"query": "让 Git Bash 提示符显示 Git 分支和工作目录。",
+			"should_trigger": false
+		},
+		{
+			"id": "editor-status",
+			"query": "VS Code 底部状态栏怎么重新显示？",
+			"should_trigger": false
+		},
+		{
+			"id": "unrelated-settings",
+			"query": "Change only the allowed tools in my Claude Code project settings.",
+			"should_trigger": false
+		},
+		{
+			"id": "user-scope",
+			"query": "只配置 Claude Code 用户级状态栏，仓库文件保持原样。",
+			"should_trigger": false
+		}
+	]
+}
