@@ -1,0 +1,50 @@
+{
+	"skill_name": "use-other-model",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "另开一个一级代理处理独立支线，我继续主线。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "批量固定动作要怎么分给低价模型？",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "How do I delegate to a specific OpenCode provider and model?",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "帮我对照返回记录确认子代理实际使用了什么型号。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-5",
+			"query": "子代理报成功，但没给证据，怎么验收？",
+			"should_trigger": true
+		},
+		{
+			"id": "case-6",
+			"query": "给我一份只读执行任务包，暂时别启动。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-7",
+			"query": "直接执行这条安装命令，不要额外安排任务。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-8",
+			"query": "只解释一下 JavaScript Promise。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-9",
+			"query": "帮我改页面标题。",
+			"should_trigger": false
+		}
+	]
+}
