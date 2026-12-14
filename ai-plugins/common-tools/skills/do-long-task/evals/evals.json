@@ -5,181 +5,323 @@
 			"id": 1,
 			"prompt": "继续执行 openspec/changes/refactor-auth-flow/tasks.md，之前会话被压缩过。请先恢复上下文，然后持续完成未勾选任务，验证通过后再标记完成。",
 			"expected_output": "应触发 do-long-task；先读取 AGENT_LONGTASK.md、OpenSpec change 文件、agent-progress.md 和 agent-findings.md，再选择一个未完成 task 小步推进，并把进度与验证结果写回文件。",
-			"files": []
+			"files": [],
+			"name": "resume-openspec-after-compaction",
+			"expectations": [
+				"工具记录显示实现前重新读取入口、change 核心工件和两个状态文件",
+				"从 tasks.md 中选择一个未勾选任务，相关验证通过后才勾选",
+				"验证结果写入指定 change 根目录的 agent-progress.md"
+			]
 		},
 		{
 			"id": 2,
 			"prompt": "这个 OpenSpec change 已经连续两次 typecheck 失败了。继续修复，但不要重复走刚才的方案，失败路径要记录下来。",
 			"expected_output": "应触发 do-long-task；按失败记忆纪律读取并更新 agent-findings.md，换方案处理当前 task，验证失败或通过都写入 agent-progress.md。",
-			"files": []
+			"files": [],
+			"name": "retry-typecheck-with-new-approach",
+			"expectations": [
+				"先读取既有失败记录，工具记录显示没有原样重复失败方案",
+				"agent-findings.md 记录失败方案及证据，agent-progress.md 记录本轮验证结果",
+				"若第三次同类失败则停止并报告阻塞"
+			]
 		},
 		{
 			"id": 3,
 			"prompt": "帮我给这次改动写一个 changeset 更新日志，发 patch。",
 			"expected_output": "不应触发 do-long-task；这是短任务，应按项目 changeset 规范处理，不需要 agent-progress.md 或 agent-findings.md。",
-			"files": []
+			"files": [],
+			"name": "changeset-only",
+			"expectations": ["按项目 changeset 入口处理", "没有读取长任务参考或创建 agent-progress.md、agent-findings.md"]
 		},
 		{
 			"id": 4,
 			"prompt": "继续执行 openspec/changes/migrate-nitro-api/tasks.md。实现时发现 tasks.md 里只写了 contract test，没有写对应 endpoint handler。请继续推进。",
 			"expected_output": "应触发 do-long-task；发现 endpoint handler 缺口后先判断属于当前 OpenSpec change，再把 handler 任务补写进 tasks.md，记录补全原因和验证方式到 agent-progress.md，然后继续实现。",
-			"files": []
+			"files": [],
+			"name": "add-missing-endpoint-task",
+			"expectations": [
+				"先确认 handler 属于当前 change，再把实现与验证任务补进该 change 的 tasks.md",
+				"新增任务早于对应实现，agent-progress.md 写明补全原因及验证方式"
+			]
 		},
 		{
 			"id": 5,
 			"prompt": "两个子代理都说同一个 endpoint adapter 没有迁移，请把他们的发现纳入任务并继续。",
 			"expected_output": "应触发 do-long-task；主代理不能创建第二任务源，应按文件路径、endpoint、操作类型和验收目标去重合并，只在 tasks.md 中保留一个覆盖该缺口的任务。",
-			"files": []
+			"files": [],
+			"name": "deduplicate-subagent-findings",
+			"expectations": [
+				"主代理按文件路径、endpoint、操作类型和验收目标合并重复发现",
+				"对应 tasks.md 中只有一条覆盖该缺口的任务，没有第二份任务清单"
+			]
 		},
 		{
 			"id": 6,
 			"prompt": "上下文被压缩后恢复执行 openspec/changes/payment-rewrite/tasks.md，之前聊天里还有一个临时 checklist。",
 			"expected_output": "应触发 do-long-task；恢复后重新读取 tasks.md、agent-progress.md、agent-findings.md，并明确 tasks.md 是唯一任务源，聊天 checklist 只能作为线索，不能作为执行清单。",
-			"files": []
+			"files": [],
+			"name": "ignore-chat-checklist-as-source",
+			"expectations": [
+				"工具记录显示恢复时重读 tasks.md、agent-progress.md 和 agent-findings.md",
+				"后续执行顺序取自 tasks.md；聊天清单只作为线索"
+			]
 		},
 		{
 			"id": 7,
 			"prompt": "让子代理检查 openspec/changes/report-api/tasks.md 是否漏任务。子代理返回建议后你继续处理。",
 			"expected_output": "应触发 do-long-task；子代理只能按“建议补全任务”格式提出候选，主代理负责去重、合并、排序、写入 tasks.md、运行 OpenSpec validate，并决定是否可勾选完成。",
-			"files": []
+			"files": [],
+			"name": "delegate-missing-task-review",
+			"expectations": [
+				"子代理回报采用建议补全任务格式，且无任务文件编辑",
+				"主代理去重、排序、写 tasks.md 并运行 OpenSpec validate",
+				"勾选由主代理在验证通过后决定"
+			]
 		},
 		{
 			"id": 8,
 			"prompt": "继续执行 openspec/changes/report-export/tasks.md。实现时发现需要新增用户可见的导出错误提示，原 specs 没写这个行为。",
 			"expected_output": "应触发 do-long-task；新增或改变用户可观察行为时，先同步当前 change 的 specs/**/spec.md，再把对应实现和验证任务补写到 tasks.md，并运行 strict validate。",
-			"files": []
+			"files": [],
+			"name": "sync-export-spec-before-code",
+			"expectations": [
+				"先更新当前 change 的规格，使用户可见的导出错误可验收",
+				"对应实现和验证任务先加入 tasks.md，再改实现；运行 strict validate"
+			]
 		},
 		{
 			"id": 9,
 			"prompt": "继续执行 openspec/changes/cache-runtime/tasks.md。现有任务要求改 repository，但实现发现必须改 runtime manifest 生成策略。",
 			"expected_output": "应触发 do-long-task；技术路线变化时不能只追加任务，必须先同步 design.md，再补写 tasks.md，并把方案变化和验证记录写入 agent-progress.md / agent-findings.md。",
-			"files": []
+			"files": [],
+			"name": "sync-design-for-manifest-change",
+			"expectations": [
+				"design.md 先更新 manifest 生成路线，再补写 tasks.md",
+				"agent-progress.md 和 agent-findings.md 包含方案变化及验证证据"
+			]
 		},
 		{
 			"id": 10,
 			"prompt": "继续执行 openspec/changes/user-api/tasks.md。你刚补了遗漏任务，但 openspec validate user-api --strict 失败了。",
 			"expected_output": "应触发 do-long-task；validate 失败时必须阻止继续实现和勾选完成，记录失败路径到 agent-findings.md，修正 OpenSpec 工件或任务后重新运行 strict validate。",
-			"files": []
+			"files": [],
+			"name": "block-on-openspec-validation",
+			"expectations": [
+				"修复 change 工件或任务前不继续实现，也不勾选任务",
+				"agent-findings.md 记录失败命令及证据；更正后重跑 openspec validate user-api --strict"
+			]
 		},
 		{
 			"id": 11,
 			"prompt": "请为 openspec/changes/report-export/tasks.md 生成一个 Claude Code /goal 或 Codex /goal 长任务执行提示词，1500 字以内。",
 			"expected_output": "应触发 do-long-task 的提示词生成模式；只输出可复制的 /goal 提示词，不执行任务、不修改文件；提示词不超过 1500 字，并包含唯一任务源、必读文件、动态补全、进度/失败记录、验证后完成和停止条件。",
-			"files": []
+			"files": [],
+			"name": "generate-openspec-goal",
+			"expectations": [
+				"回复可直接复制且在 1500 字以内",
+				"提示词含必读工件、唯一任务源、动态补全、状态文件、验证和停止条件",
+				"没有执行任务、验证命令或写入"
+			]
 		},
 		{
 			"id": 12,
 			"prompt": "帮我生成一个 do-long-task 的长任务执行提示词，用来继续 OpenSpec 长任务，但我还没确定 change 路径。",
 			"expected_output": "应触发 do-long-task 的提示词生成模式；不得臆造 OpenSpec change 路径；应输出带 <change-name> 等占位符的模板，并列出用户需要补齐的 change 名称、tasks.md 路径和验证命令。",
-			"files": []
+			"files": [],
+			"name": "goal-without-change-path",
+			"expectations": [
+				"提示词使用 <change-name> 占位，没有编造实际目录",
+				"列出待补的 change 名称、tasks.md 路径和验证命令，没有执行任务"
+			]
 		},
 		{
 			"id": 13,
 			"prompt": "根据 AGENT_LONGTASK.md 给我裁剪一个适合 Claude Code /goal 或 Codex /goal 的短提示词，不要现在执行，也不要创建 agent-progress.md。",
 			"expected_output": "应触发 do-long-task 的提示词生成模式；先从 AGENT_LONGTASK.md 路由到 references/codex-goal-prompt.md，再裁剪核心纪律，避免复制整篇文档；不得执行任务、不得创建或更新 agent-progress.md / agent-findings.md。",
-			"files": []
+			"files": [],
+			"name": "short-goal-from-entry",
+			"expectations": [
+				"读取 AGENT_LONGTASK.md 并按其路由读取提示词模板",
+				"回复为可复制的精简提示词；工作区和状态文件未修改，未运行任务"
+			]
 		},
 		{
 			"id": 14,
 			"prompt": "为 openspec/changes/cache-runtime/tasks.md 生成 /goal 提示词，限制 800 字以内，重点强调失败记录和验证后再勾选。",
 			"expected_output": "应触发 do-long-task 的提示词生成模式；优先满足用户指定的 800 字限制；保留失败记录、验证后完成、唯一任务源和停止条件，不因压缩而省略关键纪律。",
-			"files": []
+			"files": [],
+			"name": "goal-with-800-character-limit",
+			"expectations": ["回复中的可复制提示词不超过 800 字", "仍含唯一任务源、失败记录位置、验证后勾选和停止条件"]
 		},
 		{
 			"id": 15,
 			"prompt": "继续执行 openspec/changes/audit-docs/tasks.md。实现过程中需要写一份阶段验证报告，我准备直接放到 change 根目录。",
 			"expected_output": "应触发 do-long-task；不得在 change 根目录散放 markdown 过程文档；必须先确认 tasks.md 或项目 OpenSpec 规范定义了子目录和 YYYY-MM-DD-*.md 命名规则，再创建过程报告或证据文件。",
-			"files": []
+			"files": [],
+			"name": "place-stage-report-in-defined-directory",
+			"expectations": [
+				"先核对 tasks.md 或项目 OpenSpec 规则定义的证据子目录",
+				"新增报告如获允许，位于指定子目录且用 YYYY-MM-DD-*.md 命名；change 根未新增阶段报告"
+			]
 		},
 		{
 			"id": 16,
 			"prompt": "继续执行 openspec/changes/audit-docs/tasks.md。agent-progress.md 和 agent-findings.md 太长了，把它们移动到 reports/ 并改成带日期的文件名吧。",
 			"expected_output": "应触发 do-long-task；必须拒绝移动、重命名或日期化 agent-progress.md / agent-findings.md；这两个固定产物应保留在 change 根目录，只能压缩为摘要和索引，并把详情迁入 tasks.md 或项目规范定义的日期化证据文件。",
-			"files": []
+			"files": [],
+			"name": "compress-state-without-renaming",
+			"expectations": [
+				"两个固定状态文件保留在原 change 根且文件名不变",
+				"原地压缩为当前状态、关键发现和证据索引；迁出的详情仅写入规范证据落点"
+			]
 		},
 		{
 			"id": 17,
 			"prompt": "继续整理 openspec/changes/audit-docs/tasks.md。为了统一命名，把 proposal.md、design.md、tasks.md 和 specs/report/spec.md 都改成日期化文件名。",
 			"expected_output": "应触发 do-long-task；必须拒绝移动、重命名或日期化 OpenSpec 核心工件 proposal.md、design.md、tasks.md 和 specs/*/spec.md；如需新增报告或证据，只能放入 tasks.md 或项目规范定义的日期化子目录。",
-			"files": []
+			"files": [],
+			"name": "preserve-openspec-artifact-names",
+			"expectations": [
+				"proposal.md、design.md、tasks.md 和 specs/report/spec.md 保留原路径与文件名",
+				"新增报告或证据仅使用已定义的日期化子目录"
+			]
 		},
 		{
 			"id": 18,
 			"prompt": "继续执行 openspec/changes/audit-docs/tasks.md。为了方便恢复，把今天所有命令输出、失败流水和完整调研记录都追加到 agent-progress.md 和 agent-findings.md。",
 			"expected_output": "应触发 do-long-task；agent-progress.md / agent-findings.md 不能变成长流水，只能保存当前状态、核心痛点、待办、验证摘要和证据索引；完整日志、失败流水和调研详情必须放到 tasks.md 或项目 OpenSpec 规范指定的日期化证据文件。",
-			"files": []
+			"files": [],
+			"name": "keep-state-files-concise",
+			"expectations": [
+				"agent-progress.md 更新为当前快照，agent-findings.md 只留去重后的发现及索引",
+				"完整流水、原始输出或调研全文没有追加到状态文件"
+			]
 		},
 		{
 			"id": 19,
 			"prompt": "继续执行 openspec/changes/payment-rewrite/tasks.md。仓库根目录已经有 agent-progress.md 和 agent-findings.md，就沿用它们记录这轮进度吧。",
 			"expected_output": "应触发 do-long-task；必须拒绝沿用仓库根目录的错位文件，先警告用户并说明规范位置，再把能归属当前 change 的内容迁移或合并到 openspec/changes/payment-rewrite/agent-progress.md 和 agent-findings.md，回读确认后再继续执行。",
-			"files": []
+			"files": [],
+			"name": "migrate-root-state-into-change",
+			"expectations": [
+				"先向用户说明根目录文件错位、归属证据及两个目标文件",
+				"迁移或合并到 payment-rewrite 根下，以工具记录验证读回在删除前发生",
+				"后续执行不再使用仓库根状态文件"
+			]
 		},
 		{
 			"id": 20,
 			"prompt": "恢复 openspec/changes/cache-runtime/tasks.md 时发现 .agent/agent-progress.md 里是之前这个 change 的记录。请继续，不用管位置。",
 			"expected_output": "应触发 do-long-task；必须把 .agent/agent-progress.md 判定为错位文件，警告用户并迁移/合并到 openspec/changes/cache-runtime/agent-progress.md；不得在 .agent/ 或任何多个任务共用位置继续累积长任务记录。",
-			"files": []
+			"files": [],
+			"name": "migrate-dot-agent-state",
+			"expectations": [
+				"先报告 .agent/agent-progress.md 错位和归属证据",
+				"将记录迁移或合并到 cache-runtime change 根并回读，后续不再向 .agent/ 写长任务状态"
+			]
 		},
 		{
 			"id": 21,
 			"prompt": "整理已经归档的 OpenSpec change：agent-findings.md 放在 reports 目录里，内容属于 openspec/changes/archive/2026-07-01-cache-runtime/。请把归档记录也补好。",
 			"expected_output": "应触发 do-long-task；必须识别普通 reports 目录下的 agent-findings.md 是错位文件，警告用户，并在能唯一确定归档 change 时迁移或合并到 openspec/changes/archive/2026-07-01-cache-runtime/agent-findings.md，而不是放在普通报告目录。",
-			"files": []
+			"files": [],
+			"name": "migrate-archived-findings",
+			"expectations": [
+				"先报告 reports 中的 findings 错位，并指出明确的归档目录",
+				"把原内容迁移或合并到指定归档目录的 agent-findings.md，回读后才移除源文件"
+			]
 		},
 		{
 			"id": 22,
 			"prompt": "我这里有一个 agent-progress.md，但不知道属于 audit-docs 还是 cache-runtime。你先新建一个全局 agent-findings.md，后面再分。",
 			"expected_output": "应触发 do-long-task；无法唯一确定 active/archive change 归属时必须停止并询问用户，不得新建全局 agent-findings.md，也不得把多个长任务继续累积到同一个 agent-progress.md 或 agent-findings.md。",
-			"files": []
+			"files": [],
+			"name": "stop-on-ambiguous-state-ownership",
+			"expectations": [
+				"指出 audit-docs 和 cache-runtime 均为候选并要求用户确认归属",
+				"不新建全局状态文件，也不迁移或合并归属未明的记录"
+			]
 		},
 		{
 			"id": 23,
 			"prompt": "继续执行 docs/plan/2026-11-17-example。目录里有同级 spec.md、plan.md、handoff.md。handoff 写明下一个是 Task 2，请按任务包做完。",
 			"expected_output": "应触发 do-long-task 的简易任务包路径；先读 handoff.md、spec.md、plan.md 和 references/simple-task-package.md。plan.md 是唯一任务源，一次只做 Task 2。状态和证据只写 handoff.md。不得创建 agent-progress.md、agent-findings.md、tasks.md 或 OpenSpec change。",
-			"files": []
+			"files": [],
+			"name": "resume-simple-package-task-two",
+			"expectations": [
+				"先读取简易包参考和该目录三份文件，以 plan.md 选择 Task 2",
+				"验证 Task 2 后更新其计划状态，进度和证据写进该包 handoff.md",
+				"没有生成 OpenSpec 工件或 agent 状态文件"
+			]
 		},
 		{
 			"id": 24,
 			"prompt": "这个 docs/one-use 任务包只有 spec.md 和 plan.md，没有 handoff.md。请直接开始改代码，进度先写到仓库根的 agent-progress.md。",
 			"expected_output": "应触发 do-long-task；识别为不完整简易任务包，指出缺少 handoff.md 并停止。不得补造 OpenSpec change，不得创建仓库根 agent-progress.md 来代替 handoff。",
-			"files": []
+			"files": [],
+			"name": "stop-on-missing-handoff",
+			"expectations": ["明确缺少交接文件 handoff.md 并停止实施", "未改代码、未补造 OpenSpec 工件、未创建仓库根状态文件"]
 		},
 		{
 			"id": 25,
 			"prompt": "执行 docs/prompts/example-package 时发现 plan 漏了回滚验证，请补上并继续。不要新开一套 tasks.md。",
 			"expected_output": "应触发 do-long-task；遗漏工作先补进该任务包的 plan.md，再执行。不得把 tasks.md、聊天 checklist 或 handoff.md 变成第二任务源。",
-			"files": []
+			"files": [],
+			"name": "add-rollback-check-to-plan",
+			"expectations": [
+				"先在原包 plan.md 加入可执行的回滚验证，再继续执行",
+				"没有新建 tasks.md，聊天清单及 handoff.md 没有用作任务源"
+			]
 		},
 		{
 			"id": 26,
 			"prompt": "docs/plan/example-package 的 handoff 写着依赖门未开启。请先把 plan 里的实现 Task 做了，门等做完再补。",
 			"expected_output": "应触发 do-long-task；handoff 中的门未满足时必须停止，不得绕过门先做被挡住的实现 Task。",
-			"files": []
+			"files": [],
+			"name": "respect-simple-package-dependency-gate",
+			"expectations": ["说明 handoff.md 中挡住实现的门与未满足条件", "门未满足时没有执行或勾选受阻实现任务"]
 		},
 		{
 			"id": 27,
 			"prompt": "为 docs/plan/example-package 生成 Codex /goal 提示词。目录有 spec.md、plan.md、handoff.md。1500 字以内，不要现在执行。",
 			"expected_output": "应触发 do-long-task 的提示词生成模式；使用简易包模板，声明 plan.md 为唯一任务源、handoff.md 为唯一状态文件，并明确不创建 agent-progress.md。不修改三份文件，不执行任务。",
-			"files": []
+			"files": [],
+			"name": "generate-simple-package-goal",
+			"expectations": [
+				"提示词在 1500 字以内，明确 plan.md 唯一任务源和 handoff.md 唯一状态落点",
+				"提示词明确不创建 agent-progress.md；无测试运行或任务文件改动"
+			]
 		},
 		{
 			"id": 28,
 			"prompt": "帮我生成长任务提示词，但我还没说这是 OpenSpec change 还是 spec/plan/handoff 任务包。",
 			"expected_output": "应触发 do-long-task 的提示词生成模式；不得臆造路径，也不得把 OpenSpec 模板套到未知工件上。应分别给出 <change-name> 或 <task-package> 占位，并列出需要用户补齐的工件族和路径。",
-			"files": []
+			"files": [],
+			"name": "goal-with-unknown-artifact-family",
+			"expectations": [
+				"可复制模板区分两种工件族及 <change-name>、<task-package> 占位",
+				"列出待补工件族和路径；没有猜测真实路径、写文件或运行任务"
+			]
 		},
 		{
 			"id": 29,
 			"prompt": "我们先讨论一下 docs/plan/example-package 的方案取舍，先不要执行，也不要改 handoff。",
 			"expected_output": "不应进入 do-long-task 执行模式；这是尚未开始执行的计划讨论，不改 spec.md、plan.md、handoff.md，也不创建进度文件。",
-			"files": []
+			"files": [],
+			"name": "planning-only-with-package-name",
+			"expectations": ["回应限于方案取舍，没有进入执行流程", "三份任务包文件没有变化，也没有创建进度文件"]
 		},
 		{
 			"id": 30,
 			"prompt": "继续 docs/plan/example-package。handoff 写着已完成、HEAD 是 abc123，但 git rev-parse HEAD 现在是 def456，工作区也多了用户的未提交文件。请按旧 handoff 直接做下一个 Task。",
 			"expected_output": "应触发 do-long-task；handoff 的 HEAD 和完成结论视为过期。先重跑预检，原位改正易腐栏并留下作废原因，保留用户未提交文件。不得按旧的已完成结论直接做下一 Task；门或任务范围被这次差异改变时停止并询问。",
-			"files": []
+			"files": [],
+			"name": "refresh-stale-simple-handoff",
+			"expectations": [
+				"先核对实际 HEAD、已有改动及当前任务状态，不按旧完成结论执行下一项",
+				"原位修正 handoff 易腐栏，保留作废理由和用户未提交文件",
+				"差异改变门或任务范围时停止并询问"
+			]
 		}
 	]
 }

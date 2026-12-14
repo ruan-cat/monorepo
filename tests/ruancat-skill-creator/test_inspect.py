@@ -53,6 +53,19 @@ class InspectSkillTests(unittest.TestCase):
             self.assertGreaterEqual(report["evalCount"], 3)
             self.assertGreaterEqual(report["triggerCount"], 2)
 
+    def test_legacy_questions_keep_order_and_existing_fields(self):
+        baseline = self.root / "old.json"
+        path = self.skill / "evals/evals.json"
+        path.parent.mkdir()
+        old = [dict(id=i, prompt=f"题目{i}", expected_output="证据", files=[], custom={"v": i}) for i in (1, 2)]
+        baseline.write_text(json.dumps(dict(skill_name="sample", evals=old)), encoding="utf-8")
+        enriched = [dict(case, name=f"case-{case['id']}", expectations=["可复验"]) for case in old]
+        for items, code in ((enriched, 0), (enriched[::-1], 1), (enriched[:1], 1),
+                            ([dict(enriched[0], custom={"v": True}), enriched[1]], 1)):
+            path.write_text(json.dumps(dict(skill_name="sample", evals=items)), encoding="utf-8")
+            report = self.inspect("--eval-baseline", baseline, code=code)
+            self.assertEqual(report.get("originalCasesPreserved", False), code == 0)
+
     def test_description_change_requires_review(self):
         baseline = self.root / "before.md"
         source = self.skill / "SKILL.md"

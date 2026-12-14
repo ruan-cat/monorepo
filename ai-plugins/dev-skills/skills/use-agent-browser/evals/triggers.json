@@ -1,0 +1,50 @@
+{
+	"skill_name": "use-agent-browser",
+	"cases": [
+		{
+			"id": "preview",
+			"query": "打开本地预览，看看首页实际显示哪些按钮。",
+			"should_trigger": true
+		},
+		{
+			"id": "visual-en",
+			"query": "Check the mobile layout in a visible browser and capture a screenshot of the heading.",
+			"should_trigger": true
+		},
+		{
+			"id": "transport",
+			"query": "浏览器自动化的 MCP 工具全线 30 秒超时，帮我定位传输是哪一层坏了。",
+			"should_trigger": true
+		},
+		{
+			"id": "startup-error",
+			"query": "Windows 上浏览器自动化启动报 exit code 3 和无 DevToolsActivePort，怎么分流？",
+			"should_trigger": true
+		},
+		{
+			"id": "linux",
+			"query": "在 Linux 容器里验收网页复制按钮，用真实剪贴板确认复制结果。",
+			"should_trigger": true
+		},
+		{
+			"id": "tabs",
+			"query": "让自动化浏览器的光标可见，操作在同一个窗口里的不同标签中。",
+			"should_trigger": true
+		},
+		{
+			"id": "unit-tests",
+			"query": "给这个 URL 解析函数补 Vitest 单元测试，直接运行测试即可。",
+			"should_trigger": false
+		},
+		{
+			"id": "existing-image",
+			"query": "帮我裁剪这张现成的 PNG 截图，只保留中间的卡片。",
+			"should_trigger": false
+		},
+		{
+			"id": "framework",
+			"query": "为这个项目设计长期维护的逐像素视觉回归框架，先只写架构方案。",
+			"should_trigger": false
+		}
+	]
+}

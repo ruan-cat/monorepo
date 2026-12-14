@@ -1,0 +1,75 @@
+{
+	"skill_name": "do-long-task",
+	"cases": [
+		{
+			"id": "resume-package",
+			"query": "接着做 docs/plan/报表迁移 里的三文件任务包，先看交接记录再完成剩下的任务。",
+			"should_trigger": true
+		},
+		{
+			"id": "accept-one-use-package",
+			"query": "帮我验收 docs/one-use/导出修复 目录的实施任务包，核对计划、交接和验证证据。",
+			"should_trigger": true
+		},
+		{
+			"id": "resume-openspec",
+			"query": "上次会话断了，恢复 openspec/changes/report-api/tasks.md，把后面的 checkpoint 做完。",
+			"should_trigger": true
+		},
+		{
+			"id": "archive-findings",
+			"query": "发现历史的导出失败记录还在 reports 里，归到对应的 OpenSpec archive change，保留失败证据。",
+			"should_trigger": true
+		},
+		{
+			"id": "codex-goal",
+			"query": "给 docs/prompts/payment-cutover 的任务包写一段 Codex /goal 提示词，我稍后自己开新会话。",
+			"should_trigger": true
+		},
+		{
+			"id": "claude-goal",
+			"query": "Draft a Claude Code /goal prompt for resuming this OpenSpec change after a checkpoint. Only return the prompt.",
+			"should_trigger": true
+		},
+		{
+			"id": "resume-package-en",
+			"query": "Pick up the migration package with sibling spec.md, plan.md and handoff.md. Carry it through verification.",
+			"should_trigger": true
+		},
+		{
+			"id": "strict-validation-on-resume",
+			"query": "续跑这条 OpenSpec change。上一轮卡在 openspec validate --strict，请恢复失败记录并继续修。",
+			"should_trigger": true
+		},
+		{
+			"id": "planning-discussion",
+			"query": "先聊一下 docs/plan 里迁移方案的优缺点，先不开始执行。",
+			"should_trigger": false
+		},
+		{
+			"id": "openspec-proposal",
+			"query": "我只有个想法，先帮我给 OpenSpec 起一份新 proposal，实施以后再说。",
+			"should_trigger": false
+		},
+		{
+			"id": "short-formatting",
+			"query": "只把现有 handoff.md 的表格对齐一下。",
+			"should_trigger": false
+		},
+		{
+			"id": "changeset",
+			"query": "给这次已完成的修复写一条 patch changeset。",
+			"should_trigger": false
+		},
+		{
+			"id": "explain-goal",
+			"query": "What does Codex /goal do, and how is it different from a normal prompt?",
+			"should_trigger": false
+		},
+		{
+			"id": "release-notes",
+			"query": "根据这三条提交写一段发版日志。",
+			"should_trigger": false
+		}
+	]
+}
