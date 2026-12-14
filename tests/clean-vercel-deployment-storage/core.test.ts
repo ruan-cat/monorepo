@@ -2,6 +2,7 @@ import { describe, test, expect } from "vitest";
 import {
 	buildPlan,
 	mergePages,
+	reviewTargets,
 	summarize,
 	judgePreflight,
 } from "../../ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/src/core.ts";
@@ -96,6 +97,52 @@ describe("buildPlan 保留策略", () => {
 		const { summary, entries } = buildPlan([]);
 		expect(entries).toEqual([]);
 		expect(summary).toEqual({ totalProjects: 0, totalDeployments: 0, keep: 0, delete: 0, skipBuilding: 0 });
+	});
+});
+
+describe("离线清单与执行前复核", () => {
+	const prod = (uid: string, createdAt: number, readyState = "READY") => ({
+		uid,
+		projectId: "p",
+		target: "production",
+		readyState,
+		createdAt,
+	});
+
+	test.each(["ERROR", "BUILDING", "QUEUED", "INITIALIZING"])("最新生产为 %s 时保护最近可用版本和并列记录", (state) => {
+		const { entries } = buildPlan([
+			prod("old", 1),
+			prod("a", 2),
+			prod("b", 2),
+			prod("c", 3, state),
+			prod("d", 3, state),
+		]);
+		expect(entries.filter((e) => e.action === "DELETE").map((e) => e.uid)).toEqual(["old"]);
+	});
+
+	test("缺项目或状态不明时不选入候选", () => {
+		const { summary } = buildPlan([
+			{ uid: "a", createdAt: 1, readyState: "READY" },
+			{ uid: "b", projectId: "p", createdAt: 2, readyState: "UNKNOWN" },
+		]);
+		expect(summary.delete).toBe(0);
+	});
+
+	const preview = (uid: string) => ({ uid, projectId: "p", createdAt: 1, readyState: "READY" });
+	const report = buildPlan(["a", "b", "c"].map(preview)).entries;
+	test("先取授权前缀，再核对 UID，缺失项不递补", () => {
+		const live = buildPlan(["c", "d", "b"].map(preview)).entries;
+		const { targets, missing } = reviewTargets(report, live, 2);
+		expect(targets.map((e) => e.uid)).toEqual(["b"]);
+		expect(missing).toEqual(["a"]);
+		expect(reviewTargets(report, live).targets.map((e) => e.uid)).toEqual(["b", "c"]);
+	});
+
+	test("当前保护项或归属变化阻断整批，拒绝重复 UID", () => {
+		const live = buildPlan([preview("a"), prod("b", 1)]).entries;
+		expect(() => reviewTargets(report, live)).toThrow("已变化");
+		expect(() => reviewTargets(report, [{ ...report[0], project: "other" }])).toThrow("已变化");
+		expect(() => reviewTargets([report[0], report[0]], report)).toThrow("重复");
 	});
 });
 

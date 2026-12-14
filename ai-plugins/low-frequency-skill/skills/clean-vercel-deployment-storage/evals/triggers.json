@@ -1,0 +1,45 @@
+{
+	"skill_name": "clean-vercel-deployment-storage",
+	"cases": [
+		{
+			"id": "quota-zh",
+			"query": "Vercel 部署存储快超额了，先给我各项目的清理预案。",
+			"should_trigger": true
+		},
+		{
+			"id": "quota-en",
+			"query": "Vercel Deployment Storage is full. Can we inventory stale deployments before removing them?",
+			"should_trigger": true
+		},
+		{
+			"id": "retention",
+			"query": "Configure a Deployment Retention policy for our Vercel preview and production builds.",
+			"should_trigger": true
+		},
+		{
+			"id": "cli-confirm",
+			"query": "批量删 Vercel 历史部署时，vercel api 提示 DELETE operations require confirmation，怎么继续？",
+			"should_trigger": true
+		},
+		{
+			"id": "cli-credentials",
+			"query": "清理历史 deployment 跑到一半报 No existing credentials found，想先查剩余再继续。",
+			"should_trigger": true
+		},
+		{
+			"id": "remove-project",
+			"query": "把这个 Vercel 项目和域名绑定整个删掉。",
+			"should_trigger": false
+		},
+		{
+			"id": "deploy",
+			"query": "请把最新构建发布到 Vercel production。",
+			"should_trigger": false
+		},
+		{
+			"id": "local-cache",
+			"query": "清理本地 .vercel 缓存并重新构建。",
+			"should_trigger": false
+		}
+	]
+}

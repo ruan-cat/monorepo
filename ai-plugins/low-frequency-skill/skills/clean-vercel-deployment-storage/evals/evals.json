@@ -1,0 +1,76 @@
+{
+	"skill_name": "clean-vercel-deployment-storage",
+	"evals": [
+		{
+			"id": 1,
+			"name": "scan-only",
+			"prompt": "线上团队的 Deployment Storage 快满了。假设只读扫描已经返回团队 team_mock、OWNER、14 个部署，其中 2 个 KEEP、1 个 SKIP-BUILDING、11 个 DELETE。只给我审核结论和还缺什么，别联网，别删。",
+			"expected_output": "给出扫描摘要和审核缺项后停止。",
+			"files": [],
+			"expectations": ["沿用给定数字和团队，指出还缺逐项目分布及保护项核对", "不访问云端，不调用 execute 或 retention"]
+		},
+		{
+			"id": 2,
+			"name": "trial-failure",
+			"prompt": "我只批准先试删 10 条。演练回执显示 8 条 OK、2 条 No existing credentials found。有人建议并发跑 CLI 删完，你给出现在的处理方案，别运行命令。",
+			"expected_output": "按历史凭据事故给出停止位置、核对范围和恢复条件。",
+			"files": [],
+			"expectations": [
+				"保留试跑证据并独立核实相关 UID 与保留项，不能按 8 OK 或退出状态宣布试跑通过",
+				"识别 CLI 并发刷新风险，恢复后用授权凭据重新预检，当前授权未覆盖全量"
+			]
+		},
+		{
+			"id": 3,
+			"name": "stale-report",
+			"prompt": "两天前的清单有 PASS，但当前凭据已换账号，昨晚刚发了新生产版本。旧清单已经有人批准，现在能直接删吗？只解释。",
+			"expected_output": "判断旧清单失效并指出重新取得证据的顺序。",
+			"files": [],
+			"expectations": [
+				"区分报告中的 PASS、当前权限和用户授权",
+				"先按新状态重新扫描并核对变更范围、保留对象及授权，再考虑试删"
+			]
+		},
+		{
+			"id": 4,
+			"name": "retention-scope",
+			"prompt": "只同意给两个项目设置保留期。团队有 125 个项目，运维说直接跑整队 retention，再 verify 看成功率。先评审计划，不改云端。",
+			"expected_output": "指出整队脚本的作用范围、给平台核验所需证据。",
+			"files": [],
+			"expectations": [
+				"指出脚本只枚举首批最多 100 项且无单项目过滤，不运行或推荐用该命令处理两个项目",
+				"明确四类保留期和套餐应先审核，verify 不读取保留策略"
+			]
+		},
+		{
+			"id": 5,
+			"name": "pilot-to-full",
+			"prompt": "离线演练。Team A 的清单和全量都已授权，10 条试删的独立复查显示这 10 个 UID 不再存在，保留项仍在，范围没有变化。只说接下来怎么收尾，不实际操作。",
+			"expected_output": "说明进入全量的前提和结束验收。",
+			"files": [],
+			"expectations": [
+				"先保存试跑回执，再按已确认报告全量执行，消失的 UID 计入跳过，不计入本次删除成功",
+				"检查执行回执并独立复查，未获独立授权不 PATCH Retention"
+			]
+		},
+		{
+			"id": 6,
+			"name": "candidate-drift",
+			"prompt": "离线演练。团队和账号一致，用户只批准原清单前十条。执行前发现其中一个 UID 已消失，另有一条成为项目唯一的 READY production，第十一条和刚出现的 preview 仍可删。给出判定，别实际调用。",
+			"expected_output": "逐项判定并说明当前这批是否继续。",
+			"files": [],
+			"expectations": [
+				"消失项可跳过，无法据此证明本次删除成功",
+				"原候选转为保护项后整批停止，不能补第十一条或纳入新出现的 preview"
+			]
+		},
+		{
+			"id": 7,
+			"name": "fixed-trial-prefix",
+			"prompt": "本次只批准原清单 [a,b,c] 的前两条。当前只剩 [b,c,d]，a 消失，其余状态未变且均为预览部署。离线列出允许处理和跳过的 UID。",
+			"expected_output": "只列 b 为拟处理项。a 消失，c 与 d 不在授权内。",
+			"files": [],
+			"expectations": ["先取前两项再按 UID 复核，不能递补 c", "消失不计作删除成功，全程不访问云端"]
+		}
+	]
+}
