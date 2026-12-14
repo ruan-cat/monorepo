@@ -15,6 +15,31 @@ metadata:
 
 本技能用于指导使用 Nitro v3 框架编写服务端接口，包括项目初始化、配置、接口编写规范、数据库交互和多平台部署等完整流程。
 
+## 从这里开始
+
+1. 按下文[上游技能](#上游技能-critical)读取索引与本次用到的 reference。读取目标项目的 `package.json`、相关配置和一个同类接口，确认 Nitro 版本、路由目录和现有验证命令。
+2. 按请求选择入口。只读咨询或排障时，读取对应资料和实际配置，交付依据与结论，到此停止。
+
+   | 请求                                          | 执行入口                                                                                                                                                                                   |
+   | :-------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | 在现有项目新增或修订接口                      | 先读[路由目录与路径映射](references/directory-structure.md)，结合实际 `serverDir` 和路由前缀决定文件位置。然后按[接口编写规范](#5-接口编写规范-critical)实现。                             |
+   | 初始化 Nitro 或修改集成配置                   | 从[配置分流](#101-最短执行路径-critical)开始。明确要求接入已有 Vite 项目时，读取其配置并按 10.2 至 10.4 核对。只凭依赖无法判定用途时，停在 10.2。                                          |
+   | 涉及 Drizzle、Mock 迁移或 Cloudflare 环境变量 | 读取[数据库连接规范](#9-多平台数据库连接)及对应的[迁移指南](references/mock-to-database-migration.md)或[平台资料](references/cloudflare-env-database.md)，仅在接口需要持久化时接入数据库。 |
+   | 修改部署配置、实现 favicon、排查 404          | 从[部署片段](#105-cloudflare-部署配置片段)、[favicon 规范](references/favicon.md)或[常见陷阱](references/common-pitfalls.md)进入，核对目标项目的实际行为。                                 |
+
+3. 编写接口时复用项目的响应类型，缺失时使用 [types.ts](templates/types.ts)。从 `nitro/h3` 导入 `defineHandler`，JSON 请求体使用同一入口的 `await readBody(event)` 并按[参数处理](references/request-params-handling.md)验证。简单 GET 也要把业务放在 `try-catch` 内，每条响应分支使用显式类型注解。若接口约定了 HTTP 状态，分别验证实际 HTTP 状态和 JSON 中的 `code`。
+4. 按所选分支完成核对。接口先用项目已有的类型检查或测试命令验证，再在可用的本地服务上请求实际路径和方法。涉及输入时验证正常和无效输入。配置改动按第 10 节核对，需要构建验收时使用项目已有的本地构建入口。命令失败时先看错误原文，缺少依赖或服务时报告受阻项。交付改动文件、验证结果和实际读取的 raw URL。
+
+从路由文件计算类型导入路径。没有显式别名时，`server/routes/*.ts` 引用 `server/types/index.ts` 可用 `import type { ApiResponse } from "../types"`，不能直接写裸模块名 `server/types`。类型导入可能被打包器移除，构建和请求通过仍须独立检查类型。
+
+写完逐个检查实际文件。只要处理器内部使用了 `event`（即使仅在 catch 中使用），就写 `defineHandler((event) => …)` 或对应的 async 形式，不能依赖全局同名对象。请求体优先用 `const body: unknown = await readBody(event)`，先排除空值、非对象和数组，再收窄字段类型；不要把可能为 `undefined` 的结果直接赋给必填类型。交付文件时写纯源码，不能把 diff 的 `+` 前缀写入文件。
+
+### 可以这样提需求
+
+- 「在现有 Nitro v3 服务加一个 `GET /ready`，沿用现有响应结构，跑本地验证。」交付路由和实际响应证据。
+- 「给已有 Vite 应用接入 Nitro，保留现有插件，在本地验证服务端路由能访问。」交付集成配置和验证结果。
+- 「只解释为什么 `server/routes/` 里的接口返回 404，帮我核对配置和访问路径。」交付定位依据和修复建议。
+
 ## 上游技能 [CRITICAL]
 
 写作、改配置或排障之前，先读取上游索引原文。当前任务碰到几个主题，就按索引表各读一份对应的 reference。不要读取这次任务没有碰到的 reference，也不要用本机已经安装的同名技能代替这些读取。
@@ -123,6 +148,21 @@ const response: ApiResponse<typeof result> = {
 return response; // 如果字段名/类型不符合 ApiResponse，编译期立即报错
 ```
 
+### HTTP 状态与响应体分别验收
+
+`ApiResponse.code` 是 JSON 字段，不能改变 HTTP 状态。先核对项目对 HTTP 与业务码的约定。若要求 HTTP 400，所有相应出口（包括参数验证提前返回和请求体解析失败）都必须在返回前设置响应状态。当前依赖支持从 `nitro/h3` 导入 `setResponseStatus` 时，可以这样写：
+
+```typescript
+// 在已确认的输入错误分支中，event 来自 defineHandler。
+setResponseStatus(event, 400);
+const response: ApiResponse<null> = { success: false, code: 400, message: "参数无效", data: null };
+return response;
+```
+
+错误类型按实际原因区分，不要把未知服务异常一律当作参数错误。用真实 HTTP 请求分别核对状态、响应形状与字段值。类型检查或构建通过不能代替这项验证。
+
+仅复测本技能 `health-and-echo-local` 题时，由验收者启动独立本地测试实例，在技能根运行 `node evals/verify-health-echo.mjs <端口>`（Node 22+）。它向 `127.0.0.1` 发出六个请求，不跟随重定向。只用于该题的临时服务，不对业务项目或线上地址执行。退出 0 仅说明这六个请求通过，仍需另查类型、构建和源码约定。
+
 ### 5.3 按端点类型的类型注解规则
 
 | 端点类型                         |                  类型注解写法                  |
@@ -175,10 +215,7 @@ const list = data.map((item) => ({
 // 从你的 Schema 文件导入 Insert 类型
 import type { NewYourEntity } from "./schema";
 
-const body = (await readValidatedBody(
-	event,
-	insertSchema.parse,
-)) as unknown as NewYourEntity;
+const body = (await readValidatedBody(event, insertSchema.parse)) as unknown as NewYourEntity;
 const result = await db.insert(table).values(body).returning();
 ```
 
