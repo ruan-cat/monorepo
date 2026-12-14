@@ -16,10 +16,12 @@
 
 `<final-task>` 是该框架的搬运任务：
 
-- [turbo-task-nitro.json](turbo-task-nitro.json)：`move-vercel-output-to-root`
-- [turbo-task-nuxt.json](turbo-task-nuxt.json)：`move-vercel-output-to-root`
-- [turbo-task-vite.json](turbo-task-vite.json)：`move-vercel-output-to-root`
-- [turbo-task-uniapp-h5.json](turbo-task-uniapp-h5.json)：`move-h5-output-to-root`
+- [turbo-task-nitro.json](turbo-task-nitro.json)：`move-vercel-output-to-root`。子包 `turbo.json`，模式 A。默认 `^build` 使用 workspace 依赖图；只有依赖图无法表达且已验证必须强制顺序时，才替换为 `<core-package>#build`。核心包自身的 build 必须声明真实构建产物。
+- [turbo-task-nuxt.json](turbo-task-nuxt.json)：`move-vercel-output-to-root`。子包 `turbo.json`，模式 A。build 运行 Nuxt 构建；^build 使其先等待 workspace 依赖的 build。
+- [turbo-task-vite.json](turbo-task-vite.json)：`move-vercel-output-to-root`。子包 `turbo.json`，模式 A。build 运行 Vite 构建；^build 使其先等待 workspace 依赖的 build。
+- [turbo-task-uniapp-h5.json](turbo-task-uniapp-h5.json)：`move-h5-output-to-root`。子包 `turbo.json`。模式 B 仅使用 build；模式 A 使用 move-h5-output-to-root 将产物放入仓库根。
+
+说明保留在本索引。Turbo 2.11.14 不接受包级配置中的 `$comment`。合并后先从根运行 `turbo run <final-task> --filter=<target-package> --dry=json`，核对所选包的 `build` 和最终搬运依赖，再按授权构建。JSON 语法正确不能证明 Turbo 已接受配置。
 
 每个最终任务依赖本包 `build`，并声明 `$TURBO_ROOT$/.vercel/output/**`；因此根 `.vercel/output` 是最终产物，而不是各包脚本串接出来的副作用。
 
