@@ -1,4 +1,4 @@
-> **何时读**：需要复核合并优先级的完整定义（数组合并 / 对象深度合并 / 简单值用户优先 / 策略键例外 / 可选插件合并）时读取；正文工作流程步骤 3 已内联可执行的策略键清单，两者冲突时以正文策略键为准。
+> **何时读**：需要复核合并优先级的完整定义（数组合并 / 对象深度合并 / 简单值用户优先 / 策略键例外 / 可选插件合并）时读取。
 
 ## 合并逻辑详解
 
@@ -49,6 +49,7 @@ merged = {
 - `typescript.tsserver.watchOptions` → 必须补齐 `useFsEvents` 与 `dynamicPriority`
 - `typescript.tsdk` → 默认使用 `node_modules/typescript/lib`
 - `typescript.tsserver.maxTsServerMemory` → 缺失或低于 `4096` 时补齐，高风险项目可升到 `8192`
+- `explorer.fileNesting.patterns` → 仅替换已知旧模板，保留自定义值，见[文件嵌套迁移](workspace.md#文件嵌套迁移)。
 
 ### 可选插件配置合并
 
