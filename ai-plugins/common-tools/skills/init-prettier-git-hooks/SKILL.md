@@ -15,6 +15,15 @@ metadata:
 
 本技能由 AI 审计目标项目后逐文件定点修改；只分发操作说明、六份基础配置模板、两份按条件注入的链接门禁模板和历史引用。不得创建或调用迁移 CLI、运行时代码或批量覆盖工具。先确认配置所有权和用户改动，再执行最小修改。
 
+## 先按请求选范围
+
+- **只检查或解释**：按第 1 节查根目录、配置来源和 Git 状态。只读对应分支，列出证据、冲突和未验项后停止。不要安装、运行项目配置、写探针、执行 Hook 或新增工作流。
+- **只修一个问题**：先做第 1 节，lint-md 走第 3 至 5 节的版本与加载检查，行尾走 LF 三层，危险 post-commit 走第 4 节专项修复。只改目标项，不顺带初始化其他集成。
+- **完整初始化**：依次执行第 1 至 6 节，第 6 节 PR 工作流为必装项。第 7 节按文档规模判断。缺授权时仅列明受阻动作，不能将部分完成报成初始化成功。
+- **仅处理 PR 格式化**：核对第 6 节的触发条件、仓库归属与变更范围。生成工作流不包括实际触发、推送或部署。
+
+报告时分开列出配置差异、依赖三处版本、普通 CLI / experimental CLI / VSCode 的各自证据、Hook 是否实际安装，以及工作流和链接检查是否适用。没有编辑器实测时明确待验。
+
 ## 最高优先级契约
 
 1. `prettier-plugin-lint-md` 必须精确使用 `1.0.1`：`package.json` 声明、lockfile 解析版本与运行时解析版本必须一致。禁止 `^1.0.1`、`~1.0.1` 或 `1.0.3`。
@@ -69,13 +78,12 @@ pnpm add -Dw prettier @prettier/plugin-oxc prettier-plugin-lint-md@1.0.1 lint-st
 - experimental CLI：活动命令保留且只保留一个 `--no-parallel`。
 - VSCode：使用工作区 Prettier 和顶层 `resolveConfig().plugins`；修改依赖或解析规则后需要重启扩展窗口。
 
-`package.json` 的 experimental 活动命令形态如下；已有 `prepare` 时保留原命令并串联 `simple-git-hooks`：
+`package.json` 的 experimental 活动命令形态如下；已有 `prepare` 时保留无关命令。按第 4 节确定可用的安装入口，确认路径可在目标环境解析后才串联，禁止直接写入开发机路径：
 
 ```json
 {
 	"scripts": {
-		"format": "prettier --experimental-cli --write --no-parallel .",
-		"prepare": "simple-git-hooks"
+		"format": "prettier --experimental-cli --write --no-parallel ."
 	}
 }
 ```
@@ -121,11 +129,12 @@ linked worktree 的 `.git` 是 `gitdir:` 指针文件。`simple-git-hooks` 2.13 
 
 ### 修复其他仓库的 simple-git-hooks.mjs
 
-本技能修的是当前目标仓库的 `simple-git-hooks.mjs`。凡是目标仓库已有 simple-git-hooks 配置，必须先读并执行 [references/post-commit-repair.md](references/post-commit-repair.md)。判定和替换之后，在目标项目根目录执行本技能自带脚本，不要在目标项目里再复制一份：
+本技能修的是当前目标仓库的 `simple-git-hooks.mjs`。凡是目标仓库已有 simple-git-hooks 配置，必须先读并执行 [references/post-commit-repair.md](references/post-commit-repair.md)。未启用 post-commit 时保持关闭，不执行针对活动命令的判别脚本。已有自定义命令按专项说明分流。修复为已启用的安全命令时，先在目标根用第一行做隔离验证（会在临时仓库执行提交），通过后仅在获准安装的主工作区执行第二行，再用第三行核对已安装版本。缺少授权或依赖时停在该步，不要复制脚本到目标仓库。
 
 ```text
-node <本技能目录>/scripts/verify-post-commit-hook.mjs --check-live
+node <本技能目录>/scripts/verify-post-commit-hook.mjs
 node <本技能目录>/scripts/install-simple-git-hooks.mjs
+node <本技能目录>/scripts/verify-post-commit-hook.mjs --check-live
 ```
 
 技能源码就在当前仓库时，`package.json` 的 `prepare` 指向仓库内这份技能脚本。技能安装到 agent 技能目录后，用安装目录里的同一相对路径。两种情况都不要在目标项目根下新建 `scripts/install-simple-git-hooks.mjs` 或 `scripts/verify-post-commit-hook.mjs`。
@@ -145,7 +154,7 @@ git status --short
 
 两条 CLI 都必须证明同一中英文、数字混排 Markdown 样例确实发生 lint-md 规则变换。VSCode 验收必须确认扩展使用工作区 Prettier、`resolveConfig(真实文件路径).plugins` 含顶层字符串，且编辑器格式化同一样例产生相同结果。完整剧本见 [references/verification-playbook.md](references/verification-playbook.md)。
 
-`pnpm exec lint-staged --debug` 不是只读检查：它会执行 lint-staged 任务，可能改写文件、暂存区并触发 stash 流程。只有用户授权后，才运行该命令、`pnpm exec simple-git-hooks`、真实提交验证或 `git add --renormalize .`；执行前后必须展示 `git status --short`、`git diff` 和 `git diff --cached`。
+`pnpm exec lint-staged --debug` 不是只读检查：它会执行 lint-staged 任务，可能改写文件、暂存区并触发 stash 流程。只有用户授权后，才运行该命令、本技能安装脚本、真实提交验证或 `git add --renormalize .`；执行前后必须展示 `git status --short`、`git diff` 和 `git diff --cached`。
 
 ## 6. GitHub PR 云端格式化（无条件安装）
 
@@ -188,7 +197,7 @@ lychee 是 Markdown 仓库的断链门禁工具：离线模式只校验本地文
 	'lychee --config lychee.toml --no-progress "**/*.md" && pnpm exec lint-staged',
 ```
 
-链接检查排在格式化之前：prettier 会重排文档，放在它前面拿到的才是作者实际写进去的内容；且改标题导致的跨文件 `#锚点` 失效只有全仓扫描才能发现。修改后必须经用户授权执行 `pnpm exec simple-git-hooks` 使钩子生效。
+链接检查排在格式化之前：prettier 会重排文档，放在它前面拿到的才是作者实际写进去的内容；且改标题导致的跨文件 `#锚点` 失效只有全仓扫描才能发现。修改后必须经用户授权，在主工作区执行本技能的 `scripts/install-simple-git-hooks.mjs` 使钩子生效。linked worktree 的跳过提示即使返回 0 也不代表已安装。
 
 ### 硬前置原则（禁止降级）
 

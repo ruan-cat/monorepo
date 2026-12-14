@@ -58,12 +58,8 @@ pnpm 12 的目标仓库要把 `allowBuilds.simple-git-hooks` 设为 `false`，�
 
 ## 判别
 
-在目标项目根目录执行：
+只读审查不运行脚本。关闭的 post-commit 保持关闭，跳过活动命令验证；若实际安装的钩子仍有危险命令，报告不一致与待处理状态。自定义命令先按上表确认。以下仅适用于目标根的 `simple-git-hooks.mjs` 已启用本技能安全命令，且项目能解析 simple-git-hooks。其他配置来源不能假装通过。
 
-```text
-node <本技能目录>/scripts/verify-post-commit-hook.mjs --check-live
-```
-
-退出码 0 才算这个仓库的钩子修复完成。脚本会在临时 git 仓库里证明：无条件 restore 会丢掉未暂存行；安全命令会保留该行，并把仅行尾差异写回 LF；linked worktree 调用安装脚本时不改写共享钩子。`--check-live` 再核对当前项目已安装的 `.git/hooks/post-commit` 与 `simple-git-hooks.mjs` 一致。
-
-只改配置、没跑这支脚本，不算完成。通过后在主工作区执行 `node <本技能目录>/scripts/install-simple-git-hooks.mjs`，让钩子按新配置生效。
+1. 在目标项目根运行 `node <本技能目录>/scripts/verify-post-commit-hook.mjs`。该脚本加载目标配置，在临时 Git 仓库安装钩子、创建测试提交，验证真实改动保留、仅行尾差异恢复、linked worktree 不改写共享钩子。用户禁止执行这些动作时只报告待验。
+2. 验证通过且获准后，在主工作区运行 `node <本技能目录>/scripts/install-simple-git-hooks.mjs`。linked worktree 提示跳过时，退出 0 也不能宣称安装成功。
+3. 在主工作区运行 `node <本技能目录>/scripts/verify-post-commit-hook.mjs --check-live`，再次执行隔离测试并比对已安装的 `.git/hooks/post-commit` 与配置。只有验证通过才能报告修复已生效。失败时报告实际阶段和差异，不能反复安装覆盖。
