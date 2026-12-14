@@ -40,6 +40,10 @@ metadata:
 
 后续的“已验证可执行目标”“目录级链接”和 `DEFAULT_PLATFORMS` 全部属于目录级链接同步，即 `sync-local-global-agents-skills` 的职责；它们与 `skills add ... -a <agent>` 的 CLI 安装无关，命中本规则时无需阅读或执行。
 
+- 只问命令含义时原样引用并解释，零执行。明确要求运行时，用当前 shell 保留命令及参数；若引号有疑义，先核对 shell 和用户原意。
+- 命令仍在运行或转到后台时，用同一个执行会话等待退出并取安装摘要。超时或会话断开时，先确认原进程与已安装状态。失败或部分成功时，回报退出码、错误原文及已确认的结果；存在覆盖拦截时保留现场，不能把拦截当作追加授权，更不能改用 `update`、`--force` 或另启同一命令。
+- 摘要核对实际安装的技能与 agent 目标。`skills add` 带 `-l` / `--list` 时只验收候选清单。用户只要求预演时，先核实相应子命令是否支持只读模式，不能假定 `skills add --dry-run` 生效。
+
 ## 任务类型速查
 
 | 用户请求                       | 出口                                   | 需要读的章节                           |
@@ -49,6 +53,10 @@ metadata:
 | 卸载或删除 skills              | `skills remove` + 双重验收             | “全局技能卸载流程”                     |
 | 同步已安装 skills 到本地平台   | 调度 `sync-local-global-agents-skills` | “已验证可执行目标”至“调度与验收”       |
 | 排查或清除第三方污染           | 标记文件检测 + 黑名单清除              | “Kimi Desktop（Daimon）污染排查与清除” |
+
+- 仅盘点时读 CLI 清单或用户指定目录。仅规划时补齐源、技能名、安装范围与 agent，给出命令。项目级安装用项目范围，用户明确要求全局时才加 `-g`。
+- TRAE 项目技能未加载时，直接进入 [TRAE CN 双形态与工作区信任](#trae-cn-双形态与工作区信任)。
+- Windows 上请求同时分发公共指令时，安装成功后查[职责边界](#职责边界)中的 Magpie 路线；单独同步全局指令直接走该路线。
 
 ## 职责边界
 
@@ -94,7 +102,14 @@ Windows 上用户请求完整更新并分发公共指令，或单独请求同步
 卸载开始前先确定目标 pattern。完成前至少检查以下两类证据：
 
 ```powershell
-$items = skills list -g --json | ConvertFrom-Json
+$raw = skills list -g --json
+if ($LASTEXITCODE -ne 0) { throw "skills list failed: $LASTEXITCODE" }
+$json = $raw -join "`n"
+if (-not $json.TrimStart().StartsWith('[')) { throw 'Expected a skills JSON array' }
+$items = (('{"items":' + $json + '}') | ConvertFrom-Json -ErrorAction Stop).items
+foreach ($item in $items) {
+  if (-not $item.name -or -not $item.path) { throw 'Missing name or path in skills list result' }
+}
 $matches = @($items | Where-Object {
   $_.name -match '<pattern>' -or $_.path -match '<pattern>'
 })
@@ -106,6 +121,8 @@ $matches = @($items | Where-Object {
 
 若保留某个同义或关联 skill，或残留目录不归 CLI 管理，必须逐项说明其来源、是否注册、保留或后续处理理由。
 
+若 CLI 查询失败、输出无法解析、目录读取失败，或同步器不可用，分别报告已确认与待验项。未能读取的入口、未完成的同步和查询失败都不能算作零残留，也不能据此直接删除目录。
+
 ## Kimi Desktop（Daimon）污染排查与清除
 
 Kimi Desktop 的 Daimon 供应器（`kimi-daimon setup`）会把内置技能作为固定步骤写入规范源目录 `~/.agents/skills`。这些技能不是 `skills` CLI 安装的，注册表没有来源记录，会污染所有 agent 共享的技能面，且随 Kimi Desktop 更新或重新供应再次写入。
@@ -114,13 +131,17 @@ Kimi Desktop 的 Daimon 供应器（`kimi-daimon setup`）会把内置技能作�
 
 发现全局技能目录出现用户未主动安装的 skills，或例行盘点时，先检查标记文件：`~/.agents/skills/.daimon-managed-builtin-skills.json`。标记文件存在即为 Kimi Desktop 污染证据；其 `skills` 数组是本次清除黑名单，`sourceRoot` 指向 Kimi Desktop 应用内的捆绑技能源。
 
+未找到标记时报告本次无标记证据；解析失败或缺少 `skills` 数组时报告原因，保留原文件。仅排查时到此输出证据，收到清除要求才继续。
+
 ### 清除流程
+
+黑名单是候选范围。删除前检查 CLI 来源记录和实际条目；有可信其他来源的同名条目按下方边界保留。归属不明或处理失败时记录具体条目和错误，保留标记以便复核，不宣称清除完成。
 
 1. 读取标记文件的 `skills` 数组作为黑名单；黑名单是动态的，不得硬编码技能名或数量。
 2. 校验黑名单条目合法性：仅处理符合 `^[a-z0-9][a-z0-9-]*$` 的名称，其余报告并跳过。
 3. 删除前逐条取证：`lstat` 确认每个条目类型；是符号链接时只移除链接本身；是真实目录时，将其 `SKILL.md` 与 `sourceRoot` 比对确认归属；内容不一致时记录为版本漂移，仍按黑名单处理但如实报告。
-4. 删除每个黑名单条目对应目录，最后删除标记文件本身；标记文件删除后，污染检测才可复现。
-5. 双重验收：`~/.agents/skills` 中黑名单目录残留为 `0`、标记文件不存在、各 agent 入口不再列出对应技能。
+4. 删除每个已确认属于清除范围的黑名单条目对应目录，并检查这些目标是否已经消失。所有有效条目都已清除或确认归其他来源后，删除标记文件本身；标记文件删除后，污染检测才可复现。
+5. 双重验收：`~/.agents/skills` 中待清除的黑名单目录残留为 `0`、标记文件不存在、各 agent 入口不再列出已清除的条目。经核实保留的同名项要列明来源。
 
 ### 边界与复发警示
 
