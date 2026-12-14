@@ -1,0 +1,44 @@
+[
+	{
+		"id": "pilot-01-language",
+		"relativePath": "instructions/common/01-language.md",
+		"sha256": "589c8d773d26c7d59632b63c46d3e7f2b6f1ee48d18c0fb7e182e9af846df9ab",
+		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
+	},
+	{
+		"id": "pilot-02-codegraph",
+		"relativePath": "instructions/capabilities/02-codegraph.md",
+		"sha256": "555ec352ef7e79887ba73fb0618aa47bd5d131c451d4aa8564ad5e4b1d892a90",
+		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
+	},
+	{
+		"id": "pilot-03-git",
+		"relativePath": "instructions/common/03-git.md",
+		"sha256": "a94b5d7bce8fd055e06e29237c592ad7d810cd633323c161c3a481483380be6c",
+		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
+	},
+	{
+		"id": "pilot-04-memorix",
+		"relativePath": "instructions/capabilities/04-memorix.md",
+		"sha256": "842195174bf313fc6b19229ec8b866da5ccff2d10e35792c98559ce0e2ce0df1",
+		"targets": ["codex", "opencode"]
+	},
+	{
+		"id": "pilot-05-engineering",
+		"relativePath": "instructions/common/05-engineering.md",
+		"sha256": "775b920d15115c58d6d41d2f8cb45af9b27c72c44bc8090ffb9f7154dd521877",
+		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
+	},
+	{
+		"id": "pilot-06-workbuddy",
+		"relativePath": "instructions/harnesses/06-workbuddy.md",
+		"sha256": "4c92a7075a1c1271aaede5471ee5813314a8e0d560b68745700ddd9922c2a3bc",
+		"targets": ["workbuddy", "workbuddy-ai"]
+	},
+	{
+		"id": "pilot-windows",
+		"relativePath": "instructions/platforms/windows.md",
+		"sha256": "ec1afc08ecd14f605f2475963a5d6539a1a2975e68d58f33e1b4f91198365dd0",
+		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
+	}
+]

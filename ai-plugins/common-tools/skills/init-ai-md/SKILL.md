@@ -9,21 +9,23 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "26.0.0"
+  version: "26.1.0"
 ---
 
 # init-ai-md
 
 单入口。写入前先说明模式、目标和范围。一次只打开对应流程。
 
+查看全部公共正文用技能根的 `node scripts/sync-instructions.mjs --read`。明确要求分发已安装版本时，按 `references/magpie.md` 执行。只改源文件、问答、项目和迁移模式不自动分发。
+
 ## 选择模式
 
-| 意图                                               | 打开                      | 可写范围                          |
-| -------------------------------------------------- | ------------------------- | --------------------------------- |
-| 调整个人跨项目习惯                                 | `references/global.md`    | 已授权源仓的 `instructions/` 子树 |
-| 初始化或增量维护项目；未指定模式的「初始化本项目」 | `references/project.md`   | 目标根目录 `AGENTS.md`            |
-| 清理、拆分、恢复旧入口                             | `references/migration.md` | 默认只读；确认后只改选中段        |
-| 只问做法，不要求改文件                             | 只读相关流程              | 零写入                            |
+| 意图                                               | 打开                      | 可写范围                                     |
+| -------------------------------------------------- | ------------------------- | -------------------------------------------- |
+| 调整个人跨项目习惯                                 | `references/global.md`    | 授权源仓的正文、清单、测试与自动生成的全文页 |
+| 初始化或增量维护项目；未指定模式的「初始化本项目」 | `references/project.md`   | 目标根目录 `AGENTS.md`                       |
+| 清理、拆分、恢复旧入口                             | `references/migration.md` | 默认只读；确认后只改选中段                   |
+| 只问做法，不要求改文件                             | 只读相关流程              | 零写入                                       |
 
 混合请求先拆开。同时要求改全局并删除项目旧段时，先交付全局版本，等下游实测。没说清顺序之前零写入。
 
@@ -45,4 +47,4 @@ metadata:
 - `references/execution-examples.md`
 - `references/magpie.md`
 - `templates/` 里的项目模板和可选事故技能
-- `instructions/` 里的七份公共正文
+- `instructions/` 里的公共正文及 `distribution.json` 中的目标分配
