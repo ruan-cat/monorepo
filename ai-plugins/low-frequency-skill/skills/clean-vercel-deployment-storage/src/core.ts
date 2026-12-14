@@ -55,10 +55,21 @@ export function buildPlan(
 	const entries: PlanEntry[] = [];
 	for (const [pid, deps] of byProject) {
 		const name = projectNames[pid] ?? pid;
-		const latestProd = deps.filter((d) => d.target === "production").sort((a, b) => b.createdAt - a.createdAt)[0];
+		const production = deps.filter((d) => d.target === "production").sort((a, b) => b.createdAt - a.createdAt);
+		const latest = production[0]?.createdAt;
+		const latestReady = production.find((d) => d.readyState === "READY")?.createdAt;
 		for (const d of deps) {
-			const action: PlanAction =
-				d.uid === latestProd?.uid ? "KEEP" : SKIP_STATES.includes(d.readyState ?? "") ? "SKIP-BUILDING" : "DELETE";
+			const protectedProduction =
+				d.target === "production" &&
+				(d.createdAt === latest || (d.readyState === "READY" && d.createdAt === latestReady));
+			let action: PlanAction = "KEEP";
+			if (SKIP_STATES.includes(d.readyState ?? "")) action = "SKIP-BUILDING";
+			else if (
+				d.projectId?.trim() &&
+				!protectedProduction &&
+				["READY", "ERROR", "CANCELED"].includes(d.readyState ?? "")
+			)
+				action = "DELETE";
 			entries.push({
 				project: name,
 				uid: d.uid,
@@ -73,6 +84,35 @@ export function buildPlan(
 
 	entries.sort((a, b) => a.project.localeCompare(b.project) || b.createdAt.localeCompare(a.createdAt));
 	return { summary: summarize(entries), entries };
+}
+
+/** 先截取已审核的范围，再复核当前计划。缺失项不得由后续候选补位。 */
+export function reviewTargets(report: PlanEntry[], current: PlanEntry[], limit?: number) {
+	const selected = report.filter((entry) => entry.action === "DELETE").slice(0, limit);
+	const live = new Map(current.map((entry) => [entry.uid, entry]));
+	const targets: PlanEntry[] = [];
+	const missing: string[] = [];
+	const seen = new Set<string>();
+	for (const entry of selected) {
+		if (!entry.uid || seen.has(entry.uid)) throw new Error("报告中的部署 ID 缺失或重复，请重新扫描");
+		seen.add(entry.uid);
+		const now = live.get(entry.uid);
+		if (!now) {
+			missing.push(entry.uid);
+			continue;
+		}
+		if (
+			now.action !== "DELETE" ||
+			now.project !== entry.project ||
+			now.target !== entry.target ||
+			now.createdAt !== entry.createdAt ||
+			now.readyState !== entry.readyState
+		) {
+			throw new Error("部署归属、状态或保留计划已变化，请重新扫描并确认");
+		}
+		targets.push(now);
+	}
+	return { targets, missing };
 }
 
 export function summarize(entries: PlanEntry[]): PlanSummary {
