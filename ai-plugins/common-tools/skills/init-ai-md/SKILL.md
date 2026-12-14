@@ -1,7 +1,7 @@
 ---
 name: init-ai-md
 description: >-
-  按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式只按事实维护根目录 AGENTS.md，
+  按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式按事实维护项目根或明确指定的局部 AGENTS.md，
   迁移模式先预览再逐项确认。只问答时不写文件。
   触发：初始化记忆文件、更新 AGENTS.md、迁移 CLAUDE.md/GEMINI.md、同步 AI 记忆、init-ai-md。
   Use when initializing or updating project AI memory, editing an authorized instruction source,
@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "26.2.2"
+  version: "26.3.0"
   # install-skills 调用本技能的分发脚本。反向仅提供接入入口，不是运行依赖。
 ---
 
@@ -30,7 +30,7 @@ metadata:
 | 意图                                               | 打开                      | 可写范围                                     |
 | -------------------------------------------------- | ------------------------- | -------------------------------------------- |
 | 调整个人跨项目习惯                                 | `references/global.md`    | 授权源仓的正文、清单、测试与自动生成的全文页 |
-| 初始化或增量维护项目；未指定模式的「初始化本项目」 | `references/project.md`   | 目标根目录 `AGENTS.md`                       |
+| 初始化或增量维护项目；未指定模式的「初始化本项目」 | `references/project.md`   | 项目根或明确指定的局部 `AGENTS.md`           |
 | 清理、拆分、恢复旧入口                             | `references/migration.md` | 默认只读；确认后只改选中段                   |
 | 只问做法，不要求改文件                             | 只读相关流程              | 零写入                                       |
 
@@ -46,7 +46,8 @@ metadata:
 - 不用脚本批处理记忆文件。
 - 不因为用户没选模板就补写模板 12。
 - 不无条件安装 `record-bug-fix-memory`。缺少时只提示可选安装。
-- 项目模式默认只写根目录 `AGENTS.md`。事故技能的安装顺序是：先核对 `.agents/skills/` 与 `.claude/skills/` 里的已有副本，再列出将新增的路径，用户确认之后才复制。未确认则零额外写入。
+- 项目模式默认只写根目录 `AGENTS.md`。明确指定子包、普通子目录或嵌套仓库时，按[局部范围](references/local-scope.md)判断是否需要写入。
+- 事故技能的安装顺序是：先核对 `.agents/skills/` 与 `.claude/skills/` 里的已有副本，再列出将新增的路径，用户确认之后才复制。未确认则零额外写入。
 
 细节、示例和分发约定用到才读：
 

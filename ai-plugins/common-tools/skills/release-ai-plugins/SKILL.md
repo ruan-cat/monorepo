@@ -10,11 +10,13 @@ description: >-
   明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.4.0"
-  dependencies: "git-commit rebase2main"
+  version: "2.5.0"
+  dependencies: "git-commit rebase2main init-ai-md"
 ---
 
 # AI Plugins 发布流程
+
+完整发布默认包含 Windows 本机已配置的 Magpie 公共指令检查和按需分发，无需再点名其他技能。发布脚本复用全局安装的 `init-ai-md/scripts/sync-instructions.mjs`，不重复调用安装命令。只更新已分配的目标，不执行 `--link`，不创建新关联。首次接入或调整范围另用 [install-skills](../install-skills/SKILL.md)。只做本地版本准备或预检时不安装、不分发。
 
 **完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)，按“准备 → 审阅提交 → 运行 → 核对”执行。提交后的固定步骤由 `scripts/complete-release.mjs` 串联。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装。
 

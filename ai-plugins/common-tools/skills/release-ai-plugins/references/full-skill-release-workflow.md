@@ -39,9 +39,10 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
      `skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/common-tools/skills --skill '*' -g -y -a claude-code -a codex`
      这两条只覆盖 `dev-skills` 和 `common-tools`。
    - 主力机执行上面的 PowerShell 脚本。它和本机安装同时开始。脚本失败、超时或 SSH 失败，都把退出码和原文交回，不继续深究服务器。
+   - **Windows 公共指令**。完整发布默认检查本机已有 Magpie 分配，无需人工判断这次是否改了指令。安装时保持桌面端退出。两端返回、提交范围复核且本机两组安装均成功后，先核对全局安装的同步脚本、辅助文件和清单与本次提交一致。调用 [init-ai-md](../../init-ai-md/references/magpie.md) 的 `--check`。0 表示一致，2 才执行一次 `--sync` 并再次 `--check`。未配置资料库或安装被拦截时明确记录跳过。缺件、目标范围变化、同步报错或复核仍有差异则停止，独立核对 dev、安装和本机分发结果，不能重跑整次发布。不要自动增加客户端、重建关联或同步服务器的 Magpie。
 5. **同步 main**：本机安装和主力机脚本都有退出码之后，按 `rebase2main` 把 `dev` 同步到 `main`，方便 skills.sh 检索。主力机失败不取消这一步。用普通 push。推上 `main` 后 `Release` 若红，停下，把失败原文交回。
 6. **核对索引**：本机安装成功以两条命令的退出码和安装摘要为准。再请求一次 `https://skills.sh/api/search?q=ruan-cat/monorepo&limit=50`。索引没跟上最新版本时，写进回报即可。
 
-回报写清：两个工作流的结论、本机两条安装命令的退出码、主力机脚本的退出码、rebase2main 与 `Release` 的结论、skills.sh 索引是否已跟上。主力机失败时附上脚本输出的最后一段原文。
+回报写清两个工作流的结论、本机两条安装命令的退出码、主力机脚本的退出码、Windows Magpie 结果（一致、已同步并复核、跳过原因或失败步骤）、rebase2main 与 `Release` 的结论、skills.sh 索引是否已跟上。主力机失败时附上脚本输出的最后一段原文。
 
 本机安装拦截时记录原文，不换命令、不重试，仍按顺序执行另一条原命令。主力机失败或超时不重试、不登录排错、不改脚本。上述例外均不取消同步 main。超时无退出码时记录超时，禁止伪造退出码。其他失败停止后续操作。核对工作流时绑定本次推送的提交，回报附提交和工作流链接。

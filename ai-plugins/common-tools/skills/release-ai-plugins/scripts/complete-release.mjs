@@ -1,17 +1,14 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import {
-	syncMain,
-	withSyncLock,
-} from "../../rebase2main/scripts/sync-main.mjs";
+import { homedir } from "node:os";
+import { syncMain, withSyncLock } from "../../rebase2main/scripts/sync-main.mjs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 
 const repo = "ruan-cat/monorepo";
-const machine =
-	"D:/store/WorkBuddy/2026-6-30-common/.agents/skills/use-vps/scripts/update-main-skills.ps1";
+const machine = "D:/store/WorkBuddy/2026-6-30-common/.agents/skills/use-vps/scripts/update-main-skills.ps1";
 const execute = promisify(execFile);
 
 async function run(bin, args, timeout = 60000) {
@@ -43,18 +40,11 @@ function clean(value) {
 	return value
 		.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "")
 		.replaceAll(process.env.USERPROFILE || "\0", "~")
-		.replace(
-			/^.*(?:authorization|token|password|secret|api.key|:\/\/[^/\s]+@).*$/gim,
-			"***REMOVED***",
-		)
+		.replace(/^.*(?:authorization|token|password|secret|api.key|:\/\/[^/\s]+@).*$/gim, "***REMOVED***")
 		.trim();
 }
 
-export async function release(
-	sha,
-	apply,
-	io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock },
-) {
+export async function release(sha, apply, io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock }) {
 	const task = () => runRelease(sha, apply, io);
 	if (!apply) return task();
 	return io.withSyncLock(task);
@@ -65,17 +55,13 @@ async function runRelease(sha, apply, io) {
 	check(/^[0-9a-f]{40}$/.test(sha), "需要审阅过的 40 位提交 SHA");
 	async function cmd(bin, ...args) {
 		const r = await io.run(bin, args);
-		check(
-			r.code === 0,
-			bin + " " + args[0] + " 退出 " + r.code + " " + clean(r.err).slice(-300),
-		);
+		check(r.code === 0, bin + " " + args[0] + " 退出 " + r.code + " " + clean(r.err).slice(-300));
 		return r.out;
 	}
 	const git = (...a) => cmd("git", ...a);
 	async function local() {
 		check(
-			(await git("branch", "--show-current")) === "dev" &&
-				(await git("rev-parse", "HEAD")) === sha,
+			(await git("branch", "--show-current")) === "dev" && (await git("rev-parse", "HEAD")) === sha,
 			"必须位于已审阅的 dev 提交",
 		);
 		for (const flag of [
@@ -86,10 +72,7 @@ async function runRelease(sha, apply, io) {
 			"rebase-merge",
 			"rebase-apply",
 		]) {
-			check(
-				!io.existsSync(await git("rev-parse", "--git-path", flag)),
-				"存在未结束的 Git 操作",
-			);
+			check(!io.existsSync(await git("rev-parse", "--git-path", flag)), "存在未结束的 Git 操作");
 		}
 		check(
 			!(await git("diff", "--cached", "--name-only")) &&
@@ -97,29 +80,17 @@ async function runRelease(sha, apply, io) {
 			"暂存区或提交队列非空",
 		);
 		check(
-			!(await git(
-				"status",
-				"--porcelain",
-				"--",
-				"ai-plugins",
-				".claude-plugin",
-				".cursor-plugin",
-				".agents/plugins",
-			)),
+			!(await git("status", "--porcelain", "--", "ai-plugins", ".claude-plugin", ".cursor-plugin", ".agents/plugins")),
 			"发布目录仍有未提交内容",
 		);
 	}
 	async function remote(branch) {
-		return (
-			await git("ls-remote", "--exit-code", "--heads", "origin", branch)
-		).split(/\s/)[0];
+		return (await git("ls-remote", "--exit-code", "--heads", "origin", branch)).split(/\s/)[0];
 	}
 	for (const a of [[], ["--push"]]) {
 		const url = await git("remote", "get-url", ...a, "--all", "origin");
 		check(
-			/^(https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)ruan-cat\/monorepo(\.git)?$/.test(
-				url,
-			),
+			/^(https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)ruan-cat\/monorepo(\.git)?$/.test(url),
 			"origin 不匹配",
 		);
 	}
@@ -132,16 +103,11 @@ async function runRelease(sha, apply, io) {
 	);
 	const dev = await remote("dev");
 	check(
-		dev !== sha &&
-			(await git("rev-list", "--parents", "-1", sha)) === sha + " " + dev,
+		dev !== sha && (await git("rev-list", "--parents", "-1", sha)) === sha + " " + dev,
 		"只接受 dev 上一个待发提交；已有推送先查进度，不重复运行",
 	);
 	const paths = await git("diff", "--name-only", dev, sha);
-	const ids = new Set(
-		[...paths.matchAll(/^ai-plugins\/[^/]+\/skills\/([^/]+)\//gm)].map(
-			(m) => m[1],
-		),
-	);
+	const ids = new Set([...paths.matchAll(/^ai-plugins\/[^/]+\/skills\/([^/]+)\//gm)].map((m) => m[1]));
 	check(ids.size > 0, "没有技能变更");
 	log("待发布技能", [...ids].join(", "));
 	const main = await remote("main");
@@ -149,13 +115,21 @@ async function runRelease(sha, apply, io) {
 	await git("merge-base", "--is-ancestor", main, sha);
 	io.syncMain(sha, main, false, "dev", false);
 	check(io.existsSync(machine), "找不到主力机更新脚本");
+	const library = resolve(homedir(), ".config/magpie/library.json");
+	const configured = io.existsSync(library);
+	async function desktopStopped() {
+		const state = await cmd(
+			"powershell",
+			"-NoProfile",
+			"-Command",
+			"if (Get-Process -Name magpie -ErrorAction SilentlyContinue) { 'running' } else { 'stopped' }",
+		);
+		check(state.trim() === "stopped", "请先退出 Windows Magpie 桌面端，避免覆盖安装期间分发半套文件");
+	}
+	if (configured) await desktopStopped();
+	log("Windows Magpie", configured ? "安装成功后自动检查已有分配" : "未配置资料库，跳过分发");
 	await cmd("gh", "auth", "status", "--hostname", "github.com");
-	await cmd(
-		"powershell",
-		"-NoProfile",
-		"-Command",
-		"Get-Command skills -ErrorAction Stop | Out-Null",
-	);
+	await cmd("powershell", "-NoProfile", "-Command", "Get-Command skills -ErrorAction Stop | Out-Null");
 	log("预检通过", sha, "main 待同步范围", main + ".." + sha);
 	if (!apply) return;
 	async function workflows(branch, names) {
@@ -181,12 +155,7 @@ async function runRelease(sha, apply, io) {
 				),
 			);
 			for (const name of names) {
-				const row = rows.find(
-					(r) =>
-						r.workflowName === name &&
-						r.headSha === sha &&
-						r.headBranch === branch,
-				);
+				const row = rows.find((r) => r.workflowName === name && r.headSha === sha && r.headBranch === branch);
 				if (!row || row.status !== "completed") {
 					done.delete(name);
 					continue;
@@ -197,29 +166,21 @@ async function runRelease(sha, apply, io) {
 				done.add(name);
 			}
 			if (done.size === names.length) return;
-			if (i % 4 === 0)
-				log("等待", names.filter((n) => !done.has(n)).join(", "));
+			if (i % 4 === 0) log("等待", names.filter((n) => !done.has(n)).join(", "));
 			await io.delay(15000);
 		}
 		throw Error(branch + " 工作流超时，请按 SHA 核实");
 	}
 	await local();
-	check(
-		(await remote("dev")) === dev && (await remote("main")) === main,
-		"推送前远端已变化，请交回模型核对",
-	);
+	check((await remote("dev")) === dev && (await remote("main")) === main, "推送前远端已变化，请交回模型核对");
 	log("推送 dev", sha);
 	await git("push", "origin", sha + ":refs/heads/dev");
 	await workflows("dev", ["CI", "AI Plugins Skill Registry Check"]);
 	check((await remote("dev")) === sha, "dev 已变化，停止安装");
 	await local();
-	const ps = (...args) =>
-		io.run(
-			"powershell",
-			["-NoProfile", "-ExecutionPolicy", "Bypass", ...args],
-			600000,
-		);
+	const ps = (...args) => io.run("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", ...args], 600000);
 	async function install() {
+		if (configured) await desktopStopped();
 		let blocked = false;
 		for (const group of ["dev-skills", "common-tools"]) {
 			const line =
@@ -233,71 +194,71 @@ async function runRelease(sha, apply, io) {
 			const hit = /safe-delete|SAFE_DELETE_BULK_CONFIRM_REQUIRED/i.test(out);
 			const summary = out
 				.split(/\r?\n/)
-				.filter((l) =>
-					/installed\s+\d+\s+skills?|safe-delete|SAFE_DELETE_BULK_CONFIRM_REQUIRED/i.test(
-						l,
-					),
-				)
+				.filter((l) => /installed\s+\d+\s+skills?|safe-delete|SAFE_DELETE_BULK_CONFIRM_REQUIRED/i.test(l))
 				.slice(-3);
 			log(group, r.code, summary.join(" ") || out.slice(-250));
 			if (hit && typeof r.code === "number") blocked = true;
 			else
-				check(
-					r.code === 0 &&
-						/installed\s+[1-9]\d*\s+skills?/i.test(summary.join(" ")),
-					group + " 安装失败或缺少摘要",
-				);
+				check(r.code === 0 && /installed\s+[1-9]\d*\s+skills?/i.test(summary.join(" ")), group + " 安装失败或缺少摘要");
 		}
 		return blocked;
 	}
-	const [client, server] = await Promise.allSettled([
-		install(),
-		ps("-File", machine),
-	]);
+	const [client, server] = await Promise.allSettled([install(), ps("-File", machine)]);
 	const result = server.value;
-	log(
-		"主力机",
-		result?.code ?? "异常",
-		result ? clean(result.out + "\n" + result.err).slice(-280) : "",
-	);
+	log("主力机", result?.code ?? "异常", result ? clean(result.out + "\n" + result.err).slice(-280) : "");
 	if (client.status === "rejected") throw client.reason;
-	check(
-		(await remote("dev")) === sha && (await remote("main")) === main,
-		"远端提交变化，停止同步",
-	);
+	check((await remote("dev")) === sha && (await remote("main")) === main, "远端提交变化，停止同步");
 	await local();
+	if (client.value) {
+		log("Windows Magpie", "安装被拦截，跳过分发");
+	} else if (configured) {
+		await desktopStopped();
+		check(io.existsSync(library), "Windows Magpie 资料库已变化，停止分发");
+		const root = resolve(homedir(), ".agents/skills/init-ai-md");
+		const entry = "scripts/sync-instructions.mjs";
+		for (const file of [entry, "scripts/optional-clients.mjs", "scripts/compare-outside.mjs", "distribution.json"]) {
+			const path = resolve(root, file);
+			check(io.existsSync(path), "Windows Magpie 缺少安装文件 " + file);
+			const expected = await git("rev-parse", sha + ":ai-plugins/common-tools/skills/init-ai-md/" + file);
+			check(
+				/^[a-f0-9]{40}$/.test(expected) && (await git("hash-object", "--no-filters", path)) === expected,
+				"Windows Magpie 安装文件与发布提交不符 " + file,
+			);
+		}
+		async function instructions(mode) {
+			const r = await io.run(process.execPath, [resolve(root, entry), mode]);
+			const summary = clean(r.out + "\n" + r.err).slice(-400);
+			log("Windows Magpie", mode, r.code, summary);
+			check(
+				r.code === 0 || (mode === "--check" && r.code === 2),
+				"Windows Magpie " + mode + " 失败，dev 已推送，不要重跑发布：" + summary,
+			);
+			return r.code;
+		}
+		if ((await instructions("--check")) === 2) {
+			await instructions("--sync");
+			check((await instructions("--check")) === 0, "Windows Magpie 同步后仍有差异");
+		}
+		await local();
+	}
 	check((await git("rev-parse", "main")) === main, "main 已变化");
 
 	try {
 		io.syncMain(sha, main, true);
 		log("main", sha);
 	} catch (e) {
-		throw Error(
-			"交回模型：dev 和安装阶段已执行，先核对远端 main 和 Release，不得重跑。" +
-				e.message,
-		);
+		throw Error("交回模型：dev 和安装阶段已执行，先核对远端 main 和 Release，不得重跑。" + e.message);
 	}
 	await workflows("main", ["Release"]);
 	try {
-		const res = await (io.fetch ?? fetch)(
-			"https://skills.sh/api/search?q=ruan-cat/monorepo&limit=50",
-			{
-				signal: AbortSignal.timeout(3000),
-			},
-		);
+		const res = await (io.fetch ?? fetch)("https://skills.sh/api/search?q=ruan-cat/monorepo&limit=50", {
+			signal: AbortSignal.timeout(3000),
+		});
 		const data = await res.json();
 		check(res.ok && Array.isArray(data.skills), "无索引");
 		for (const id of ids) {
-			const entry = data.skills.find(
-				(s) => s.source === repo && (s.skillId === id || s.name === id),
-			);
-			log(
-				"索引",
-				id,
-				entry
-					? entry.version || "已收录，版本未知"
-					: "本次未检出，可能尚未同步",
-			);
+			const entry = data.skills.find((s) => s.source === repo && (s.skillId === id || s.name === id));
+			log("索引", id, entry ? entry.version || "已收录，版本未知" : "本次未检出，可能尚未同步");
 		}
 	} catch {
 		log("索引暂不可核实，跳过，不影响发布");
@@ -312,16 +273,10 @@ async function runRelease(sha, apply, io) {
 	log("发布流程通过", sha);
 }
 
-if (
-	process.argv[1] &&
-	import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
 	const [sha, flag, ...extra] = process.argv.slice(2);
 	try {
-		check(
-			!extra.length && (!flag || flag === "--apply"),
-			"仅支持 SHA [--apply]",
-		);
+		check(!extra.length && (!flag || flag === "--apply"), "仅支持 SHA [--apply]");
 		await release(sha, flag === "--apply");
 	} catch (e) {
 		console.error("停止", e.message);
