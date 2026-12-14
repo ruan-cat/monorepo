@@ -27,6 +27,28 @@ metadata:
 只把既有 `-Check/-Apply` 参数转发给 Node，不得再包含 SKILL.md 解析、JSON 序列化、缩进、
 转义或行尾规范化逻辑。任一脚本失败，或最终验收未通过，都不得声称发布完成。
 
+## 先核对正在执行的命令
+
+- 新技能保留首发版本和 README 校验：已有 `1.0.0` 时用 `-NewSkill example-skill -SkillVersion example-skill=1.0.0`，两处同名，先预演。省略 `-NewSkill` 会失去该校验。
+- Windows Magpie 的 `sync-instructions.mjs --check` 返回 **2 = 已分配正文待同步**。完整发布满足下列前置条件后，由脚本执行一次 `--sync`，再 `--check` 到 0；1 是失败。不要套用云任务谓词的退出码。
+
+## 按请求选入口
+
+| 可以直接这样说                                                   | 执行与停止点                                                                                                 |
+| :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| 「只查 registry stale，别写文件。」                              | 执行 [Node `--check`](#ci-workflow-维护契约)，回报退出码及首个差异，到此停止。                               |
+| 「这两个技能准备发新版，先让我看计划。」                         | 明确根目录、技能、版本、变更级别和说明，走[本地预演](#本地版本准备入口)。核对待改技能和文件，停在 Apply 前。 |
+| 「按审过的计划写入发布文件，只做本地准备。」                     | 用原参数改为 `-Apply`，按[验收清单](#验收清单)核对实际 diff 和 registry Check，到此停止。                    |
+| 「把技能改名并搬到另一个插件，先看发版计划。」                   | 走 [Skill transition](#skill-transition)，核对 HEAD 来源与 working tree 目标。冲突或旧目录残留时停在写入前。 |
+| 「完整发布本次技能迭代，等 CI、本机与主力机更新，再同步 main。」 | 逐项核对授权，按[完整流程](references/full-skill-release-workflow.md)准备、审阅提交、预检并执行。            |
+| 「我只要从这个 URL 安装或更新现有技能。」                        | 走 [install-skills](../install-skills/SKILL.md)。                                                            |
+
+本地 Apply 后回报变更文件、版本、registry Check 和 `git diff --check` 的实际结果；客户端 smoke test 缺证据时标为“未验证”。发现部分写入时保留现场并核对实际 diff、版本和 registry，避免重复 bump。
+
+完整发布在 dev 推送前中断时，先核对已审阅 SHA、暂存区和远端 dev/main，再按完整流程决定是否重新预检。推送是否成功不明，先查远端。dev 已推送时，按原 SHA 核对 dev/main、工作流、安装与分发输出、残留进程及专用 stash，只处理已确认尚未执行且获授权的步骤。CI 或 Registry Check 红灯停在安装前，main 的 Release 红灯保留失败结论。
+
+完整发布两端返回后，本机两组安装成功且已有 Windows Magpie 配置时，保持桌面端退出，先核对全局脚本、辅助文件和清单与发布 SHA 一致。`--check` 返回 0 继续，返回 2 才跑一次 `--sync` 并复核。复核 `--check` 必须返回 0。仍有差异、文件不符或同步失败时停止并保留最后成功阶段。未配置或本机被 safe-delete 拦截时记录跳过，不使用 `--link`、不扩大既有分配，也不手动重复完整脚本已执行的动作。按完整流程保留本机拦截和主力机失败的例外，满足其他门禁时仍同步 main。
+
 ## 固定输入
 
 - `-Version`：插件主版本，必须为 `MAJOR.MINOR.PATCH`。
@@ -51,7 +73,7 @@ transition 从 **HEAD skill tree** 读取 `from`、从 **working tree** 读取 `
 | `-RenameSkill`  | 旧 id 只在 HEAD；新 id 只在 working tree；plugin 变化时规范化为 `rename-move` |
 | `-MoveSkill`    | id 不变；源 plugin 来自 HEAD；目标 plugin 由参数给出                          |
 | `-RemoveSkill`  | 旧 id 只在 HEAD；Apply 时删除残留目录                                         |
-| `-SkillVersion` | 精确版本，不 bump；未给出时才使用 `-ChangeType`                               |
+| `-SkillVersion` | 精确版本优先；未指定时迁移目标保留已有版本，普通升级按 `-ChangeType`          |
 
 冲突、重复 id、非法 plugin/semver、rename 后旧目录残留，都在写盘前非零退出。DryRun 只列
 旧 entry 删除、新 entry 添加、plugin 出入、版本、README、CHANGELOG 与 registry 变化，零写入。
@@ -62,15 +84,14 @@ Apply 顺序固定：先落盘 move/remove 的目录结构，再写 SKILL.md 与
 
 ## `-NewSkill` 的版本升级行为
 
-脚本对 `-NewSkill` 列出的技能**强制按 patch 升级 `metadata.version`**（源码语义
+对已有版本、未指定精确版本且非迁移目标的 `-NewSkill`，脚本**按 patch 升级 `metadata.version`**（源码语义
 `if ($isNew) { $type = "patch" }`），`-ChangeType` 对新技能不生效。这意味着即使新技能以
 `1.0.0` 起步首发，Apply 后也会被升级为 `1.0.1`。
 
 - 调用方必须预知该行为：为技能编写的契约测试若断言版本号，应使用语义化版本正则
   （如 `/version: "1\.0\.\d+"/`），不要 pin 死字面量，否则发布后测试转红。
-- 若新技能必须保持 `1.0.0` 首发：不要传 `-NewSkill`，只传 `-Version` + `-Summary` 完成发布；
-  registry 在 Apply 时仍会全量再生成并收录新技能。此时脚本不执行新增技能 README 阻断校验，
-  调用方必须自行核对该 README 已收录技能名。
+- 保持 `1.0.0` 首发时，先确认新技能的头部已有该版本，再显式传 `-NewSkill example-skill -SkillVersion example-skill=1.0.0`（两处替换为同一真实 id）。这样保留新增技能 README 阻断校验，避免自动发现其他人的修改。缺少版本的新技能会先初始化为 `0.1.0`，不要假定精确参数会覆盖这个分支。
+- 旧用法只传 `-Version` 和 `-Summary` 会触发 Git 自动发现，且没有新增技能 README 阻断校验。即使 registry 会全量生成，也不能靠这个简写保证首发版本。预演中逐项核对版本、README 与变更范围。
 
 ## 强制执行顺序
 
@@ -174,7 +195,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
   -Summary "强化发布流程并生成 Skill Registry" -DryRun
 ```
 
-确认 DryRun 输出后，追加 `-Apply` 才允许写入。对于本 Skill 自身的行为大变更，
+确认 DryRun 输出并获得本地写入授权后，将 `-DryRun` 替换为 `-Apply`。两个参数互斥。对于本 Skill 自身的行为大变更，
 `-ChangeType major` 升级本 Skill；插件主版本仍按整个插件系统的发布级别单独决定。
 
 ## README 与安装文档
