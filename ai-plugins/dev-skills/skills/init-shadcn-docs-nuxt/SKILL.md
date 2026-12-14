@@ -245,6 +245,10 @@ docs-site/
 
 ### 第 6 步：验证
 
+产物启动后，除首页外，直接请求一个真实组件内页，核对状态码和页面正文，再在浏览器刷新该 URL 并操作示例。首页与搜索正常也可能出现内页 SSR 失败，保留具体路径、服务端首错和浏览器错误。
+
+若内页 500 的栈指向 `useI18nDocs` 读取 `filteredNav[0].children`，且构建提示 `prefix_except_default` 缺少 `defaultLocale`，核对实际语言与路由策略。单语站可按[配置分流表](references/nuxt-config.md)补齐匹配的 `i18n.defaultLocale` 和 `i18n.locales`，重建后复验同一路径。保留已有多语言设置，不凭 `children` 字样重排内容目录。
+
 按本轮授权执行能运行的验证门。发现在某一阶段失败时，记录复现命令、首错和日志，按对应参考修复后复跑该门与受影响的后续门。仅授权本地时，完成本地运行、Content 响应体断言、产物 smoke 及浏览器交互后停止。浏览器工具、目标 provider 或环境不可用时，记录缺失的证据与阻塞，按下方状态口径交付 `candidate` 或 `needs_check`。只有所有适用门都通过才记录 `verified`。
 
 执行后至少提供以下证据：
