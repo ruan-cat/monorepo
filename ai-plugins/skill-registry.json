@@ -199,6 +199,14 @@
       "entry": "ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md"
     },
     {
+      "id": "ruancat-skill-creator",
+      "plugin": "common-tools",
+      "name": "ruancat-skill-creator",
+      "description": "在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。",
+      "version": "1.0.0",
+      "entry": "ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md"
+    },
+    {
       "id": "sync-local-global-agents-skills",
       "plugin": "common-tools",
       "name": "sync-local-global-agents-skills",
