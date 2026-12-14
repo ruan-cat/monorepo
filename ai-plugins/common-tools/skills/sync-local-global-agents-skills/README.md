@@ -7,12 +7,23 @@
 ## 快速开始
 
 ```bash
+tsx scripts/sync.ts --dry-run
 tsx scripts/sync.ts
 ```
 
+先检查预览列出的目标和替换类型，确认全量同步范围后再执行写入。输出按平台逐行列出结果，真实目录的备份路径随对应结果返回。任一平台出现 `error` 时，主脚本退出码为 1，仍会输出其他平台的结果。
+
+## 运行环境
+
+主脚本使用 Node.js 和 `tsx`，需要当前用户可以创建目录链接。Windows 优先尝试目录符号链接，遇到权限限制会尝试目录联接（junction）。主脚本环境不可用时，Windows 可使用 PowerShell 兜底，WSL、macOS 或 Linux 可使用 Bash 兜底，命令和平台范围见 [SKILL.md](SKILL.md#兜底脚本)。
+
+## 适用边界
+
+同步器读取已安装的技能目录，在本机客户端的 skills 入口创建链接。预览不写目录，执行可能创建链接和备份。技能的原生安装、公共指令分发和新客户端的接入核验各有自己的入口。
+
 ## 命令行选项
 
-已支持的平台包括 WorkBuddy（国内版 `~/.workbuddy/skills` 与国际版 `~/.workbuddy-ai/skills`）、QoderWork、Kimi Work、CodeBuddy 和 Qoder，其中 CodeBuddy 使用 `~/.codebuddy/skills`，Qoder 使用 `~/.qoder/skills`。WorkBuddy 的两个版本配置目录相互独立，需分别同步。
+主脚本覆盖 WorkBuddy（国内版 `~/.workbuddy/skills` 与国际版 `~/.workbuddy-ai/skills`）、QoderWork、Kimi Work、CodeBuddy、Qoder 和 TRAE Work CN。以 `src/platforms.ts` 为准核对出现在预览中的目标。WorkBuddy 的两个版本配置目录相互独立，需分别同步。当前脚本批量处理登记的平台；只处理单个平台时应先核对该平台的链接，避免执行全量命令。
 
 ```text
 --source <path>   指定源 skills 目录（默认：~/.agents/skills）

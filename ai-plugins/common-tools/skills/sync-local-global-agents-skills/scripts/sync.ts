@@ -6,7 +6,7 @@ import { summarizeMemorixAudit, auditOfficialMemorixSkills } from "../src/memori
 import { DEFAULT_PLATFORMS } from "../src/platforms.ts";
 import { syncSkills } from "../src/sync.ts";
 
-async function main(): Promise<void> {
+function main(): void {
 	const args = process.argv.slice(2);
 	const options = parseArgs(args);
 
@@ -47,6 +47,9 @@ async function main(): Promise<void> {
 	for (const result of results) {
 		console.log(JSON.stringify(result));
 	}
+	if (results.some((result) => result.status === "error")) {
+		process.exitCode = 1;
+	}
 }
 
 function printHelp(): void {
@@ -83,7 +86,7 @@ function parseArgs(args: string[]): ParsedArgs {
 			case "--source":
 			case "-s": {
 				const value = args[++i];
-				if (value === undefined) {
+				if (!value || value.startsWith("-")) {
 					throw new Error("--source requires a value");
 				}
 				result.source = value;

@@ -18,31 +18,16 @@ param(
 )
 
 if ($Help) {
-    Write-Host "Usage: sync.ps1 [options]`n`nOptions:`n  -Source <path>   Source skills directory (default: ~\.agents\skills)`n  -DryRun          Print the plan without modifying the filesystem`n  -NoBackup        Do not backup existing directories before replacing`n  -Help            Show this help message`n  -SkipMemorixRefresh  Skip scanning local memorix skills sources before sync`n  -ForceMemorixRefresh Overwrite existing memorix skills in target directory"
+    Write-Host "Usage: sync.ps1 [options]`n`nOptions:`n  -Source <path>   Source skills directory (default: ~\.agents\skills)`n  -DryRun          Print the plan without modifying the filesystem`n  -NoBackup        Do not backup existing directories before replacing`n  -Help            Show this help message`n  -SkipMemorixRefresh  Deprecated compatibility option; no refresh is performed`n  -ForceMemorixRefresh Unsupported; use official Memorix setup/upgrade"
     exit 0
 }
 
-# ---------- memorix refresh ----------
-if (-not $SkipMemorixRefresh) {
-    $candidates = @(
-        "$env:USERPROFILE\.cursor\skills",
-        "$env:USERPROFILE\.codex\plugins\memorix\skills",
-        "$env:USERPROFILE\.claude\plugins\marketplaces\memorix-local\plugins\memorix\skills"
-    )
-    $sourceDir = $null
-    foreach ($dir in $candidates) {
-        if (Test-Path $dir) { $sourceDir = $dir; break }
-    }
-    if ($sourceDir) {
-        Get-ChildItem $sourceDir -Directory -Filter "memorix-*" | ForEach-Object {
-            $target = Join-Path "$env:USERPROFILE\.agents\skills" $_.Name
-            if (-not (Test-Path $target) -or $ForceMemorixRefresh) {
-                Copy-Item $_.FullName $target -Recurse -Force
-            }
-        }
-    } else {
-        Write-Warning "未找到本地 memorix skills 来源，跳过刷新"
-    }
+if ($ForceMemorixRefresh) {
+    Write-Error "-ForceMemorixRefresh 已停用；请使用 Memorix 官方 setup/升级命令。"
+    exit 1
+}
+if ($SkipMemorixRefresh) {
+    Write-Warning "-SkipMemorixRefresh 已停用；同步器已不再刷新 Memorix skills。"
 }
 
 $platforms = @(
@@ -61,13 +46,14 @@ if (-not (Test-Path -Path $Source -PathType Container)) {
 
 function New-DirectoryLink($target, $linkPath) {
     try {
-        New-Item -ItemType SymbolicLink -Path $linkPath -Target $target -Force | Out-Null
+        New-Item -ItemType SymbolicLink -Path $linkPath -Target $target -ErrorAction Stop | Out-Null
     }
     catch {
-        cmd /c mklink /J "$linkPath" "$target" | Out-Null
+        New-Item -ItemType Junction -Path $linkPath -Target $target -ErrorAction Stop | Out-Null
     }
 }
 
+$exitCode = 0
 foreach ($platform in $platforms) {
     $skillsDir = $platform.Path
     $result = [PSCustomObject]@{
@@ -83,40 +69,41 @@ foreach ($platform in $platforms) {
         $parent = Split-Path -Parent $skillsDir
         if (-not (Test-Path -Path $parent)) {
             if (-not $DryRun) {
-                New-Item -ItemType Directory -Path $parent -Force | Out-Null
+                New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop | Out-Null
             }
         }
 
-        if (-not (Test-Path -Path $skillsDir)) {
+        $item = Get-Item -LiteralPath $skillsDir -Force -ErrorAction SilentlyContinue
+        if ($null -eq $item) {
             if (-not $DryRun) {
                 New-DirectoryLink $Source $skillsDir
             }
             $result.Status = "created"
         }
-        elseif ((Get-Item $skillsDir).Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-            $currentTarget = (Get-Item $skillsDir).Target
+        elseif ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            $currentTarget = $item.Target
             if ($currentTarget -eq $Source) {
                 $result.Status = "skipped"
             }
             else {
                 $result.PreviousType = "symlink"
                 if (-not $DryRun) {
-                    Remove-Item $skillsDir -Force
+                    Remove-Item -LiteralPath $skillsDir -Force -ErrorAction Stop
                     New-DirectoryLink $Source $skillsDir
                 }
                 $result.Status = "replaced"
             }
         }
-        elseif (Test-Path -Path $skillsDir -PathType Container) {
+        elseif ($item.PSIsContainer) {
             $result.PreviousType = "directory"
             if (-not $DryRun) {
                 if (-not $NoBackup) {
                     $backupPath = "$skillsDir.bak.$(Get-Date -Format yyyyMMddHHmmss)-$([System.Guid]::NewGuid())"
-                    Move-Item -Path $skillsDir -Destination $backupPath -Force
+                    Move-Item -LiteralPath $skillsDir -Destination $backupPath -ErrorAction Stop
                     $result.BackupPath = $backupPath
                 }
                 else {
-                    Remove-Item $skillsDir -Recurse -Force
+                    Remove-Item -LiteralPath $skillsDir -Recurse -Force -ErrorAction Stop
                 }
                 New-DirectoryLink $Source $skillsDir
             }
@@ -126,16 +113,18 @@ foreach ($platform in $platforms) {
             # Regular file
             $result.PreviousType = "file"
             if (-not $DryRun) {
-                Remove-Item $skillsDir -Force
+                Remove-Item -LiteralPath $skillsDir -Force -ErrorAction Stop
                 New-DirectoryLink $Source $skillsDir
             }
             $result.Status = "replaced"
         }
     }
     catch {
+        $exitCode = 1
         $result.Status = "error"
         $result.Error = $_.Exception.Message
     }
 
     $result | ConvertTo-Json -Compress
 }
+exit $exitCode

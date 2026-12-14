@@ -9,8 +9,6 @@ set -euo pipefail
 SOURCE="${HOME}/.agents/skills"
 DRY_RUN=0
 NO_BACKUP=0
-SKIP_MEMORIX_REFRESH=0
-FORCE_MEMORIX_REFRESH=0
 
 usage() {
   cat <<EOF
@@ -21,14 +19,18 @@ Options:
   -d, --dry-run         Print the plan without modifying the filesystem
   -n, --no-backup       Do not backup existing directories before replacing
   -h, --help            Show this help message
-  --skip-memorix-refresh    Skip scanning local memorix skills sources before sync
-  --force-memorix-refresh   Overwrite existing memorix skills in target directory
+  --skip-memorix-refresh    Deprecated compatibility option; no refresh is performed
+  --force-memorix-refresh   Unsupported; use official Memorix setup/upgrade
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -s|--source)
+      if [[ -z "${2:-}" || "$2" == -* ]]; then
+        echo "$1 requires a value" >&2
+        exit 1
+      fi
       SOURCE="$2"
       shift 2
       ;;
@@ -45,12 +47,12 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     --skip-memorix-refresh)
-      SKIP_MEMORIX_REFRESH=1
+      echo "WARN: --skip-memorix-refresh 已停用；同步器已不再刷新 Memorix skills。" >&2
       shift
       ;;
     --force-memorix-refresh)
-      FORCE_MEMORIX_REFRESH=1
-      shift
+      echo "ERROR: --force-memorix-refresh 已停用；请使用 Memorix 官方 setup/升级命令。" >&2
+      exit 1
       ;;
     *)
       echo "Unknown argument: $1" >&2
@@ -59,26 +61,6 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
-
-# ---------- memorix refresh ----------
-if [ "$SKIP_MEMORIX_REFRESH" != "1" ]; then
-    CANDIDATES="$HOME/.cursor/skills $HOME/.codex/plugins/memorix/skills $HOME/.claude/plugins/marketplaces/memorix-local/plugins/memorix/skills"
-    SOURCE_DIR=""
-    for dir in $CANDIDATES; do
-        if [ -d "$dir" ]; then SOURCE_DIR="$dir"; break; fi
-    done
-    if [ -n "$SOURCE_DIR" ]; then
-        for skill in "$SOURCE_DIR"/memorix-*; do
-            [ -d "$skill" ] || continue
-            target="$HOME/.agents/skills/$(basename "$skill")"
-            if [ ! -d "$target" ] || [ "$FORCE_MEMORIX_REFRESH" = "1" ]; then
-                cp -r "$skill" "$target"
-            fi
-        done
-    else
-        echo "WARN: 未找到本地 memorix skills 来源，跳过刷新" >&2
-    fi
-fi
 
 if [[ ! -d "$SOURCE" ]]; then
   echo "Source directory does not exist: $SOURCE" >&2
@@ -120,7 +102,7 @@ for entry in "${platforms[@]}"; do
     fi
   fi
 
-  if [[ ! -e "$skills_dir" ]]; then
+  if [[ ! -e "$skills_dir" && ! -L "$skills_dir" ]]; then
     if [[ "$DRY_RUN" -eq 0 ]]; then
       ln -s "$SOURCE" "$skills_dir"
     fi

@@ -62,23 +62,16 @@ function syncPlatform(
 	};
 
 	try {
-		const parentDir = dirname(platform.skillsDir);
+		const stat = lstatSync(platform.skillsDir, { throwIfNoEntry: false });
 
-		if (!existsSync(parentDir)) {
+		if (!stat) {
 			if (!options.dryRun) {
-				mkdirSync(parentDir, { recursive: true });
-			}
-		}
-
-		if (!existsSync(platform.skillsDir)) {
-			if (!options.dryRun) {
+				mkdirSync(dirname(platform.skillsDir), { recursive: true });
 				createDirLink(sourceDir, platform.skillsDir);
 			}
 			result.status = "created";
 			return result;
 		}
-
-		const stat = lstatSync(platform.skillsDir);
 
 		if (stat.isSymbolicLink()) {
 			const target = readlinkSync(platform.skillsDir);

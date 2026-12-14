@@ -14,6 +14,15 @@ metadata:
 
 本技能用于将 Vercel `skills` CLI 全局安装的 skills（`~/.agents/skills`）作为唯一数据源，批量同步到本机其他本地 agent 平台的 skills 目录。
 
+## 快速执行
+
+1. 先核对用户要同步的是 **skills 目录链接**，以及全量同步是否符合要求。主脚本运行时遍历 `src/platforms.ts` 的整个 `DEFAULT_PLATFORMS`。如果只点名部分平台、源目录不明确或要求接入新客户端，先按下方边界处理，不能直接全量应用。
+2. 从技能根目录运行 `tsx scripts/sync.ts --dry-run`。需要自定义源时使用 `tsx scripts/sync.ts --source "<源目录绝对路径>" --dry-run`。确认各平台目标和 `status`，查看 `previousType` 所示的替换对象。若用户只要预览，到此交付。预览中的 `created` / `replaced` 是计划，尚未创建链接或备份。
+3. 执行已授权且与预览一致的全量同步时，用同一条命令去掉 `--dry-run`，保留默认备份。主脚本或运行环境失败时才查看兜底路径，先核对已成功平台和备份，避免未经检查重复写入。
+4. 通读每条平台结果和退出码。有任一 `error` 就按部分失败报告；保留已有备份并指出具体平台和错误。执行成功后用相同参数再次预览，确认预期平台均为 `skipped`；仍计划变更的目标需检查实际链接类型和指向。
+
+回执列出源目录、预览或执行、各平台结果、备份路径和失败原因。需要验证客户端能发现技能时，另用对应客户端验证；目录链接结果只证明文件系统状态。
+
 ## 触发边界
 
 合法触发包括：
@@ -24,6 +33,10 @@ metadata:
 - 目标 skills 链接失效、误删或指向错误位置，需要重建。
 
 用户给出尚未执行的完整 `skills add` 命令时，不抢在原命令前运行本同步器；应先执行或按用户语义确认原命令，失败后再按错误分流。
+
+常见说法包括「全局 skills 装好了，接着同步到 WorkBuddy」「全局技能再分发一下」「Qoder 的 skills 链接断了，先看看会怎么修」。当前 CLI 没有平台筛选参数。只修一个平台时，按注册表核对实际目标，再检查该路径是链接、真实目录、普通文件还是缺失。确认错误链接后，只替换该链接并回读指向；遇到真实目录时保留内容，使用带唯一后缀的同级备份后再建立链接。
+
+「同步各客户端的公共指令」「把 AGENTS.md 或 CLAUDE.md 通用约定发到各端」属于指令分发，走指令的源与客户端配置流程。「给新客户端接入全局技能」先核验它读取哪个目录、是否原生支持全局技能以及能否识别目录链接。目录级同步仅覆盖已核验的注册目标；与 `skills add ... -a <agent>` 的原生安装目标、客户端接入和运行时加载分别验收。
 
 ## 使用场景
 
@@ -53,6 +66,7 @@ metadata:
 | Kimi Work        | `~/AppData/Roaming/kimi-desktop/daimon-share/daimon/skills` |
 | CodeBuddy        | `~/.codebuddy/skills`                                       |
 | Qoder            | `~/.qoder/skills`                                           |
+| TRAE Work CN     | `~/.trae-cn/skills`                                         |
 
 WorkBuddy 分国内版与国际版，两者用户级配置目录相互独立，可同时存在于同一台机器，需分别登记、分别同步：
 
@@ -85,19 +99,21 @@ tsx scripts/sync.ts --no-backup
 
 ### 兜底脚本
 
-fallback 只在同步主脚本不可用、Node/TypeScript 不可用、权限不足、符号链接能力失败，或同步脚本已经失败后作为降级路径；它不是 `skills add` 前的默认路径。
+fallback 只在同步主脚本不可用、Node/TypeScript 不可用、权限不足、符号链接能力失败，或同步脚本已经失败后作为降级路径；它不是 `skills add` 前的默认路径。先查看各脚本的平台列表。当前两份兜底都覆盖上表前六项。仍需同步 TRAE Work CN 时核对主脚本可用性。
 
 当需要降级执行时，可使用同目录下的 fallback 脚本：
 
 ```powershell
-# Windows PowerShell
-fallback/sync.ps1
+# Windows PowerShell，先预览
+.\fallback\sync.ps1 -DryRun
 ```
 
 ```bash
-# WSL / macOS / Linux
-fallback/sync.sh
+# WSL / macOS / Linux，先预览
+bash fallback/sync.sh --dry-run
 ```
+
+兜底脚本只处理链接。旧跳过刷新参数会提示停用并继续，旧强制刷新参数会报错并退出。官方 Memorix skills 通过官方 setup/升级维护。
 
 ## 符号链接策略
 
