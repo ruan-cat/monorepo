@@ -49,8 +49,10 @@ class InspectSkillTests(unittest.TestCase):
                      "install-skills", "use-pnpm", "init-prettier-git-hooks",
                      "pr-ruancat-repo", "init-ai-md", "sync-local-global-agents-skills",
                      "install-mcp", "add-favicon", "use-other-model",
-                     "release-ai-plugins", "rebase2main", "use-cloud-harness"):
-            self.skill = SKILLS / name
+                     "release-ai-plugins", "rebase2main", "use-cloud-harness",
+                     "use-cloud-task", "use-openspec", "nitro-api-development"):
+            root = SKILLS.parents[1] / "dev-skills/skills" if name in {"use-openspec", "nitro-api-development"} else SKILLS
+            self.skill = root / name
             report = self.inspect("--require-evals")
             self.assertGreaterEqual(report["evalCount"], 3)
             self.assertGreaterEqual(report["triggerCount"], 2)
