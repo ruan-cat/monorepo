@@ -45,17 +45,27 @@ class InspectSkillTests(unittest.TestCase):
         self.assertFalse((self.skill / "evals").exists())
 
     def test_all_shipped_cases(self):
-        for name in ("init-vscode", "git-commit", "ruancat-skill-creator",
+        dev = SKILLS.parents[1] / "dev-skills/skills"
+        required = {
+            SKILLS: ("init-vscode", "git-commit", "ruancat-skill-creator",
                      "install-skills", "use-pnpm", "init-prettier-git-hooks",
                      "pr-ruancat-repo", "init-ai-md", "sync-local-global-agents-skills",
-                     "install-mcp", "add-favicon", "use-other-model",
-                     "release-ai-plugins", "rebase2main", "use-cloud-harness",
-                     "use-cloud-task", "use-openspec", "nitro-api-development"):
-            root = SKILLS.parents[1] / "dev-skills/skills" if name in {"use-openspec", "nitro-api-development"} else SKILLS
-            self.skill = root / name
-            report = self.inspect("--require-evals")
-            self.assertGreaterEqual(report["evalCount"], 3)
-            self.assertGreaterEqual(report["triggerCount"], 2)
+                     "use-memorix", "do-long-task", "install-mcp", "add-favicon",
+                     "use-other-model", "release-ai-plugins", "rebase2main",
+                     "use-cloud-harness", "use-cloud-task"),
+            dev: ("use-agent-browser", "use-openspec", "nitro-api-development",
+                  "init-release-base-relizy-and-bumpp", "init-shadcn-docs-nuxt",
+                  "init-pure-admin-iconify"),
+        }
+        expected = {root / name for root, names in required.items() for name in names}
+        shipped = {p.parent for p in SKILLS.parents[1].glob("*/skills/*/evals") if p.is_dir()}
+        self.assertSetEqual(shipped, expected)
+        for skill in sorted(expected):
+            with self.subTest(skill=skill.name):
+                self.skill = skill
+                report = self.inspect("--require-evals")
+                self.assertGreaterEqual(report["evalCount"], 3)
+                self.assertGreaterEqual(report["triggerCount"], 2)
 
     def test_legacy_questions_keep_order_and_existing_fields(self):
         baseline = self.root / "old.json"
