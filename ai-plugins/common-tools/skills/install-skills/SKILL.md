@@ -5,7 +5,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.6.1"
+  version: "1.6.2"
   dependencies: "init-ai-md sync-local-global-agents-skills"
 ---
 

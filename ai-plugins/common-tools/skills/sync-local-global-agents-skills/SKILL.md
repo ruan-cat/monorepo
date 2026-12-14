@@ -7,7 +7,7 @@ description: >-
   触发关键词：sync-local-global-agents-skills、同步 skills、全局 skills 同步。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # 本地全局 Agent Skills 同步器

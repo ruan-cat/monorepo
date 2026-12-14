@@ -11,7 +11,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.3.0"
+  version: "3.0.0"
 ---
 
 # PR ruan-cat Repo

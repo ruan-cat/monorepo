@@ -11,7 +11,7 @@ description: >-
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.2.1"
+  version: "4.2.2"
   dependencies: "pr-ruancat-repo"
 ---
 

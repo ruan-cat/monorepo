@@ -14,7 +14,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # do-long-task

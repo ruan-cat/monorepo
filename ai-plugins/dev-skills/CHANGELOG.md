@@ -21,6 +21,14 @@
 - **nitro-api-development**：`metadata.version` `1.0.0` -> `1.1.0`。执行前读取 `antfu/skills` 的 nitro 索引；当前任务碰到几个主题，就各读一份对应 reference。处理器导入、`readBody`、`ApiResponse`、Drizzle/`useDb(event)`、OpenAPI 路径与 `compatibilityDate` 对象与上游冲突时，以本技能为准。索引或 reference 读不到时继续执行本技能已有规则，并写明打不开的 URL。
 - **init-shadcn-docs-nuxt**：`metadata.version` `1.9.5` -> `1.9.6`。宽屏贴左补上三句：不要为居中再加 `padding-inline`；只加 `margin-inline: auto` 不算布局变窄；这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`。
 
+## [15.0.0] - 2026-12-14
+
+### Changed
+
+- **use-agent-browser**：`metadata.version` `1.7.0` -> `1.7.1`。
+- 新增 ruancat-skill-creator 与技能内置评测，完善低成本模型执行、只读核验和历史能力保护。破坏性变更：VS Code 可选插件改为显式选择；提交与跨仓操作遇到范围漂移即停止；Hook 安装改走受保护入口；目录同步部分失败返回非零并停用强制刷新；本机喜鹊优先读取用户环境变量。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `15.0.0`。
+
 ## [14.11.0] - 2026-12-14
 
 ### Changed

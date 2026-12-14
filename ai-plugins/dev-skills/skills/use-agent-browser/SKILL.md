@@ -18,7 +18,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.7.0"
+  version: "1.7.1"
 ---
 
 # use-agent-browser

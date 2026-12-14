@@ -27,6 +27,25 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [15.0.0] - 2026-12-14
+
+### Changed
+
+- **ruancat-skill-creator**：`metadata.version` 保持 `1.0.0`。
+- **do-long-task**：`metadata.version` `1.6.0` -> `1.6.1`。
+- **init-vscode**：`metadata.version` `2.1.0` -> `3.0.0`。
+- **use-pnpm**：`metadata.version` `1.0.0` -> `1.1.0`。
+- **init-prettier-git-hooks**：`metadata.version` `4.5.2` -> `5.0.0`。
+- **git-commit**：`metadata.version` `2.0.1` -> `3.0.0`。
+- **pr-ruancat-repo**：`metadata.version` `2.3.0` -> `3.0.0`。
+- **use-other-model**：`metadata.version` `0.17.0` -> `1.0.0`。
+- **install-skills**：`metadata.version` `1.6.1` -> `1.6.2`。
+- **sync-local-global-agents-skills**：`metadata.version` `1.0.0` -> `2.0.0`。
+- **init-ai-md**：`metadata.version` `26.2.1` -> `26.2.2`。
+- **use-memorix**：`metadata.version` `4.2.1` -> `4.2.2`。
+- 新增 ruancat-skill-creator 与技能内置评测，完善低成本模型执行、只读核验和历史能力保护。破坏性变更：VS Code 可选插件改为显式选择；提交与跨仓操作遇到范围漂移即停止；Hook 安装改走受保护入口；目录同步部分失败返回非零并停用强制刷新；本机喜鹊优先读取用户环境变量。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `15.0.0`。
+
 ## [14.11.0] - 2026-12-14
 
 ### Changed
@@ -3184,9 +3203,7 @@ gemini --version  # 可选
 
 ```json
 {
-	"PostToolUse": [
-		{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }
-	],
+	"PostToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }],
 	"PreToolUse": [{ "command": "pnpm dlx @ruan-cat/claude-notifier@latest ..." }]
 }
 ```
@@ -3198,10 +3215,7 @@ gemini --version  # 可选
 ```json
 {
 	"PreToolUse": [{ "command": "claude-notifier ..." }],
-	"Stop": [
-		{ "command": "bash .../task-complete-notifier.sh" },
-		{ "command": "bash .../cleanup-orphan-processes.sh" }
-	]
+	"Stop": [{ "command": "bash .../task-complete-notifier.sh" }, { "command": "bash .../cleanup-orphan-processes.sh" }]
 }
 ```
 
@@ -3404,10 +3418,7 @@ if (msg.role === "user") { ... }  // ❌ role 不在顶层
 // 正确：先解析为 TranscriptLine，再提取嵌套的 message
 const transcriptLine = JSON.parse(line) as TranscriptLine;
 
-if (
-	(transcriptLine.type === "user" || transcriptLine.type === "assistant") &&
-	transcriptLine.message
-) {
+if ((transcriptLine.type === "user" || transcriptLine.type === "assistant") && transcriptLine.message) {
 	messages.push(transcriptLine.message); // ✅ 提取真正的消息对象
 }
 ```
