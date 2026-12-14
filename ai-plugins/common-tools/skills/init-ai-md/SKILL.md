@@ -9,10 +9,12 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "26.1.0"
+  version: "26.2.0"
 ---
 
 # init-ai-md
+
+用法举例：「修改所有项目的沟通习惯」走全局模式，「给这个项目补构建命令」走项目模式，「精简旧指令」走迁移模式。要新增客户端或更新已安装技能并分发，请用 `install-skills`。
 
 单入口。写入前先说明模式、目标和范围。一次只打开对应流程。
 

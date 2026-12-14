@@ -5,6 +5,7 @@ import { resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { sameOutside } from "./compare-outside.mjs";
+import { optionalClients } from "./optional-clients.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const home = homedir();
@@ -19,6 +20,15 @@ const paths = {
 	"workbuddy-ai": ".workbuddy-ai/app/app-config.json",
 };
 const agents = Object.keys(paths);
+function loadClients() {
+	const active = JSON.parse(read(resolve(home, ".config/magpie/library.json"))).instructions.agents;
+	for (const [id, client] of Object.entries(optionalClients)) {
+		if (!active.includes(id)) continue;
+		paths[id] = client.path;
+		agents.push(id);
+		for (const f of files) if (client.rules.includes(f.id)) f.targets.push(id);
+	}
+}
 function requireTrue(ok, message) {
 	if (!ok) throw new Error(message);
 }
@@ -73,7 +83,7 @@ function inspect(link = false) {
 				(a) =>
 					agents.includes(a) && Object.keys(lib.applied[a]).every((k) => ["instructions", "instrHash"].includes(k)),
 			),
-		"资料库超出五目标纯指令范围",
+		"资料库超出已适配的纯指令范围",
 	);
 	const sets = ins.sets.filter((s) => s.id !== "default");
 	requireTrue(!ins.sets.some((s) => s.id === "default" && (s.file || s.agents?.length)), "存在其他默认分配");
@@ -185,6 +195,7 @@ working_directory: monorepo 仓库根目录
 generate: node ai-plugins/common-tools/skills/init-ai-md/scripts/sync-instructions.mjs --refresh
 verify: pnpm exec vitest run tests/init-ai-md
 distribution_skill: install-skills
+optional_clients: ai-plugins/common-tools/skills/init-ai-md/scripts/optional-clients.mjs
 ---`;
 		const overview =
 			[
@@ -199,6 +210,10 @@ distribution_skill: install-skills
 						f.relativePath +
 						") · " +
 						f.targets.join("、") +
+						Object.entries(optionalClients)
+							.filter(([, client]) => client.rules.includes(f.id))
+							.map(([id]) => "、" + id + "（接入后）")
+							.join("") +
 						"\n\n" +
 						f.body,
 				),
@@ -231,9 +246,10 @@ distribution_skill: install-skills
 			process.platform === "win32" && realpathSync(root) === realpathSync(resolve(home, ".agents/skills/init-ai-md")),
 			"只允许在 Windows 全局安装副本执行同步",
 		);
+	loadClients();
 	const before = inspect(mode === "--link");
 	if (!before.dirty.length) {
-		console.log(files.length + " 份直连，五目标一致，无需写入");
+		console.log(files.length + " 份直连，" + agents.length + " 个目标一致，无需写入");
 		return;
 	}
 	console.log("待更新 " + before.dirty.join(", "));
@@ -254,7 +270,7 @@ distribution_skill: install-skills
 		if (!isDeepStrictEqual(before.outside[a], after.outside[a])) console.log(a + " 受管区前减少一个分隔换行");
 	}
 	requireTrue(result.status === 0 && !after.dirty.length, "同步未通过，请核查资料库和目标 " + after.dirty.join(", "));
-	console.log("五目标已核验，手写正文和其他配置未变");
+	console.log(agents.length + " 个目标已核验，手写正文和其他配置未变");
 }
 try {
 	main();
