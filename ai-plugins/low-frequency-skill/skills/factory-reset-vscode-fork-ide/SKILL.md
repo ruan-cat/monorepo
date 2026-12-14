@@ -12,6 +12,15 @@ metadata:
 
 **审计附件**：历次实战处理过的全部 C 盘路径（各 IDE 扩展文件夹、个人配置三件套、未动的相邻目录、恢复指引）见 [references/cleanup-audit-log.md](references/cleanup-audit-log.md)。执行新目标前可对照该清单确认同类路径的处理边界；每次完成新清理后应追加更新该清单。
 
+## 怎么说，做到哪里停
+
+- 「我想把 Windows 上的 Cursor 恢复出厂，先列一下会动哪些扩展和配置，我确认后再执行。」按 §0 预检，交付路径、拟操作和排除项后停下。
+- 「清空 Trae 导入的扩展，配置保留；先核对这是哪个版本。」按目标确认的范围执行和验收。确认仅清扩展时，对配置项记录未执行及其原因。
+- 「我想重置 Windsurf，但要保留一份设置和快捷键，之后能恢复。」在清理前确认备份范围和位置，验证通过再继续。
+- 「只根据这份快照判断 Qoder CN 有没有还原完成，不访问我的电脑。」只核对所给证据，列出缺项后停止。只改项目的 `.vscode/settings.json`、只更新单个扩展或维护 Agent Skills 时，直接处理对应对象。
+
+先走 §0，再按 §1–§2 锁定入口和数据归属。仅预览时交付计划并停止；执行时按已确认的范围走 §3–§5，最后用 §6 验收。遇到内置/保护项、纯产品自家配置或批量卸载同错，回到原有豁免与兜底分支核对。
+
 ## 铁律（踩过的坑）
 
 1. **CLI 入口要挑对**：fork 的 `bin/` 下常有多个 `.cmd`（如 `code.cmd`、`qoder-cn.cmd`）。逐个试 `--list-extensions`，能输出扩展列表的才是 IDE 管理入口；另一个多半是独立 agent CLI 的壳，不支持扩展参数。
@@ -21,18 +30,22 @@ metadata:
 5. **依赖会阻塞卸载**：报 `Cannot uninstall 'X'. 'Y' extension depends on this` 时，先卸依赖方 `Y`（若 `Y` 是内置"not installed"，等 IDE 进程退出后重试 `X` 通常即通）；报 `is not installed` 说明该项已在别处清掉，跳过即可，不算失败。
 6. **IDE 进程必须先退出**：运行中的实例退出时会写回 `extensions.json` 和用户配置，覆盖清理结果。动手前 `tasklist | grep -i <IDE名>`，有进程先让用户关闭。
 7. **`extensions.json` 计数为 0 才算完**：文件夹删了但注册表没清 = 没清干净。
-8. **绝不动相邻产品目录**：只动目标 fork 自己的 `~/.<dataFolderName>`（且只碰其 `extensions` 子目录）和 `%APPDATA%\<AppName>\User`，同前缀的其他目录是别的产品的家（`.qoder` / `.qoder-cn` / `.qoderwork` 分属不同产品，归属以各自 product.json 为准）。
+8. **绝不动相邻产品目录**：只动目标 fork 自己的 `~/<数据目录名>`（且只碰其 `extensions` 子目录）和 `%APPDATA%\<AppName>\User`，同前缀的其他目录是别的产品的家（`.qoder` / `.qoder-cn` / `.qoderwork` 分属不同产品，归属以各自 product.json 为准）。
 9. **CLI 卸载路径可能整个坏掉**：若**所有**扩展都报同一个 JS 错误（如 Trae EN 的 `Cannot read properties of undefined (reading 'isProtectedExtension')`，带不带 `--force` 都一样），说明 fork 改坏了卸载功能，不是单个扩展的问题。不要逐个重试——直接切换「注册表直改方案」（见标准流程 §3 的兜底分支）。
 
 ## 标准流程
 
-### 0. 动手前四查（开工门禁，一项不过不许动手）
+### 0. 动手前五查（开工门禁，一项不过不许动手）
 
-1. **查进程**：`tasklist | grep -i <IDE名>`，有进程先让用户退出（铁律 6）。
-2. **查入口**：逐个试 `bin/*.cmd --list-extensions`，锁定扩展管理 CLI（铁律 1）。
-3. **查归属**：读 `product.json` 的 `dataFolderName` 与 `nameLong`，用 `ls` 确认实际目录存在（铁律 2）。
-4. **查边界**：枚举 `~/.<前缀>*` 和 `%APPDATA%` 下所有同前缀目录，列出相邻产品清单与目标目录内的 agent 层子目录（如 `agent-extensions/`、`rules/`、`skills/`、`memory/`），明确只动 `extensions/`（铁律 8）。四查结果先出示给用户再动手。
-5. **查本体真伪**：确认目标安装目录里有主程序 `.exe`、`resources/app/product.json`；**空目录或残缺目录是空壳**（可能卸载残留或路径给错），立刻和用户核对真实路径，不要对空壳执行流程。同一产品可能同时存在多个相似路径（如 `ai-ide/trae-cn` 空壳与 `ai-agent/trae-code-cn` 真本体），路径必须逐字核对。
+1. **查本体真伪**：确认目标安装目录里有主程序 `.exe`、`resources/app/product.json`；**空目录或残缺目录是空壳**（可能卸载残留或路径给错），立刻和用户核对真实路径，不要对空壳执行流程。同一产品可能同时存在多个相似路径（如 `ai-ide/trae-cn` 空壳与 `ai-agent/trae-code-cn` 真本体），路径必须逐字核对。
+2. **查进程**：`tasklist | grep -i <IDE名>`，有进程先让用户退出（铁律 6）。
+3. **查入口**：逐个试 `bin/*.cmd --list-extensions`，锁定扩展管理 CLI（铁律 1）。
+4. **查归属**：读 `product.json` 的 `dataFolderName` 与 `nameLong`，用 `ls` 确认实际目录存在（铁律 2）。
+5. **查边界**：枚举 `~/.<前缀>*` 和 `%APPDATA%` 下所有同前缀目录，列出相邻产品清单与目标目录内的 agent 层子目录（如 `agent-extensions/`、`rules/`、`skills/`、`memory/`），明确只动 `extensions/`（铁律 8）。五查结果先出示给用户再动手。
+
+本体缺失或指向相邻版本时，停止在第一查，核对真实安装路径后才可运行其中的 CLI。将安装绝对路径、扩展目录、用户配置路径、排除项、备份选择、拟执行动作展示给用户。确认覆盖当前目标和操作后才可卸载、清注册表或回收目录。执行前解析并核对每个绝对目标在已确认的目录边界内；遇到链接、路径变更或进程仍在运行，停止并复核。切换到注册表直改或增加缓存等操作时，确认授权是否覆盖新动作，范围不足先停下补确认。
+
+默认沿用不另建备份、文件送回收站的约定。用户要求备份时，确认放到目标清理范围外；核对每个需备份对象的清单与备份副本可读性，有文件时核对大小或哈希。备份缺失、校验失败或目标归属不明时停止写入。记录备份位置和对应恢复项。
 
 ### 1. 选定 CLI 入口
 
@@ -46,17 +59,21 @@ CLI="<能列出扩展的那个 .cmd 全路径>"
 
 ### 2. 定位数据目录（product.json 为唯一权威）
 
+`<数据目录名>` 来自该安装本体的 `dataFolderName`。已有前导点时原样使用（如 `.qoder-cn`），无前导点时只补一个点。用户配置目录以该产品的 `nameLong` 与实际目录交叉核对。
+
 ```bash
 grep -o '"dataFolderName": *"[^"]*"' "$IDE_DIR/resources/app/product.json"
 grep -o '"nameLong": *"[^"]*"'       "$IDE_DIR/resources/app/product.json" | head -1
-# EXT_DIR = $USERPROFILE/.<dataFolderName>/extensions
+# EXT_DIR = $USERPROFILE/<数据目录名>/extensions
 # USER_DATA = %APPDATA%\<AppName>\User   （AppName 常与 nameLong 一致，大小写以实际目录为准，用 ls 确认）
-ls "$USERPROFILE/.<dataFolderName>/extensions" "$APPDATA/<AppName>/User"
+ls "$USERPROFILE/<数据目录名>/extensions" "$APPDATA/<AppName>/User"
 ```
 
-**目录找不到时**：跑 `"$CLI" --help | grep -iA1 "user-data-dir\|extensions-dir"` 确认参数名；用 `ls -d "$USERPROFILE"/.<前缀>*` 和 `ls "$APPDATA" | grep -i <前缀>` 枚举候选；逐个候选检查 `extensions/extensions.json` 是否存在——存在的那个才是活目录。**宁可多探一步，不要删错目录。**
+**目录找不到时**：跑 `"$CLI" --help | grep -iA1 "user-data-dir\|extensions-dir"` 确认参数名；用 `ls -d "$USERPROFILE"/.<前缀>*` 和 `ls "$APPDATA" | grep -i <前缀>` 枚举候选；逐个候选检查 `extensions/extensions.json` 是否存在——注册表存在只说明候选可能在用；仍须结合目标产品归属和 CLI 证据确认，无法唯一确认则停下。**宁可多探一步，不要删错目录。**
 
 ### 3. 卸载全部扩展（循环 + --force）
+
+先单独核对列表命令退出码、实际扩展 ID 和豁免项。下面的全量示例仅用于列表完整、范围已确认且没有受保护或豁免项时。存在例外时只按核准清单逐项处理，不得直接运行全量循环。
 
 ```bash
 "$CLI" --list-extensions | tr -d '\r' | while read -r ext; do
@@ -65,16 +82,16 @@ ls "$USERPROFILE/.<dataFolderName>/extensions" "$APPDATA/<AppName>/User"
 done
 ```
 
-**已是出厂态分支**：若 `--list-extensions` 为空且 `extensions.json` 已是 `[]`，说明插件层无需处理——不要强行找活干。直接跳到 §6 验证确认，把剩余残留（IDE 自身资产、缓存、agent 层）列清单交给用户拍板删留，别擅自扩大范围。
+**已是出厂态分支**：若 `--list-extensions` 为空且 `extensions.json` 已是 `[]`，说明插件层无需处理——不要强行找活干。只跳过扩展处理；全量重置仍须检查配置三件套，按授权处理需重置项后进入 §6。把其余资产、缓存和 agent 层残留列清单交给用户拍板删留。
 
 **兜底分支（铁律 9 触发时）——注册表直改方案**：
 
-若上一步所有扩展都报同一 JS 错误（fork 把卸载功能改坏了），别逐个重试，直接手动完成 CLI 本来要做的三件事：
+若上一步所有扩展都报同一 JS 错误（fork 把卸载功能改坏了），别逐个重试，先按 §0 核对授权及备份选择，再执行以下步骤：
 
-1. **先查豁免**：确认 `extensions/` 物理目录里没有该 fork 的内置保护件（`ls | grep -iE '<fork前缀>|<其保护清单>'`）。保护件清单可从安装目录源码里 `isProtectedExtension` 的白名单查到。若无则全可删。
-2. **清注册表**：`printf '[]' > ~/.<dataFolderName>/extensions/extensions.json`。
+1. **先查豁免**：确认 `extensions/` 物理目录里没有该 fork 的内置保护件（`ls | grep -iE '<fork前缀>|<其保护清单>'`）。保护件清单可从安装目录源码里 `isProtectedExtension` 的白名单查到。保护清单无法核实、含有保护件或归属不明确时停止，不得清空整个注册表。
+2. **清注册表**：`printf '[]' > ~/<数据目录名>/extensions/extensions.json`。
 3. **清物理残留**：走标准流程 §4 回收所有扩展目录。
-4. **照常走 §5 / §6**：重置配置 + 四证据验证。
+4. **照常走 §5 / §6**：处理已授权的配置并按 §6 验证。
 
 > 注册表直改等价于卸载——`extensions.json` 归 `[]` 且目录清空后，IDE 不会再加载任何扩展。
 >
@@ -82,27 +99,35 @@ done
 
 ### 4. 清理扩展目录物理残留（回收站）
 
+下例枚举整个扩展目录，仅当所有直接子目录均为已核准残留、没有链接或豁免项时适用。操作前重查目录，清单有变化就停。回收失败时保留原文件，禁止改用物理删除。
+
 ```powershell
-powershell.exe -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; Get-ChildItem 'C:\Users\<用户>\.<dataFolderName>\extensions' -Directory | ForEach-Object { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory(\$_.FullName,'OnlyErrorDialogs','SendToRecycleBin'); Write-Host ('recycled: ' + \$_.Name) }"
+powershell.exe -NoProfile -Command "\$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName Microsoft.VisualBasic; Get-ChildItem 'C:\Users\<用户>\<数据目录名>\extensions' -Directory | ForEach-Object { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory(\$_.FullName,'OnlyErrorDialogs','SendToRecycleBin'); Write-Host ('recycled: ' + \$_.Name) }"
 # 若残留 .obsolete 标记文件：同法 DeleteFile 回收
 ```
 
 ### 5. 重置用户配置（settings.json / keybindings.json / snippets/）
 
+全量示例仅在三项都存在、均获授权且备份要求已满足时适用。逐项确认已成功送入回收站再创建对应空配置。缺失或保留的项跳过；回收失败立即停止，不能用新内容覆盖原文件。
+
 ```powershell
-powershell.exe -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; \$src = \"\$env:APPDATA\<AppName>\User\"; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile(\"\$src\settings.json\",'OnlyErrorDialogs','SendToRecycleBin'); [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile(\"\$src\keybindings.json\",'OnlyErrorDialogs','SendToRecycleBin'); [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory(\"\$src\snippets\",'OnlyErrorDialogs','SendToRecycleBin'); Set-Content \"\$src\settings.json\" '{}' -Encoding UTF8; Set-Content \"\$src\keybindings.json\" '[]' -Encoding UTF8; New-Item -ItemType Directory \"\$src\snippets\" | Out-Null"
+powershell.exe -NoProfile -Command "\$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName Microsoft.VisualBasic; \$src = \"\$env:APPDATA\<AppName>\User\"; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile(\"\$src\settings.json\",'OnlyErrorDialogs','SendToRecycleBin'); [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile(\"\$src\keybindings.json\",'OnlyErrorDialogs','SendToRecycleBin'); [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory(\"\$src\snippets\",'OnlyErrorDialogs','SendToRecycleBin'); Set-Content \"\$src\settings.json\" '{}' -Encoding UTF8; Set-Content \"\$src\keybindings.json\" '[]' -Encoding UTF8; New-Item -ItemType Directory \"\$src\snippets\" | Out-Null"
 ```
 
 不动的部分（除非用户明确要求彻底清）：`globalStorage/`、`workspaceStorage/`——存放 IDE 自身登录态与工作区状态，不是导入的冗余配置。
 
-### 6. 验证闭环（四条证据缺一不可）
+### 6. 验证闭环（全量重置逐项核对）
+
+全量重置按五项记录：CLI 独立退出码为 0 且 stdout 无待清扩展；扩展目录无待清残留且 `extensions.json` 解析为 `[]`；`settings.json` 为 `{}`；`keybindings.json` 为 `[]`；`snippets/` 无旧片段。原本不存在且已走「已是出厂态」的配置项记为不存在；适用豁免时附依据。历史案例所称「四证据」对应下方原有四条查看命令，另查注册表内容和代码片段；部分重置只验收已授权范围。
 
 ```bash
 "$CLI" --list-extensions                # 输出必须为空
-ls "$USERPROFILE/.<dataFolderName>/extensions"   # 只剩空 extensions.json（可含 .obsolete）
+ls "$USERPROFILE/<数据目录名>/extensions"   # 只剩空 extensions.json（可含 .obsolete）
 cat "$APPDATA/<AppName>/User/settings.json"      # {}
 cat "$APPDATA/<AppName>/User/keybindings.json"   # []
 ```
+
+补查 `extensions.json` 的实际 JSON 内容和 `snippets/` 目录项。验收缺证或部分失败时，说明已处理项、阻塞项与恢复位置，不报完成。完成新清理后按审计附件追加目标、实际处理、授权排除及验证证据。
 
 **验证纪律**：取退出码时命令后面不要串 `grep` / `head` 等过滤器——管道的 `$?` 是过滤器的退出码，空匹配会返回非 0，制造"失败"误报（Trae EN 实战教训）。**fork 私有警告打到 stderr 也会染脏管道**（如 Antigravity 的 `antigravityAnalytics NOT registered`），验证时用 `命令 > /tmp/out 2>/dev/null; echo $?` 单独取退出码再看输出文件（Antigravity 实战教训）。
 
@@ -146,7 +171,7 @@ cat "$APPDATA/<AppName>/User/keybindings.json"   # []
 
 ### 实战案例 4（2026-08-31，Trae CN）
 
-- **路径乌龙（新增第五查的直接起因）**：先拿到 `D:\dev-tool\ai-ide\trae-cn`（空壳，2026-02-14 建的空目录），差点按"残留清理"处理；用户纠偏后确认真本体在 `D:\dev-tool\ai-agent\trae-code-cn`（214MB 主程序）。**教训：目录无 exe / 无 product.json 就是空壳，必须逐字核对路径（§0 第 5 查）。**
+- **路径乌龙（新增第五查的直接起因）**：先拿到 `D:\dev-tool\ai-ide\trae-cn`（空壳，2026-02-14 建的空目录），差点按"残留清理"处理；用户纠偏后确认真本体在 `D:\dev-tool\ai-agent\trae-code-cn`（214MB 主程序）。**教训：目录无 exe / 无 product.json 就是空壳，必须逐字核对路径（现为 §0 第 1 查）。**
 - 归属：`dataFolderName: .trae-cn`，`nameLong: Trae CN`；入口 `bin/trae-cn.cmd` 唯一。
 - **插件层已是出厂态**：`--list-extensions` 空、注册表 `[]`、无 settings.json / keybindings.json、snippets 空——走「已是出厂态分支」，不强行找活。
 - **系族预判修正**：Trae EN 的 CLI 卸载全坏，但 Trae CN 的 `--uninstall-extension` 完全正常（单项复测通过）——同族≠同病，预判必须复测确认。
