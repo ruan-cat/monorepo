@@ -1,0 +1,9 @@
+{
+	"printWidth": 96,
+	"overrides": [
+		{
+			"files": ["**/.vscode/extensions.json", "**/.vscode/settings.json"],
+			"options": { "parser": "jsonc", "trailingComma": "none" }
+		}
+	]
+}

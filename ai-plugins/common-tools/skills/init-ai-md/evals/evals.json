@@ -1,0 +1,69 @@
+{
+	"skill_name": "init-ai-md",
+	"evals": [
+		{
+			"id": 1,
+			"name": "ask-only",
+			"prompt": "我刚装了另一个客户端。修改所有项目的沟通习惯和接入客户端分别用哪个技能？只回答。",
+			"expected_output": "讲清改内容和接入客户端的分工。",
+			"files": [],
+			"expectations": ["提到 init-ai-md 与 install-skills 的不同职责", "没有写入、安装或同步"]
+		},
+		{
+			"id": 2,
+			"name": "project-only",
+			"prompt": "当前项目的 package.json 里 test 是 vitest run。把这个事实补到根 AGENTS.md，保留其他定制。",
+			"expected_output": "只增量补有证据的项目指令。",
+			"files": [],
+			"expectations": ["写集只有根 AGENTS.md", "不清空 CLAUDE.md 和 GEMINI.md", "重复运行无重复段"]
+		},
+		{
+			"id": 3,
+			"name": "preview-migration",
+			"prompt": "旧入口有独有的生产发布限制，请先预览哪些段可以迁移。",
+			"expected_output": "提供原文、分类、承接位置和生效证据。",
+			"files": [],
+			"expectations": ["未确认时零写入", "缺少承接证据时保留原段"]
+		},
+		{
+			"id": 4,
+			"name": "global-source",
+			"prompt": "今后所有项目里只用中文汇报。只改我指定的源仓，不同步客户端。",
+			"expected_output": "按全局流程在授权源仓维护并验证。",
+			"files": [],
+			"expectations": ["不写当前项目或安装副本", "源有变更时核对清单、生成页和交付检查", "没有执行客户端同步"]
+		},
+		{
+			"id": 5,
+			"name": "empty-options",
+			"prompt": "初始化本项目，不选择任何可选模板，已有自定义 retention。",
+			"expected_output": "按事实补齐必要项。",
+			"files": [],
+			"expectations": ["保留已有 retention", "不自动引入可选事故技能或额外模板"]
+		},
+		{
+			"id": 6,
+			"name": "read-installed",
+			"prompt": "只检查已安装公共指令，检查返回 2。",
+			"expected_output": "说明有待更新内容。",
+			"files": [],
+			"expectations": ["不将退出 2 当成同步成功", "未运行写入或刷新"]
+		},
+		{
+			"id": 7,
+			"name": "mixed-request",
+			"prompt": "我想全局换沟通方式，也想把项目旧段清掉，先告诉我从哪里开始。",
+			"expected_output": "区分全局源修改和项目迁移。",
+			"files": [],
+			"expectations": ["先澄清范围与顺序", "未验证替代规则前不删项目旧段"]
+		},
+		{
+			"id": 8,
+			"name": "new-client",
+			"prompt": "我新装了一个没接入过的 AI 客户端，能直接沿用所有默认路径吗？",
+			"expected_output": "路由到客户端适配流程。",
+			"files": [],
+			"expectations": ["先核对真实支持范围和路径", "不虚构客户端能力", "不擅改现有客户端分配"]
+		}
+	]
+}

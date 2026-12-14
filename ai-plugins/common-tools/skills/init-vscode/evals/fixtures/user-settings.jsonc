@@ -1,0 +1,7 @@
+{
+	// 保留团队自行选择的字体大小与项目关联
+	"editor.fontSize": 17,
+	"terminal.integrated.cwd": "${workspaceFolder}/apps",
+	"files.exclude": { "**/dist": false, "**/scratch": true },
+	"files.associations": { "*.draft": "markdown" },
+}

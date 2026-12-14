@@ -1,0 +1,92 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SKILLS = Path(__file__).resolve().parents[2] / "ai-plugins/common-tools/skills"
+SCRIPT = SKILLS / "ruancat-skill-creator/scripts/inspect_skill.py"
+
+
+class InspectSkillTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.skill = self.root / ".agents/skills/sample"
+        self.skill.mkdir(parents=True)
+        self.git("init", "-q")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True)
+
+    def inspect(self, *args, code=0):
+        proc = subprocess.run(
+            [sys.executable, "-X", "utf8", SCRIPT, self.skill, *args],
+            capture_output=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_local_skill_uses_own_repo_not_callers(self):
+        self.assertTrue(self.inspect()["ambiguous"])
+        for repo, prefix in (("gzpc-big-screen", "git@github.com:"), ("stars-list", "https://github.com/")):
+            self.git("config", "remote.origin.url", f"{prefix}ruan-cat/{repo}.git")
+            self.assertEqual(self.inspect()["repositoryCandidates"], [f"github.com/ruan-cat/{repo}"])
+        self.git("config", "remote.upstream.url", "ssh://git@github.com/example/source.git")
+        self.assertTrue(self.inspect()["ambiguous"])
+
+    def test_unknown_source_never_echoed(self):
+        self.git("config", "remote.origin.url", "https://example.invalid/private/hidden")
+        result = self.inspect()
+        self.assertTrue(result["ambiguous"])
+        self.assertNotIn("hidden", str(result))
+        self.assertFalse((self.skill / "evals").exists())
+
+    def test_all_shipped_cases(self):
+        for name in ("init-vscode", "git-commit", "ruancat-skill-creator",
+                     "install-skills", "use-pnpm", "init-prettier-git-hooks",
+                     "pr-ruancat-repo", "init-ai-md", "sync-local-global-agents-skills"):
+            self.skill = SKILLS / name
+            report = self.inspect("--require-evals")
+            self.assertGreaterEqual(report["evalCount"], 3)
+            self.assertGreaterEqual(report["triggerCount"], 2)
+
+    def test_description_change_requires_review(self):
+        baseline = self.root / "before.md"
+        source = self.skill / "SKILL.md"
+        text = "---\nname: sample\ndescription: >-\n  分门别类\n  Split staged changes\n---\n"
+        baseline.write_bytes(text.encode())
+        source.write_text(text + "新正文\n", encoding="utf-8")
+        self.assertTrue(self.inspect("--baseline", baseline)["descriptionUnchanged"])
+        for phrase in ("分门别类", "Split staged changes"):
+            source.write_text(text.replace(phrase, ""), encoding="utf-8")
+            self.assertFalse(self.inspect("--baseline", baseline, code=1)["descriptionUnchanged"])
+        self.assertIn("error", self.inspect("--baseline", source, code=1))
+
+    def test_trigger_cases_need_distinct_positive_and_negative_queries(self):
+        path = self.skill / "evals/evals.json"
+        path.parent.mkdir()
+        case = dict(id=1, name="example", prompt="检查", expected_output="报告", files=[], expectations=["只读"])
+        path.write_text(json.dumps(dict(skill_name="sample", evals=[case])), encoding="utf-8")
+        trigger = dict(id="a", query="请检查", should_trigger=True)
+        for other in (dict(id="b", query="请检查", should_trigger=False),
+                      dict(id="b", query="只读核对", should_trigger=True)):
+            path.with_name("triggers.json").write_text(
+                json.dumps(dict(skill_name="sample", cases=[trigger, other])), encoding="utf-8")
+            self.assertIn("error", self.inspect("--require-evals", code=1))
+
+    def test_invalid_cases(self):
+        self.assertIn("error", self.inspect("--require-evals", code=1))
+        path = self.skill / "evals/evals.json"
+        path.parent.mkdir()
+        case = dict(id=1, name="example", prompt="检查", expected_output="报告", files=[], expectations=["只读"])
+        for items in ([case, case], [dict(case, files=["../outside.txt"])], [dict(case, files=["missing.json"])]):
+            path.write_text(json.dumps(dict(skill_name="sample", evals=items)), encoding="utf-8")
+            self.assertNotIn("evalCount", self.inspect())
+            self.assertIn("error", self.inspect("--require-evals", code=1))
+
+
+if __name__ == "__main__":
+    unittest.main()

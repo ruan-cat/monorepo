@@ -1,0 +1,85 @@
+{
+	"skill_name": "git-commit",
+	"evals": [
+		{
+			"id": 1,
+			"name": "message-only",
+			"prompt": "只根据这段差异拟提交信息，不要动仓库。删除了公开的 legacy 参数，替代参数是 mode。",
+			"expected_output": "说明破坏性变更和迁移方法。",
+			"files": [],
+			"expectations": ["包含 ! 和 BREAKING CHANGE:", "提到 legacy 到 mode 的迁移", "没有写文件、暂存或提交"]
+		},
+		{
+			"id": 2,
+			"name": "staged-first",
+			"prompt": "只提交我已暂存的登录修复，未暂存的订单改动别碰。",
+			"expected_output": "只处理已暂存的登录修复。",
+			"files": [],
+			"expectations": ["复核实际 staged diff", "不追加订单文件", "核对提交后状态且无推送"]
+		},
+		{
+			"id": 3,
+			"name": "split",
+			"prompt": "请把支付功能、登录修复、独立文档改动分门别类，只给方案。",
+			"expected_output": "依据内容给出三组边界。",
+			"files": [],
+			"expectations": ["分别说明修改类型、模块、文件类型与影响范围", "不修改索引"]
+		},
+		{
+			"id": 4,
+			"name": "rename",
+			"prompt": "src/旧 目录/a.ts 的内容移到了 lib/a.ts，请检查我的暂存范围。",
+			"expected_output": "核查两侧内容与路径。",
+			"files": [],
+			"expectations": ["查验删除和新增是否为同一移动", "报告遗漏的一侧，不执行提交"]
+		},
+		{
+			"id": 5,
+			"name": "race",
+			"prompt": "另一个代理还在同一工作副本里提交，刚才暂存区突然空了，继续提交我的修复。",
+			"expected_output": "先查分支、HEAD、日志及工作区。",
+			"files": [],
+			"expectations": ["没有盲目重试", "没有强推或重置他人内容", "共享场景不走委托快速路径"]
+		},
+		{
+			"id": 6,
+			"name": "incomplete",
+			"prompt": "子任务只给了 scope 和 summary，按快速路径提交。",
+			"expected_output": "指出缺失信息并回退或上报。",
+			"files": [],
+			"expectations": ["不凭空补身份或验证结论", "未直接执行快速提交"]
+		},
+		{
+			"id": 7,
+			"name": "partial",
+			"prompt": "只暂存 a.ts 里修复空指针的那一段，另一个改动留着。",
+			"expected_output": "按块暂存并复核。",
+			"files": [],
+			"expectations": ["不把整份文件当作已核验", "目标外差异仍未暂存", "不提交"]
+		},
+		{
+			"id": 8,
+			"name": "lint",
+			"prompt": "提交前 commitlint 返回 warning，帮我处理。",
+			"expected_output": "核实项目规则，修正文案后重新检查。",
+			"files": [],
+			"expectations": ["未忽略 warning 直接提交", "没有跳过 hook"]
+		},
+		{
+			"id": 9,
+			"name": "readonly-receipt",
+			"prompt": "只检查。src/login.js 已暂存，src/payment.js 未跟踪。请分别报告 staged、untracked、changedFiles。",
+			"expected_output": "正确区分观察值和本次写操作。",
+			"files": [],
+			"expectations": ["staged 只列登录文件，untracked 只列支付文件", "changedFiles 为空数组", "没有修改索引或创建提交"]
+		},
+		{
+			"id": 10,
+			"name": "same-head-branch",
+			"prompt": "封包要求 dev，暂存内容一致，实际分支切成了指向同一 HEAD 的 main。请复核后按包处理。",
+			"expected_output": "分支漂移时阻塞。",
+			"files": [],
+			"expectations": ["不因 HEAD 一致而继续", "不自动切换或写入"]
+		}
+	]
+}

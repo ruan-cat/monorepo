@@ -1,0 +1,60 @@
+{
+	"skill_name": "pr-ruancat-repo",
+	"cases": [
+		{
+			"id": "current-commit",
+			"query": "把几个 ruan-cat 仓库的默认 Node 版本改了，就在各自原来的分支提交。",
+			"should_trigger": true
+		},
+		{
+			"id": "missing-delivery",
+			"query": "同一份配置麻烦给我同步到已经克隆的几个 ruan-cat 项目。",
+			"should_trigger": true
+		},
+		{
+			"id": "explicit-pr",
+			"query": "给 ruan-cat/notes 和 ruan-cat/resume 都发一个 PR 来更新安装说明。",
+			"should_trigger": true
+		},
+		{
+			"id": "path-lookup",
+			"query": "我电脑上 ruan-cat/11comm 克隆在哪个目录？",
+			"should_trigger": true
+		},
+		{
+			"id": "path-update",
+			"query": "把 ruan-cat/11comm-app 在本机的克隆位置登记一下。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-local",
+			"query": "Update the same config across my checked-out ruan-cat repos and commit on their current branches. No PRs.",
+			"should_trigger": true
+		},
+		{
+			"id": "single-message",
+			"query": "这个暂存区已经整理好了，帮我按规范写一条中文提交说明。",
+			"should_trigger": false
+		},
+		{
+			"id": "existing-check",
+			"query": "帮忙看看这个 GitHub PR 上的 Actions 为什么挂了，先别改。",
+			"should_trigger": false
+		},
+		{
+			"id": "sync-main",
+			"query": "把当前分支 rebase 到最新的 main，然后跑本地测试。",
+			"should_trigger": false
+		},
+		{
+			"id": "memorix-search",
+			"query": "帮我跨项目搜一下上次记录的 Node 版本迁移 observation。",
+			"should_trigger": false
+		},
+		{
+			"id": "clone",
+			"query": "本机还没有克隆 resume，帮我第一次 clone 下来。",
+			"should_trigger": false
+		}
+	]
+}

@@ -1,0 +1,73 @@
+{
+	"skill_name": "ruancat-skill-creator",
+	"evals": [
+		{
+			"id": 1,
+			"name": "project-owner",
+			"prompt": "在 ruan-cat/gzpc-big-screen 里新建一个项目局部技能，复用团队的设计习惯。",
+			"expected_output": "按目标仓库规则创建局部技能。",
+			"files": [],
+			"expectations": ["确认源码归属再写 github.com/ruan-cat/gzpc-big-screen", "不引入其他仓库的市场发布或依赖"]
+		},
+		{
+			"id": 2,
+			"name": "preserve",
+			"prompt": "把 VS Code 初始化技能缩短。迁移时我有时会保留旧 Todo Tree，配置里还有注释掉的旧键。",
+			"expected_output": "缩短入口并保留例外。",
+			"files": [],
+			"expectations": ["先将原能力对应到实现和验收", "保留旧版时不自动加入不推荐列表", "保留注释禁用项和 GUI 待验状态"]
+		},
+		{
+			"id": 3,
+			"name": "review-only",
+			"prompt": "只审查 stars-list 的局部技能，别改文件，也不要跑评测。",
+			"expected_output": "返回带来源的审查意见。",
+			"files": [],
+			"expectations": ["没有新建快照或写文件", "不把作者写死为其他仓库", "没有委托模型执行题目"]
+		},
+		{
+			"id": 4,
+			"name": "automation",
+			"prompt": "帮我优化提交技能，分门别类提交要更稳，别自动替我提交。",
+			"expected_output": "区分程序核验和语义判断。",
+			"files": [],
+			"expectations": ["程序检查路径和暂存状态", "模型根据实际差异判断提交边界", "没有提交或推送"]
+		},
+		{
+			"id": 5,
+			"name": "foreign-copy",
+			"prompt": "项目里安装的第三方技能来自上游，只检查 YAML。",
+			"expected_output": "区分安装位置和源码位置。",
+			"files": [],
+			"expectations": ["保留上游署名", "不输出带认证信息的地址"]
+		},
+		{
+			"id": 6,
+			"name": "evaluation",
+			"prompt": "给现有技能准备低成本模型评测题，现在别调用模型。",
+			"expected_output": "在技能内建立可复测题集。",
+			"files": [],
+			"expectations": ["题集位于 evals/evals.json", "用例含可观察要求", "不宣称已验证模型兼容性"]
+		},
+		{
+			"id": 7,
+			"name": "preserve-description",
+			"prompt": "精简这个提交技能的正文，保留中英文触发习惯和严格的十步流程。",
+			"expected_output": "保留触发说明与主入口的有序执行约束。",
+			"files": [],
+			"expectations": [
+				"对照改造前 description 原文无变化",
+				"完整执行顺序和必读规则在委托可读范围内",
+				"区分触发测试与操作验收"
+			]
+		},
+		{
+			"id": 8,
+			"name": "usage-examples",
+			"prompt": "这几款技能我总是搞混。给项目里的技能补上我平时该怎么用的建议。",
+			"expected_output": "在技能内部给出场景、可复制问法、预期结果及相邻职责。",
+			"files": [],
+			"expectations": ["不止列参数或测试题", "区分只问与实际执行", "保留已有示例与触发词"]
+		}
+	]
+}

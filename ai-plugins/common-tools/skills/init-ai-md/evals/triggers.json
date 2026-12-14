@@ -1,0 +1,40 @@
+{
+	"skill_name": "init-ai-md",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "给当前项目 AGENTS.md 增量补测试命令。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Preview migration of custom rules from CLAUDE.md into AGENTS.md.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "以后所有项目都用中文回答，只改公共指令来源。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "读一下现在的全部公共正文，不分发。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-5",
+			"query": "只修复全局 skills 的目录链接。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "我刚装了新客户端，帮我接入技能和指令分发。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-7",
+			"query": "只写一条 Git 提交信息。",
+			"should_trigger": false
+		}
+	]
+}

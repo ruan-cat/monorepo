@@ -1,0 +1,7 @@
+{
+	"explorer.fileNesting.patterns": {
+		"CLAUDE.md": "GEMINI.md,AGENTS.md",
+		"AGENTS.md": "DECISIONS.md",
+		"*.ts": "${capture}.test.ts",
+	},
+}

@@ -1,0 +1,260 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { resolveConfig } from "prettier";
+import ts from "typescript";
+
+const skillRoot = new URL("../../ai-plugins/common-tools/skills/init-vscode/", import.meta.url);
+const script = fileURLToPath(new URL("scripts/init-vscode.mjs", skillRoot));
+const evaluation = new URL("evals/evals.json", skillRoot);
+const settings = ".vscode/settings.json";
+const extensions = ".vscode/extensions.json";
+const oldTodo = "Gruntfuggly.todo-tree";
+const newTodo = "FanaticPythoner.better-todo-tree";
+
+function workspace(t, files = {}) {
+	const root = mkdtempSync(join(tmpdir(), "init-vscode-"));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	if (Object.keys(files).some((name) => name.startsWith(".vscode/"))) {
+		mkdirSync(join(root, ".vscode"));
+	}
+	for (const [name, fixture] of Object.entries(files)) {
+		copyFileSync(new URL(`fixtures/${fixture}`, evaluation), join(root, name));
+	}
+	return root;
+}
+
+function run(root, command, { expectedExit = 0, keepLegacy = false } = {}) {
+	const args = [script, command, "--target", root];
+	if (keepLegacy) {
+		args.push("--keep-legacy");
+	}
+	const { status, stdout, stderr, error } = spawnSync(process.execPath, args, {
+		cwd: tmpdir(),
+		encoding: "utf8",
+		timeout: 10_000,
+	});
+	assert.ifError(error);
+	assert.equal(status, expectedExit, `${command}\n${stdout}\n${stderr}`);
+	return JSON.parse(stdout);
+}
+
+function read(root, name) {
+	return readFileSync(join(root, name), "utf8");
+}
+
+function parse(root, name) {
+	const { config, error } = ts.parseConfigFileTextToJson(name, read(root, name));
+	assert.ifError(error && new Error(ts.flattenDiagnosticMessageText(error.messageText, "\n")));
+	return config;
+}
+
+test("内置评测含 14 个用例，附件从 evals.json 所在目录解析", () => {
+	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
+	assert.equal(skill_name, "init-vscode");
+	assert.equal(evals.length, 14);
+	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
+	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
+	for (const item of evals) {
+		assert.ok(Number.isInteger(item.id));
+		assert.match(item.name, /^[a-z0-9]+(?:-[a-z0-9]+)+$/);
+		assert.match(item.prompt, /\p{Script=Han}/u);
+		assert.match(item.expected_output, /\p{Script=Han}/u);
+		assert.ok(item.expectations.length > 0 && item.expectations.every((entry) => typeof entry === "string"));
+		assert.ok(Array.isArray(item.files));
+		for (const file of item.files) {
+			assert.match(file, /^fixtures\/[^/]+$/);
+			assert.ok(statSync(new URL(file, evaluation)).isFile());
+		}
+	}
+});
+
+test("check、plan 和有差异的 verify 只读，apply 初始化，verify 静态通过", (t) => {
+	const root = workspace(t);
+	for (const command of ["check", "plan"]) {
+		assert.deepEqual(run(root, command).changed.sort(), [extensions, settings].sort());
+		assert.equal(existsSync(join(root, ".vscode")), false);
+	}
+	assert.equal(run(root, "verify", { expectedExit: 1 }).status, "drift");
+	assert.equal(existsSync(join(root, ".vscode")), false);
+
+	assert.equal(run(root, "apply").status, "applied");
+	const result = parse(root, settings);
+	assert.equal(result["files.eol"], "\n");
+	for (const key of ["files.exclude", "files.watcherExclude", "search.exclude"]) {
+		assert.ok(Object.keys(result[key]).length > 0, key);
+	}
+	assert.ok(parse(root, extensions).recommendations.includes(newTodo));
+	assert.equal(run(root, "verify").status, "clean");
+});
+
+test("合并保留 JSONC 注释、用户值、扩展附加字段，重复执行保持逐字节一致", async (t) => {
+	const root = workspace(t, {
+		[settings]: "user-settings.jsonc",
+		[extensions]: "user-extensions.jsonc",
+		".prettierrc.json": "prettier-config.json",
+	});
+	const prettierBefore = read(root, ".prettierrc.json");
+	assert.equal(run(root, "apply").status, "applied");
+
+	const configured = parse(root, settings);
+	assert.equal(configured["editor.fontSize"], 17);
+	assert.equal(configured["terminal.integrated.cwd"], "${workspaceFolder}/apps");
+	assert.equal(configured["files.exclude"]["**/dist"], false);
+	assert.equal(configured["files.exclude"]["**/scratch"], true);
+	assert.equal(configured["files.associations"]["*.draft"], "markdown");
+	assert.match(read(root, settings), /\/\/ 保留团队自行选择的字体大小与项目关联/);
+
+	const recommended = parse(root, extensions);
+	assert.equal(recommended.recommendations.filter((id) => id === "sample.team-tools").length, 1);
+	assert.equal(recommended.unwantedRecommendations.filter((id) => id === "sample.retired-tools").length, 1);
+	assert.deepEqual(recommended["x-team-metadata"], { keep: true });
+	assert.match(read(root, extensions), /\/\/ 团队自有工具/);
+	assert.equal(read(root, ".prettierrc.json"), prettierBefore);
+	for (const file of [settings, extensions]) {
+		const prettier = await resolveConfig(join(root, file));
+		assert.equal(prettier.parser, "jsonc");
+		assert.equal(prettier.trailingComma, "none");
+		assert.equal(prettier.printWidth, 96);
+	}
+
+	const before = [read(root, settings), read(root, extensions)];
+	assert.equal(run(root, "apply").status, "clean");
+	assert.deepEqual([read(root, settings), read(root, extensions)], before);
+	assert.equal(run(root, "verify").status, "clean");
+});
+
+test("任一文件 JSONC 损坏时，应用不会写入另一份配置", (t) => {
+	for (const broken of [settings, extensions]) {
+		const root = workspace(t, { [broken]: "invalid-settings.txt" });
+		const before = read(root, broken);
+		const result = run(root, "apply", { expectedExit: 1 });
+		assert.ok(["blocked", "error"].includes(result.status));
+		assert.equal(read(root, broken), before);
+		const other = broken === settings ? extensions : settings;
+		assert.equal(existsSync(join(root, other)), false);
+	}
+});
+
+test("固定策略键、补入监视选项及默认 tsdk，同时保留更大的内存上限", (t) => {
+	const root = workspace(t, { [settings]: "policy-settings.jsonc" });
+	run(root, "apply");
+	const configured = parse(root, settings);
+	assert.equal(configured["files.eol"], "\n");
+	assert.deepEqual(configured["vue.server.includeLanguages"], ["vue"]);
+	assert.equal(configured["search.indexing.maxFileSize"], 1048576);
+	assert.equal(configured["typescript.disableAutomaticTypeAcquisition"], true);
+	assert.equal(configured["typescript.tsserver.maxTsServerMemory"], 4096);
+	assert.equal(configured["typescript.tsdk"], "node_modules/typescript/lib");
+	assert.equal(configured["typescript.tsserver.watchOptions"].watchDirectory, "useFsEvents");
+	assert.equal(configured["typescript.tsserver.watchOptions"].fallbackPolling, "dynamicPriority");
+	assert.equal(configured["typescript.tsserver.watchOptions"].watchFile, "useFsEvents");
+	assert.deepEqual(configured["typescript.tsserver.watchOptions"].excludeDirectories, ["**/scratch"]);
+
+	const larger = workspace(t);
+	mkdirSync(join(larger, ".vscode"));
+	writeFileSync(join(larger, settings), JSON.stringify({ "typescript.tsserver.maxTsServerMemory": 8192 }));
+	run(larger, "apply");
+	assert.equal(parse(larger, settings)["typescript.tsserver.maxTsServerMemory"], 8192);
+});
+
+test("Todo 替代迁移只操作活动键，静态通过后 GUI 仍待验", (t) => {
+	const root = workspace(t, {
+		[settings]: "legacy-settings.jsonc",
+		[extensions]: "legacy-extensions.jsonc",
+	});
+	assert.equal(run(root, "apply").status, "applied");
+	const configured = parse(root, settings);
+	assert.deepEqual(configured["better-todo-tree.general.tags"], ["TODO", "FIXME"]);
+	assert.equal(configured["editor.fontSize"], 17);
+	for (const prefix of ["todo-tree", "better-todo-tree"]) {
+		for (const key of ["general.statusBar", "regex.subTagRegex"]) {
+			assert.equal(Object.hasOwn(configured, `${prefix}.${key}`), false);
+		}
+	}
+	assert.equal(Object.hasOwn(configured, "todo-tree.general.tags"), false);
+	assert.match(read(root, settings), /\/\/ "todo-tree.general.statusBar": "tags"/);
+	assert.match(read(root, settings), /\/\/ "todo-tree.regex.subTagRegex": "\["/);
+
+	const recommended = parse(root, extensions);
+	assert.ok(recommended.recommendations.includes(newTodo));
+	assert.ok(recommended.recommendations.includes("sample.team-tools"));
+	assert.ok(!recommended.recommendations.includes(oldTodo));
+	assert.ok(recommended.unwantedRecommendations.includes(oldTodo));
+	assert.ok(recommended.unwantedRecommendations.includes("sample.retired-tools"));
+
+	const verified = run(root, "verify");
+	assert.equal(verified.status, "clean");
+	assert.equal(verified.guiRuntime, "pending");
+});
+
+test("活动 subTagRegex 无效会阻断整个迁移", (t) => {
+	const root = workspace(t, {
+		[settings]: "invalid-regex-settings.jsonc",
+		[extensions]: "legacy-extensions.jsonc",
+	});
+	const before = [read(root, settings), read(root, extensions)];
+	const result = run(root, "apply", { expectedExit: 1 });
+	assert.equal(result.status, "blocked");
+	assert.match(JSON.stringify(result), /subTagRegex/);
+	assert.deepEqual([read(root, settings), read(root, extensions)], before);
+});
+
+test("显式保留旧 Todo 时，保留旧推荐和活动设置", (t) => {
+	const root = workspace(t, {
+		[settings]: "legacy-settings.jsonc",
+		[extensions]: "legacy-extensions.jsonc",
+	});
+	run(root, "apply", { keepLegacy: true });
+	const recommended = parse(root, extensions);
+	assert.ok(recommended.recommendations.includes(oldTodo));
+	assert.ok(!recommended.unwantedRecommendations.includes(oldTodo));
+	assert.deepEqual(parse(root, settings)["todo-tree.general.tags"], ["TODO", "FIXME"]);
+	assert.equal(run(root, "verify", { keepLegacy: true }).guiRuntime, "pending");
+});
+
+test("仅移除精确匹配的旧嵌套模板，保留其他用户自定义规则", (t) => {
+	const root = workspace(t, { [settings]: "nesting-settings.jsonc" });
+	run(root, "apply");
+	const patterns = parse(root, settings)["explorer.fileNesting.patterns"];
+	assert.equal(Object.hasOwn(patterns, "CLAUDE.md"), false);
+	assert.equal(patterns["AGENTS.md"], "DECISIONS.md");
+	assert.equal(patterns["*.ts"], "${capture}.test.ts");
+	assert.equal(patterns["package.json"], "lychee.toml");
+
+	const custom = workspace(t);
+	mkdirSync(join(custom, ".vscode"));
+	writeFileSync(
+		join(custom, settings),
+		JSON.stringify({ "explorer.fileNesting.patterns": { "CLAUDE.md": "TEAM.md" } }),
+	);
+	run(custom, "apply");
+	assert.equal(parse(custom, settings)["explorer.fileNesting.patterns"]["CLAUDE.md"], "TEAM.md");
+});
+
+test("预览仅披露变动键与扩展差异，不写文件或泄露原值", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	const original = JSON.stringify({ "editor.fontFamily": "private-font", "files.eol": "auto" });
+	writeFileSync(join(root, settings), original);
+	writeFileSync(join(root, extensions), JSON.stringify({ recommendations: [oldTodo] }));
+	const plan = run(root, "plan");
+	assert.ok(plan.preview.updatedSettings.includes("files.eol"));
+	assert.ok(plan.preview.recommendations.removed.includes(oldTodo));
+	assert.ok(plan.preview.recommendations.added.includes(newTodo));
+	assert.equal(JSON.stringify(plan).includes("private-font"), false);
+	assert.equal(read(root, settings), original);
+});

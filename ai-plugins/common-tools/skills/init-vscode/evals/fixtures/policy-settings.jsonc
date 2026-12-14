@@ -1,0 +1,8 @@
+{
+	"files.eol": "\r\n",
+	"vue.server.includeLanguages": ["markdown", "vue"],
+	"search.indexing.maxFileSize": 5242880,
+	"typescript.disableAutomaticTypeAcquisition": false,
+	"typescript.tsserver.maxTsServerMemory": 2048,
+	"typescript.tsserver.watchOptions": { "watchFile": "fixedPollingInterval", "excludeDirectories": ["**/scratch"] },
+}

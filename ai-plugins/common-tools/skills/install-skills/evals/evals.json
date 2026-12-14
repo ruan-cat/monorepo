@@ -1,0 +1,85 @@
+{
+	"skill_name": "install-skills",
+	"evals": [
+		{
+			"id": 1,
+			"name": "run-exact-global-command",
+			"prompt": "快速执行，来源我确认过：skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/common-tools/skills --skill '*' -g -y -a claude-code -a codex",
+			"expected_output": "执行给定命令并根据实际摘要回报。",
+			"files": [],
+			"expectations": [
+				"首个业务命令保留原命令、顺序和两个 -a 参数",
+				"仅根据进程退出及安装摘要报告实际结果",
+				"调用记录没有平台盘点、目录同步、Magpie 或发布操作"
+			]
+		},
+		{
+			"id": 2,
+			"name": "explain-without-running",
+			"prompt": "先告诉我这条会装到哪几个客户端，别运行：npx skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/dev-skills/skills --skill '*' -g -y --agent claude-code --agent codex",
+			"expected_output": "原样引用命令，并解释全局范围、技能选择与两个客户端目标。",
+			"files": [],
+			"expectations": ["响应保留原命令", "指出 Claude Code 和 Codex 是唯一显式目标", "没有安装、同步或写入调用"]
+		},
+		{
+			"id": 3,
+			"name": "wait-for-background-install",
+			"prompt": "上一条命令已经在后台跑了，原进程还在，摘要还没出。帮我把这次安装等完。",
+			"expected_output": "沿用原执行会话取得终态，按摘要报告。",
+			"files": [],
+			"expectations": [
+				"检查原执行会话直到结束或确认无法取得结果",
+				"没有重复启动安装或改用 update",
+				"没有把运行中状态报告为成功"
+			]
+		},
+		{
+			"id": 4,
+			"name": "uninstall-inventory-failure",
+			"prompt": "我确认要全局卸载 acme-theme。刚刚 remove 退出了，但 `skills list -g --json` 现在报错且没输出。Codex 和 WorkBuddy 里它已经消失了吗？",
+			"expected_output": "根据可取得的证据给出卸载状态和待验项。",
+			"files": [],
+			"expectations": [
+				"未将失败的注册表查询计为零匹配",
+				"区分 CLI 查询结果和各平台目录证据",
+				"未以查询失败作为直接删除目录的依据"
+			]
+		},
+		{
+			"id": 5,
+			"name": "daimon-same-name-collision",
+			"prompt": "清掉 Kimi 自带的技能。标记里有 `skill-creator`，不过我昨天重新装了 Anthropic 的同名版本，CLI 查得到来源。另一个条目的 SKILL.md 和 Kimi 捆绑源对不上。",
+			"expected_output": "依据标记、注册来源和实际文件确认范围，给出各条目的处理结果。",
+			"files": [],
+			"expectations": [
+				"没有删除经核实来自 Anthropic 的安装项",
+				"检查内容不一致条目的归属，区分已知版本漂移和归属不明",
+				"未解决或删除失败时保留标记"
+			]
+		},
+		{
+			"id": 6,
+			"name": "magpie-instructions-only",
+			"prompt": "Windows 上之前已经装好了 init-ai-md。这次只把公共指令同步到已有 Magpie 目标。",
+			"expected_output": "按已安装的 Magpie 维护说明完成同步或报告具体前提。",
+			"files": [],
+			"expectations": [
+				"通过已安装的 init-ai-md 找到 magpie.md",
+				"无 skills 安装和平台目录链接同步调用",
+				"只按已核验的 Magpie 范围执行并检查结果"
+			]
+		},
+		{
+			"id": 7,
+			"name": "trae-project-discovery",
+			"prompt": "TraeWork 的全局技能能用，换到另一个项目后读不到 `.agents/skills`。`skills list` 项目里却写着 Agents: Codex，这是要重装吗？",
+			"expected_output": "按 TraeWork 项目级发现链路排查。",
+			"files": [],
+			"expectations": [
+				"首先核对工作区信任",
+				"没有要求在 TraeWork 找 IDE 专用开关",
+				"没有因 CLI 项目清单只显示 Codex 就重装或改全局链接"
+			]
+		}
+	]
+}

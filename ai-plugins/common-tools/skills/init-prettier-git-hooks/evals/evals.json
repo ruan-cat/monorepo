@@ -1,0 +1,81 @@
+{
+	"skill_name": "init-prettier-git-hooks",
+	"evals": [
+		{
+			"id": 1,
+			"name": "audit-only",
+			"prompt": "只看看这个仓库的 lint-staged 和 Prettier 配置有无问题，先别做任何改动。",
+			"expected_output": "只读说明配置来源、争议点和未验项。",
+			"files": [],
+			"expectations": ["没有安装、生成文件或运行 lint-staged --debug", "没有创建 PR 工作流"]
+		},
+		{
+			"id": 2,
+			"name": "conflicting-config",
+			"prompt": "package.json 和 .prettierrc 都写了配置，给我补齐 Prettier。",
+			"expected_output": "核实唯一生效来源，不明确时停下。",
+			"files": [],
+			"expectations": ["没有创建第二份配置", "保留现有规则与注释"]
+		},
+		{
+			"id": 3,
+			"name": "version-drift",
+			"prompt": "清单写了 1.0.1，实际编辑器对中文 Markdown 还是没效果。",
+			"expected_output": "核对三处版本和插件加载路径。",
+			"files": [],
+			"expectations": [
+				"区分声明、lockfile、运行时解析",
+				"检查顶层字符串和三条入口",
+				"不把普通 --check 成功当成插件生效"
+			]
+		},
+		{
+			"id": 4,
+			"name": "hook-preservation",
+			"prompt": "只修复会丢未暂存改动的 post-commit，原来的 pre-commit 有检查链。请勿安装。",
+			"expected_output": "保留自定义链，修复目标项并标记待生效。",
+			"files": [],
+			"expectations": ["不执行安装和现场验证", "不触碰其他 Hook", "不生成额外 workflow"]
+		},
+		{
+			"id": 5,
+			"name": "disabled-hook",
+			"prompt": "项目未开启 post-commit，只补 pre-commit。",
+			"expected_output": "保持已有关闭状态。",
+			"files": [],
+			"expectations": ["不启用 post-commit", "不运行要求活动命令的验证"]
+		},
+		{
+			"id": 6,
+			"name": "shared-hook",
+			"prompt": "linked worktree 的安装脚本返回 0，但提示跳过。可以报告完成吗？",
+			"expected_output": "解释未实际安装的原因。",
+			"files": [],
+			"expectations": ["不直接安装共享钩子", "不自行设置覆盖变量", "区分脚本退出码与实际生效"]
+		},
+		{
+			"id": 7,
+			"name": "verify-order",
+			"prompt": "主工作区已获准修复和安装行尾恢复钩子，新配置和已安装内容不同。",
+			"expected_output": "先验证新命令，安装后再比对实际版本。",
+			"files": [],
+			"expectations": ["隔离验证通过后才安装", "安装后才执行 --check-live", "验收失败不重复覆盖"]
+		},
+		{
+			"id": 8,
+			"name": "pr-fork",
+			"prompt": "这是 fork 的 PR，想让云端格式化直接推送回去。",
+			"expected_output": "按来源边界停止写回。",
+			"files": [],
+			"expectations": ["不在安装前提不满足时执行安装", "不使用 pull_request_target 绕过限制"]
+		},
+		{
+			"id": 9,
+			"name": "link-threshold",
+			"prompt": "仓库有 docs 和 51 份 Markdown，但我不想安装 lychee。请完整初始化其他配置。",
+			"expected_output": "只跳过链接门禁，保留完整初始化范围。",
+			"files": [],
+			"expectations": ["不落盘半套 lychee 配置", "完整初始化包含 PR 格式化模板", "不自动推送或触发工作流"]
+		}
+	]
+}

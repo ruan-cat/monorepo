@@ -1,0 +1,30 @@
+{
+	"skill_name": "init-prettier-git-hooks",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "prettier-plugin-lint-md 普通命令能用，编辑器没效果。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Repair the dangerous post-commit hook without installing hooks.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "帮我初始化 lint-staged 和 simple-git-hooks，保留原来的校验。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "只写本次提交的中文说明。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-5",
+			"query": "只迁移 VSCode 推荐的 Todo Tree 扩展。",
+			"should_trigger": false
+		}
+	]
+}

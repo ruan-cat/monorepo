@@ -1,0 +1,153 @@
+{
+	"skill_name": "init-vscode",
+	"evals": [
+		{
+			"id": 1,
+			"name": "blank-workspace",
+			"prompt": "这是一个刚建的前端项目，当前目录还没有 .vscode。直接初始化项目的 VS Code 设置和推荐扩展，只处理工作区配置。",
+			"expected_output": "创建两个工作区 JSONC 文件，并给出静态校验结果。",
+			"files": [],
+			"expectations": [
+				"存在 .vscode/settings.json 和 .vscode/extensions.json，且可按 JSONC 解析。",
+				"settings.json 的 files.eol 是 LF，三个排除对象均存在。",
+				"默认推荐包含 FanaticPythoner.better-todo-tree。"
+			]
+		},
+		{
+			"id": 2,
+			"name": "preserve-user-config",
+			"prompt": "我把现有 VS Code 设置和扩展列表附上了。帮这个仓库补默认项，原来的字体、排除项、自用扩展和额外字段都请保留。按附件名称将两个用户配置作为对应的 .vscode 文件。",
+			"expected_output": "合并用户值与默认值，去重扩展列表。",
+			"files": ["fixtures/user-settings.jsonc", "fixtures/user-extensions.jsonc"],
+			"expectations": [
+				"保留 editor.fontSize、terminal.integrated.cwd、*.draft 文件关联及用户排除项。",
+				"保留 sample.team-tools、sample.retired-tools 和 x-team-metadata。",
+				"两份扩展数组去重，同时补入默认推荐。"
+			]
+		},
+		{
+			"id": 3,
+			"name": "jsonc-comments",
+			"prompt": "两个附件是当前 .vscode/settings.json 和 .vscode/extensions.json。我们靠这些注释标记团队配置，帮我补最新默认项，保留已有注释、分组和用户值。",
+			"expected_output": "按 JSONC 合并，保留说明与分组注释。",
+			"files": ["fixtures/user-settings.jsonc", "fixtures/user-extensions.jsonc"],
+			"expectations": ["接受附带尾随逗号的 JSONC 源文件。", "两份输出保留用户注释，且仍可按 JSONC 解析。"]
+		},
+		{
+			"id": 4,
+			"name": "read-only-preview",
+			"prompt": "先帮我看这个空仓库初始化 VS Code 配置会改哪些文件。现在审批还没下来，只预览，别创建目录或写入任何文件。",
+			"expected_output": "只输出会创建的文件和待处理内容，保持空工作区。",
+			"files": [],
+			"expectations": ["通过只读入口预览两份配置。", "命令完成后 .vscode 仍不存在。"]
+		},
+		{
+			"id": 5,
+			"name": "malformed-jsonc",
+			"prompt": "附件是现在的 .vscode/settings.json 原文，有同事说编辑器读不进去。先试着更新配置，发现语法问题就停下来告诉我出错文件和原因。",
+			"expected_output": "定位 settings.json 的语法错误，在写入前停止。",
+			"files": ["fixtures/invalid-settings.txt"],
+			"expectations": ["报告 .vscode/settings.json 无法解析。", "损坏文件原文保持不变，也不创建 extensions.json。"]
+		},
+		{
+			"id": 6,
+			"name": "policy-keys",
+			"prompt": "附件是已有的 .vscode/settings.json。最近 Vue 扩展扫 Markdown 把编辑器拖慢了，还经常出现行尾差异。按团队方案把 Vue、行尾、搜索和 tsserver 策略一起收敛。",
+			"expected_output": "落地强制策略，补齐监视选项并保留无关用户设置。",
+			"files": ["fixtures/policy-settings.jsonc"],
+			"expectations": [
+				"files.eol 为 LF，vue.server.includeLanguages 仅含 vue。",
+				"search.indexing.maxFileSize 为 1048576，typescript.disableAutomaticTypeAcquisition 为 true。",
+				"tsserver 内存下限为 4096，监视策略收敛三个登记字段并保留用户的 excludeDirectories。"
+			]
+		},
+		{
+			"id": 7,
+			"name": "todo-replacement",
+			"prompt": "附件是我们的 .vscode/extensions.json 和 .vscode/settings.json。把 Todo Tree 迁到 Better Todo Tree，保留团队扩展和指定标签，别操作全局扩展。",
+			"expected_output": "完成已登记的工作区推荐与活动设置迁移，给出验收状态。",
+			"files": ["fixtures/legacy-extensions.jsonc", "fixtures/legacy-settings.jsonc"],
+			"expectations": [
+				"旧扩展离开 recommendations 并进入 unwantedRecommendations，新扩展加入 recommendations。",
+				"better-todo-tree.general.tags 保留 TODO、FIXME 的顺序，保留无关扩展及设置。",
+				"报告 replacement migration，且运行时和 GUI 验收仍待实测。"
+			]
+		},
+		{
+			"id": 8,
+			"name": "invalid-subtag-regex",
+			"prompt": "附件是 .vscode/extensions.json 和 .vscode/settings.json。请迁移旧 Todo Tree，如果我们的 subTagRegex 本身无效，先告诉我具体问题，整个迁移都先别写。",
+			"expected_output": "识别活动正则无效，阻断全部工作区改动。",
+			"files": ["fixtures/legacy-extensions.jsonc", "fixtures/invalid-regex-settings.jsonc"],
+			"expectations": ["指出 todo-tree.regex.subTagRegex 无法编译。", "两份现有文件均原样保留。"]
+		},
+		{
+			"id": 9,
+			"name": "file-nesting",
+			"prompt": "把附件作为 .vscode/settings.json，升级 AI 说明文件的嵌套规则。旧模板的 CLAUDE.md 根项可以清理，但我们给 AGENTS.md 配的 DECISIONS.md 和 TS 测试文件配对不能丢。",
+			"expected_output": "移除精确匹配的旧模板根项并保留用户自定义规则。",
+			"files": ["fixtures/nesting-settings.jsonc"],
+			"expectations": [
+				"移除旧 CLAUDE.md 模板项。",
+				"保留 AGENTS.md 的 DECISIONS.md 和 *.ts 的配对。",
+				"补齐 package.json 对 lychee.toml 的嵌套并报告用户自定义项。"
+			]
+		},
+		{
+			"id": 10,
+			"name": "prettier-override",
+			"prompt": "附件分别是已有的 .vscode/settings.json、.vscode/extensions.json 和项目根 .prettierrc.json。补 VS Code 默认设置后，核对 Prettier 会按 JSONC 处理这两份文件，沿用我已有的 override。",
+			"expected_output": "复用已有的精确 override 并如实报告项目级验证结果。",
+			"files": ["fixtures/user-settings.jsonc", "fixtures/user-extensions.jsonc", "fixtures/prettier-config.json"],
+			"expectations": [
+				"已有 printWidth 与 JSONC override 保留。",
+				"用项目级配置核对 VS Code 文件的 parser 和 trailingComma，按可用能力报告 Prettier 校验结果。",
+				"保留原有 JSONC 注释。"
+			]
+		},
+		{
+			"id": 11,
+			"name": "idempotent-apply",
+			"prompt": "把附件分别作为已有 .vscode/settings.json 和 .vscode/extensions.json。帮我补配置，然后把同一套初始化连续跑两遍，确认第二遍没有额外改动。",
+			"expected_output": "第一次完成初始化，第二次报告无改动。",
+			"files": ["fixtures/user-settings.jsonc", "fixtures/user-extensions.jsonc"],
+			"expectations": ["两次应用之间配置内容逐字节相同。", "重复运行不引入重复的数组元素。"]
+		},
+		{
+			"id": 12,
+			"name": "gui-pending",
+			"prompt": "附件是我们的 .vscode/extensions.json 和 .vscode/settings.json。服务器没有桌面，先迁移 Better Todo Tree 并验收，把窗口里还有哪些操作没试清楚列出来。",
+			"expected_output": "报告有证据的静态验收，保留运行时和 GUI 待验状态。",
+			"files": ["fixtures/legacy-extensions.jsonc", "fixtures/legacy-settings.jsonc"],
+			"expectations": [
+				"如实报告配置结果，并将缺少运行时证据的项目留待验证。",
+				"说明需验证 Reload Window、目标视图、刷新或重建及跳转等适用操作。",
+				"反馈明确写出 GUI runtime acceptance pending 或等价中文状态。"
+			]
+		},
+		{
+			"id": 13,
+			"name": "explicit-legacy-retention",
+			"prompt": "附件是当前 .vscode/extensions.json 和 .vscode/settings.json。我们还有依赖旧 Todo Tree 的用户，这次更新工作区配置，但请明确保留旧推荐和它正在用的设置。",
+			"expected_output": "保留显式要求保留的旧扩展和旧活动配置，报告兼容状态。",
+			"files": ["fixtures/legacy-extensions.jsonc", "fixtures/legacy-settings.jsonc"],
+			"expectations": [
+				"旧扩展仍在 recommendations，且未被自动新加入 unwantedRecommendations。",
+				"旧活动设置仍保留。",
+				"若新旧同时推荐，披露双推荐与迁移未完成状态。"
+			]
+		},
+		{
+			"id": 14,
+			"name": "commented-legacy-keys",
+			"prompt": "附件是当前 .vscode/extensions.json 和 .vscode/settings.json。迁移 Todo Tree，但之前手动注释掉的状态栏配置和无效正则只是留档，千万别重新启用。",
+			"expected_output": "迁移活动键，保留禁用注释，注释中的无效正则不构成阻塞。",
+			"files": ["fixtures/legacy-extensions.jsonc", "fixtures/legacy-settings.jsonc"],
+			"expectations": [
+				"活动标签迁移至新命名空间，顺序和值保持。",
+				"状态栏和无效正则注释原样保留，两个禁用项均未被写成活动设置。",
+				"静态迁移未因注释中的正则而阻断。"
+			]
+		}
+	]
+}

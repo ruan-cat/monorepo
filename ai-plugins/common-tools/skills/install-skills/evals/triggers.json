@@ -1,0 +1,30 @@
+{
+	"skill_name": "install-skills",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "帮我盘点全局技能目录和 TRAE CN 的链接目标。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Explain this skills add command without running it.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "Kimi Desktop 的 Daimon 又往 skills 里加了东西，先检查。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "给我装一个 npm 包。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-5",
+			"query": "我想重构技能的触发说明和评测集。",
+			"should_trigger": false
+		}
+	]
+}

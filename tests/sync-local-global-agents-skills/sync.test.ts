@@ -11,6 +11,8 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test, afterEach } from "vitest";
 import {
 	DEFAULT_PLATFORMS,
@@ -187,6 +189,25 @@ describe("syncSkills", () => {
 		expect(existsSync(platforms[0].skillsDir)).toBe(false);
 	});
 
+	test("plans and repairs a dangling directory link", () => {
+		const sourceDir = createTempDir("source-");
+		const targetBase = createTempDir("target-");
+		const platform = createPlatform(targetBase, "platform-a");
+		const danglingTarget = path.join(targetBase, "missing-source");
+		mkdirSync(path.dirname(platform.skillsDir));
+		symlinkSync(danglingTarget, platform.skillsDir, process.platform === "win32" ? "junction" : "dir");
+		expect(existsSync(platform.skillsDir)).toBe(false);
+
+		expect(syncSkills(sourceDir, [platform], { dryRun: true })[0]).toMatchObject({
+			status: "replaced",
+			previousType: "symlink",
+		});
+		expect(readlinkSync(platform.skillsDir)).toBe(danglingTarget);
+		expect(syncSkills(sourceDir, [platform])[0]).toMatchObject({ status: "replaced", previousType: "symlink" });
+		expect(readlinkSync(platform.skillsDir)).toBe(sourceDir);
+		expect(syncSkills(sourceDir, [platform])[0].status).toBe("skipped");
+	});
+
 	test("throws when source directory does not exist", () => {
 		// 构造目标平台，但源目录故意使用一个不存在路径。
 		const targetBase = createTempDir("target-");
@@ -214,10 +235,18 @@ describe("DEFAULT_PLATFORMS", () => {
 });
 
 describe("sync CLI contract", () => {
-	const source = readFileSync(
+	const cliPath = fileURLToPath(
 		new URL("../../ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/sync.ts", import.meta.url),
-		"utf8",
 	);
+	const source = readFileSync(cliPath, "utf8");
+
+	function runInTempHome(home: string, ...args: string[]) {
+		const options = { cwd: home, env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: "utf8" } as const;
+		const probe = spawnSync(process.execPath, ["-e", "process.stdout.write(require('node:os').homedir())"], options);
+		expect(probe.status).toBe(0);
+		expect(probe.stdout).toBe(home);
+		return spawnSync(process.execPath, [cliPath, "--skip-memorix-audit", ...args], options);
+	}
 
 	test("SYNC-CLI-01 drops memorix refresh flags and only exposes read-only audit", () => {
 		for (const flag of ["--skip-memorix-refresh", "--force-memorix-refresh", "--memorix-source", "--memorix-agent"])
@@ -225,5 +254,34 @@ describe("sync CLI contract", () => {
 		expect(source).toContain("--skip-memorix-audit");
 		expect(source).not.toContain("fetch-memorix-skills");
 		expect(source).toContain("auditOfficialMemorixSkills");
+	});
+
+	test("returns a failure status and records successful platforms when one fails", () => {
+		const home = createTempDir("sync-cli-");
+		const sourceDir = path.join(home, ".agents", "skills");
+		mkdirSync(sourceDir, { recursive: true });
+		writeFileSync(path.join(home, ".workbuddy"), "not a directory");
+
+		const result = runInTempHome(home);
+		expect(result.status).toBe(1);
+		const platforms = result.stdout
+			.trim()
+			.split(/\r?\n/)
+			.map((line) => JSON.parse(line));
+		expect(platforms).toHaveLength(DEFAULT_PLATFORMS.length);
+		expect(platforms).toContainEqual(expect.objectContaining({ platform: "WorkBuddy", status: "error" }));
+		expect(platforms).toContainEqual(expect.objectContaining({ platform: "Qoder", status: "created" }));
+		expect(readlinkSync(path.join(home, ".qoder", "skills"))).toBe(sourceDir);
+	});
+
+	test("rejects an option in place of a source path without changing any target", () => {
+		const home = createTempDir("sync-cli-");
+		mkdirSync(path.join(home, "--dry-run"));
+
+		const result = runInTempHome(home, "--source", "--dry-run");
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain("--source requires a value");
+		expect(result.stdout).toBe("");
+		expect(existsSync(path.join(home, ".workbuddy"))).toBe(false);
 	});
 });

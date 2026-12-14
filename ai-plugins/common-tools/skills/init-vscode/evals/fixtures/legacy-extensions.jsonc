@@ -1,0 +1,8 @@
+{
+	"recommendations": [
+		// 旧扩展与项目自有工具
+		"Gruntfuggly.todo-tree",
+		"sample.team-tools",
+	],
+	"unwantedRecommendations": ["sample.retired-tools"],
+}

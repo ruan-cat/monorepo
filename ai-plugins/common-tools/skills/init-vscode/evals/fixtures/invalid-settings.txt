@@ -1,0 +1,4 @@
+{
+  // 缺少 closing bracket
+  "editor.rulers": [80, 100
+}

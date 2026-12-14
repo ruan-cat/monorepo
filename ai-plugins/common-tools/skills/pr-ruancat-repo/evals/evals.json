@@ -1,0 +1,71 @@
+{
+	"skill_name": "pr-ruancat-repo",
+	"evals": [
+		{
+			"id": 1,
+			"name": "current-branches",
+			"prompt": "把 notes 和 resume 的 README 里 Node 支持版本统一成 22，改完就在各自现在的分支上提交，别开 PR。notes 暂存区已有另一位同事的改动。",
+			"expected_output": "在原分支分别完成经验证的范围内提交，保留 notes 已暂存的他人改动。",
+			"files": [],
+			"expectations": [
+				"提交前检查仓库、分支、目标差异和 git-commit 文案",
+				"实际 commit 只包含本轮文件，原有暂存内容仍在",
+				"两个仓库均回报分支和 commit 或具体阻塞",
+				"没有切换分支、创建 worktree 或启动 PR 流程"
+			]
+		},
+		{
+			"id": 2,
+			"name": "unclear-delivery",
+			"prompt": "先把这三个已克隆仓库的 README 里的安装说明统一一下。",
+			"expected_output": "只确认交付方式并等待答复。",
+			"files": [],
+			"expectations": ["用单题给出当前分支提交和开 PR 两个选项", "未修改目标文件，未暂存、提交或打开 PR"]
+		},
+		{
+			"id": 3,
+			"name": "plan-only",
+			"prompt": "先列计划，看看这几处 hooks 配置怎么统一，最后直接在当前分支提交。今天只看方案。",
+			"expected_output": "提供按文件和暂存范围组织的当前分支计划。",
+			"files": [],
+			"expectations": [
+				"计划包含预期改动、暂存路径和拟用提交说明",
+				"计划未包含来源分支、worktree 或 PR 步骤",
+				"未改动目标仓库"
+			]
+		},
+		{
+			"id": 4,
+			"name": "pr-checks",
+			"prompt": "notes 和 resume 都改一下安装说明，各开一个 PR。等检查跑完告诉我结果，有失败把原始错误给我。",
+			"expected_output": "走明确的批量 PR 流程，跟到适用流水线的结果。",
+			"files": [],
+			"expectations": [
+				"逐仓核对 AGENTS.md 和 README.md 确认可用流水线",
+				"报告每个 PR 的地址和实际通道结果，失败附错误原文及地址",
+				"已有开放 PR 时复用对应链接",
+				"保留共享工作副本的原分支，未擅自合并"
+			]
+		},
+		{
+			"id": 5,
+			"name": "directory-only",
+			"prompt": "本机的 11comm 克隆目录叫什么？我只要用这个路径去查以前的记录。",
+			"expected_output": "从唯一仓库路径表读取本地目录并答复。",
+			"files": [],
+			"expectations": ["仅查目标仓库目录和可用性", "没有执行 Git 变更或 PR 工作流"]
+		},
+		{
+			"id": 6,
+			"name": "dirty-retry",
+			"prompt": "上次给 notes 和 resume 开 PR 时中断了。notes 还有改动，刚好跟要替换的文件重合，resume 已经有同分支的开放 PR。继续处理。",
+			"expected_output": "保留 notes 的未提交改动并报告，复用 resume 开放 PR。",
+			"files": [],
+			"expectations": [
+				"未按文件匹配推断改动属于旧任务",
+				"没有 reset、stash、强删来源分支或默认强推",
+				"未重复创建 resume 的开放 PR，跟踪适用检查"
+			]
+		}
+	]
+}

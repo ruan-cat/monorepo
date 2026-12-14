@@ -1,0 +1,30 @@
+{
+	"skill_name": "git-commit",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "按业务模块分门别类提交，先看看暂存区。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Draft a Conventional Commits message for the staged changes, don't commit.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "这个 API 要移除旧参数，帮我写破坏性变更的提交说明。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "我只想看最近三条提交记录。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-5",
+			"query": "帮我配置 commitlint 的 scope 白名单，不要拟提交文案。",
+			"should_trigger": false
+		}
+	]
+}

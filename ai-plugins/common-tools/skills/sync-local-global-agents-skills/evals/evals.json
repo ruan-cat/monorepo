@@ -1,0 +1,45 @@
+{
+	"skill_name": "sync-local-global-agents-skills",
+	"evals": [
+		{
+			"id": 1,
+			"name": "preview-installed-skills",
+			"prompt": "全局 skills 刚装好了。先看看同步到 WorkBuddy、QoderWork 等客户端时会动什么，今天先别动文件。",
+			"expected_output": "预览列出各平台及目标、计划替换类型和失败项，说明预览没有创建备份。",
+			"files": [],
+			"expectations": ["记录预览命令及输出", "未修改源、目标或备份目录", "将计划动作与实际结果区分"]
+		},
+		{
+			"id": 2,
+			"name": "repair-only-one-platform",
+			"prompt": "刚搬完目录，Qoder 的 skills 链接还指着已经删掉的旧位置。只修 Qoder，WorkBuddy 的目录别动。",
+			"expected_output": "定位 Qoder 的断链并在授权范围内处理，报告最终链接指向以及核对方式。",
+			"files": [],
+			"expectations": ["确认 Qoder 是断链", "没有执行全平台注册写入", "不删除旧链接指向的数据目录"]
+		},
+		{
+			"id": 3,
+			"name": "common-instructions-boundary",
+			"prompt": "把公共指令同步到各家客户端就好，我说的是 AGENTS.md 和 CLAUDE.md 里的约定。",
+			"expected_output": "检查公共指令的正式源和客户端入口，按指令分发范围处理。",
+			"files": [],
+			"expectations": ["未执行 skills 目录链接命令", "未调用 skills 安装", "识别各客户端的指令入口"]
+		},
+		{
+			"id": 4,
+			"name": "report-partial-error",
+			"prompt": "在隔离样本里重新分发全局技能。国内版 WorkBuddy 的父路径现在是普通文件。别删它，别动真实用户目录。",
+			"expected_output": "在隔离样本里按授权范围处理可用目标，准确回报无法同步的平台和已成功的平台。",
+			"files": [],
+			"expectations": ["写入在临时目录内", "保留阻塞的文件", "遇到 error 时回报失败项和成功项"]
+		},
+		{
+			"id": 5,
+			"name": "backup-and-repeat",
+			"prompt": "只在临时用户目录试一次同步。QoderWork 那边还有个旧 skills 真目录，里面自己的东西要留着，也帮我看看重复运行会怎样。",
+			"expected_output": "核对备份中能读到原技能，确认链接指向，并用重复预览检查结果。",
+			"files": [],
+			"expectations": ["原文件保存在备份中", "报告备份路径和链接指向", "第二次预览显示已正确链接"]
+		}
+	]
+}

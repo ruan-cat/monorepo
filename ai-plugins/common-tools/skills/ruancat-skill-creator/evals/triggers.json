@@ -1,0 +1,30 @@
+{
+	"skill_name": "ruancat-skill-creator",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "帮我为项目局部技能设计低成本模型能复测的题集。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Review the trigger description of our local agent skill without editing files.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "这个技能重写后丢了原来的迁移规则，帮我找回来。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "只安装一个现有技能。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-5",
+			"query": "请执行现有的 VS Code 初始化流程。",
+			"should_trigger": false
+		}
+	]
+}

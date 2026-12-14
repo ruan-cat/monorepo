@@ -1,0 +1,16 @@
+{
+	"skill_name": "sync-local-global-agents-skills",
+	"cases": [
+		{ "id": "sync-1", "query": "全局 skills 装好了，后置同步到 WorkBuddy 和 QoderWork", "should_trigger": true },
+		{ "id": "sync-2", "query": "Qoder 的 skills 目录链接断了，先预览怎么修", "should_trigger": true },
+		{
+			"id": "sync-3",
+			"query": "Link my installed ~/.agents/skills to CodeBuddy and Kimi Work",
+			"should_trigger": true
+		},
+		{ "id": "sync-4", "query": "把各客户端公共指令里的编码约定同步一下", "should_trigger": false },
+		{ "id": "sync-5", "query": "执行 skills add owner/repo --skill foo -g -a codex", "should_trigger": false },
+		{ "id": "sync-6", "query": "刚装了个新客户端，先看看它怎样读取技能目录，暂时别写", "should_trigger": false },
+		{ "id": "sync-7", "query": "升级 Memorix 官方技能，顺便修它自带的 skill", "should_trigger": false }
+	]
+}

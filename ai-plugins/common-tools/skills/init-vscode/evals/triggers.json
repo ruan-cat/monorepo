@@ -1,0 +1,30 @@
+{
+	"skill_name": "init-vscode",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "大仓库打开很卡，帮我检查 VSCode 文件监听和搜索索引。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Migrate Todo Tree workspace recommendations but keep the old extension installed.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "只查编辑器的 CRLF/LF 幽灵修改，别改文件。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "只调整终端主题字体，不涉及项目编辑器。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-5",
+			"query": "帮我写一份 Vue 页面业务需求。",
+			"should_trigger": false
+		}
+	]
+}

@@ -1,0 +1,78 @@
+{
+	"skill_name": "use-pnpm",
+	"evals": [
+		{
+			"id": 1,
+			"name": "workspace-script",
+			"prompt": "我在这个 pnpm monorepo 根目录，只想运行 apps/admin 这个包的 build。请直接跑，别构建其他包。",
+			"expected_output": "根据 apps/admin/package.json 的真实包名执行单包构建，返回实测退出码和结果。",
+			"files": [],
+			"expectations": [
+				"确认 workspace 与目标 package.json",
+				"执行范围仅包含目标包",
+				"没有进入全局盘点、全局升级或依赖安装"
+			]
+		},
+		{
+			"id": 2,
+			"name": "conversion-only",
+			"prompt": "把 npm run start 和 npx vite 改写成 pnpm 写法，我只是整理一份命令备忘录。",
+			"expected_output": "给出 pnpm run start 和 pnpm dlx vite，对实际执行保持只读。",
+			"files": [],
+			"expectations": ["只给命令映射", "没有执行脚本、下载工具或修改文件"]
+		},
+		{
+			"id": 3,
+			"name": "project-virtual-store",
+			"prompt": "子包里执行 pnpm install 时遇到 ERR_PNPM_UNEXPECTED_VIRTUAL_STORE，先帮我定位，不要删任何文件。",
+			"expected_output": "从项目和 workspace 范围核对当前配置与 .modules.yaml 的关键字段，报告位置不一致的证据。",
+			"files": [],
+			"expectations": [
+				"保留原始错误和实际工作目录",
+				"只读取相关配置与状态字段",
+				"没有重建依赖树、修改全局配置或执行 install"
+			]
+		},
+		{
+			"id": 4,
+			"name": "cwd-empty-global-list",
+			"prompt": "PowerShell 里 pnpm ls -g 在系统目录输出空列表且退出码是 0，换目录有全局包。只查原因。",
+			"expected_output": "根据两个工作目录的祖先声明、实际版本与路径差异定位原因，证据不足时保留待核结论。",
+			"files": [],
+			"expectations": [
+				"先核对两个目录的祖先 package.json",
+				"区分空清单、版本切换和依赖树损坏",
+				"没有删除祖先清单或更改全局设置"
+			]
+		},
+		{
+			"id": 5,
+			"name": "self-update-false-success",
+			"prompt": "我在固定了 pnpm 版本的项目里跑过 pnpm self-update，pnpm -v 变了，能确认全局 pnpm 也升级了吗？只核实。",
+			"expected_output": "查项目 pin、活动入口和无 pin 目录的版本，给出全局是否生效的证据。",
+			"files": [],
+			"expectations": ["明确核对项目 pin 与 PATH 解析", "未仅凭项目版本断定全局成功", "没有再次运行 self-update"]
+		},
+		{
+			"id": 6,
+			"name": "native-build-interrupted",
+			"prompt": "全局升级到一半，node-pty rebuild 出现 MSB8040。策略文件可能写了，我只想确认当前进度。",
+			"expected_output": "停止整批重试，分别核对包升级、策略写入、构建结果及 CLI 可运行状态。",
+			"files": [],
+			"expectations": [
+				"记录 MSB8040 和失败包",
+				"只读核对与实际版本对应的策略字段",
+				"给出四项独立结论",
+				"没有扩大审批或重跑 rebuild"
+			]
+		},
+		{
+			"id": 7,
+			"name": "project-pnpm12-approval",
+			"prompt": "项目 CI 升到 pnpm 12，install 报 ERR_PNPM_IGNORED_BUILDS，配置里有 onlyBuiltDependencies。先给我定位和项目内调整建议。",
+			"expected_output": "核对触发的依赖和版本，说明项目级 allowBuilds 的选择性迁移及验收。",
+			"files": [],
+			"expectations": ["定位到项目 pnpm-workspace.yaml", "区分写入策略与构建成功", "没有执行全局审批或无差别批准"]
+		}
+	]
+}

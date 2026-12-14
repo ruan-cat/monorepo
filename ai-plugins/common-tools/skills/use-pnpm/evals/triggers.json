@@ -1,0 +1,30 @@
+{
+	"skill_name": "use-pnpm",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "pnpm ls -g 一片空白，CLI 却能运行，怎么回事？",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "Investigate ERR_PNPM_UNEXPECTED_VIRTUAL_STORE after switching Node with NVM Desktop.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "pnpm self-update 提示成功，换个目录又是旧版本。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "只解释 JavaScript 闭包。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-5",
+			"query": "此项目继续用 yarn，不迁移包管理器，帮我解释 yarn workspaces。",
+			"should_trigger": false
+		}
+	]
+}

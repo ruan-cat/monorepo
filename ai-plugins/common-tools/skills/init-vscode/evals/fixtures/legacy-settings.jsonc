@@ -1,0 +1,6 @@
+{
+	"todo-tree.general.tags": ["TODO", "FIXME"],
+	// "todo-tree.general.statusBar": "tags"
+	// "todo-tree.regex.subTagRegex": "["
+	"editor.fontSize": 17,
+}
