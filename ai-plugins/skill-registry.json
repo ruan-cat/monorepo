@@ -75,7 +75,7 @@
       "plugin": "common-tools",
       "name": "init-ai-md",
       "description": "按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式只按事实维护根目录 AGENTS.md， 迁移模式先预览再逐项确认。只问答时不写文件。 触发：初始化记忆文件、更新 AGENTS.md、迁移 CLAUDE.md/GEMINI.md、同步 AI 记忆、init-ai-md。 Use when initializing or updating project AI memory, editing an authorized instruction source, or previewing a migration. Read-only questions do not write.",
-      "version": "26.2.0",
+      "version": "26.2.1",
       "entry": "ai-plugins/common-tools/skills/init-ai-md/SKILL.md"
     },
     {
@@ -163,7 +163,7 @@
       "plugin": "common-tools",
       "name": "install-skills",
       "description": "Use when 用户需要安装、卸载、盘点、规划或分发 AI agent skills，确认全局 skills 来源、目录级链接目标、项目级候选目录或特殊安装策略，或排查清除 Kimi Desktop（Daimon）等第三方供应器对全局技能目录的污染时。 也用于接入 MiniMax Code、Kimi Code 等新客户端的全局技能和 Magpie 公共指令。",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "entry": "ai-plugins/common-tools/skills/install-skills/SKILL.md"
     },
     {
