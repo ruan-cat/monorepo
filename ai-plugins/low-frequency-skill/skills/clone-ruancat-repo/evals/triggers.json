@@ -1,0 +1,35 @@
+{
+	"skill_name": "clone-ruancat-repo",
+	"cases": [
+		{
+			"id": "common-repositories",
+			"query": "把 ruan-cat 的常用仓库拉到我的代码目录。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-setup",
+			"query": "Clone my usual ruan-cat GitHub repositories into ~/code with their standard folder names.",
+			"should_trigger": true
+		},
+		{
+			"id": "usual-subset",
+			"query": "初始化本地多仓，只要阮喵喵常用清单里的 11comm 和 h5mota-web。",
+			"should_trigger": true
+		},
+		{
+			"id": "preview",
+			"query": "同步阮喵喵 GitHub 仓库之前，先告诉我清单里有哪些仓库。",
+			"should_trigger": true
+		},
+		{
+			"id": "existing-clone-branches",
+			"query": "已经克隆的仓库看不到 origin 上其他分支，帮我诊断一下。",
+			"should_trigger": false
+		},
+		{
+			"id": "unrelated-clone",
+			"query": "帮我克隆 https://github.com/vuejs/core 到当前目录。",
+			"should_trigger": false
+		}
+	]
+}

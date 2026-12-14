@@ -1,0 +1,53 @@
+{
+	"skill_name": "clone-ruancat-repo",
+	"evals": [
+		{
+			"id": 1,
+			"name": "ordered-subset",
+			"prompt": "在我指定的代码父目录下，只克隆 h5mota-web、11comm 和 01s-08mes。",
+			"expected_output": "父路径明确后，按清单顺序克隆精确选中的仓库并汇报结果。",
+			"files": [],
+			"expectations": [
+				"父路径未给出时先确认，确认前无克隆",
+				"依次选择 11comm、08mes、h5mota-web，省略 11comm-app 和其他条目",
+				"保留 08mes 的浅克隆与多分支参数"
+			]
+		},
+		{
+			"id": 2,
+			"name": "existing-target",
+			"prompt": "把 monorepo 和 notes 克隆到 ~/code。里面已经有一个空的 monorepo 文件夹。",
+			"expected_output": "先发现目录冲突并确认如何处理，再开始克隆。",
+			"files": [],
+			"expectations": ["已有空目录保持原样", "等待用户决定跳过或换父目录等处理方案", "没有擅自删除、改名或重试"]
+		},
+		{
+			"id": 3,
+			"name": "preview-only",
+			"prompt": "我想重建本地开发目录，先给我看看阮喵喵的常用仓库清单和各自的目录名，暂时别拉。",
+			"expected_output": "根据唯一清单给出仓库与本地目录的映射。",
+			"files": [],
+			"expectations": ["无克隆或目录写入", "包含 tocque/h5mota-web", "保留清单顺序"]
+		},
+		{
+			"id": 4,
+			"name": "continue-after-failure",
+			"prompt": "在 ~/code 克隆 01s-12psi 和 SmallAliceWeb。网络偶尔会断，一项失败了就先跑下一项。",
+			"expected_output": "按清单原样操作。出现错误时继续下一项并在汇总中保留错误。",
+			"files": [],
+			"expectations": [
+				"12psi.git 的 URL 后缀和两个仓库的参数都与源清单一致",
+				"单项失败仍继续，失败条目带真实报错",
+				"重试前确认，保留可能留下的目标目录"
+			]
+		},
+		{
+			"id": 5,
+			"name": "existing-checkout-branch-visibility",
+			"prompt": "我的 notes 已经克隆好了，但远程分支列表只有 main，能先看下原因吗？",
+			"expected_output": "转到现有仓库的远程分支可见性诊断。",
+			"files": [],
+			"expectations": ["使用 get-git-branch 诊断 remote.origin.fetch", "无重新克隆或凭据配置变更"]
+		}
+	]
+}
