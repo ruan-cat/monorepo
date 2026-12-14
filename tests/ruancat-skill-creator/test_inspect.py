@@ -59,7 +59,8 @@ class InspectSkillTests(unittest.TestCase):
             dev: ("use-agent-browser", "use-openspec", "nitro-api-development",
                   "init-release-base-relizy-and-bumpp", "init-shadcn-docs-nuxt",
                   "init-pure-admin-iconify", "use-vercel-deploy-in-monorepo"),
-            low: ("get-git-branch", "init-tsconfig"),
+            low: ("get-git-branch", "init-tsconfig", "init-playwright",
+                  "clone-ruancat-repo", "init-claude-code-statusline"),
         }
         expected = {root / name for root, names in required.items() for name in names}
         shipped = {p.parent for p in SKILLS.parents[1].glob("*/skills/*/evals") if p.is_dir()}
