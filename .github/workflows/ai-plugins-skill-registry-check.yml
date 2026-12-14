@@ -17,6 +17,7 @@ on:
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/skill-transitions.ps1"
       - "tests/release-ai-plugins/**"
+      - "tests/ruancat-skill-creator/**"
       - "tests/vitest.config.ts"
       - ".github/workflows/ai-plugins-skill-registry-check.yml"
   push:
@@ -32,6 +33,7 @@ on:
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/skill-transitions.ps1"
       - "tests/release-ai-plugins/**"
+      - "tests/ruancat-skill-creator/**"
       - "tests/vitest.config.ts"
       - ".github/workflows/ai-plugins-skill-registry-check.yml"
 
@@ -63,6 +65,21 @@ jobs:
       - name: 校验 Skill Registry 未过期
         shell: pwsh
         run: ./ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1 -Check
+
+  creator-review:
+    name: Creator regression and review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 检查本次技能变更的维护信号
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -B tests/ruancat-skill-creator/review_changes.py --base "$BASE_SHA"
+      - name: 回归 Creator 和分发题集
+        run: python3 -B -m unittest discover -s tests/ruancat-skill-creator -p 'test_*.py'
 
   transition-powershell:
     name: transition (Windows PowerShell 5.1)
