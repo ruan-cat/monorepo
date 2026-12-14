@@ -1,0 +1,50 @@
+{
+	"skill_name": "use-memorix",
+	"cases": [
+		{
+			"id": "resume-context",
+			"query": "帮我恢复这个项目上次的 Memorix 上下文，接着修构建缓存。",
+			"should_trigger": true
+		},
+		{
+			"id": "search-fuzzy",
+			"query": "lookup the old Memorix observation for cacheKey; the current repo only returns fuzzy matches",
+			"should_trigger": true
+		},
+		{
+			"id": "workbuddy-abi",
+			"query": "WorkBuddy 里的 Memorix MCP 断连，日志有 NODE_MODULE_VERSION 错误，帮我核对 Node ABI。",
+			"should_trigger": true
+		},
+		{
+			"id": "retention",
+			"query": "这些 observation 被判 stale 和 orphan，看看哪些够归档条件。",
+			"should_trigger": true
+		},
+		{
+			"id": "golden-set",
+			"query": "Memorix 搜不出标题里明明存在的词，帮我留一个检索黄金集候选。",
+			"should_trigger": true
+		},
+		{
+			"id": "active-session",
+			"query": "Memorix 显示 0 active，帮我看看上次 handoff 在哪。",
+			"should_trigger": true
+		},
+		{
+			"id": "git-log",
+			"query": "查一下最近是谁提交了 cacheKey 的实现，直接看 Git 记录。",
+			"should_trigger": false
+		},
+		{
+			"id": "install-skills",
+			"query": "把当前已经明确指定的 Agent Skill 包安装给 Codex。",
+			"should_trigger": false
+		},
+		{
+			"id": "generic-db",
+			"query": "PostgreSQL 的 WAL 占满了，先看一下这个 Postgres 实例。",
+			"should_trigger": false
+		}
+	]
+}

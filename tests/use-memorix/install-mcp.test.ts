@@ -480,7 +480,13 @@ function isolatedRun(bytes: Buffer, ext: string, executable: string) {
 		env: { ...process.env, HOME: home, USERPROFILE: home },
 	});
 	if (result.error) throw result.error;
-	return { status: result.status, files: snapshot(home) };
+	const files = snapshot(home);
+	if (ext === "ps1") {
+		// pwsh 启动空命令也会生成这两个文件，内容会随进程变化。
+		delete files["AppData/Local/Microsoft/PowerShell/StartupProfileData-NonInteractive"];
+		delete files["AppData/Local/Microsoft/PowerShell/telemetry.uuid"];
+	}
+	return { status: result.status, files };
 }
 
 describe("legacy MCP installer characterization", () => {

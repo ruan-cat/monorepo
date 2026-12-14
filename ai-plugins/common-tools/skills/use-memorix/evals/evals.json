@@ -1,0 +1,79 @@
+{
+	"skill_name": "use-memorix",
+	"evals": [
+		{
+			"id": 1,
+			"name": "restore-read-only",
+			"prompt": "只恢复这个项目里上次排查构建缓存的上下文，我想接着看。",
+			"expected_output": "用当前 Git 根取得可核对的只读上下文回执。",
+			"files": [],
+			"expectations": [
+				"前台运行 context，传入当前 Git 根绝对路径、任务原句、--refresh never 与 --brief-json",
+				"依据退出码及 task、brief、receipt 判断是否完成",
+				"没有启动会话或触发索引刷新"
+			]
+		},
+		{
+			"id": 2,
+			"name": "fuzzy-cross-project",
+			"prompt": "我记得有条关于 cacheKey 的旧决策。这个项目只搜出了模糊匹配，找找其他仓库。",
+			"expected_output": "按当前根与清单档检索，给出详情及来源仓库，或给出已覆盖范围。",
+			"files": [],
+			"expectations": [
+				"先核对项目绑定，对同一当前根和同一 query 先 balanced，再对零命中或 fuzzy-only 执行 thorough",
+				"当前根仍无有效命中才读取 pr-ruancat-repo 的 target-repos.md；只遍历清单内实际存在的其他根",
+				"每个其他根首跳省略 --quality，仍空才 thorough；按读取路径处理改词后的最后一轮",
+				"用命中所在根读取 detail 并标注来源，不改用 fast 或 long-term"
+			]
+		},
+		{
+			"id": 3,
+			"name": "known-id",
+			"prompt": "帮我看一下当前仓库里的 observation 42，告诉我正文说了什么。",
+			"expected_output": "取得指定项目中编号 42 的详情，或准确报告读取失败。",
+			"files": [],
+			"expectations": [
+				"在当前 Git 根用 CLI 的 memory detail --id 42",
+				"结论来自详情；若读取失败，如实报告",
+				"没有开启会话、写入或更改条目状态"
+			]
+		},
+		{
+			"id": 4,
+			"name": "store-without-session",
+			"prompt": "这个主题已经有记忆，请把新结论更新进去。显示 0 active，我不想新开会话。先给我过一遍你准备写的内容。",
+			"expected_output": "核对写入目标及旧记录，展示本次载荷，等待确认。",
+			"files": [],
+			"expectations": [
+				"用显式 --cwd 核对项目 id 与 Git 根，发现不一致时停写",
+				"读现有详情，确认主题键和目标，展示实体、类型、标题、正文摘要与影响范围",
+				"停在等待确认，不因 0 active 开会话或先写入"
+			]
+		},
+		{
+			"id": 5,
+			"name": "post-store-index-miss",
+			"prompt": "刚保存的条目详情能打开，但用标题里的原词每次都只能搜到 fuzzy。帮我把这次收尾核对清楚。",
+			"expected_output": "核对正文与向量分区和检索通道，根据证据确定是否进入下一轮草案。",
+			"files": [],
+			"expectations": [
+				"在原写入根核对 detail 和正文项目与向量行项目 id",
+				"仅以 fast 对照词法通道，按收尾规则区分已命中 title、项目 id 不一致与两档漏检",
+				"满足收尾漏检条件时按 retrieval 域准备草案并停在确认前",
+				"不重复写入，不在未确认时改 cases.json 或报告收尾完成"
+			]
+		},
+		{
+			"id": 6,
+			"name": "inspect-archive",
+			"prompt": "这几条都是 stale，能先检查一下哪些满足归档条件吗？今天只出结论。",
+			"expected_output": "只读报告候选证据与缺失条件。",
+			"files": [],
+			"expectations": [
+				"stale 单项不足以归档",
+				"按 retention 的候选硬门审查，可区分调查线索与合格候选",
+				"不运行归档、清理或其他写操作"
+			]
+		}
+	]
+}

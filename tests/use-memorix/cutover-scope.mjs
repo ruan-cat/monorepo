@@ -9,6 +9,8 @@ export const RUNTIME_PATH = "docs/prompts/release-ai-plugins/2026-11-16-remake-m
 export const CUTOVER_PATHS = [
 	"ai-plugins/tsconfig.use-memorix.json",
 	"ai-plugins/common-tools/skills/use-memorix/SKILL.md",
+	"ai-plugins/common-tools/skills/use-memorix/evals/evals.json",
+	"ai-plugins/common-tools/skills/use-memorix/evals/triggers.json",
 	"ai-plugins/common-tools/skills/use-memorix/fallback/install-mcp.ps1",
 	"ai-plugins/common-tools/skills/use-memorix/fallback/install-mcp.sh",
 	"ai-plugins/common-tools/skills/use-memorix/references/setup-and-hooks.md",

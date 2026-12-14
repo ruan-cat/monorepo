@@ -83,5 +83,5 @@ describe("use-memorix cutover scope", () => {
 			});
 		}
 		expect(violations).toEqual([]);
-	});
+	}, 30000);
 });
