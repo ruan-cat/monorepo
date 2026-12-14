@@ -5,12 +5,15 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.6.0"
+  version: "1.6.1"
+  dependencies: "init-ai-md sync-local-global-agents-skills"
 ---
 
 # install-skills
 
 ## 你可以直接这样说
+
+用户用自然语言要求日常更新或指定技能更新时，按[个人安装偏好与常用命令](references/personal-install-preferences.md)选择范围。用户已给出完整命令时，直接走下方原命令流程，无需先读偏好。
 
 - 「把 MiniMax Code 和 Kimi Code 接入我的全局技能和公共指令。」按[新客户端接入](references/connect-client.md)先预检，然后执行并复核。只接入点名的客户端。
 - 「检查 Kimi Code 能不能接入。」仅预检，不写文件。
@@ -48,6 +51,11 @@ metadata:
 | 排查或清除第三方污染           | 标记文件检测 + 黑名单清除              | “Kimi Desktop（Daimon）污染排查与清除” |
 
 ## 职责边界
+
+按任务检查依赖。先从宿主技能清单或全局技能目录按名称定位，不假定 YAML 会自动安装。只执行用户给出的完整安装命令时，不额外检查或安装下列依赖。
+
+- 接入客户端或分发公共指令需要同一技能根下的 [init-ai-md](../init-ai-md/SKILL.md)。接入前检查其 `scripts/optional-clients.mjs`、`scripts/sync-instructions.mjs` 和 `distribution.json`。缺件时停止接入并说明缺少的路径，不写资料库。分发后以脚本回读的目标和正文为准。
+- 跨平台同步技能目录或卸载后整理链接时，按下方清单来源说明定位 `sync-local-global-agents-skills`。缺失时仅停止该同步步骤，不把安装成功当作链接已同步。
 
 Windows 上用户请求完整更新并分发公共指令，或单独请求同步全局指令时，使用已安装 `init-ai-md/references/magpie.md` 的主动同步流程。完整更新先确认安装成功，单独同步跳过安装。没有配置 Magpie 时说明缺少的前提。仅执行原始安装命令时不附加写入。
 

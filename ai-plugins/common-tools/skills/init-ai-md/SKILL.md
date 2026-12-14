@@ -9,12 +9,15 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "26.2.0"
+  version: "26.2.1"
+  # install-skills 调用本技能的分发脚本。反向仅提供接入入口，不是运行依赖。
 ---
 
 # init-ai-md
 
 用法举例：「修改所有项目的沟通习惯」走全局模式，「给这个项目补构建命令」走项目模式，「精简旧指令」走迁移模式。要新增客户端或更新已安装技能并分发，请用 `install-skills`。
+
+需要接入时，从宿主技能清单查找 [install-skills](../install-skills/SKILL.md)。找不到时说明接入尚未执行，仍可独立维护指令、刷新全文页和核验已有分发。
 
 单入口。写入前先说明模式、目标和范围。一次只打开对应流程。
 
