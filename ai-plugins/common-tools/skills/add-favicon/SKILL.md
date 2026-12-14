@@ -5,6 +5,7 @@ description: >-
   favicon、浏览器标签页图标、Iconify、Lucide 风格、VitePress/VuePress 文档站、
   public/favicon.svg、head link icon、图标太丑/一团浆糊/不要背景块时必须使用；
   尤其适合批量为多个 VitePress 站点设计本地 SVG favicon，并显式配置 head。
+  也处理没有 HTML 页面的纯 Nitro v3 API 服务的 /favicon.ico 重定向和 /favicon.svg 静态资源。单独替换菜单或组件图标不触发。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
