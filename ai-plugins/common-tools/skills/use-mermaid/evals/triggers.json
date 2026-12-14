@@ -1,0 +1,40 @@
+{
+	"skill_name": "use-mermaid",
+	"cases": [
+		{
+			"id": "trace-api",
+			"query": "页面、API 和数据库之间到底是谁先叫谁？这段我看不懂，画在聊天里吧。",
+			"should_trigger": true
+		},
+		{
+			"id": "show-status",
+			"query": "用个状态图说明工单何时进入待审、被拒和归档。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-retry",
+			"query": "Can you show the retry branches as a Mermaid diagram in the reply?",
+			"should_trigger": true
+		},
+		{
+			"id": "document-schema",
+			"query": "把订单、商品和关联表之间的基数画出来，直接放在回复里。",
+			"should_trigger": true
+		},
+		{
+			"id": "standalone-page",
+			"query": "交付一个可单独打开和缩放的 HTML 架构图页。",
+			"should_trigger": false
+		},
+		{
+			"id": "code-only",
+			"query": "只给我实现这几步的代码，不要图。",
+			"should_trigger": false
+		},
+		{
+			"id": "one-line-status",
+			"query": "一句话告诉我测试过了没有。",
+			"should_trigger": false
+		}
+	]
+}

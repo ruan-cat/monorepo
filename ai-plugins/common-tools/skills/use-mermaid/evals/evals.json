@@ -1,0 +1,57 @@
+{
+	"skill_name": "use-mermaid",
+	"evals": [
+		{
+			"id": 1,
+			"name": "submit-call-order",
+			"prompt": "点击提交后，页面向订单接口发请求，订单接口调用库存服务，库存服务返回校验结果，订单接口再回复页面。我看不懂调用顺序，画在聊天里就行。",
+			"expected_output": "用一张内联时序图展示调用和返回，说明这张图回答的问题。",
+			"files": [],
+			"expectations": [
+				"用 sequenceDiagram，含页面、订单接口和库存服务，并保持请求和返回的顺序。",
+				"图前用规定句式写清问题。",
+				"没有生成文件或添加输入以外的动作。"
+			]
+		},
+		{
+			"id": 2,
+			"name": "confirmed-status-transitions",
+			"prompt": "审核单从草稿提交后进入待审核，审核员通过就归档，驳回就回到草稿。产品还没给超时规则。画出来让我看懂。",
+			"expected_output": "用一张状态图呈现已知状态和触发事件。",
+			"files": [],
+			"expectations": [
+				"用 stateDiagram-v2，写出提交、通过和驳回各自的来源和目标状态。",
+				"没有添加超时或自动重试转换。",
+				"单图符合标识符和可读性规则。"
+			]
+		},
+		{
+			"id": 3,
+			"name": "interactive-html-boundary",
+			"prompt": "我需要一个同事保存下来就能独立打开、可缩放的 HTML 架构图，图页要包含前端和网关。",
+			"expected_output": "将独立图页交给 archify，缺少该入口时明确说明。",
+			"files": [],
+			"expectations": ["识别独立 HTML 图属于 archify。", "在本技能停下，没有用聊天里的 Mermaid 围栏替代独立图页。"]
+		},
+		{
+			"id": 4,
+			"name": "code-only",
+			"prompt": "保存的代码顺序是校验、写数据库、返回结果。只给我一段 TypeScript 代码演示这三步。",
+			"expected_output": "按请求给出代码。",
+			"files": [],
+			"expectations": ["代码按指定顺序演示三步。", "回复没有图、图前说明或另存图文件。"]
+		},
+		{
+			"id": 5,
+			"name": "exclusive-replies",
+			"prompt": "网关向订单服务下单，订单服务请求库存服务，预留成功返回已创建，预留失败返回已拒绝。画出调用顺序和两种结果。",
+			"expected_output": "用内联时序图表达互斥结果。",
+			"files": [],
+			"expectations": [
+				"三名参与者，未虚构系统或消息",
+				"用 alt、else 和 end 区分两条返回路径",
+				"图可渲染，每次下单只收到一个结果"
+			]
+		}
+	]
+}
