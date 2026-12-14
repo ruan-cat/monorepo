@@ -1,0 +1,45 @@
+{
+	"skill_name": "add-favicon",
+	"cases": [
+		{
+			"id": "batch-vitepress",
+			"query": "我们这三个 VitePress 文档站还没标签页图标，能按各站用途配一套透明底的吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "read-only-path",
+			"query": "为什么放在 .vitepress/public 里的 favicon.svg 没显示？请先查路径，别改文件。",
+			"should_trigger": true
+		},
+		{
+			"id": "replace-background",
+			"query": "浏览器标签上那个黑底小图标糊成一团了，能换成一个简单的亮色线条图标吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "english-docs",
+			"query": "Can you replace the browser tab icon for our VuePress docs with a local SVG and keep the existing ICO?",
+			"should_trigger": true
+		},
+		{
+			"id": "nitro-api",
+			"query": "这个只有 Nitro v3 API 的服务没有网页，访问 /favicon.ico 时也希望浏览器显示图标。",
+			"should_trigger": true
+		},
+		{
+			"id": "component-icon",
+			"query": "把侧边栏和导航菜单里的 Iconify 图标换成 Lucide 风格，链接和页面结构照旧。",
+			"should_trigger": false
+		},
+		{
+			"id": "svg-asset",
+			"query": "帮我优化产品卡片里的 SVG 插图，文件尺寸太大了。",
+			"should_trigger": false
+		},
+		{
+			"id": "browser-title",
+			"query": "只把浏览器标签页显示的标题改为中文，页面内容保持原样。",
+			"should_trigger": false
+		}
+	]
+}

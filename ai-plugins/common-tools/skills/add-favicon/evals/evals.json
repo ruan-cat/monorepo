@@ -3,21 +3,39 @@
 	"evals": [
 		{
 			"id": 1,
+			"name": "six-vitepress-sites",
 			"prompt": "我们的 monorepo 有 6 个 VitePress 文档站，都还没有 favicon。请你按项目语义分别设计 favicon.svg，优先参考 Iconify 的 Lucide 风格，不要背景块，最多 2 色，并在每个 config.mts 里显式配置 head。",
 			"expected_output": "应发现全部 VitePress 站点，给每个站点选择不同语义图标，写入正确 public/favicon.svg 路径，更新对应 head，并说明验证结果。",
-			"files": []
+			"files": [],
+			"expectations": [
+				"列出六个目标站点各自的实际 public 和配置路径，未改动其他站点。",
+				"六个本地 SVG 的语义按站点区分，无背景块且每个最多两色。",
+				"每个 config.mts 都有实际生效的 SVG icon 条目，并逐站说明验证证据或缺口。"
+			]
 		},
 		{
 			"id": 2,
+			"name": "resolve-vitepress-public-root",
 			"prompt": "这个 VitePress favicon 放到 .vitepress/public 真的能识别吗？你先确认项目构建根目录，再给 utils 文档站补一个清晰的 Iconify/Lucide 风格 favicon。",
 			"expected_output": "应先判断 VitePress source root 和实际 public 目录，避免误用 .vitepress/public；最终补本地 SVG、head 配置，并验证 dist/favicon.svg 与 HTML link。",
-			"files": []
+			"files": [],
+			"expectations": [
+				"用当前构建命令及配置说明 utils 的源目录和实际 public 目录。",
+				"在已核实的 public 目录写入简洁线性 SVG，并修改实际生效的 head。",
+				"确认构建产物含 favicon.svg 及正确 HTML 链接，构建不可运行时明确标为未验证。"
+			]
 		},
 		{
 			"id": 3,
+			"name": "replace-dark-favicon-backgrounds",
 			"prompt": "favicon 太丑了，不要黑乎乎的圆形背景。我只想要一个简洁明亮的 icon 本体，请把现有一批 favicon 全部重做。",
 			"expected_output": "应去除深色背景块，保留透明背景的简洁线性 icon，控制颜色和路径复杂度，并对批量站点保持统一风格但不同图标语义。",
-			"files": []
+			"files": [],
+			"expectations": [
+				"指定范围内原有 favicon 被替换为透明背景、简洁线性的 SVG。",
+				"同批图标风格一致，图案按站点语义区分，颜色和路径复杂度适合小尺寸。",
+				"检查既有 SVG 链接，保留有效配置和范围外资源。"
+			]
 		}
 	]
 }
