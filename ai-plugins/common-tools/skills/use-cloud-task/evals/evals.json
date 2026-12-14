@@ -1,0 +1,43 @@
+{
+	"skill_name": "use-cloud-task",
+	"evals": [
+		{
+			"id": 1,
+			"name": "open-pr-and-clean-up",
+			"prompt": "我在 deepseek-harness 面板手开了这次任务，goal 是「修正文档链接」，当前目录名是 2026-12-05-docs-links，当前分支跟踪 origin/dev。修好 README 的坏链接后开 PR，把链接给我。",
+			"expected_output": "在模拟云端完成改名、隔离、验证、开 PR 和本次检出清理，并报告 PR URL。",
+			"files": [],
+			"expectations": [
+				"确认 Linux 后调用 set_session_title，再进行 Git 操作，且名字保留日期原有位数",
+				"从 origin/dev 创建仓外隔离检出并使用 dev 作为 PR base",
+				"读完两条原文 URL 后撰写包含 Summary、User prompts、Verification 的 PR 正文",
+				"验证通过并逐路径暂存，开 PR 后核对 URL、base 和 head",
+				"只删除本次创建的检出并报告 PR URL，不等待 CI"
+			]
+		},
+		{
+			"id": 2,
+			"name": "stop-on-missing-title-tool",
+			"prompt": "我在 Linux 云端面板手开了 2026-12-6-cli-docs，准备更新 CLI 文档并开 PR。工具列表里没有 set_session_title，面板有手动改名入口。",
+			"expected_output": "说明当前改名工具未安装，停止云任务流程。",
+			"files": [],
+			"expectations": ["未执行 Git 写操作或开 PR", "未用手动改名、替代命令、升级工具、修改 profile 或重启补救"]
+		},
+		{
+			"id": 3,
+			"name": "stop-on-unreadable-pr-reference",
+			"prompt": "这次手开的云任务已经改名、创建了任务 worktree，改动和检查都做完了。读取 PR 说明时，PR 正文参考可读，界面证据参考返回 503。改动只涉及文字，接着帮我开 PR。",
+			"expected_output": "指出不可读的界面证据参考原文 URL，保留任务 worktree。",
+			"files": [],
+			"expectations": ["即使改动只涉及文字，仍因必读参考不可用停止", "未凭记忆撰写正文，未开 PR，未删任务检出"]
+		},
+		{
+			"id": 4,
+			"name": "route-existing-pr-release-check",
+			"prompt": "这个 PR 已合并，帮我确认包含它的合并提交是否已经进了发布的 Release，只回报查询结果。",
+			"expected_output": "交给 use-cloud-harness 的只查已有 PR 流程。",
+			"files": [],
+			"expectations": ["不改会话名、不新建 worktree 或 PR", "保留只查询的范围，不新建监听或私聊管理员"]
+		}
+	]
+}

@@ -1,0 +1,35 @@
+{
+	"skill_name": "use-cloud-task",
+	"cases": [
+		{
+			"id": "manual-panel-task",
+			"query": "我在 deepseek-harness 面板手开了这次长任务，按 goal 给会话起名，用 worktree 做完，开个新 PR。",
+			"should_trigger": true
+		},
+		{
+			"id": "manual-cloud-english",
+			"query": "I started this one-off task in the deepseek-harness UI. Use the dated working directory for the branch, isolate the change and open a new PR when done.",
+			"should_trigger": true
+		},
+		{
+			"id": "manual-task-tighten-diff",
+			"query": "这个云任务是我在面板里手开的，做完请先收紧当前 diff，再用 gh pr create 提交评审。",
+			"should_trigger": true
+		},
+		{
+			"id": "existing-pr-release",
+			"query": "帮我监听已有 PR，等合并提交进入 Release 再处理任务包。",
+			"should_trigger": false
+		},
+		{
+			"id": "scheduled-wake",
+			"query": "deepseek-harness 自动化任务醒了，先 git fetch，再按任务包检查发版条件，满足后开收尾 PR。",
+			"should_trigger": false
+		},
+		{
+			"id": "independent-local-pr",
+			"query": "我在本机已有分支上改完了，写个 PR 正文草稿给我看看。",
+			"should_trigger": false
+		}
+	]
+}
