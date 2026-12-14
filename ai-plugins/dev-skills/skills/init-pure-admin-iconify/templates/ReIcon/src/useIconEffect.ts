@@ -3,6 +3,7 @@
 // 约束: §7.3 排除法判别 / §7.4 定时重试链 / §4.3 CSS+JS双层
 
 import { onUnmounted, type Ref } from "vue";
+import type { GradientPresetDirection } from "../type";
 
 // ============ 类型定义（本地副本，运行时不依赖 type.ts） ============
 
@@ -13,7 +14,7 @@ export interface GradientStop {
 
 export interface IconGradientConfig {
 	id?: string;
-	direction?: "tl-br" | "l-r" | "t-b" | { x1: string; y1: string; x2: string; y2: string };
+	direction?: GradientPresetDirection | { x1: string; y1: string; x2: string; y2: string };
 	stops: GradientStop[];
 	retryDelays?: number[];
 }
@@ -59,7 +60,7 @@ export interface UseIconEffectOptions {
 
 const DEFAULT_RETRY_DELAYS = [0, 80, 200, 500, 1000];
 
-const DIRECTION_MAP: Record<string, { x1: string; y1: string; x2: string; y2: string }> = {
+const DIRECTION_MAP: Record<GradientPresetDirection, { x1: string; y1: string; x2: string; y2: string }> = {
 	"tl-br": { x1: "0%", y1: "0%", x2: "100%", y2: "100%" },
 	"l-r": { x1: "0%", y1: "0%", x2: "100%", y2: "0%" },
 	"t-b": { x1: "0%", y1: "0%", x2: "0%", y2: "100%" },
