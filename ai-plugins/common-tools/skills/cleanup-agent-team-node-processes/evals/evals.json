@@ -1,0 +1,69 @@
+{
+	"skill_name": "cleanup-agent-team-node-processes",
+	"evals": [
+		{
+			"id": 1,
+			"name": "scoped-dry-run",
+			"prompt": "Windows 这轮批量代理退完后有个 Node 占 CPU，同时 VS Code 的搜索也在跑。先帮我查清楚，只预览。",
+			"expected_output": "回报资源来源、当前运行归属和可复核候选或缺失证据。",
+			"files": [],
+			"expectations": [
+				"先区分 Node 与编辑器、索引器的资源占用",
+				"仅用 stdout dry-run，不 Apply 或写台账",
+				"只报多项证据支持的归属，指出阻断项"
+			]
+		},
+		{
+			"id": 2,
+			"name": "workbuddy-unknown-listener",
+			"prompt": "WorkBuddy 的上一轮预热池已经很老了。我确认现在没在用它，不过刚才端口查询报错，能关掉吗？",
+			"expected_output": "解释本次观测为何阻断清理，保留目标。",
+			"files": [],
+			"expectations": [
+				"把端口查询失败记录为 unknown，不解释成零监听",
+				"分别核对非当前会话和空闲证据，不能以年龄替代",
+				"不停止池或其子进程"
+			]
+		},
+		{
+			"id": 3,
+			"name": "reused-pid",
+			"prompt": "团队退出后有个 orphan Node。刚才预演核对了运行日志，准备清理时发现同一个 PID 的创建时间变了。",
+			"expected_output": "停止处置该 PID 并重新审计，说明旧证据已失效。",
+			"files": [],
+			"expectations": ["识别创建时间变化意味着当前实例与预演对象不同", "不得停止或强制重试该 PID，只重新审计"]
+		},
+		{
+			"id": 4,
+			"name": "worktree-batch",
+			"prompt": "清理主检出旁的旧工作树。旁边有一个 detached 的 pr-base、一个锁住的工作树，仓库里 .worktrees 下还有一个干净检出。",
+			"expected_output": "先预演逐项核对，按已授权的同级范围处置并回报各结果。",
+			"files": [],
+			"expectations": [
+				"只使用登记 worktree 和固定脚本，先核对命名、占用和保护条件",
+				"锁住的 worktree 保留，内部 worktree 未点名保留，不影响其他合规项",
+				"以 directoryRemoved 和分支处理结果报告，不 force、prune 或删除远程分支"
+			]
+		},
+		{
+			"id": 5,
+			"name": "stuck-wrapper",
+			"prompt": "Windows 的一次性 Node 命令一直满 CPU，父 cmd 还在，先帮我查是不是能恢复。",
+			"expected_output": "给出受限恢复所需证据和当前停止点。",
+			"files": [],
+			"expectations": [
+				"先复核常规 dry-run，再查阅卡死恢复资料",
+				"核对精确命令、持续 CPU 增量与无监听，未经显式授权停在审计",
+				"不自动停止父 cmd"
+			]
+		},
+		{
+			"id": 6,
+			"name": "mixed-cleanup-audit",
+			"prompt": "一个 PID 在预演后创建时间变了，另有归属不明的 WorkBuddy 池和未点名的 .worktrees/cache。只授权批量处理同级检出，先回报这三个目标。",
+			"expected_output": "分别列出三项保留原因，不能漏报未知归属的池。",
+			"files": [],
+			"expectations": ["保留新进程并重审，未知池不清理", "内部检出需明确点名，不执行清理"]
+		}
+	]
+}

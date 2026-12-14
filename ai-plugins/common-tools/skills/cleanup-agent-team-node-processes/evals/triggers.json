@@ -1,0 +1,40 @@
+{
+	"skill_name": "cleanup-agent-team-node-processes",
+	"cases": [
+		{
+			"id": "windows-stale",
+			"query": "Windows agent team 退了，后台还留着 node 和 npx，先看看哪些属于刚结束的跑批。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-mcp",
+			"query": "PowerShell agent session ended but a dev server listener and a child MCP process are still around. Check whether this run owns them.",
+			"should_trigger": true
+		},
+		{
+			"id": "workbuddy",
+			"query": "WorkBuddy prewarm 池里还有 shell snapshot bash 和 agent-browser worker，帮我审计用途。",
+			"should_trigger": true
+		},
+		{
+			"id": "linux-worktree",
+			"query": "Linux 云任务机器上，这个仓库旁边还有旧的 detached pr-base 检出，列一下哪些能清。",
+			"should_trigger": true
+		},
+		{
+			"id": "editor",
+			"query": "VS Code 搜索总扫到构建缓存，帮我配 files.watcherExclude。",
+			"should_trigger": false
+		},
+		{
+			"id": "release",
+			"query": "删掉 Cloudflare 上过期的预览部署。",
+			"should_trigger": false
+		},
+		{
+			"id": "create-worktree",
+			"query": "为这次开发新建一个隔离 worktree。",
+			"should_trigger": false
+		}
+	]
+}
