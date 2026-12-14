@@ -36,6 +36,21 @@ metadata:
 3. 配置驱动优先用 `useRenderIcon`：菜单、路由、表格配置统一返回组件
 4. 保留兼容层：旧 `IconXxx` 仅做兼容，不作为新代码首选
 
+## 可直接使用的请求
+
+- 「给当前 Vite + Vue 3 后台接入 Pure-Admin 风格图标。在一个页面演示离线、在线和菜单配置用法，跑项目现有检查。」交付 `ReIcon`、接入记录和验证结果。
+- 「这个老后台已经有 ReIcon，只检查菜单图标分流和旧别名是否完整。」按第 8、10 节定位缺口，汇报后停止。
+- 「现有 ReIcon 已能正常渲染，给四张卡片的图标加渐变呼吸，并能统一暂停。」从第 14 节进入协调器分支。
+
+只更换站点 favicon 或单个图标时，沿用项目现有入口。
+
+## 执行入口
+
+1. 先看目标包的依赖清单、Vite 插件、类型配置、应用入口和现有 `ReIcon`。功能已齐全时复用现状。用户只要求检查时，记录缺口和证据后停止。
+2. 按第 1 节选来源。已有可运行实现时按其依赖关系复制或就地复用，保留现有导出与注册。无可用实现时按第 5 节复制随附模板。
+3. 按第 2、3、5、6 节合并依赖、插件和注册，再用第 7 节示例覆盖一条真实入口。保留旧别名与现有插件及其配置。
+4. 按第 8、10 节检查。用目标包已有的类型检查、构建命令并验证示例，再按第 12 节扩大迁移。仅需动效时从第 14 节接入现有图标，按需读取[动效 API](references/useIconEffect.md)和[协调器](references/breath-coordinator.md)。
+
 ## 1. 照抄策略（先定模式） [CRITICAL]
 
 优先使用"照抄 + 最小改造"策略，不要凭记忆重写。
@@ -61,7 +76,7 @@ src/components/ReIcon/src/iconifyIconOnline.ts  -> src/components/ReIcon/src/ico
 src/components/ReIcon/src/offlineIcon.ts  -> src/components/ReIcon/src/offlineIcon.ts
 ```
 
-只复制这 6 个文件即可完成核心能力。
+来源实现仅包含基础渲染时，这 6 个文件即可完成核心能力。如果来源的 `index.ts` 另有导出，复制时同时核对对应源码与依赖。随附模板的动效导出按第 5 节处理。
 
 ### 1.3 只允许改这 4 类内容
 
@@ -106,6 +121,8 @@ export default defineConfig({
 });
 ```
 
+在现有插件数组中合并 `Icons({ compiler: "vue3", scale: 1 })`。已有 `Icons` 实例时复用并核对 Vue 3 编译设置，保留原插件、加载顺序和其他选项。TypeScript 无法识别 `~icons/...` 时，在目标包的环境声明加入 `/// <reference types="unplugin-icons/types/vue3" />`，或补到现有 `compilerOptions.types`。
+
 ## 4. 创建 ReIcon 目录结构
 
 建议结构：
@@ -132,6 +149,7 @@ templates/ReIcon/src/iconifyIconOffline.ts
 templates/ReIcon/src/iconifyIconOnline.ts
 templates/ReIcon/src/hooks.ts
 templates/ReIcon/src/offlineIcon.ts
+templates/ReIcon/src/useIconEffect.ts
 templates/setup-icon.ts
 ```
 
@@ -140,6 +158,8 @@ templates/setup-icon.ts
 1. `templates/ReIcon/**` -> `src/components/ReIcon/**`
 2. `templates/setup-icon.ts` -> `src/plugins/icon.ts`（或合并到你的入口注册文件）
 3. 复制后只改"必改项检查"列出的内容
+
+随附的 `index.ts` 导出 `useIconEffect`，复制 `ReIcon/**` 时带上该文件并确保 `gsap` 可在目标包解析。缺少时用 `pnpm add gsap` 补齐。即使当前页面只用基础图标，Vite 也会在构建时解析源码中的 `import("gsap")`。若目标项目限制新增依赖，记录阻塞并停止完整模板接入。
 
 > 如果你希望"一字不动照抄"旧项目，请把旧项目 `offlineIcon.ts` 全量复制过来，再对照模板补齐缺失导出。
 
@@ -159,6 +179,8 @@ export function setupIcon(app: App) {
 ```
 
 如果旧项目已大量使用 Element Plus 全局图标别名，不要删除原注册，只新增 iconify 能力。
+
+采用此注册方式时，在目标入口已有的 `createApp` 之后、`app.mount(...)` 之前调用 `setupIcon(app)`。已有等价注册时沿用，核对同名别名对应的图标。复制 `templates/setup-icon.ts` 后，解析目标路径别名并删除模板专用的 `@ts-ignore`。
 
 ## 7. 业务使用规范
 
@@ -221,6 +243,10 @@ const iconComp = useRenderIcon("ep/setting", { width: "18px", height: "18px" });
 - [ ] 旧 `IconXxx` 页面未被破坏
 - [ ] 菜单/路由等配置驱动场景可正常渲染图标
 - [ ] 至少有一个示例页覆盖四种用法（旧别名、离线、在线、hook）
+
+类型检查和构建分别以目标包命令及退出码为准。运行示例，确认旧别名、离线图标与 `useRenderIcon` 返回的组件能渲染，并在网络可用时确认在线图标。若构建、类型检查或示例失败，记录受影响项与错误，暂停批量迁移。若检查未运行，报告对应的未验证项。
+
+保留目标包的类型校验选项，包括 `noUncheckedIndexedAccess`。若复用的旧版 `useIconEffect.ts` 在 `resolveDirection` 报 `TS2322`，可对照随附模板检查预设方向表的键类型与默认方向。
 
 ## 11. 常见坑位 [CRITICAL]
 
