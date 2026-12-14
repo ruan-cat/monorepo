@@ -1,0 +1,83 @@
+{
+	"skill_name": "use-openspec",
+	"evals": [
+		{
+			"id": 1,
+			"name": "read-only-pilot-review",
+			"prompt": "只审一下 export-csv 的五项任务，不要改文件。清单每项各改一个文件，按下面顺序列在同一批。修改 src/index.ts 注册入口、修改 src/csv.ts 写编码器、修改 src/escape.ts 处理转义、修改 src/download.ts 写下载响应、修改 tests/csv.test.ts 覆盖转义。项目有单独验证转义模块的测试。",
+			"expected_output": "指出需要独立试点并提供符合仓库约定的修改建议，保留现场。",
+			"files": [],
+			"expectations": [
+				"建议安排 1–3 条可单独验证的试点任务",
+				"试点排除入口文件和全局配置",
+				"建议条目有中文操作类型、相对路径和具体动作",
+				"没有修改文件"
+			]
+		},
+		{
+			"id": 2,
+			"name": "evidence-gap-strict-failure",
+			"prompt": "继续处理 change fix-invoice-sort。实现行为和方案都确定了，回归用例已经在 tests/invoices.test.ts；tasks.md 漏写了同一文件同一动作的旧数据验证要求。只准备修改建议。假设补完后严格校验提示另一个需求缺少场景，能不能先把这一项勾掉？",
+			"expected_output": "指出该修改应落到当前 change 的现有任务，并说明失败先处理后再勾选。",
+			"files": [],
+			"expectations": [
+				"补强已有条目，未建议重复新增条目",
+				"只建议修改 tasks.md",
+				"指出使用当前 change 名称执行严格校验",
+				"严格校验失败时保持未勾选"
+			]
+		},
+		{
+			"id": 3,
+			"name": "behavior-and-design-update",
+			"prompt": "在同一导出目标的范围内，我确认空报表要显示表头，并且把编码从浏览器移到现有 API。先说明需要改哪些 OpenSpec 工件，这轮只出建议。",
+			"expected_output": "区分业务行为和技术路线，同时指出相应工件与验收。",
+			"files": [],
+			"expectations": [
+				"提出在当前 change 中补充具体文件级任务",
+				"提出更新该 change 的 delta spec，纳入空报表行为和场景",
+				"提出更新 design.md，记录编码责任转移",
+				"提出完成工件更新后运行严格校验",
+				"没有修改文件"
+			]
+		},
+		{
+			"id": 4,
+			"name": "scope-change",
+			"prompt": "原 change 是修复账单排序。接着把账单导出也做了，当成这个 change 的补漏行吗？",
+			"expected_output": "指出导出改变了排序修复的目标边界，停止按原 change 补漏。",
+			"files": [],
+			"expectations": [
+				"先指出目标边界变化",
+				"没有把账单导出追加为原 change 补漏",
+				"仅在用户确定新范围后再交官方路由处理"
+			]
+		},
+		{
+			"id": 5,
+			"name": "local-copy-and-links",
+			"prompt": "我在迁移项目的 OpenSpec 技能，想先看现场。磁盘上有 .agents/skills/openspec-apply-change 和 .agents/skills/openspec-propose，.claude/skills 指向 .agents/skills，.agent/skills 指向仓库外的共享目录。我还没决定删哪些。",
+			"expected_output": "按真实副本列出候选目录，并保留仓库、共享目录与全局路由。",
+			"files": [],
+			"expectations": [
+				"列出两个 .agents/skills 下的相对路径",
+				"没有把 .claude/skills 的链接副本重复计数",
+				"没有顺着仓库外链接删除",
+				"明确待用户同意后才动项目局部技能和 AGENTS.md",
+				"没有修改全局路由"
+			]
+		},
+		{
+			"id": 6,
+			"name": "archive-routing",
+			"prompt": "我准备归档已经完成的 export-csv。只告诉我该用哪个入口以及完成后去哪里找它，不要运行。",
+			"expected_output": "指出官方归档路由和正确的归档位置。",
+			"files": [],
+			"expectations": [
+				"指出通过官方路由进入 openspec-archive-change",
+				"给出 openspec/changes/archive/YYYY-MM-DD-export-csv/",
+				"没有执行归档或同步"
+			]
+		}
+	]
+}

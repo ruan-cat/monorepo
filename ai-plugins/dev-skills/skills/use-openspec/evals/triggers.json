@@ -1,0 +1,34 @@
+{
+	"skill_name": "use-openspec",
+	"cases": [
+		{
+			"id": "zh-tasks-review",
+			"query": "帮我审这个 OpenSpec change 的中文 tasks.md，每项都要落实到具体文件。",
+			"should_trigger": true
+		},
+		{ "id": "zh-pilot", "query": "OpenSpec 任务有 6 条，按仓库规矩排一下试点。", "should_trigger": true },
+		{
+			"id": "zh-dynamic-gap",
+			"query": "apply 时发现少了旧数据回归，按项目约定补到现有 change。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-local-copies",
+			"query": "项目里还有官方 OpenSpec 局部技能副本，先帮我确认哪些是真实目录。",
+			"should_trigger": true
+		},
+		{
+			"id": "en-pilot",
+			"query": "Review this OpenSpec tasks.md against the repo's per-file task and pilot batch rules.",
+			"should_trigger": true
+		},
+		{ "id": "zh-proposal-only", "query": "给账单导出创建一份 OpenSpec proposal。", "should_trigger": false },
+		{ "id": "zh-apply-only", "query": "用官方 OpenSpec 工作流执行现有 change。", "should_trigger": false },
+		{
+			"id": "en-archive-only",
+			"query": "Archive the completed OpenSpec change through the official workflow.",
+			"should_trigger": false
+		},
+		{ "id": "zh-plain-checklist", "query": "把项目周会纪要整理成待办清单。", "should_trigger": false }
+	]
+}
