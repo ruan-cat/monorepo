@@ -1,14 +1,24 @@
 ---
 name: install-skills
 description: >-
-  Use when 用户需要安装、卸载、盘点、规划或分发 AI agent skills，确认全局 skills 来源、目录级链接目标、项目级候选目录或特殊安装策略，或排查清除 Kimi Desktop（Daimon）等第三方供应器对全局技能目录的污染时。
+  Use when 用户需要安装、卸载、盘点、规划或分发 AI agent skills，确认全局 skills 来源、目录级链接目标、项目级候选目录或特殊安装策略，或排查清除 Kimi Desktop（Daimon）等第三方供应器对全局技能目录的污染时。 也用于接入 MiniMax Code、Kimi Code 等新客户端的全局技能和 Magpie 公共指令。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # install-skills
+
+## 你可以直接这样说
+
+- 「把 MiniMax Code 和 Kimi Code 接入我的全局技能和公共指令。」按[新客户端接入](references/connect-client.md)先预检，然后执行并复核。只接入点名的客户端。
+- 「检查 Kimi Code 能不能接入。」仅预检，不写文件。
+- 「帮我更新全局技能并同步公共指令。」先安装，成功后再用 `init-ai-md` 核验并分发。
+- 「重新同步现有客户端的公共指令。」跳过安装，只检查和同步。
+- 要修改全局规则、添加一份公共指令或初始化某个项目的 `AGENTS.md`，使用 `init-ai-md`。仅查看规则时使用它的 `--read`。
+
+接入客户端不包含安装客户端软件、修改模型或登录账号。明确给出完整安装命令时仍走下方原命令流程。
 
 ## 第一步：完整 CLI 命令即时执行
 
