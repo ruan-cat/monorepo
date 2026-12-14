@@ -15,6 +15,7 @@
 
 ## 仓内约束和入口
 
+- 新建、维护技能或收到技能误触发、漏步骤、越界、假完成反馈时，主动用仓内 [ruancat-skill-creator](ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md#何时维护-creator-自身) 判断问题归属，收尾前核对是否需同步修正规则和回归题。改动分发技能后运行 `python -X utf8 -B tests/ruancat-skill-creator/review_changes.py` 和 `python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator`。纯发版跳过语义复盘。
 - 修改分发技能时，脚本和资源放技能目录内，安装命令用相对路径。`SKILL.md` 的 `metadata.author` 固定 `github.com/ruan-cat/monorepo`，依赖用 `metadata.dependencies` 字符串。详见 [技能分发与 YAML](docs/agent-maintenance.md)。
 - 插件市场维护走 [release-ai-plugins](ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md)。Claude、Cursor、Codex 市场清单独立维护，按对应平台校验并同步安装、更新、卸载说明。
 - 发布包自行声明所用 CLI 与运行时依赖，Turbo 输出限定在各任务的产物目录。技能模板的 `noCheck` 配置只供解析检查。Git 钩子在主工作区维护，安装和防覆盖要求见 [构建与钩子](docs/agent-maintenance.md#构建边界与-git-钩子)。
