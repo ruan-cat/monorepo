@@ -5,7 +5,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # install-skills
@@ -38,6 +38,8 @@ metadata:
 | 排查或清除第三方污染           | 标记文件检测 + 黑名单清除              | “Kimi Desktop（Daimon）污染排查与清除” |
 
 ## 职责边界
+
+Windows 上用户请求完整更新并分发公共指令，或单独请求同步全局指令时，使用已安装 `init-ai-md/references/magpie.md` 的主动同步流程。完整更新先确认安装成功，单独同步跳过安装。没有配置 Magpie 时说明缺少的前提。仅执行原始安装命令时不附加写入。
 
 本技能是 skills 的清单与调度入口，不提供安装脚本，也不维护第二份 skills 副本。规范源目录为 `~/.agents/skills`。
 
