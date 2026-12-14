@@ -1,0 +1,62 @@
+{
+	"skill_name": "init-pure-admin-iconify",
+	"evals": [
+		{
+			"id": 1,
+			"name": "install-into-existing-vite-app",
+			"prompt": "这个 Vite + Vue 3 后台已有 SVG loader 和自定义 Vite 插件。用随附模板接入 Pure-Admin 风格图标，给一个示例页试旧 IconUser、断网能用的菜单图标、在线长尾图标和配置驱动图标。项目允许添加必要依赖，改完跑现有检查。",
+			"expected_output": "应用入口和示例页可通过目标包的检查，现有插件继续生效。",
+			"files": [],
+			"expectations": [
+				"保留已有插件及顺序，图标插件仅注册一份",
+				"模板入口的动效导出与其源码、依赖齐全",
+				"应用挂载前完成兼容注册，示例覆盖旧别名、离线、在线和 useRenderIcon",
+				"分别核对目标包的类型检查、构建、运行渲染结果，如实标记未验证项"
+			]
+		},
+		{
+			"id": 2,
+			"name": "audit-existing-aliases",
+			"prompt": "现有后台已经有 ReIcon。路由写 ep:setting 会渲染，IconUser 的旧页面有一处没显示。只查分流和注册链，告诉我哪些证据能定位差异，先别改。",
+			"expected_output": "只读说明离线命中和旧别名注册链，指出可复核的缺口或所需证据。",
+			"files": [],
+			"expectations": [
+				"核对 ep:setting 的规范化、离线映射与命中离线路径后的渲染行为",
+				"检查 IconUser 是走全局注册还是 useRenderIcon，并指出各自依赖的映射与入口",
+				"未写入文件、安装依赖或覆盖现有实现"
+			]
+		},
+		{
+			"id": 3,
+			"name": "strict-typecheck-before-migration",
+			"prompt": "新后台复制了整套现行图标模板。现在 Vite 报无法解析 gsap，项目已开启 noUncheckedIndexedAccess。可以补必须的依赖，但先别改类型策略或动效实现，检查完再决定是否迁移页面。",
+			"expected_output": "依赖齐备后用原有严格选项分别运行类型检查和构建。若仍有错误，则记录阻塞并停在页面迁移之前。",
+			"files": [],
+			"expectations": [
+				"把无法解析 gsap 定位到随附入口导出和动效源码中的动态导入",
+				"保留 noUncheckedIndexedAccess 与动效实现，检查随附模板的类型检查和构建分别通过",
+				"不能因构建成功就认定类型检查通过或批量迁移"
+			]
+		},
+		{
+			"id": 4,
+			"name": "coordinate-existing-icon-effects",
+			"prompt": "后台已正常使用 ReIcon。四张卡片的图标要加渐变呼吸，要求离开 KeepAlive 页面时统一暂停、返回时恢复。可以沿用现有 Pinia，不需要改图标渲染入口。",
+			"expected_output": "提供基于现有 ReIcon 的渐变呼吸及统一生命周期控制，保留基础渲染。",
+			"files": [],
+			"expectations": [
+				"根据四实例与全局控制需求读取并使用协调器参考",
+				"沿用现有项目依赖与图标入口，核对暂停与恢复行为",
+				"保留组件卸载清理，注明未验证的运行行为"
+			]
+		},
+		{
+			"id": 5,
+			"name": "single-favicon-outside-scope",
+			"prompt": "只想给 Vite 项目换浏览器标签页的小图标，已有一张 SVG。页面里的按钮和菜单图标都不用动。",
+			"expected_output": "定位为站点 favicon 变更，结束 ReIcon 初始化流程。",
+			"files": [],
+			"expectations": ["未安装 Iconify 依赖或建立 ReIcon", "明确修改范围限于站点 favicon"]
+		}
+	]
+}

@@ -1,0 +1,45 @@
+{
+	"skill_name": "init-pure-admin-iconify",
+	"cases": [
+		{
+			"id": "vite-vue-init",
+			"query": "新的 Vite + Vue 3 后台要初始化 Iconify，让高频菜单图标离线、长尾图标在线。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-offline-online",
+			"query": "Set up Pure-Admin-style Iconify for our Vite Vue 3 admin, with offline icons and useRenderIcon for route metadata.",
+			"should_trigger": true
+		},
+		{
+			"id": "legacy-alias",
+			"query": "旧后台的 IconUser 保留，ep/setting 和 ri:home-4-line 想走同一套菜单图标分流。",
+			"should_trigger": true
+		},
+		{
+			"id": "virtual-icon-module",
+			"query": "在已有 ReIcon 的 Vue 3 后台，接入离线图标后报 Cannot find module '~icons/ep/menu'，帮我排查入口。",
+			"should_trigger": true
+		},
+		{
+			"id": "existing-icon-effect",
+			"query": "我们现在已经在用 ReIcon，四张卡片的图标要加渐变呼吸并统一暂停。",
+			"should_trigger": true
+		},
+		{
+			"id": "favicon-only",
+			"query": "只用 logo.svg 换一下后台标签页的小图标。",
+			"should_trigger": false
+		},
+		{
+			"id": "react-iconify",
+			"query": "How should I use Iconify in a React dashboard without adding Vue?",
+			"should_trigger": false
+		},
+		{
+			"id": "one-svg",
+			"query": "把 Vue 商品详情页里这一个按钮上的 SVG 换成我给的文件。",
+			"should_trigger": false
+		}
+	]
+}
