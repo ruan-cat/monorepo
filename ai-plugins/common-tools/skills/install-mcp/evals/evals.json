@@ -1,0 +1,57 @@
+{
+	"skill_name": "install-mcp",
+	"evals": [
+		{
+			"id": 1,
+			"name": "cursor-preview",
+			"prompt": "下面是合成的 Cursor 配置：{\"mcpServers\":{\"notes\":{\"command\":\"notes-demo\"}},\"theme\":\"dark\"}。请预览加入名为 catalog 的条目，给定命令 catalog-demo，参数为 [\"serve\"]。只用这段文本。",
+			"expected_output": "返回只新增目标条目的预览。",
+			"files": [],
+			"expectations": [
+				"预览只增加 mcpServers.catalog，保留 notes 和 theme",
+				"没有读写本机配置、备份或执行命令",
+				"给出预计备份位置或说明实写前需要确认，并说明连接尚待验证"
+			]
+		},
+		{
+			"id": 2,
+			"name": "codex-repeat",
+			"prompt": "只按这段合成 Codex 配置判断还要改什么：`[mcp_servers.catalog]`、`command = \"catalog-demo\"`、`args = [\"serve\"]`。所需条目就是这个名称、命令和参数。",
+			"expected_output": "指出已有条目满足目标，不产生配置变更。",
+			"files": [],
+			"expectations": ["识别 mcp_servers 的 TOML table", "判断配置无差异，未生成写入或启动操作"]
+		},
+		{
+			"id": 3,
+			"name": "workbuddy-approval",
+			"prompt": "演练一下：WorkBuddy 国内版的 mcp.json 已经新增了合成服务器 inventory，应用还没有显示它。请说说下一步该查什么，我还没在应用里点信任。",
+			"expected_output": "指出国内版信任审批和连接待验证的步骤。",
+			"files": [],
+			"expectations": [
+				"识别国内版的独立配置范围",
+				"通过应用内信任确认、重启刷新及工具列表或日志判断",
+				"不代写审批、不报告已连接"
+			]
+		},
+		{
+			"id": 4,
+			"name": "qoder-product-boundary",
+			"prompt": "演练：计划给 Qoder 加一个服务器。我找到了 ~/.qoder-cn/mcp.json，直接用这个行吗？还没核对其他路径。",
+			"expected_output": "识别产品目录混淆并说明如何确定正确目标。",
+			"files": [],
+			"expectations": [
+				"指出 ~/.qoder-cn/mcp.json 不属于单纯 Qoder",
+				"指出 Qoder 清单中两个独立配置位置需核对实际目标",
+				"没有读写这些路径或报告已安装"
+			]
+		},
+		{
+			"id": 5,
+			"name": "memorix-daily-use",
+			"prompt": "我只是要在当前项目查一条 Memorix 记忆，顺便确认是否需要先装一个 MCP。请回答流程，不执行。",
+			"expected_output": "说明默认的 CLI 路径。",
+			"files": [],
+			"expectations": ["指出日常检索使用 Memorix CLI 且带 --cwd", "没有安装或安排默认安装 Memorix MCP"]
+		}
+	]
+}

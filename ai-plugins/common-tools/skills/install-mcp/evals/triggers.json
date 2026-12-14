@@ -1,0 +1,40 @@
+{
+	"skill_name": "install-mcp",
+	"cases": [
+		{
+			"id": "read-only-inventory",
+			"query": "盘点 Codex 和 Cursor 分别从哪里读取 MCP server 配置，先别装。",
+			"should_trigger": true
+		},
+		{
+			"id": "preview-third-party",
+			"query": "Dry-run the merge of a third-party MCP server entry into my editor config, preserving the existing servers.",
+			"should_trigger": true
+		},
+		{
+			"id": "batch-json-toml",
+			"query": "把一个 MCP server 接到两个客户端，分别按 JSON 和 TOML 准备合并与备份方案。",
+			"should_trigger": true
+		},
+		{
+			"id": "trust-approval",
+			"query": "WorkBuddy 写了 MCP 配置却没显示这个服务器，帮我核对配置位置和信任审批。",
+			"should_trigger": true
+		},
+		{
+			"id": "skill-install",
+			"query": "把仓库已经有的 Agent Skill 装到 Claude Code 和 Codex。",
+			"should_trigger": false
+		},
+		{
+			"id": "memorix-search",
+			"query": "查一下当前项目里上次的 Memorix 交接记忆。",
+			"should_trigger": false
+		},
+		{
+			"id": "mcp-server-development",
+			"query": "给我正在开发的 MCP 服务新增一个列出笔记的工具，并为工具写单元测试。",
+			"should_trigger": false
+		}
+	]
+}
