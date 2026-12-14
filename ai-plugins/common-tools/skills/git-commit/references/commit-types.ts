@@ -2,7 +2,7 @@
  * 提交类型定义（commit-types.ts）
  *
  * 本文件是远程 https://raw.githubusercontent.com/ruan-cat/monorepo/dev/.../commit-types.ts
- * 的快照副本。远程文件始终是权威来源，本文件仅在远程不可用时作为本地 fallback。
+ * 的随技能分发快照。执行提交时只读本地映射，不请求远程；更新快照由技能维护者负责。
  * 该文件会随技能新版本发布时更新。如果你需要自维护，可修改此文件。
  *
  * 字段说明：
