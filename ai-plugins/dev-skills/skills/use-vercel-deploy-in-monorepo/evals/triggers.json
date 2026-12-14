@@ -1,0 +1,50 @@
+{
+	"skill_name": "use-vercel-deploy-in-monorepo",
+	"cases": [
+		{
+			"id": "zh-monorepo",
+			"query": "pnpm monorepo 部署到 Vercel 的两个项目，怎么分别确认 Git 推送触发？",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-drift",
+			"query": "Vercel 远端 Node 24.x 跟仓库 Node 22.x 不一致，帮我查 Project Settings。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-link",
+			"query": "我切了 Vercel 项目，本地 .vercel/project.json 还是旧团队，帮我诊断。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-install-error",
+			"query": "Vercel Git 部署构建报 ERR_PNPM_META_FETCH_FAIL，帮我按日志定位。",
+			"should_trigger": true
+		},
+		{
+			"id": "en-shared-env",
+			"query": "Audit Vercel Shared Environment Variables across preview and production for my workspace.",
+			"should_trigger": true
+		},
+		{
+			"id": "en-nitro",
+			"query": "Diagnose a Nitro Vercel deployment with READY status and missing functions in .vercel/output.",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-actions",
+			"query": "给 pnpm 项目写 GitHub Actions workflow，把构建产物上传到现有自建 CI。",
+			"should_trigger": false
+		},
+		{
+			"id": "en-local-nitro",
+			"query": "Set up a local Nitro API route and test it with the dev server.",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-pnpm",
+			"query": "本地 pnpm workspace 怎么配置依赖目录？",
+			"should_trigger": false
+		}
+	]
+}

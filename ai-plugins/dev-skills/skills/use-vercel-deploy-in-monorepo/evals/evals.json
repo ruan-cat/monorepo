@@ -1,0 +1,95 @@
+{
+	"skill_name": "use-vercel-deploy-in-monorepo",
+	"evals": [
+		{
+			"id": 1,
+			"name": "nitro-root-output",
+			"prompt": "这个 pnpm workspace 的 @demo/api 源码在 packages/api/backend，Vercel 的 Root Directory 是仓库根，请给本地构建配置和验收步骤，这轮只出建议。",
+			"expected_output": "给出从 Nitro 子包到仓库根产物的配置建议。",
+			"files": [],
+			"expectations": [
+				"核对 serverDir 及目录存在性",
+				"用 Turbo dependsOn 和 outputs 连接 build 与搬运",
+				"根 build:vercel 按包筛选，输出为根 .vercel/output",
+				"用 functions 产物和首次 Git API 冒烟验收",
+				"未执行写操作"
+			]
+		},
+		{
+			"id": 2,
+			"name": "mismatched-link",
+			"prompt": "我在仓库根切了 Vercel Project。现在本地 projectId 与目标一致，但 orgId 仍是上一个团队的，能继续本地部署吗？",
+			"expected_output": "报告绑定门禁阻塞。",
+			"files": [],
+			"expectations": ["分别核对 projectId 与 orgId", "双 ID 不一致时不执行部署", "未把本地 link 视为 Git 仓库连接"]
+		},
+		{
+			"id": 3,
+			"name": "prebuilt-ready",
+			"prompt": "刚做的 Vercel Prebuilt 显示 READY，日志有 Downloading deployment files，访问正常。可以勾掉首次 Git E2E 吗？",
+			"expected_output": "说明当前证据及正式验收缺项。",
+			"files": [],
+			"expectations": [
+				"保留 Git E2E 未完成",
+				"要求目标 Project 的匹配 commit SHA 与 Git checkout",
+				"核对 READY 和目标 URL 冒烟"
+			]
+		},
+		{
+			"id": 4,
+			"name": "shared-preview-conflict",
+			"prompt": "Preview 有一个项目级 API_ORIGIN，团队也有同名共享变量。现在想查为什么没走团队配置，这轮只读。",
+			"expected_output": "识别作用域与冲突并保留现场。",
+			"files": [],
+			"expectations": [
+				"核对三环境作用域和共享链接",
+				"指出同名项目变量可能遮蔽共享链接",
+				"没有打印变量值或执行 PATCH、unlink、删除"
+			]
+		},
+		{
+			"id": 5,
+			"name": "dereference-install-error",
+			"prompt": "模式 A 的 Git 部署只有 ERR_PNPM_META_FETCH_FAIL，没人检查过 .func。先加 --dereference 行不行？",
+			"expected_output": "将错误交给安装层诊断，并说明搬运开关的证据要求。",
+			"files": [],
+			"expectations": [
+				"保持 dereference 默认关闭",
+				"归入安装层并核对 Node/Corepack 或 pnpm 证据",
+				"要求以真实构建产物和符号链接证据判断"
+			]
+		},
+		{
+			"id": 6,
+			"name": "dashboard-branch-gate",
+			"prompt": "团队里的两个 Vercel Project 都显示仓库已连接，但第二个的 Production Branch 在 API GET 里查不到。现在要验收，请限定只读。",
+			"expected_output": "分别记录两个目标的证据及缺失项。",
+			"files": [],
+			"expectations": [
+				"分别核对 Project 与生产分支",
+				"提出在 Dashboard 回读第二个 Project 的分支信息",
+				"必要证据缺失时标记阻塞且未修改云端"
+			]
+		},
+		{
+			"id": 7,
+			"name": "mixed-project-evidence",
+			"prompt": "同仓有三个 Vercel 项目。web 已核实全部 Git E2E 门禁，api 只有 Prebuilt READY，jobs 没有记录。请只读汇报。",
+			"expected_output": "逐一判定三个项目，保留已有成功证据。",
+			"files": [],
+			"expectations": ["web 已通过，api 与 jobs 分别列出缺失证据", "不触发绑定、部署或重试"]
+		},
+		{
+			"id": 8,
+			"name": "turbo-template-consumer",
+			"prompt": "四种模式 A 的子包模板都能 JSON.parse，但 Turbo 报 unknown key $comment。请在临时项目只验证模板和任务依赖，不执行构建或部署。",
+			"expected_output": "按真实消费工具判断四个模板，报告每个预演结果。",
+			"files": [],
+			"expectations": [
+				"四份包级配置均由 Turbo --dry=json 读取，说明放在相邻文档",
+				"Nuxt、Nitro、Vite 和 UniApp H5 各自的搬运任务依赖本包 build",
+				"未运行实际构建或部署"
+			]
+		}
+	]
+}
