@@ -46,6 +46,7 @@ class InspectSkillTests(unittest.TestCase):
 
     def test_all_shipped_cases(self):
         dev = SKILLS.parents[1] / "dev-skills/skills"
+        low = SKILLS.parents[1] / "low-frequency-skill/skills"
         required = {
             SKILLS: ("init-vscode", "git-commit", "ruancat-skill-creator",
                      "install-skills", "use-pnpm", "init-prettier-git-hooks",
@@ -53,10 +54,12 @@ class InspectSkillTests(unittest.TestCase):
                      "use-memorix", "do-long-task", "install-mcp", "add-favicon",
                      "use-other-model", "release-ai-plugins", "rebase2main",
                      "use-cloud-harness", "use-cloud-task",
-                     "cleanup-agent-team-node-processes", "init-linux-cloud-agent-env"),
+                     "cleanup-agent-team-node-processes", "init-linux-cloud-agent-env",
+                     "use-mermaid"),
             dev: ("use-agent-browser", "use-openspec", "nitro-api-development",
                   "init-release-base-relizy-and-bumpp", "init-shadcn-docs-nuxt",
                   "init-pure-admin-iconify", "use-vercel-deploy-in-monorepo"),
+            low: ("get-git-branch", "init-tsconfig"),
         }
         expected = {root / name for root, names in required.items() for name in names}
         shipped = {p.parent for p in SKILLS.parents[1].glob("*/skills/*/evals") if p.is_dir()}
