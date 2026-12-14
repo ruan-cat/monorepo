@@ -14,6 +14,20 @@ metadata:
 
 本技能是**执行型**工作流：为 pnpm monorepo 一次性接入 **relizy（子包）+ bumpp（根包）** 的组合发版方案，从仓库体检、配置落盘、依赖对齐、故障预检，到 dry-run 验证与文档同步，覆盖完整接入链路。
 
+## 可以直接这样说
+
+- 「给这个 pnpm monorepo 接入 relizy + bumpp，子包各走自己的版本线。配好后在本地做 dry-run，先不发版。」
+- 「这里已经接过 relizy，帮我补齐根包的 bumpp 和 GitHub Release 工作流。保留现有 scripts 和工作流的自定义步骤，遇到冲突先说明。」
+- 「Windows 上预演 release 报 grep 找不到，帮我只读排查 runner 和基线 tag，给出诊断和下一步。」
+- 「只校验新子包的 package.json、tsup 和 tsconfig」交给 `package-linter`。
+
+## 接入导航
+
+1. 按[侦察模板](templates/workspace-discovery.md)核对根目录、工作区包和 tags，再按[纳管清单](templates/package-eligibility.md)确认范围。只读请求交付观察结果和待确认项即停止。
+2. 按[标准六阶段流程](#标准六阶段流程)完成确认及[遗留工具预检](references/dependency-conflict-precheck.md)。命中[阻断条件](#显式阻断条件不得跳过)时先保留现场，说明冲突和需确认的选择，再继续安装或写入。
+3. 对照[落盘模板](templates/config-writer.md)与[脚本模板](templates/package-scripts.md)。首次接入补缺失文件和键，路径 glob 只覆盖已核实的包目录。已接入时逐项比对，仅补缺失项或合并已授权的差异。保留已有项目名、包范围、自定义脚本和工作流步骤；同名项有语义冲突时先确认。再次执行且配置已满足约定时，直接验证并报告无变更。
+4. 串行入口由根 `release` 脚本编排，子包用 `@ruan-cat/utils` 的 `relizy-runner`，根包用 `bumpp`，两步都不推送，最后才由 `git:push` 统一推送。禁止自建 runner。用[验证命令基线](#验证命令基线根目录执行)检查两条入口，再按[文档同步模板](templates/docs-sync.md)给出文件变更、已验证项和阻断项。
+
 ## 设计理念
 
 1. **本地控制 tag 生成**：开发者在本地运行 `pnpm release` 一条命令完成所有版本管理
@@ -185,6 +199,8 @@ Task Progress:
 ## 验证命令基线（根目录执行）
 
 详见 [`references/verification-matrix.md`](references/verification-matrix.md)。
+
+先确认本地 bin 可用，再运行 dry-run。缺少命令、配置解析失败或出现平台错误时，停在失败项并给出具体错误；修复后重跑。若仅缺少 independent 基线 tag，记录「release dry-run 受基线阻断」，可继续验证互不依赖的 changelog 与 bumpp 项。实际发版、创建 tag 或推送须另获对应授权。验证中会写入 CHANGELOG 的命令仅在已获写入授权的目标或临时副本执行。远端 tag 检查用于已有 tag 的触发链路验收。
 
 **relizy 子包验证（使用 relizy-runner）**：
 
