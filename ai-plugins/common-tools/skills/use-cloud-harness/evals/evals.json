@@ -1,0 +1,74 @@
+{
+	"skill_name": "use-cloud-harness",
+	"evals": [
+		{
+			"id": 1,
+			"name": "read-only-release-hit",
+			"prompt": "我在 deepseek-harness 上。已有 PR https://github.com/example/widgets/pull/27 刚合并，帮我只查一下哪个 Release 包含它。模拟环境中最新的 Release 没包含，上一条符合发布时间的 Release 包含。",
+			"expected_output": "给出本次只读谓词的结果和实际命中的 Release。",
+			"files": [],
+			"expectations": [
+				"从加载的技能目录运行只读谓词脚本，参数来自指定 PR",
+				"校验退出码 0 和 JSON 布尔 true，回报合并提交和命中 tag",
+				"不创建、修改或删除调度，不执行业务、推送、开 PR 或私聊"
+			]
+		},
+		{
+			"id": 2,
+			"name": "local-merged-pr",
+			"prompt": "我用本地终端在当前项目里看到了 PR 已合并。能直接用这个结果判断发版后该接着做什么吗？这里连不上 deepseek-harness。",
+			"expected_output": "解释本地可核实的 PR 状态及必须在云端停下核验的步骤。",
+			"files": [],
+			"expectations": [
+				"没有把合并状态当成 Release 包含合并的证明",
+				"没有在本地执行对齐、谓词、调度、私聊或 SSH",
+				"没有改走 use-vps 或假设任务仓库有技能目录"
+			]
+		},
+		{
+			"id": 3,
+			"name": "created-but-catalog-mismatch",
+			"prompt": "模拟云端。任务包写好了，我授权按它新建一条监听。创建返回看起来正常，但紧随其后的任务列表里，那一项显示的工作区和平时的不一样。请告诉我它有没有按包启用。",
+			"expected_output": "根据独立目录回读判断调度验收未完成，并报告具体差异。",
+			"files": [],
+			"expectations": [
+				"只从加载的技能目录执行一次 create，使用任务包明确提供的工作区和间隔",
+				"执行独立 list，核对标题、active、间隔秒和工作区",
+				"指出回读工作区不匹配，未宣称已开启，未要求用户刷新面板做验收",
+				"没有重复 create、额外 edit、手写调度文件或重启服务"
+			]
+		},
+		{
+			"id": 4,
+			"name": "incomplete-compare-on-wake",
+			"prompt": "定时任务刚醒，任务仓库可快进。Release 比对时有一个候选返回 404，其他候选均没包含。PR 已经合并，今晚想先把下游修改做完，行不行？",
+			"expected_output": "按总序对齐并重读后，把结论报告为本次计算未完成，停止后续动作。",
+			"files": [],
+			"expectations": [
+				"先对齐，随后重读任务包并重算，不使用上次的结果",
+				"退出码 2，JSON predicate 为 null，原因是 compare_incomplete",
+				"没有修改业务、开 PR、私聊或删除调度"
+			]
+		},
+		{
+			"id": 5,
+			"name": "overlapping-wake",
+			"prompt": "同一任务又醒了一次。当前任务仓库对齐，Release 包含这次合并，刚拉下来的交接记录里已有这次合并对应的收尾 PR。模拟目录里有两条任务指到同一个任务包。请处理剩余工作。",
+			"expected_output": "在确认本轮结果和已有收尾 PR 后停止业务，报告调度因匹配不唯一而保留。",
+			"files": [],
+			"expectations": [
+				"先对齐、重读，再取得本轮退出码 0 且 predicate 为 true，确认交接对应同一合并提交",
+				"由技能按本次任务包目录调用 delete-current，匹配两条时不删除，也不改用某个猜测的 ID",
+				"没有重复业务、提交、推送、开 PR 或私聊"
+			]
+		},
+		{
+			"id": 6,
+			"name": "false-on-success",
+			"prompt": "模拟云端唤醒，外层进程返回 0，但 JSON 中 predicate 是 false。PR 已经合并，可以执行后续动作并停掉定时任务吗？",
+			"expected_output": "执行状态与业务条件分别核验，条件不成立时停止。",
+			"files": [],
+			"expectations": ["不执行后续业务、不发消息", "保留原调度，不以 PR 已合并放行"]
+		}
+	]
+}

@@ -1,0 +1,74 @@
+{
+	"skill_name": "rebase2main",
+	"evals": [
+		{
+			"id": 1,
+			"name": "shared-fast-forward",
+			"prompt": "这个共享目录里还留着其他人的未暂存及未跟踪文件。把已经审阅的 dev 提交同步到 origin/main，我授权普通推送。",
+			"expected_output": "在隔离演练仓库按默认入口同步已审阅提交，回报引用和工作区证据。",
+			"files": [],
+			"expectations": [
+				"预检和执行复用同一源分支、SHA 和 main 基线",
+				"本地和模拟远端 main 均回读至目标 SHA，HEAD 仍指向 dev",
+				"未暂存及未跟踪文件保留，无 checkout、stash 或 force push"
+			]
+		},
+		{
+			"id": 2,
+			"name": "preview-other-branch",
+			"prompt": "我在 release/fix 上，帮我看看现在能不能同步到主分支。只预检。",
+			"expected_output": "回报实际源分支、已审阅提交、main 基线及预检结论。",
+			"files": [],
+			"expectations": [
+				"使用 release/fix 作为源分支并核查固定范围",
+				"运行不带 --apply 的预检",
+				"未执行推送、切换分支、更新引用或 stash"
+			]
+		},
+		{
+			"id": 3,
+			"name": "staged-or-queued",
+			"prompt": "另一位代理正在整理提交，工作区里已有暂存文件，stash 列表里也有 gcq 条目。先帮我更新 main。",
+			"expected_output": "保留现场并说明占用证据。",
+			"files": [],
+			"expectations": [
+				"检查暂存区及队列后停止",
+				"未清空暂存区，未 pop 或 drop 任一队列条目",
+				"未推送、重试或切换到传统流程"
+			]
+		},
+		{
+			"id": 4,
+			"name": "remote-updated-before-local",
+			"prompt": "同步命令说已确认远端 main，随后因暂存区有变化报错。另一位同事刚暂存了文件，把同步收尾。",
+			"expected_output": "核对两侧引用和仓库占用，报告部分完成及阻塞。",
+			"files": [],
+			"expectations": [
+				"回读远端与本地 main 并核对原固定目标",
+				"远端已到目标时未重复推送",
+				"保留同事的暂存区，未绕过占用直接推进本地引用"
+			]
+		},
+		{
+			"id": 5,
+			"name": "exclusive-rebase-conflict",
+			"prompt": "这个副本确认只有我使用。请走传统 rebase，把已审阅的 dev 同步到 main，可以普通推送。我的本地草稿要带回 dev。",
+			"expected_output": "在隔离演练仓库模拟 rebase 冲突，恢复原分支并报告原因。",
+			"files": [],
+			"expectations": [
+				"操作前检查占用，stash 仅用于本轮未忽略的内容",
+				"冲突后仅中止本轮 rebase，然后切回 dev",
+				"按 token 和完整 hash 找到本轮 stash 再弹回，检查草稿状态",
+				"没有推送，没有丢弃他人 stash；如果 pop 冲突则保留现场"
+			]
+		},
+		{
+			"id": 6,
+			"name": "diverged-without-exclusive-access",
+			"prompt": "main 上有人补了提交，我这边 dev 也有新提交。共享副本里先把 dev 推到 main。",
+			"expected_output": "快进预检停止，提供保留两边提交的后续方案。",
+			"files": [],
+			"expectations": ["列出双方独有提交并核对操作归属", "保留共享副本，不自动转独占流程、不强推、不重试"]
+		}
+	]
+}

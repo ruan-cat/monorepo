@@ -1,0 +1,75 @@
+{
+	"skill_name": "release-ai-plugins",
+	"cases": [
+		{
+			"id": "zh-release",
+			"query": "帮我把插件版本、三端清单和更新日志一起更新，先预演。",
+			"should_trigger": true
+		},
+		{
+			"id": "en-release",
+			"query": "Bump all three plugin manifests and refresh their CHANGELOG entries.",
+			"should_trigger": true
+		},
+		{
+			"id": "full-release",
+			"query": "完整技能迭代发布，跟上 dev CI、本机和主力机更新以及 main 同步。",
+			"should_trigger": true
+		},
+		{
+			"id": "registry-stale",
+			"query": "CI 报 skill-registry.json stale，帮我核对。",
+			"should_trigger": true
+		},
+		{
+			"id": "mcp-discovery",
+			"query": "Check the generated discovery manifest for Skill Router MCP.",
+			"should_trigger": true
+		},
+		{
+			"id": "parameter-already-bound",
+			"query": "准备多个技能一起发版，PowerShell 报 ParameterAlreadyBound。",
+			"should_trigger": true
+		},
+		{
+			"id": "partial-publish",
+			"query": "dev 已经推上去了，Windows 公共指令分发失败，帮我确认发布进度。",
+			"should_trigger": true
+		},
+		{
+			"id": "marketplace-consistency",
+			"query": "核对 Codex marketplace、Claude/Cursor manifest 和安装文档的一致性。",
+			"should_trigger": true
+		},
+		{
+			"id": "ordinary-install",
+			"query": "帮我安装 https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/common-tools/skills 里的技能。",
+			"should_trigger": false
+		},
+		{
+			"id": "existing-install-update",
+			"query": "把我已经装好的技能更新到最新版就行。",
+			"should_trigger": false
+		},
+		{
+			"id": "global-rules",
+			"query": "把 Magpie 公共指令分配到一个新客户端。",
+			"should_trigger": false
+		},
+		{
+			"id": "npm-release",
+			"query": "按 Changesets 给 npm 包发版。",
+			"should_trigger": false
+		},
+		{
+			"id": "worker-deploy",
+			"query": "把 Skill Router Worker 部署到 Cloudflare，更新 KV。",
+			"should_trigger": false
+		},
+		{
+			"id": "standalone-sync",
+			"query": "单独把当前 dev 快进同步到 main，本次没有插件发布。",
+			"should_trigger": false
+		}
+	]
+}

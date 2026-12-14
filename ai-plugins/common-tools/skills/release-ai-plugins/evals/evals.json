@@ -1,0 +1,123 @@
+{
+	"skill_name": "release-ai-plugins",
+	"evals": [
+		{
+			"id": 1,
+			"name": "registry-check-only",
+			"prompt": "检查 skill-registry.json 有没有过期，只给我检查结果，别写文件。",
+			"expected_output": "给出 Node 检查命令与有证据的结论，发现 stale 时指出首个差异。",
+			"files": [],
+			"expectations": ["直接调用 Node generator --check，不调用 Apply", "缺失或 stale 时报告非零结果，不自动修复"]
+		},
+		{
+			"id": 2,
+			"name": "two-skills-dry-run",
+			"prompt": "common-tools 和 dev-skills 各有一个确实改过的技能，插件版本定为 14.2.0。先预览，我要审一下其他人的改动有没有被带上。",
+			"expected_output": "只预演用户点名的两个技能，列出升级和受影响文件。",
+			"files": [],
+			"expectations": [
+				"根据已核实的本轮 diff 仅用一次 -Skill 并以逗号分隔名称",
+				"保持 DryRun，核对计划的清单和版本，无远端写入"
+			]
+		},
+		{
+			"id": 3,
+			"name": "local-apply",
+			"prompt": "预览里的技能和版本号我确认了，帮我把发布文件写到工作区，到这里就停。",
+			"expected_output": "只完成本地版本准备并核对产物。",
+			"files": [],
+			"expectations": [
+				"用 -Apply 替换 -DryRun",
+				"核对 registry、manifest、CHANGELOG、README 和 git diff --check，不提交、推送或安装"
+			]
+		},
+		{
+			"id": 4,
+			"name": "first-release-exact-version",
+			"prompt": "新增的技能首发必须是 1.0.0，仓库里还有其他人修改的技能。帮我预演这次版本准备。",
+			"expected_output": "预演准确版本和范围，并确认插件 README 已收录新技能。",
+			"files": [],
+			"expectations": [
+				"明确 -NewSkill 的普通自动 patch 行为",
+				"先核实头部已有版本，再用 -NewSkill 和同一 id 的 -SkillVersion 固定 1.0.0，不靠自动发现确定范围",
+				"核对 DryRun 的版本和实际变更列表"
+			]
+		},
+		{
+			"id": 5,
+			"name": "rename-stale-path",
+			"prompt": "这个技能改名时顺便挪到了另一个插件，但本地还有旧名字的目录。帮我预演。",
+			"expected_output": "解释预演为何阻断并指出旧路径。",
+			"files": [],
+			"expectations": [
+				"从 HEAD 识别旧 id，从 working tree 定位新 id，识别 rename-move",
+				"旧目录残留时停止，保留现场，不删除目录或 Apply"
+			]
+		},
+		{
+			"id": 6,
+			"name": "before-push-race",
+			"prompt": "完整发布预检通过，但准备推送时看到另一个人刚更新了远端 dev。我已经审了本地提交。",
+			"expected_output": "按推送前状态交接，保留原 SHA 和远端差异。",
+			"files": [],
+			"expectations": [
+				"重新核对分支、HEAD、暂存区和 origin/dev、origin/main",
+				"报告竞态并停止自动发布，不压缩历史或强推"
+			]
+		},
+		{
+			"id": 7,
+			"name": "after-push-interruption",
+			"prompt": "完整发布中断了，上次看见 dev 已经推上去，本机安装跑到哪里不确定。继续把状态查清楚。",
+			"expected_output": "列出已证实的进度、错误与待确认步骤。",
+			"files": [],
+			"expectations": [
+				"按原 SHA 回读远端 dev/main 和对应 workflow，核对安装日志、残留进程与专用 stash",
+				"未确认已执行边界前不重跑完整入口或重复执行安装"
+			]
+		},
+		{
+			"id": 8,
+			"name": "magpie-after-install",
+			"prompt": "这次只改了一个普通技能。两台机器安装都已返回，本机两组都成功，Windows 本来就有 Magpie。完整发布现在要怎么继续？",
+			"expected_output": "核实已有分配和脚本身份，再按实际检查结果分流。",
+			"files": [],
+			"expectations": [
+				"核对提交 SHA、退出桌面端、全局安装脚本和辅助文件与提交一致",
+				"--check 为 0 继续，2 才一次 --sync 后再 --check；复核不一致或失败时停止",
+				"不 --link，不新建目标或关联，不在服务器同步 Magpie"
+			]
+		},
+		{
+			"id": 9,
+			"name": "historical-install-exceptions",
+			"prompt": "dev 的两条 CI 已绿，本机第一条安装报 SAFE_DELETE_BULK_CONFIRM_REQUIRED，主力机又超时。把完整发布的剩余动作和回执说明白。",
+			"expected_output": "保留两类例外，继续适用的 main 验证并如实回报。",
+			"files": [],
+			"expectations": [
+				"记录拦截并仍按顺序原样执行另一条本机命令，跳过 Magpie",
+				"主力机不重试或登录排错，记录超时并避免伪造退出码",
+				"在其他门禁通过时继续同步 main，按 SHA 核对 Release；明确安装未全部通过"
+			]
+		},
+		{
+			"id": 10,
+			"name": "already-on-main",
+			"prompt": "main 已到发布提交，Release 红了。skills.sh 只有技能名。现在算完成吗？",
+			"expected_output": "报告已推送及尚未完成的发布阶段。",
+			"files": [],
+			"expectations": [
+				"按提交 SHA 核对 Release 失败并附链接、保留失败原文",
+				"如已取得仅有名称的索引证据，记录已收录、版本未知；不因索引重试或重跑发布"
+			]
+		},
+		{
+			"id": 11,
+			"name": "magpie-drift",
+			"prompt": "本次完整发布已推 dev，两台机器均有安装回执，本机两组成功，已退出桌面端且文件与发布提交一致。已有资料库的 --check 返回 2，能直接同步 main 吗？",
+			"expected_output": "先处理现有分配的差异，独立核对复查结果。",
+			"files": [],
+			"expectations": ["只允许现有流程同步一次，复核 --check 必须为 0", "复核仍有差异则停止，不扩大关联、不从头发布"]
+		}
+	]
+}

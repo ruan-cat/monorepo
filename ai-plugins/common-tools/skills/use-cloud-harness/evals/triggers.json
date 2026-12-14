@@ -1,0 +1,35 @@
+{
+	"skill_name": "use-cloud-harness",
+	"cases": [
+		{
+			"id": "existing-pr-release",
+			"query": "这个已经合并的 PR 真进了 Release 吗？我在 deepseek-harness 的任务会话里。",
+			"should_trigger": true
+		},
+		{
+			"id": "catalog-readback",
+			"query": "dsh-schedule 显示创建成功，帮我确认面板已经有一条按任务包间隔跑的 active 任务。",
+			"should_trigger": true
+		},
+		{
+			"id": "wakeup-incomplete",
+			"query": "定时任务醒了，dsh-pr-release-predicate 返回 compare_incomplete，还能不能继续开收尾 PR？",
+			"should_trigger": true
+		},
+		{
+			"id": "manual-override",
+			"query": "PR 已经进默认分支但 Release 尚未包含它，能否人工放行这次自动任务？",
+			"should_trigger": true
+		},
+		{
+			"id": "manual-cloud-worktree",
+			"query": "我刚在 deepseek-harness 面板手开了一个长任务，帮我起 ct- 会话名，建 worktree，做完开新 PR。",
+			"should_trigger": false
+		},
+		{
+			"id": "standalone-rebase",
+			"query": "帮我把当前开发分支变基到 main，我给你当前分支和目标分支。",
+			"should_trigger": false
+		}
+	]
+}

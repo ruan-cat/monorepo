@@ -48,7 +48,8 @@ class InspectSkillTests(unittest.TestCase):
         for name in ("init-vscode", "git-commit", "ruancat-skill-creator",
                      "install-skills", "use-pnpm", "init-prettier-git-hooks",
                      "pr-ruancat-repo", "init-ai-md", "sync-local-global-agents-skills",
-                     "install-mcp", "add-favicon", "use-other-model"):
+                     "install-mcp", "add-favicon", "use-other-model",
+                     "release-ai-plugins", "rebase2main", "use-cloud-harness"):
             self.skill = SKILLS / name
             report = self.inspect("--require-evals")
             self.assertGreaterEqual(report["evalCount"], 3)

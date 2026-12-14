@@ -1,0 +1,50 @@
+{
+	"skill_name": "rebase2main",
+	"cases": [
+		{
+			"id": "merge-dev",
+			"query": "把 dev 合到 main，其他人还在用这个目录。",
+			"should_trigger": true
+		},
+		{
+			"id": "check-main",
+			"query": "检查这个分支能不能同步到 main，先别推。",
+			"should_trigger": true
+		},
+		{
+			"id": "legacy",
+			"query": "我有独占副本，明确要 rebase 到 main 后再切回来。",
+			"should_trigger": true
+		},
+		{
+			"id": "english",
+			"query": "Fast-forward origin/main to my reviewed development commit.",
+			"should_trigger": true
+		},
+		{
+			"id": "update-main",
+			"query": "把已审阅的开发提交用于更新 main。",
+			"should_trigger": true
+		},
+		{
+			"id": "commit-only",
+			"query": "只提交暂存的修复，继续留在 dev。",
+			"should_trigger": false
+		},
+		{
+			"id": "opposite",
+			"query": "把 main 的最新改动拿到我的 feature 分支。",
+			"should_trigger": false
+		},
+		{
+			"id": "pr-only",
+			"query": "给 GitHub 开个草稿 PR，先由同事审阅。",
+			"should_trigger": false
+		},
+		{
+			"id": "release",
+			"query": "发布所有已更新的 AI 插件，按完整发版流程走。",
+			"should_trigger": false
+		}
+	]
+}
