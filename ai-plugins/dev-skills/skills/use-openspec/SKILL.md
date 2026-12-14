@@ -17,6 +17,10 @@ metadata:
 
 工作流入口是官方路由：Codex 用 `$openspec`，其他代理用 `/openspec`。默认入口是 `openspec-propose`。核心技能是 `openspec-explore`、`openspec-propose`、`openspec-apply-change`、`openspec-update-change`、`openspec-sync-specs`、`openspec-archive-change`。空骨架和一次写完规划的可选技能不是默认入口。
 
+- 「只审一下这个 change 的任务清单是否符合仓库约定。」检查中文、单文件粒度和试点批次，给出需修正的条目，停在只读审查。
+- 「实现时发现漏了旧数据的回归验证，请把它补到现有 change。」先按下方规则更新工件并严格校验，再按已获授权的范围继续执行。
+- 「为导出功能创建 proposal」或「归档这个 change」。由官方路由执行工作流，在相关工件中应用本仓补充规则。
+
 ## 项目里的局部副本
 
 进入一个仓库时，如果 `.agents/skills` 里还有官方 OpenSpec 技能目录，先列出相对路径。用户明确同意之前不删除，也不改 `AGENTS.md`。没有这类目录就不要问。
@@ -27,12 +31,12 @@ metadata:
 
 ## 任务写法
 
-`tasks.md` 的细则在 `references/tasks-writing-guide.md`。
+`tasks.md` 使用简体中文。单文件条目、试点和检查示例见[任务编写指南](references/tasks-writing-guide.md)。
 
 1. 每条任务写成 `- [ ] [操作类型] 路径 - 具体改动`。
-2. 任务总数达到 5 时，先列 1–3 条试点任务。
-3. 执行中发现遗漏，先把遗漏写回当前 change 的 `tasks.md`，再继续。
-4. 补写之后运行 `openspec validate <change-name> --strict`。未通过不得把相关任务勾成完成。
+2. 任务总数达到 5 时，先列 1–3 条可代表主要改法且能单独验证的试点任务。入口文件和全局配置留在主体任务。
+3. 执行中发现遗漏，先判断目标边界。目标变更时停下来确认。范围内的遗漏先写回当前 change 的 `tasks.md`，同文件同动作已有条目时补强原条目。用户可观察行为有变化时，同时更新该 change 的 `specs/**/spec.md`。技术路线、架构决策或实现约束有变化时，同时更新 `design.md`。两种都变时两处都更新。格式和分支细则见 [Delta specs](references/delta-specs-format.md)。
+4. 补写后运行 `openspec validate <change-name> --strict`。按任务要求核对实现及其验证证据。严格校验失败或缺少任务验证时，相关任务保持未勾选，并报告失败项。
 
 ## 归档位置
 
@@ -40,8 +44,4 @@ metadata:
 
 ## 参考
 
-| 文件                                | 内容                                   |
-| ----------------------------------- | -------------------------------------- |
-| `references/tasks-writing-guide.md` | 文件级任务、试点批次、动态补全         |
-| `references/delta-specs-format.md`  | Delta spec 的 ADDED、MODIFIED、REMOVED |
-| `references/configuration.md`       | `config.yaml`、schema 位置、lifecycle  |
+项目配置、schema 优先级及归档前后 lifecycle 的差异见[项目配置与自定义 Schema](references/configuration.md)。
