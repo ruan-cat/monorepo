@@ -68,7 +68,7 @@ def check_triggers(root):
     return len(ids)
 
 
-def check_evals(root):
+def check_evals(root, baseline=None):
     path = root / "evals" / "evals.json"
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict) or data.get("skill_name") != root.name:
@@ -76,6 +76,22 @@ def check_evals(root):
     items = data.get("evals")
     if not isinstance(items, list) or not items:
         raise ValueError("evals 应为非空数组")
+    if baseline is not None:
+        if baseline.resolve() == path.resolve():
+            raise ValueError("题集基线必须是独立的原版文件")
+        previous = json.loads(baseline.read_text(encoding="utf-8-sig"))
+        if not isinstance(previous, dict) or previous.get("skill_name") != root.name:
+            raise ValueError("题集基线不属于该技能")
+        original = previous.get("evals")
+        if not isinstance(original, list) or not original or len(items) < len(original):
+            raise ValueError("基线无效或原题缺失")
+        for index, old in enumerate(original):
+            new = items[index]
+            if not isinstance(old, dict) or not isinstance(new, dict):
+                raise ValueError("题目必须为对象")
+            for key, value in old.items():
+                if key not in new or json.dumps(new[key], sort_keys=True) != json.dumps(value, sort_keys=True):
+                    raise ValueError(f"原题顺序或字段发生变化：第 {index + 1} 题 {key}")
     seen = set()
     names = set()
     for i, item in enumerate(items, 1):
@@ -108,6 +124,7 @@ if __name__ == "__main__":
     parser.add_argument("skill", type=Path)
     parser.add_argument("--require-evals", action="store_true")
     parser.add_argument("--baseline", type=Path, help="改造前的 SKILL.md 原件")
+    parser.add_argument("--eval-baseline", type=Path, help="检查原题顺序与已有字段，只允许补字段或末尾追加")
     args = parser.parse_args()
     root = args.skill.resolve()
     if not root.is_dir():
@@ -124,8 +141,10 @@ if __name__ == "__main__":
             report["descriptionUnchanged"] = description(args.baseline) == description(root / "SKILL.md")
             if not report["descriptionUnchanged"]:
                 raise ValueError("description 原文变化，请核对触发范围")
-        if args.require_evals:
-            report["evalCount"] = check_evals(root)
+        if args.require_evals or args.eval_baseline:
+            report["evalCount"] = check_evals(root, args.eval_baseline)
+            if args.eval_baseline:
+                report["originalCasesPreserved"] = True
             if (root / "evals/triggers.json").exists():
                 report["triggerCount"] = check_triggers(root)
     except (ValueError, OSError) as error:
