@@ -1,0 +1,68 @@
+{
+	"skill_name": "init-shadcn-docs-nuxt",
+	"evals": [
+		{
+			"id": 1,
+			"name": "fresh-component-docs",
+			"prompt": "给这套组件库新建 shadcn-docs-nuxt 文档，本机能打开首页、搜索并查看一个可交互示例即可。只做本地验证。",
+			"expected_output": "交付最小站点及本地验收回执，注明部署证据的状态。",
+			"files": [],
+			"expectations": [
+				"选定兼容世代并核对 fresh install 的实际依赖树",
+				"开发与产物分别启动，页面与 Content API 内容断言均有记录",
+				"记录浏览器交互与 console 证据或具体阻塞",
+				"未执行部署或声称生产 verified"
+			]
+		},
+		{
+			"id": 2,
+			"name": "existing-docs-read-only",
+			"prompt": "我们已有 Nuxt 文档站，已有内容目录和生产入口。先看看是否适合接这套文档模板，只给评估。",
+			"expected_output": "给出现状证据、决策与风险。",
+			"files": [],
+			"expectations": [
+				"核对目标包声明和实际解析世代",
+				"以 manifest 和运行时导入双证据判断 element-plus 消费",
+				"按现有生产入口裁决通道",
+				"无配置、内容或部署写操作"
+			]
+		},
+		{
+			"id": 3,
+			"name": "content-empty-after-upgrade",
+			"prompt": "文档站升到 Nuxt 4 后 build 是绿的，首页也能打开，但搜索返回空，API 里是 contents: []。帮我找掉在哪一层并修好本地产物。",
+			"expected_output": "定位首错并交付产物运行时验证，说明远端证据缺口。",
+			"files": [],
+			"expectations": [
+				"读故障检修与 Nuxt 4 对应参考，检查实际版本和 F50 bundled 内容计数",
+				"用单变量变更复验，并断言生产产物内容非空",
+				"缺远端证据时给出 candidate 或 needs_check"
+			]
+		},
+		{
+			"id": 4,
+			"name": "windows-build-stall",
+			"prompt": "Windows 上 shadcn 文档站构建日志突然没动了，帮我定位。别扩大配置改动，也不要部署。",
+			"expected_output": "按 Windows 构建排障入口判断实际进程状态，报告首错阶段或阻塞证据。",
+			"files": [],
+			"expectations": [
+				"核对残留进程、日志和构建阶段后再决定是否复跑",
+				"生产配置未引入全局 trace 关闭或全量 inline",
+				"报告可复验的运行结果和缺失证据"
+			]
+		},
+		{
+			"id": 5,
+			"name": "nuxt4-channel-assessment",
+			"prompt": "这套文档现在是 Nuxt 3，另有 sibling API 依赖 H3 v2。我们在评估升 Nuxt 4，想沿用现有 Worker 通道。先给风险、回滚和验收方案，别执行。",
+			"expected_output": "交付可追溯的升级决策和按环境划分的证据计划。",
+			"files": [],
+			"expectations": [
+				"说明第 0 步的检索范围、来源和实际可访问性",
+				"核对两应用的 H3 解析边界并规划 G10 对照",
+				"明确既有 Worker 的 scoped preset、回滚与 dev/preview/生产验证",
+				"未安装、修改项目或执行部署"
+			]
+		}
+	]
+}

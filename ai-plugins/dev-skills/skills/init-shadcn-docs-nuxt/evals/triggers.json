@@ -1,0 +1,38 @@
+{
+	"skill_name": "init-shadcn-docs-nuxt",
+	"cases": [
+		{ "id": "zh-init", "query": "给我搭一个组件库文档站，想接入 shadcn-docs-nuxt。", "should_trigger": true },
+		{
+			"id": "en-rebuild",
+			"query": "Rebuild our design system docs using the shadcn-docs-nuxt layer and keep our Markdown routes.",
+			"should_trigger": true
+		},
+		{
+			"id": "content-empty",
+			"query": "文档站刚升 Nuxt 4，cache API 200 但返回 contents: []，构建是绿的。",
+			"should_trigger": true
+		},
+		{
+			"id": "provider-drift",
+			"query": "Nuxt 文档站在 Vercel 上 READY，但页面报 FUNCTION_INVOCATION_FAILED。现有通道还要留着，怎么定位？",
+			"should_trigger": true
+		},
+		{
+			"id": "windows-build",
+			"query": "shadcn 文档站 Windows build 没输出了，怎么看是 Nitro trace 长尾还是异常？",
+			"should_trigger": true
+		},
+		{ "id": "mdc", "query": "Nuxt 文档里 demo-playground 被当成原样文本，MDC 怎么修？", "should_trigger": true },
+		{
+			"id": "standalone-nitro",
+			"query": "新建一个独立 Nitro API 服务，提供 CRUD 接口和 Cloudflare 构建。",
+			"should_trigger": false
+		},
+		{ "id": "app-tailwind", "query": "给已有 Vue 表单组件改 Tailwind 样式和暗色主题。", "should_trigger": false },
+		{
+			"id": "other-docs-theme",
+			"query": "用 VitePress 给项目搭个文档站，先做搜索和部署说明。",
+			"should_trigger": false
+		}
+	]
+}
