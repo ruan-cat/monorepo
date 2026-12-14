@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { relative, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -110,6 +111,48 @@ function copySkill(prefix: string) {
 }
 
 describe("init-ai-md instruction delivery package", () => {
+	test("refresh rebuilds a stale reading page once, without changing any source", () => {
+		const repo = mkdtempSync(resolve(tmpdir(), "overview-"));
+		try {
+			const skill = resolve(repo, "ai-plugins/common-tools/skills/init-ai-md");
+			cpSync(skillRoot, skill, { recursive: true });
+			mkdirSync(resolve(repo, "docs"));
+			const page = resolve(repo, "docs/global-ai-instructions.md");
+			writeFileSync(page, "# 全局指令全文（只读汇总）\n旧正文");
+			const run = (mode: string) =>
+				execFileSync(process.execPath, [resolve(skill, "scripts/sync-instructions.mjs"), mode], { encoding: "utf8" });
+			expect(run("--refresh")).toContain("已刷新");
+			expect(readFileSync(page, "utf8")).toBe(run("--read"));
+			const metadata = run("--read").split("\n---\n")[0];
+			expect(metadata).toMatch(/^---\ngenerated: true\nowner_skill: init-ai-md\n/);
+			expect(metadata).toContain(
+				"generate: node ai-plugins/common-tools/skills/init-ai-md/scripts/sync-instructions.mjs --refresh",
+			);
+			expect(metadata).toContain("verify: pnpm exec vitest run tests/init-ai-md");
+			expect(run("--refresh")).toBe("");
+			expect(validateInstructionPackage(collectInstructionFiles(skill), loadManifest())).toEqual([]);
+		} finally {
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+	test("direct links and the read-only overview match the reviewed sources", () => {
+		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8")) as {
+			relativePath: string;
+			sha256: string;
+			targets: string[];
+		}[];
+		expect(files.map(({ relativePath, sha256 }) => ({ relativePath, sha256 }))).toEqual(
+			loadManifest().map(({ relativePath, sha256 }) => ({ relativePath, sha256 })),
+		);
+		const overview = execFileSync(process.execPath, [resolve(skillRoot, "scripts/sync-instructions.mjs"), "--read"], {
+			encoding: "utf8",
+		});
+		expect(overview.trim()).toBe(
+			readFileSync(resolve(import.meta.dirname, "../../docs/global-ai-instructions.md"), "utf8")
+				.replaceAll("\r\n", "\n")
+				.trim(),
+		);
+	});
 	test("real skill tree matches the independent manifest", () => {
 		expect(validateInstructionPackage(collectInstructionFiles(skillRoot), loadManifest())).toEqual([]);
 	});
