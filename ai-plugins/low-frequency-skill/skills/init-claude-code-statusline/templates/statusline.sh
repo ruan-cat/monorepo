@@ -62,7 +62,8 @@ fi
 # ---- Git 分支 ----
 git_branch=""
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  git_branch=$(git branch --show-current 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+  git_branch=$(git branch --show-current 2>/dev/null)
+  [ -n "$git_branch" ] || git_branch=$(git rev-parse --short HEAD 2>/dev/null)
 fi
 
 # ---- 计算上下文窗口使用情况 ----
@@ -90,7 +91,7 @@ if [ "$HAS_JQ" -eq 1 ]; then
       [ "$remaining_pct" -gt 100 ] && remaining_pct=100
 
       # 根据剩余百分比选择颜色
-      if [ "$remaining_pct" -le 20 ]; then
+      if [ "$remaining_pct" -lt 20 ]; then
         context_color="$C_CTX_RED"
       elif [ "$remaining_pct" -le 40 ]; then
         context_color="$C_CTX_YELLOW"
