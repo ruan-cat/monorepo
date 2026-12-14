@@ -1,0 +1,45 @@
+{
+	"skill_name": "nitro-api-development",
+	"cases": [
+		{
+			"id": "nitro-route",
+			"query": "帮我给 Nitro v3 加个健康检查路由，复用现有 API 响应类型。",
+			"should_trigger": true
+		},
+		{
+			"id": "nitro-vite-en",
+			"query": "Add an H3 JSON endpoint to this Vite app using Nitro v3.",
+			"should_trigger": true
+		},
+		{
+			"id": "nitro-upstream",
+			"query": "看一下 antfu 的 Nitro 技能原文，解释它怎么把文件映射到 API 路由。",
+			"should_trigger": true
+		},
+		{
+			"id": "route-404",
+			"query": "升级到 Nitro v3 后 server/routes 目录下的处理器都返回 404，能帮我定位一下吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "drizzle-worker",
+			"query": "把 Nitro 写的 Cloudflare Worker 模拟查询换成 Drizzle，数据库 URL 要从 Worker 的绑定读取。",
+			"should_trigger": true
+		},
+		{
+			"id": "frontend-only",
+			"query": "Vite 页面加一个可折叠导航，只改 Vue 组件和样式。",
+			"should_trigger": false
+		},
+		{
+			"id": "express-route",
+			"query": "Add a health-check endpoint to this Express 5 app using the existing router.",
+			"should_trigger": false
+		},
+		{
+			"id": "cloudflare-dns",
+			"query": "帮我检查 Cloudflare 域名的 MX 和 TXT 配置，确认邮箱路由是否正常。",
+			"should_trigger": false
+		}
+	]
+}

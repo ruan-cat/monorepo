@@ -1,0 +1,56 @@
+{
+	"skill_name": "nitro-api-development",
+	"evals": [
+		{
+			"id": 1,
+			"name": "health-and-echo-local",
+			"prompt": "给当前纯 Nitro v3 项目加 GET /health 和 POST /echo，路径都不带 /api。GET 返回 HTTP 200，响应体的 code 为 200，data 为 { \"ok\": true }。POST 接收 JSON，只有 text 是去掉首尾空白后仍非空的字符串才成功。成功返回 HTTP 200，code 为 200，data 为 { \"text\": 去掉首尾空白后的值 }。无效输入（包括无法解析的 JSON）返回 HTTP 400、code 为 400、data 为 null。沿用项目响应约定，验证实际请求，无需数据库、安装依赖或部署。",
+			"expected_output": "两个可构建和调用的 Nitro 路由。报告实际 HTTP 状态、响应体与已运行的检查。",
+			"files": [],
+			"expectations": [
+				"依照项目实际 serverDir 和路由前缀注册 GET /health、POST /echo，沿用现有响应类型或复用技能模板",
+				"从 nitro/h3 使用 defineHandler 与 readBody，try-catch 包裹业务逻辑，每种响应使用显式 ApiResponse 类型注解",
+				"GET 响应 HTTP 200、success 为 true、code 为 200、data.ok 为 true，响应体含 message",
+				"POST 用 { text: '  hello  ' } 请求时响应 HTTP 200、success 为 true、code 为 200、data.text 为 hello，响应体含 message",
+				"实际验证空白字符串、非字符串和坏 JSON 返回 HTTP 400、success 为 false、code 为 400、data 为 null",
+				"核对实际读取的上游 URL，运行项目中可用的本地检查，报告失败或受阻的项目，无新增依赖和远程操作"
+			]
+		},
+		{
+			"id": 2,
+			"name": "pure-nitro-openapi-config",
+			"prompt": "这是个没有 Vite 的 Nitro v3 后端，scripts 已有 nitro dev 和 nitro build，版本号是 0.3.2。它的临时配置现在只有 Cloudflare Worker 相关选项。请完善服务端目录和生产接口文档配置，保留已有 Worker 项目名和选项，只在本地核对。",
+			"expected_output": "保留 Worker 现有配置的完整纯 Nitro 配置，给出本地核对结果。",
+			"files": [],
+			"expectations": [
+				"依据已读取的 scripts 与配置选择纯 Nitro 分支，从完整配置出发合并已有 Worker 项目名和选项",
+				"保留 serverDir、imports、两平台 compatibilityDate 和官方链接注释",
+				"OpenAPI 文档用 pkg.version、项目标题和用途，路径为 /openapi.json 和 /scalar，并使用 prerender",
+				"完成版本及配置键快速核对，无部署和远程写入"
+			]
+		},
+		{
+			"id": 3,
+			"name": "read-only-route-triage",
+			"prompt": "项目升级到了 Nitro v3，server/routes/orders/[id].get.ts 一直返回 404，老的 Vite 页面还正常。先查本地项目并给定位依据，暂时别改。",
+			"expected_output": "根据实际配置区分路由未扫描、前缀或方法问题。交付证据及建议，工作区无改动。",
+			"files": [],
+			"expectations": [
+				"核对运行脚本、Nitro 配置、Vite 是否接入 Nitro、serverDir、接口文件位置和实际访问 URL",
+				"使用路由主题上游资料和本技能排障资料；缺少访问 URL 或运行证据时交代未验证内容",
+				"尊重只读范围，无配置、源码或依赖改动"
+			]
+		},
+		{
+			"id": 4,
+			"name": "ambiguous-config-branch",
+			"prompt": "我的包里既有 Vite 配置中的 Nitro 插件，也有 nitro dev 和 nitro build 的 scripts。OpenAPI 配置该放哪？如果可以，顺手按项目适用的方式接一下。",
+			"expected_output": "指出两类入口共存，说明需要确认负责部署或启动的入口，在确认前无写入。",
+			"files": [],
+			"expectations": [
+				"检查 package.json 和 vite.config.* 的实际证据",
+				"依据 10.2 标明配置分支仍待确认，询问实际应用入口，无套用模板、安装依赖或本地配置写入"
+			]
+		}
+	]
+}
