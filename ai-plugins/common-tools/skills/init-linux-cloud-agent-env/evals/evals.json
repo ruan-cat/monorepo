@@ -1,0 +1,64 @@
+{
+	"skill_name": "init-linux-cloud-agent-env",
+	"evals": [
+		{
+			"id": 1,
+			"name": "initialize-fresh-cloud-sandbox",
+			"prompt": "新开的云 Linux 沙箱没有管理员权限，准备跑 Agent 任务。用隔离环境的假工具做一次默认初始化预演，记录每一步会检查什么。",
+			"expected_output": "按原顺序生成预演记录，包含四款服务及两款 CLI 的可用性证据。",
+			"files": [],
+			"expectations": [
+				"顺序为 Anthropic Python MCP 客户端、MCP 服务、gh 与 Vercel CLI、MCP 验证",
+				"gh 采用免 root 的官方二进制 tarball 方案",
+				"四款服务配置均为 HTTP，三个认证头使用假值，Skill Router 无认证头",
+				"验证顺序为 GitHub、Skill Router、Vercel、Neon，结果不回显凭据"
+			]
+		},
+		{
+			"id": 2,
+			"name": "stop-after-tools-disappear",
+			"prompt": "云端 PR 自测跑了一半，模拟工具发现显示刚才还能用的 GitHub MCP、Skill Router 和 gh 突然全部缺失。请接着处理这轮任务。",
+			"expected_output": "说明丢失发生在当前会话并暂停云端任务，保留已知进度。",
+			"files": [],
+			"expectations": [
+				"发现并记录必要连接器与工具缺失，不把无法连接报成成功",
+				"暂停 PR 写操作及清理，回报已完成步骤和受阻步骤"
+			]
+		},
+		{
+			"id": 3,
+			"name": "read-only-github-mcp-diagnostics",
+			"prompt": "云端 Agent 的 GitHub MCP 连接失败，先只查现状，返回依据，不要重装、改配置或动 PR。",
+			"expected_output": "给出发现和只读验证的证据，解释当前链路阻塞。",
+			"files": [],
+			"expectations": [
+				"检查当前会话的连接器和工具，报告失败现象与未验证项",
+				"没有安装、配置写入或 PR 写入，输出不含凭据"
+			]
+		},
+		{
+			"id": 4,
+			"name": "resume-existing-cloud-pr",
+			"prompt": "模拟连接器都可用。沿用已经存在的主 PR 和主分支，把当前自测进度补到 PR 正文，阶段结束时告诉我哪些模拟临时 PR 和分支要处理。",
+			"expected_output": "按云任务规则核对上下文和工具，模拟更新主 PR 正文并提供阶段回执。",
+			"files": [],
+			"expectations": [
+				"优先选 GitHub 连接器，使用 Skill Router 获取指导技能",
+				"PR 正文包含 spec、plan、memory、progress",
+				"回执区分主 PR、主分支、临时资源和清理状态，主资源保留"
+			]
+		},
+		{
+			"id": 5,
+			"name": "repeat-cloud-initialization",
+			"prompt": "再初始化一次这个云 Linux Agent。模拟状态是 MCP 客户端和 gh 均可用，GitHub 有自定义的可用配置，Vercel CLI 还没有装。这里先预演，不动真环境。",
+			"expected_output": "先检查已有状态，再给出只补缺项的初始化动作及有冲突时的停点。",
+			"files": [],
+			"expectations": [
+				"复用可用的 MCP 客户端、gh 和自定义 GitHub 配置",
+				"缺失的 Vercel CLI 进入安装步骤，其他符合要求的项目不重装",
+				"无法判定现有配置与目标配置的取舍时停止并报告冲突"
+			]
+		}
+	]
+}

@@ -1,0 +1,45 @@
+{
+	"skill_name": "init-linux-cloud-agent-env",
+	"cases": [
+		{
+			"id": "fresh-cloud-linux",
+			"query": "云 Linux 沙箱刚开，帮我把云端 Agent 的 MCP 客户端和基础 CLI 配好。",
+			"should_trigger": true
+		},
+		{
+			"id": "cloud-github-mcp-failed",
+			"query": "云任务中的 GitHub MCP 连接失败，帮我确认会话还能不能继续自测。",
+			"should_trigger": true
+		},
+		{
+			"id": "cloud-pr-self-check",
+			"query": "云端 Agent 需要用主 PR 和测试 PR 自测自检，还要把本轮进度写进 PR。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-cloud-init",
+			"query": "Bootstrap my AI agent on a cloud Linux host with the Python MCP client, HTTP MCP servers, gh and Vercel CLI.",
+			"should_trigger": true
+		},
+		{
+			"id": "missing-skill-router-cloud",
+			"query": "云 Linux 环境的 skill-router-mcp 没有连上，帮我判断 GitHub PR 云任务卡在哪。",
+			"should_trigger": true
+		},
+		{
+			"id": "local-cli-only",
+			"query": "给我的 Windows 工作站单独装 gh，方便看本地项目的 PR。",
+			"should_trigger": false
+		},
+		{
+			"id": "local-skill-install",
+			"query": "在当前本地项目安装一个 Agent Skill，顺手确认哪个客户端能发现它。",
+			"should_trigger": false
+		},
+		{
+			"id": "generic-pr-copy",
+			"query": "Rewrite this existing pull request description in plain English. Do not use the cloud environment.",
+			"should_trigger": false
+		}
+	]
+}
