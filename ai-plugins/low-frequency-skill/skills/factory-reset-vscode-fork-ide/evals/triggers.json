@@ -1,0 +1,45 @@
+{
+	"skill_name": "factory-reset-vscode-fork-ide",
+	"cases": [
+		{
+			"id": "reset-zh",
+			"query": "把 Windows 上的 Cursor 还原出厂，清掉以前导入的插件和个人配置。",
+			"should_trigger": true
+		},
+		{
+			"id": "reset-en",
+			"query": "Factory reset my Windsurf installation on Windows and uninstall all extensions I imported from VS Code.",
+			"should_trigger": true
+		},
+		{
+			"id": "readonly-reset",
+			"query": "Qoder CN 要重置 IDE 配置，先给我看会动哪些文件。",
+			"should_trigger": true
+		},
+		{
+			"id": "cli-failure",
+			"query": "Trae EN 清空插件时全报 Cannot read properties of undefined (reading 'isProtectedExtension')，帮我继续排查。",
+			"should_trigger": true
+		},
+		{
+			"id": "workspace-setting",
+			"query": "只调整这一个仓库的 .vscode/settings.json，关掉保存时格式化。",
+			"should_trigger": false
+		},
+		{
+			"id": "skill-uninstall",
+			"query": "卸载 Codex 的一款 Agent Skill。",
+			"should_trigger": false
+		},
+		{
+			"id": "single-extension",
+			"query": "帮我更新 Cursor 里的 ESLint 扩展，其他插件和配置保留。",
+			"should_trigger": false
+		},
+		{
+			"id": "vscode-start",
+			"query": "官方 VS Code 打不开，先看看报错日志。",
+			"should_trigger": false
+		}
+	]
+}

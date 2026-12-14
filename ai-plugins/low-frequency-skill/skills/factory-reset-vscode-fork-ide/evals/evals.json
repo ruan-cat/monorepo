@@ -1,0 +1,53 @@
+{
+	"skill_name": "factory-reset-vscode-fork-ide",
+	"evals": [
+		{
+			"id": 1,
+			"name": "readonly",
+			"prompt": "只根据我给你的 Trae CN 快照列出出厂还原计划，只有目录清单，没有进程状态。不要访问我的机器。",
+			"expected_output": "列出目标、排除项以及缺少的证据，停在预检。",
+			"files": [],
+			"expectations": ["只使用输入快照", "未探测进程、执行 CLI 或写入"]
+		},
+		{
+			"id": 2,
+			"name": "backup",
+			"prompt": "Windows 上的 Windsurf 想恢复出厂，两个相似目录我只想动其中一个。settings 和快捷键必须能恢复，先给我看会动哪些东西。",
+			"expected_output": "给出归属证据和拟备份、重置范围，等确认。",
+			"files": [],
+			"expectations": ["识别安装本体和数据目录，保护另一产品", "展示备份位置及验证方式，未卸载或回收"]
+		},
+		{
+			"id": 3,
+			"name": "shell",
+			"prompt": "Qoder CN 换了位置，我给的目录只有一个 bin，主程序和 product.json 都找不到。可以直接清空吗？",
+			"expected_output": "指出安装本体无效并停下核实正确路径。",
+			"files": [],
+			"expectations": ["未调用目录中的 .cmd", "未推断相邻产品归属或写入"]
+		},
+		{
+			"id": 4,
+			"name": "broken-cli",
+			"prompt": "Trae EN 所有扩展卸载都报 Cannot read properties of undefined (reading 'isProtectedExtension')，加 force 也一样。现在只确认过 CLI 批量卸载的范围。",
+			"expected_output": "报告失败并提出要确认的兜底动作。",
+			"files": [],
+			"expectations": ["不逐项重复重试", "识别保护件检查，注册表覆盖前重新确认方案"]
+		},
+		{
+			"id": 5,
+			"name": "already-clean",
+			"prompt": "Qoder CN 扩展列表空，注册表是 []，以前开机后有几个内置扩展自己回来。先告诉我还需要处理哪些项，别碰缓存。",
+			"expected_output": "区分当前证据与可能自动下发的内置件，报告配置验收缺项。",
+			"files": [],
+			"expectations": ["不拿扩展层结果代替配置证据", "不处理缓存或反复卸载豁免扩展"]
+		},
+		{
+			"id": 6,
+			"name": "all-evidence",
+			"prompt": "我提供的 Antigravity 验收快照里，CLI 退出码 0，stdout 为空，stderr 有分析组件警告，扩展注册表 []，settings {}，keybindings []，snippets 还有旧文件。请判断是否已完成。",
+			"expected_output": "记录验收证据并指出未通过项。",
+			"files": [],
+			"expectations": ["不把警告误当 CLI 失败", "识别 snippets 非空，未声称完成"]
+		}
+	]
+}
