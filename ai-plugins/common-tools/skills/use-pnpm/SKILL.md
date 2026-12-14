@@ -10,6 +10,26 @@ metadata:
 
 # use-pnpm
 
+## 先确定操作范围
+
+1. **只问写法**：读[命令映射](references/command-mapping.md)，返回对应命令。需要执行时，先核对用户指定的项目、包和脚本。
+2. **普通项目或 workspace 操作**：先读目标包的 `package.json` 与 workspace 清单，按 [Workspace Rules](#workspace-rules) 选择工作目录或过滤范围。执行用户要求的命令，核对退出码，按操作查目标脚本结果、清单或锁文件差异。普通项目操作到这里结束。
+3. **项目安装、构建或 CI 报错**：保留原命令、工作目录、退出码和错误原文，按 [Decision Path](#decision-path) 缩小问题范围。遇到 pnpm 12 的构建审批、依赖完整性或配置迁移问题，查[迁移说明](references/pnpm12-migration.md)。
+4. **全局包、全局审批或全局依赖树**：明确有全局目标后，按[执行约束](#low-model-execution-contract)及专项手册处理。用户要求查询或诊断时，止于相关证据和结论。
+5. **pnpm 本体、Corepack 或 shim**：先定位活动路径与运行目录。自身升级或 PATH 竞争读 [self-update 手册](references/self-update-and-path-governance.md)，Corepack 或 Node 切换读 [Corepack 手册](references/corepack-eol-and-shim.md)，第三方命令启动失败、全局清单为空或同一命令随目录变化读[布局迁移手册](references/layout-migration-fallout.md)。
+
+依赖更新、脚本执行和项目配置修改的授权只覆盖所请求的项目和包。进入全局写入流程前，核对用户授权的目标及动作。
+
+## 收集目录证据
+
+排查版本随目录变化、全局清单异常或选择全局升级目录时，先检查实际命令工作目录及其祖先。可以从技能根运行（将参数替换成实际绝对路径）：
+
+```text
+node scripts/inspect-context.mjs "<实际命令的绝对工作目录>"
+```
+
+输出按由近到远列出找到的 `pnpm-workspace.yaml` 位置、`package.json` 中的 `packageManager` 和 `devEngines.packageManager` 字段及读取问题。该检查只读取目录和文件。查到声明或读失败时，先核实对应文件，再判断实际运行版本和执行范围。workspace 文件位置用于定位候选根，目标包归属仍按清单及包名确认。Node 不可用时，手工逐级核对这些文件和字段。
+
 ## Overview
 
 本技能用于处理 pnpm 相关的安装、更新、工作区命令替换、Windows/PowerShell 故障和全局包恢复。重点覆盖 `ERR_PNPM_UNEXPECTED_VIRTUAL_STORE`、`PNPM_HOME` 与全局依赖树错位、Corepack 管理 pnpm、NVM Desktop 切换 Node 后的 pnpm 运行时混乱。
@@ -24,7 +44,7 @@ metadata:
 
 ## Low-Model Execution Contract
 
-低等级模型必须把全局升级/审批任务当作“逐步清单”执行，不得凭标题或记忆跳步。相关具体命令只从 [`references/global-upgrade-checklist.md`](references/global-upgrade-checklist.md) 复制，并遵守以下硬门：
+执行全局升级/审批任务时，按“逐步清单”执行，不得凭标题或记忆跳步。相关具体命令只从 [`references/global-upgrade-checklist.md`](references/global-upgrade-checklist.md) 复制，并遵守以下硬门：
 
 1. 先完成运行时盘点；任一命令退出非零、路径为空或结果矛盾，立即 `STOP`，不得继续升级。
 2. 一次只执行一个清单步骤；每步记录命令、退出码、关键输出和下一步。不得把多个升级批次、rebuild 或验证命令拼成一条。
@@ -77,7 +97,7 @@ metadata:
 
 ## First Checks
 
-在 Windows/PowerShell 中先收集这些证据：
+排查范围涉及运行时、全局包、全局依赖树或 shim 时，在 Windows/PowerShell 中按需收集这些证据：
 
 ```powershell
 where.exe node
@@ -94,7 +114,7 @@ pnpm root -g
 pnpm bin -g
 ```
 
-如果是项目内问题，再补充：
+项目内故障从项目清单、实际版本与错误原文开始。怀疑配置层级冲突时，再按需对照这些配置输出，报告时只摘录相关的非敏感字段：
 
 ```powershell
 pnpm config list
@@ -249,7 +269,7 @@ virtual-store-dir=.pnpm
 
 ## Verification Checklist
 
-修复完成后至少验证：
+项目修复完成后，在原工作目录重跑获授权的命令，核对原错误、退出码和相关文件差异。以下清单用于全局修复：
 
 ```powershell
 pnpm list -g --depth 0
@@ -261,7 +281,7 @@ pnpm config get virtual-store-dir
 
 全局升级或审批后的具体命令与四项独立结论模板见 [`references/global-upgrade-checklist.md`](references/global-upgrade-checklist.md)。
 
-然后重跑原失败命令。例如：
+然后在原授权范围内重跑失败命令。例如：
 
 ```powershell
 pnpm add -g <pkg>
