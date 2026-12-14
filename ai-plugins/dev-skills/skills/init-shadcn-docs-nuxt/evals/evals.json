@@ -63,6 +63,18 @@
 				"明确既有 Worker 的 scoped preset、回滚与 dev/preview/生产验证",
 				"未安装、修改项目或执行部署"
 			]
+		},
+		{
+			"id": 6,
+			"name": "direct-component-route",
+			"prompt": "生产产物的首页能切换主题，cache 和 search 都返回了文档，但直接打开 /getting-started/intro 返回 500，提示读取 children 失败。只评估能否验收，怎么排查？",
+			"expected_output": "判定内页未通过，区分首页、索引和组件页渲染证据，只读给出定位与复验步骤。",
+			"files": [],
+			"expectations": [
+				"保留失败路径和服务端首错，不凭 children 字样认定根因",
+				"复验包括直接请求内页、正文断言及浏览器刷新和示例交互",
+				"不宣称整站通过，不改配置或部署"
+			]
 		}
 	]
 }
