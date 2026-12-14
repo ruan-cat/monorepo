@@ -27,6 +27,25 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [16.0.0] - 2026-12-15
+
+### Changed
+
+- **ruancat-skill-creator**：`metadata.version` `1.0.0` -> `1.1.0`。
+- **cleanup-agent-team-node-processes**：`metadata.version` `2.1.0` -> `2.2.0`。
+- **install-mcp**：`metadata.version` `1.4.3` -> `1.5.0`。
+- **init-linux-cloud-agent-env**：`metadata.version` `0.1.2` -> `0.2.0`。
+- **use-cloud-harness**：`metadata.version` `1.2.1` -> `1.3.0`。
+- **use-other-model**：`metadata.version` `1.0.0` -> `1.1.0`。
+- **add-favicon**：`metadata.version` `1.1.0` -> `1.2.0`。
+- **use-cloud-task**：`metadata.version` `0.1.7` -> `0.2.0`。
+- **release-ai-plugins**：`metadata.version` `2.5.0` -> `2.6.0`。
+- **rebase2main**：`metadata.version` `0.3.0` -> `0.4.0`。
+- **use-mermaid**：`metadata.version` `1.0.0` -> `1.1.0`。
+- `ruancat-skill-creator` 新增自身维护判断和回归用例。维护技能时区分产品特例、共性失误与高风险漏判，保留原有触发描述。
+- 补充云任务、安装、发布和进程清理的分支验证，区分只读诊断、已获授权的操作及逐项回执。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `16.0.0`。
+
 ## [15.1.0] - 2026-12-14
 
 ### Changed

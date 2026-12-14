@@ -11,7 +11,7 @@
       "plugin": "common-tools",
       "name": "add-favicon",
       "description": "为文档站、前端站点或 monorepo 内多个站点补全或重做 favicon.svg。用户提到 favicon、浏览器标签页图标、Iconify、Lucide 风格、VitePress/VuePress 文档站、 public/favicon.svg、head link icon、图标太丑/一团浆糊/不要背景块时必须使用； 尤其适合批量为多个 VitePress 站点设计本地 SVG favicon，并显式配置 head。 也处理没有 HTML 页面的纯 Nitro v3 API 服务的 /favicon.ico 重定向和 /favicon.svg 静态资源。单独替换菜单或组件图标不触发。",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "entry": "ai-plugins/common-tools/skills/add-favicon/SKILL.md"
     },
     {
@@ -19,7 +19,7 @@
       "plugin": "low-frequency-skill",
       "name": "clean-vercel-deployment-storage",
       "description": "使用时机：当 Vercel Deployment Storage 部署存储额度将满或已满、需要批量删除历史部署、需要为 Vercel 项目配置 Deployment Retention 自动清理、或删除部署时遇到 vercel api 要求确认、CLI 凭据失效等问题时使用。",
-      "version": "1.0.1",
+      "version": "2.0.0",
       "entry": "ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/SKILL.md"
     },
     {
@@ -27,7 +27,7 @@
       "plugin": "common-tools",
       "name": "cleanup-agent-team-node-processes",
       "description": "Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。 也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "entry": "ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/SKILL.md"
     },
     {
@@ -35,7 +35,7 @@
       "plugin": "low-frequency-skill",
       "name": "clone-ruancat-repo",
       "description": "按固定清单快速克隆 GitHub 用户 ruan-cat 的常用仓库（及 tocque/h5mota-web）到约定目录名， 支持浅克隆与多分支抓取等参数组合。在用户提及「克隆 ruan-cat 仓库」「拉常用仓库」 「clone-ruan-cat」「初始化本地多仓」「同步阮喵喵 GitHub 仓库」或需要一键复现本机仓库存量时使用。 命令清单以 references/clone-commands.md 为唯一真实来源。",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "entry": "ai-plugins/low-frequency-skill/skills/clone-ruancat-repo/SKILL.md"
     },
     {
@@ -51,7 +51,7 @@
       "plugin": "low-frequency-skill",
       "name": "factory-reset-vscode-fork-ide",
       "description": "将基于 VSCode 二次开发的 IDE（如 Qoder CN IDE、Trae、Cursor、Windsurf、Cline 类）还原到出厂状态：强制卸载全部导入/内置的 vscode 插件、删除扩展残留文件夹、重置用户级 settings.json / keybindings.json / snippets。当用户提到「还原出厂」「清空插件」「删除导入的 vscode 扩展」「重置 IDE 配置」「二次开发 IDE 清理」「factory reset」「uninstall all extensions」，或给出某个 IDE 安装目录要求删光其插件与个人配置时使用。内置 CLI 选错入口、built-in 扩展拦截、目录找错时的主动探索方案。",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "entry": "ai-plugins/low-frequency-skill/skills/factory-reset-vscode-fork-ide/SKILL.md"
     },
     {
@@ -59,7 +59,7 @@
       "plugin": "low-frequency-skill",
       "name": "get-git-branch",
       "description": "诊断并修复 Git 仓库无法看到所有远程分支的问题，将受限的 fetch refspec 恢复为通配符模式， 使 git fetch 能拉取全部远程分支。当用户提及「看不到远程分支」「分支不全」 「只有 master/main」「fetch 所有分支」「shallow clone 补全分支」 「--single-branch 修复」「远程分支丢失」「获取全部分支」等关键词时使用此技能。 即使用户没有明确提到 refspec 或 shallow clone，只要意图是让仓库能看到并拉取所有远程分支， 就应触发此技能。",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "entry": "ai-plugins/low-frequency-skill/skills/get-git-branch/SKILL.md"
     },
     {
@@ -83,7 +83,7 @@
       "plugin": "low-frequency-skill",
       "name": "init-claude-code-statusline",
       "description": "初始化、更新或覆盖 Claude Code 状态栏配置文件（.claude/settings.json 和 .claude/statusline.sh）。用于在任何项目中快速搭建 Claude Code 状态栏显示功能， 展示目录、Git 分支、模型、版本和上下文窗口使用情况。",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "entry": "ai-plugins/low-frequency-skill/skills/init-claude-code-statusline/SKILL.md"
     },
     {
@@ -91,7 +91,7 @@
       "plugin": "common-tools",
       "name": "init-linux-cloud-agent-env",
       "description": "当用户需要在云 linux 环境内初始化 AI agent 的基础环境时使用本技能：安装 Anthropic Python MCP cli 客户端， 按 templates/mcp.json 安装并验证 github、skill-router-mcp、vercel、Neon 四款 http 类型 MCP， 安装 gh cli 与 vercel cli，并落地基于 github pr 的云任务执行规范（连接器优先级、备份降级、 pr 稿进度工件与阶段收尾汇报）。只要用户提到初始化云 linux 环境、云端 agent 环境、云任务自测自检、 MCP 客户端安装、github MCP 连接失败、skill-router-mcp 等场景，都应该使用本技能。 Use when initializing an AI agent environment on a cloud Linux host: installing the Anthropic Python MCP CLI client, installing and verifying the four HTTP MCP servers (github, skill-router-mcp, vercel, Neon) from templates/mcp.json, installing the gh and vercel CLIs, and following GitHub-PR-based cloud task conventions such as connector priority, fallback ordering, PR-body progress artifacts and stage-close reporting.",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "entry": "ai-plugins/common-tools/skills/init-linux-cloud-agent-env/SKILL.md"
     },
     {
@@ -99,7 +99,7 @@
       "plugin": "low-frequency-skill",
       "name": "init-playwright",
       "description": "在 pnpm monorepo 初始化 Playwright 三件套（@playwright/test + @playwright/cli + playwright-mcp），含 e2e/视觉测试骨架、MCP 配置、AI skills 生成、AI 记忆更新。 内置无头浏览器 CPU 过载事故复盘与故障排查指南：可排查 headless 模式下的 高 CPU 占用（100%）、浏览器卡死、Chromium 进程残留无法退出、 大屏 3D WebGL 渲染性能问题；提供紧急止损步骤和长期回归检查清单。 当用户提及 playwright 初始化、大屏视觉测试、e2e 测试搭建、 playwright monorepo 配置、pw_core/pw_visual MCP 等时触发。 也适用于无头浏览器性能故障排查、headless CPU 100% 诊断、 Chromium 进程残留清理、浏览器进程无法退出处理、 大屏 3D 渲染性能调优等排查场景。",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "entry": "ai-plugins/low-frequency-skill/skills/init-playwright/SKILL.md"
     },
     {
@@ -115,7 +115,7 @@
       "plugin": "dev-skills",
       "name": "init-pure-admin-iconify",
       "description": "初始化 vite+vue3 项目的 pure-admin 风格 iconify 图标渲染体系 （离线 + 在线 + useRenderIcon 统一渲染）。当用户提及\"初始化 iconify\" \"pure-admin 图标方案\"\"ReIcon/useRenderIcon\"\"离线图标接入\" \"后台项目图标基础设施\"时使用此技能。",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "entry": "ai-plugins/dev-skills/skills/init-pure-admin-iconify/SKILL.md"
     },
     {
@@ -123,7 +123,7 @@
       "plugin": "dev-skills",
       "name": "init-release-base-relizy-and-bumpp",
       "description": "Use when 需要为 pnpm monorepo 从零接入 relizy + bumpp 组合发版方案，或处理 init relizy、init bumpp、接入发版、monorepo 发版初始化、relizy + bumpp、 relizy.config、bump.config、changelog.config、独立版本、GitHub Release 自动化。",
-      "version": "3.0.2",
+      "version": "3.1.0",
       "entry": "ai-plugins/dev-skills/skills/init-release-base-relizy-and-bumpp/SKILL.md"
     },
     {
@@ -131,7 +131,7 @@
       "plugin": "dev-skills",
       "name": "init-shadcn-docs-nuxt",
       "description": "Use when initializing or rebuilding any component-library/project documentation site based on `shadcn-docs-nuxt`, or troubleshooting its Nuxt Content/H3, `nuxt-og-image` Nuxt-generation drift, prerender, SSR externalization, module-compatibility, MDC syntax, or Windows build issues; also for Nuxt 3 → 4 generation upgrades and deployment-channel adjudication. 适用于初始化或重构任意组件库/项目的 `shadcn-docs-nuxt` 文档站，快速建立可运行、可构建、可维护的 Nuxt 文档底座，或排查配置复杂化、 模块兼容、Nuxt Content/H3 版本漂移、prerender、SSR externalization、MDC 语法错误、 Windows 构建假卡死等故障；也适用于 Nuxt 3 → 4 世代升级与部署通道裁决。触发词包括“搭建组件库文档”“接入 shadcn-docs-nuxt”“重做 Nuxt 文档站”、 “迁移文档模板”“Nuxt 4 升级”以及 Content cache/search API 500、`contents: []`、`ERR_INVALID_URL`、`sendError` 导出缺失、 `entities/decode`、`FUNCTION_INVOCATION_FAILED`、`[unstorage] Invalid key`、Vercel `READY` 但请求失败、`rolldown@nightly` 解析失败、 `@vueuse/core`、`registerMessageResolver`、`prerender:routes`、`ERR_MODULE_NOT_FOUND`、`UNLOADABLE_DEPENDENCY`、 `stream did not contain valid UTF-8`、`/_ipx` logo 404、prebuilt workflow 过度设计、Cloudflare Worker、`NITRO_PRESET`、`custom_domain` 等错误信号与场景。",
-      "version": "1.9.6",
+      "version": "1.10.0",
       "entry": "ai-plugins/dev-skills/skills/init-shadcn-docs-nuxt/SKILL.md"
     },
     {
@@ -139,7 +139,7 @@
       "plugin": "low-frequency-skill",
       "name": "init-tsconfig",
       "description": "通过 tsconfig.json 的合理配置降低 VSCode tsserver 的运行时内存占用，附 14 仓库实证策略矩阵与批量落地流程。当用户要求降低 tsserver 或 TypeScript 内存、优化 VSCode/IDE 内存占用、批量治理项目 tsconfig 时使用。",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "entry": "ai-plugins/low-frequency-skill/skills/init-tsconfig/SKILL.md"
     },
     {
@@ -155,7 +155,7 @@
       "plugin": "common-tools",
       "name": "install-mcp",
       "description": "Use when 用户需要盘点、规划或批量安装 MCP 配置，确认各 agent 的配置目标、JSON 或 TOML 形态、合并策略、dry-run、备份或第三方 server entry 时。",
-      "version": "1.4.3",
+      "version": "1.5.0",
       "entry": "ai-plugins/common-tools/skills/install-mcp/SKILL.md"
     },
     {
@@ -171,7 +171,7 @@
       "plugin": "dev-skills",
       "name": "nitro-api-development",
       "description": "使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、 为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM 进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、 咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。",
-      "version": "1.1.2",
+      "version": "1.2.0",
       "entry": "ai-plugins/dev-skills/skills/nitro-api-development/SKILL.md"
     },
     {
@@ -187,7 +187,7 @@
       "plugin": "common-tools",
       "name": "rebase2main",
       "description": "将已审阅的开发分支提交同步到 main。默认只快进，不切分支、不收走工作区。遇到竞态或分叉交回模型。 暂存区非空、stash 里已有 git-commit 的 gcq 队列、或已有未弹回的 rebase2main 条目时停止。 当用户提及「同步到 main」「rebase 到 main」「更新 main」 「推送到主分支」「把 dev 合到 main」等关键词时使用此技能。 即使用户没有明确说 rebase，只要意图是把开发分支内容同步到 main，就应触发此技能。",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "entry": "ai-plugins/common-tools/skills/rebase2main/SKILL.md"
     },
     {
@@ -195,7 +195,7 @@
       "plugin": "common-tools",
       "name": "release-ai-plugins",
       "description": "Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "entry": "ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md"
     },
     {
@@ -203,7 +203,7 @@
       "plugin": "common-tools",
       "name": "ruancat-skill-creator",
       "description": "在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "entry": "ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md"
     },
     {
@@ -227,7 +227,7 @@
       "plugin": "common-tools",
       "name": "use-cloud-harness",
       "description": "当 deepseek-harness 自动化任务、PR 与 Release 谓词、醒来先 git fetch、收尾开 PR、dsh-admin-dm 私聊时使用。 也用于 dsh-pr-release-predicate、dsh-schedule、任务包 ops/ 里的一次性 root 命令，以及有人要用人工放行、对调 compare、未发版的默认分支、watch.yaml、n8n、停掉定时任务或手写 schedule 文件来绕过不成立的谓词。",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "entry": "ai-plugins/common-tools/skills/use-cloud-harness/SKILL.md"
     },
     {
@@ -235,7 +235,7 @@
       "plugin": "common-tools",
       "name": "use-cloud-task",
       "description": "当人在云端 deepseek-harness 面板里手开长任务，需要将会话标题改成 ct- 开头、用 git worktree 做隔离、向 GitHub 新开 PR，并在 PR 打开后删除这一份 worktree 时使用。 会话名、从工作目录取日期分支、gh pr create 也走本技能。 开 PR 前直接读这两条原文 URL，不要求本机或云端安装 antfu-create-pr。任一 URL 读不到就停。 用户要求收紧当前 diff 时再读 antfu-simplify。using-git-worktrees 与 finishing-a-development-branch 不是本技能的依赖。 监听已有 PR、Release 是否包含合并、dsh-schedule、私聊管理员，走 use-cloud-harness，不走本技能。",
-      "version": "0.1.7",
+      "version": "0.2.0",
       "entry": "ai-plugins/common-tools/skills/use-cloud-task/SKILL.md"
     },
     {
@@ -251,7 +251,7 @@
       "plugin": "common-tools",
       "name": "use-mermaid",
       "description": "在聊天里按问题选 Mermaid 图种，把结构、顺序、调用、状态或时间画清楚。用户说看不懂、理清结构、流程图、时序图、状态图、mermaid， 或回答里出现多步顺序、分支、调用链、状态变化、多个模块的职责时，先判断该用哪种图，再输出一张可读的图，然后写细节。 Use when an explanation has ordered steps, branches, a call sequence, state changes, a schema, or a timeline, and when the user cannot follow the prose. 一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "entry": "ai-plugins/common-tools/skills/use-mermaid/SKILL.md"
     },
     {
@@ -259,7 +259,7 @@
       "plugin": "dev-skills",
       "name": "use-openspec",
       "description": "本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、 文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "entry": "ai-plugins/dev-skills/skills/use-openspec/SKILL.md"
     },
     {
@@ -267,7 +267,7 @@
       "plugin": "common-tools",
       "name": "use-other-model",
       "description": "Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Claude Code session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。 从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。 用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。 用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。 单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。 方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。 On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "entry": "ai-plugins/common-tools/skills/use-other-model/SKILL.md"
     },
     {
@@ -283,7 +283,7 @@
       "plugin": "dev-skills",
       "name": "use-vercel-deploy-in-monorepo",
       "description": "用于将 pnpm monorepo 或独立仓库部署到一个或多个 Vercel Project，处理 Vercel Git Integration、 本地 link、Project Settings 漂移、Shared Environment Variables、Node 22.x/24.x、 Turbo 任务链、Nitro 产物和 Vercel 部署日志诊断。 Use when deploying pnpm monorepos or standalone repositories to one or more Vercel Projects, including Vercel Git Integration, local linking, Project Settings drift, Shared Environment Variables, Node 22.x/24.x, Turbo task chains, Nitro artifacts, or Vercel deployment-log diagnosis.",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "entry": "ai-plugins/dev-skills/skills/use-vercel-deploy-in-monorepo/SKILL.md"
     }
   ]

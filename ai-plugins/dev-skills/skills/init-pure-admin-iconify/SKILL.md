@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # 初始化 Pure-Admin Iconify 方案（Vite + Vue3）

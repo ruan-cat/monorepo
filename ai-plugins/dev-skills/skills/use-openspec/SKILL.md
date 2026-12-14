@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # use-openspec

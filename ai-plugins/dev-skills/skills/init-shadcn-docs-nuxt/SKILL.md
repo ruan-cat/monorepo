@@ -14,7 +14,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.9.6"
+  version: "1.10.0"
 ---
 
 # 初始化 `shadcn-docs-nuxt` 组件库文档

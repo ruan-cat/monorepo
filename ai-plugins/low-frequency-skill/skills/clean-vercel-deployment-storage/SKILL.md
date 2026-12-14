@@ -4,7 +4,7 @@ description: 使用时机：当 Vercel Deployment Storage 部署存储额度将�
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.0.1"
+  version: "2.0.0"
 ---
 
 # clean-vercel-deployment-storage：批量清理 Vercel 部署存储

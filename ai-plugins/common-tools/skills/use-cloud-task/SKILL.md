@@ -9,7 +9,7 @@ description: >-
   监听已有 PR、Release 是否包含合并、dsh-schedule、私聊管理员，走 use-cloud-harness，不走本技能。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.1.7"
+  version: "0.2.0"
   dependencies: >-
     https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/pr-body.md
     https://raw.githubusercontent.com/antfu/skills/main/skills/antfu-create-pr/references/visual-evidence.md

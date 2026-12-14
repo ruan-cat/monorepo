@@ -10,7 +10,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Get Git Branch

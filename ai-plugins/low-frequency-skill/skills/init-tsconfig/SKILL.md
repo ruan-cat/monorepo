@@ -4,7 +4,7 @@ description: 通过 tsconfig.json 的合理配置降低 VSCode tsserver 的运�
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # init-tsconfig：用 tsconfig.json 降低 tsserver 内存

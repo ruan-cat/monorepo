@@ -24,6 +24,21 @@
   - **重写 `fallback/install-mcp.ps1` 为定点文本编辑**：PS 5.1 的 `ConvertFrom-Json` 无法解析 `~/.claude.json`（含仅大小写不同的重复键），`ConvertTo-Json` 又固定输出 4 空格 + CRLF；同时该脚本必须以 **UTF-8 with BOM** 保存，否则 PS 5.1 按 ANSI 解码会把中文注释解析成非法 token。
   - `references/memorix-setup-notes.md`、`references/workbuddy-mcp-notes.md` 中 12 处 `full mode` 表述改为 mode 中性（默认 micro）。
 
+## [16.0.0] - 2026-12-15
+
+### Changed
+
+- **get-git-branch**：`metadata.version` `0.1.0` -> `0.2.0`。
+- **clone-ruancat-repo**：`metadata.version` `0.2.1` -> `0.3.0`。
+- **clean-vercel-deployment-storage**：`metadata.version` `1.0.1` -> `2.0.0`。
+- **init-tsconfig**：`metadata.version` `1.0.0` -> `1.1.0`。
+- **init-claude-code-statusline**：`metadata.version` `0.15.0` -> `0.16.0`。
+- **init-playwright**：`metadata.version` `1.1.0` -> `1.2.0`。
+- **factory-reset-vscode-fork-ide**：`metadata.version` `1.0.0` -> `1.1.0`。
+- 修正 Playwright 视觉配置和 WebGL 检查、Git 拉取范围、TypeScript 覆盖检查以及状态栏边界。IDE 重置先核实产品和备份范围。
+- **破坏性变更**　`clean-vercel-deployment-storage` 2.0.0 保护最新生产与最新 READY 生产部署。升级后重新扫描并确认清单，试删限额使用 `--limit 10`，不要写成 `--limit=10`。部分失败会返回非零，先核对回执再继续。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `16.0.0`。
+
 ## [15.1.0] - 2026-12-14
 
 ### Changed

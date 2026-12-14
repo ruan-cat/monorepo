@@ -10,7 +10,7 @@ description: >-
   or Vercel deployment-log diagnosis.
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # Monorepo 与独立仓库的 Vercel 部署

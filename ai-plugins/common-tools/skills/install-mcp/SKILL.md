@@ -5,7 +5,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.4.3"
+  version: "1.5.0"
 ---
 
 # install-mcp

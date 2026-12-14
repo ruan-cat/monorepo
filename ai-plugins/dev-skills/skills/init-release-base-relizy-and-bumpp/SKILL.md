@@ -7,7 +7,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.0.2"
+  version: "3.1.0"
 ---
 
 # Init Release Base — Relizy + Bumpp Monorepo 发版配置落地技能

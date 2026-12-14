@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # Clone ruan-cat Repo

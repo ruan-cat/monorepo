@@ -7,7 +7,7 @@ description: >-
   咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.1.2"
+  version: "1.2.0"
   dependencies: "https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md"
 ---
 

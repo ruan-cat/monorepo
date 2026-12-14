@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Add Favicon

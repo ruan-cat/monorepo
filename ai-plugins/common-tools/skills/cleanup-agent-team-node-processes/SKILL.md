@@ -6,7 +6,7 @@ description: |-
   也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.1.0"
+  version: "2.2.0"
 user-invocable: true
 ---
 
