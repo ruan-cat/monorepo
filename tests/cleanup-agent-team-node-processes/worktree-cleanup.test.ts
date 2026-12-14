@@ -1,13 +1,6 @@
 // worktree 清洁契约：布局、占用、脏目录、分支去留和继续处理下一棵。
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-	existsSync,
-	mkdtempSync,
-	mkdirSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,10 +23,7 @@ import {
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, "../..");
-const skillPath = path.resolve(
-	repoRoot,
-	"ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/SKILL.md",
-);
+const skillPath = path.resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/SKILL.md");
 const cliPath = path.resolve(
 	repoRoot,
 	"ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/worktree-cleanup.mjs",
@@ -96,16 +86,10 @@ function branchNames(main: string) {
 describe("worktree plan", () => {
 	test("classifies sibling, pr-base, internal, and unrelated paths", () => {
 		const main = "C:/src/monorepo";
-		expect(classifyLayout({ path: main, branch: "main" }, main, "win32")).toBe(
-			"main",
+		expect(classifyLayout({ path: main, branch: "main" }, main, "win32")).toBe("main");
+		expect(classifyLayout({ path: "C:/src/monorepo-feature", branch: "feature" }, main, "win32")).toBe(
+			"sibling-branch",
 		);
-		expect(
-			classifyLayout(
-				{ path: "C:/src/monorepo-feature", branch: "feature" },
-				main,
-				"win32",
-			),
-		).toBe("sibling-branch");
 		expect(
 			classifyLayout(
 				{
@@ -117,57 +101,19 @@ describe("worktree plan", () => {
 				"win32",
 			),
 		).toBe("sibling-pr-base");
-		expect(
-			classifyLayout(
-				{ path: "C:/src/monorepo-feature-pr-base", branch: "feature-pr-base" },
-				main,
-				"win32",
-			),
-		).toBe("sibling-branch");
-		expect(
-			classifyLayout(
-				{ path: "C:/src/monorepo/.worktrees/job", branch: "job" },
-				main,
-				"win32",
-			),
-		).toBe("internal");
-		expect(
-			classifyLayout(
-				{ path: "C:/src/monorepo/worktrees/job", branch: "job" },
-				main,
-				"win32",
-			),
-		).toBe("internal");
-		expect(
-			classifyLayout(
-				{ path: "C:/src/side-work", branch: "side" },
-				main,
-				"win32",
-			),
-		).toBe("other");
-		expect(
-			classifyLayout(
-				{ path: "C:/src/monorepo-feat/foo", branch: "feat/foo" },
-				main,
-				"win32",
-			),
-		).toBe("other");
+		expect(classifyLayout({ path: "C:/src/monorepo-feature-pr-base", branch: "feature-pr-base" }, main, "win32")).toBe(
+			"sibling-branch",
+		);
+		expect(classifyLayout({ path: "C:/src/monorepo/.worktrees/job", branch: "job" }, main, "win32")).toBe("internal");
+		expect(classifyLayout({ path: "C:/src/monorepo/worktrees/job", branch: "job" }, main, "win32")).toBe("internal");
+		expect(classifyLayout({ path: "C:/src/side-work", branch: "side" }, main, "win32")).toBe("other");
+		expect(classifyLayout({ path: "C:/src/monorepo-feat/foo", branch: "feat/foo" }, main, "win32")).toBe("other");
 	});
 
 	test("does not treat a prefix-sibling directory as inside the main checkout", () => {
-		expect(
-			isInsidePath("C:/src/monorepo-feature", "C:/src/monorepo", "win32"),
-		).toBe(false);
-		expect(
-			isInsidePath(
-				"\\\\?\\C:\\src\\monorepo\\child",
-				"C:/src/monorepo",
-				"win32",
-			),
-		).toBe(true);
-		expect(normalizePath("\\??\\C:\\src\\monorepo\\", "win32")).toBe(
-			"c:/src/monorepo",
-		);
+		expect(isInsidePath("C:/src/monorepo-feature", "C:/src/monorepo", "win32")).toBe(false);
+		expect(isInsidePath("\\\\?\\C:\\src\\monorepo\\child", "C:/src/monorepo", "win32")).toBe(true);
+		expect(normalizePath("\\??\\C:\\src\\monorepo\\", "win32")).toBe("c:/src/monorepo");
 	});
 
 	test("parses porcelain, including detached and locked records", () => {
@@ -326,22 +272,10 @@ describe("worktree plan", () => {
 
 describe("worktree cleanup", () => {
 	test("rejects force, prune, and unknown arguments before touching git", async () => {
-		await expect(
-			runGit(process.cwd(), ["worktree", "remove", "-f", "anywhere"]),
-		).rejects.toThrow(/禁止/);
-		await expect(
-			runGit(process.cwd(), ["push", "origin", "feature"]),
-		).rejects.toThrow(/禁止/);
+		await expect(runGit(process.cwd(), ["worktree", "remove", "-f", "anywhere"])).rejects.toThrow(/禁止/);
+		await expect(runGit(process.cwd(), ["push", "origin", "feature"])).rejects.toThrow(/禁止/);
 		expect(() => parseArgs(["--force"])).toThrow(/禁止/);
-		expect(
-			parseArgs([
-				"--repo",
-				"D:/repo",
-				"--worktree",
-				"D:/repo/.worktrees/job",
-				"--apply",
-			]),
-		).toMatchObject({
+		expect(parseArgs(["--repo", "D:/repo", "--worktree", "D:/repo/.worktrees/job", "--apply"])).toMatchObject({
 			apply: true,
 			repo: "D:/repo",
 			worktree: "D:/repo/.worktrees/job",
@@ -362,9 +296,9 @@ describe("worktree cleanup", () => {
 			expect(result.code).toBe(0);
 			expect(result.report.mode).toBe("dry-run");
 			expect(existsSync(wt)).toBe(true);
-			const entry = (
-				result.report.worktrees as Array<{ path: string; decision: string }>
-			).find((item) => normalizePath(item.path) === normalizePath(wt));
+			const entry = (result.report.worktrees as Array<{ path: string; decision: string }>).find(
+				(item) => normalizePath(item.path) === normalizePath(wt),
+			);
 			expect(entry?.decision).toBe("would-remove");
 		} finally {
 			repo.cleanup();
@@ -388,11 +322,7 @@ describe("worktree cleanup", () => {
 			expect(result.code, JSON.stringify(result.report)).toBe(0);
 			expect(existsSync(wt)).toBe(false);
 			expect(branchNames(repo.main)).not.toContain("feature");
-			expect(
-				branchNames(repo.main).some((name) =>
-					name.startsWith("leftover/feature-"),
-				),
-			).toBe(true);
+			expect(branchNames(repo.main).some((name) => name.startsWith("leftover/feature-"))).toBe(true);
 		} finally {
 			repo.cleanup();
 		}
@@ -444,9 +374,7 @@ describe("worktree cleanup", () => {
 				}>
 			).find((item) => item.branch === "feature");
 			expect(feature?.branchAction).toBe("delete-local");
-			expect(
-				git(remote, ["show-ref", "--verify", "refs/heads/feature"]),
-			).toContain("refs/heads/feature");
+			expect(git(remote, ["show-ref", "--verify", "refs/heads/feature"])).toContain("refs/heads/feature");
 		} finally {
 			repo.cleanup();
 		}
@@ -613,9 +541,7 @@ describe("worktree cleanup", () => {
 			});
 			expect(applied.code, JSON.stringify(applied.report)).toBe(0);
 			expect(existsSync(internal)).toBe(false);
-			expect(
-				branchNames(repo.main).some((name) => name.startsWith("leftover/job-")),
-			).toBe(true);
+			expect(branchNames(repo.main).some((name) => name.startsWith("leftover/job-"))).toBe(true);
 		} finally {
 			repo.cleanup();
 		}
@@ -671,9 +597,9 @@ describe("worktree cleanup", () => {
 			});
 			expect(result.code).toBe(0);
 			expect(existsSync(wt)).toBe(true);
-			const entry = (
-				result.report.worktrees as Array<{ path: string; blockers: string[] }>
-			).find((item) => normalizePath(item.path) === normalizePath(wt));
+			const entry = (result.report.worktrees as Array<{ path: string; blockers: string[] }>).find(
+				(item) => normalizePath(item.path) === normalizePath(wt),
+			);
 			expect(entry?.blockers).toContain("process-observation-unknown");
 		} finally {
 			repo.cleanup();
@@ -684,7 +610,11 @@ describe("worktree cleanup", () => {
 		const skill = readFileSync(skillPath, "utf8");
 		expect(skill).toContain("scripts/worktree-cleanup.mjs");
 		expect(skill).toContain("git worktree prune");
-		expect(skill).toContain('version: "2.1.0"');
+		const registry = JSON.parse(readFileSync(path.join(repoRoot, "ai-plugins/skill-registry.json"), "utf8"));
+		const entry = registry.skills.find((item: { id: string }) => item.id === "cleanup-agent-team-node-processes");
+		expect(entry?.version).toMatch(/^\d+\.\d+\.\d+$/);
+		const header = skill.split(/^---\s*$/m)[1];
+		expect(header?.match(/^  version: "([^"]+)"\s*$/m)?.[1]).toBe(entry.version);
 	});
 
 	test("the command entry rejects --force without scanning a repository", () => {
