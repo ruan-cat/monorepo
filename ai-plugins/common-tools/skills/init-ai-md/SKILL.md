@@ -19,6 +19,8 @@ metadata:
 
 需要接入时，从宿主技能清单查找 [install-skills](../install-skills/SKILL.md)。找不到时说明接入尚未执行，仍可独立维护指令、刷新全文页和核验已有分发。
 
+拿不准用哪个技能时，先看[可以直接复制的问法](references/execution-examples.md#按结果选入口)。仅查询当前规则不执行分发；修改来源不等于安装后的客户端已经生效。
+
 单入口。写入前先说明模式、目标和范围。一次只打开对应流程。
 
 查看全部公共正文用技能根的 `node scripts/sync-instructions.mjs --read`。明确要求分发已安装版本时，按 `references/magpie.md` 执行。只改源文件、问答、项目和迁移模式不自动分发。
