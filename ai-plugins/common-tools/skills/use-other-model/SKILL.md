@@ -141,7 +141,7 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 
 `-p` 不能升成 lead。2026-12-11 的探测：`-p` 加上这个环境变量后，模型文本可以声称队友已回复，但 `~/.claude/teams/` 没有新目录。模型自述不是队伍证据。证据是这场 lead 新建的 team 目录，或它留下的任务列表。
 
-渠道仍是方案 B。`--setting-sources local`。源站只写 `https://magpie.ruan-cat.com`。密钥先索取，只放主代理当次进程环境。这次执行结束前留在那里，供这场 lead 和后续 `-p` 继承。不写入 `~/.claude/settings.json`，不写入启动脚本，不写进仓库。`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 只设在 lead 那个进程上。这场执行里的 lead 和 `-p` 都结束后，再从主代理进程环境清掉密钥。四个模型变量写同一个 id：`ANTHROPIC_MODEL`、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`。
+渠道仍是方案 B。`--setting-sources local`。源站只写 `https://magpie.ruan-cat.com`。按方案 B 的本机或云端规则取得密钥，只向本次执行注入。这次执行结束前留在那里，供这场 lead 和后续 `-p` 继承。不写入 `~/.claude/settings.json`，不写入启动脚本，不写进仓库。`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 只设在 lead 那个进程上。这场执行里的 lead 和 `-p` 都结束后，清理本次临时注入，不删除用户原有环境变量。四个模型变量写同一个 id：`ANTHROPIC_MODEL`、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`。
 
 lead 默认是喜鹊旗舰档：kimi、deepseek pro、minimax M4、glm 5.4。启动前在本机请求 `GET https://magpie.ruan-cat.com/v1/models`，请求头 `x-api-key` 用当次密钥。这是目录地址，可以带 `/v1/models`。`ANTHROPIC_BASE_URL` 仍然只写源站。不要把响应或密钥写入仓库，也不要为了查目录改走 dsh 或 pi。用户没点名时按上面四档的顺序对 id：某一档只接受对得上该档、且 id 不含 `flash` 的项。该档对上多条时，用这一档里字典序第一条，并在那一句原因里写出选中的 id。四档都对不上就停，写出相近 id。不要改填 `group/super`，也不要改填 flash。用户点名时四个变量一起换成那个 id。
 
@@ -278,7 +278,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
   - [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md)
   - [`references/frontend-browser-verification-template.md`](references/frontend-browser-verification-template.md)
 
-每次执行先索取 key：本机用平台提问框，云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停）。问完才启动第一个进程。三条同时成立时，第一个进程是「交互式 Claude 队伍」里的可见 `claude`，无 `-p`、无 `-WindowStyle Hidden`，模型用喜鹊旗舰档。任一条件不成立时，第一个进程才是 `claude -p`。同次执行复用，下一次执行重新问。key 只写当次进程环境变量。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。Windows 上 `claude -p` 的 `Start-Process` 必须带 `-WindowStyle Hidden`。无控制台宿主里少了它，每个后台 `claude.exe` 都会弹出一扇空黑窗。交互式 lead 不用这套后台模板，见「交互式 Claude 队伍」。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
+本机执行已授权的喜鹊任务时优先读取 `MAGPIE_KEY`，Windows 当前进程未继承时再查当前用户的同名环境变量，缺失时用平台提问框询问配置位置。云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停）。确认凭据可用后才启动第一个进程。三条同时成立时，第一个进程是「交互式 Claude 队伍」里的可见 `claude`，无 `-p`、无 `-WindowStyle Hidden`，模型用喜鹊旗舰档。任一条件不成立时，第一个进程才是 `claude -p`。同次执行复用，云端下一次执行重新问。只向当次调用进程传递凭据，不回显、不写入项目。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。Windows 上 `claude -p` 的 `Start-Process` 必须带 `-WindowStyle Hidden`。无控制台宿主里少了它，每个后台 `claude.exe` 都会弹出一扇空黑窗。交互式 lead 不用这套后台模板，见「交互式 Claude 队伍」。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
 
 ### Launcher 复杂度红线
 

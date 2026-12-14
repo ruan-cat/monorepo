@@ -171,9 +171,9 @@ unset CLAUDECODE
 
 启动前主代理至少要准备：
 
-0. **Magpie key（每次执行先索取）**
-   - 每次技能执行只问一次。三条同时成立时，问完才启动可见交互式 lead；任一条件不成立时，问完才启动第一个 `claude -p`。同一次执行里的后续进程复用这一次的 key，下一次执行必须重新索取。已经存在的 `MAGPIE_KEY` 不能代替这次询问。这次执行结束前，密钥留在主代理进程环境里。不在 lead 刚启动时清掉，否则后面的 `-p` 无法继承。
-   - 本机用平台提问工具向用户索取。
+0. **Magpie key（按执行环境获取）**
+   - 本机已授权任务先读取 `MAGPIE_KEY`，Windows 未继承时再取当前用户同名环境变量。缺失才询问配置位置。详见 [启动模板](claude-code-launch-templates.md#密钥与环境变量)。
+   - 首个进程启动前确认凭据可用，同批后续子进程复用。不回显或落盘。云上每次执行仍需重新索取，不复用本机或上次凭据。
    - 云上 `dshsvc` 用 QQ 私聊交互：出站 `dsh-admin-dm` 私聊管理员发问并记秒级时间戳，入站 `dsh-admin-key-read` 只取 `is_group=0 / session_id=管理员 / private_direction=0（收到的）/ timestamp>发问时刻` 的最新一条（按 `sequence`），`private_direction=1` 是发出的问句不能当回复，有限轮询、超时即停；用户没回复就停止，不读 `/etc/dsh-magpie.env`、不读现成 key。
    - 读回的 key 只写当次进程环境变量，不落盘、不回显完整值。细节见 use-vps 技能的 dsh-admin-key-read 模板与主代理任务包冻结合同。
 

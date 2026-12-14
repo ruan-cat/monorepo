@@ -31,9 +31,9 @@
 
 ## 密钥与环境变量
 
-密钥只在当次进程里使用。启动第一个 `claude -p` 之前必须先向用户索取 Magpie key；同一次执行的后续进程复用这一次的 key，下一次执行必须重新索取。已经存在的环境变量不能代替这次索取。用户拒绝或没给，就停止，不改走 `~/.claude/settings.json` 里的旧网关。
+启动前确认来源。不得输出密钥、记录完整环境或回退到旧网关。
 
-- 本机交互会话：用平台提问工具向用户索取，把答案放进 `MAGPIE_KEY`。
+- 本机交互会话：对已授权的喜鹊任务默认读取进程 `MAGPIE_KEY`。Windows 未继承时，用 `$env:MAGPIE_KEY = [Environment]::GetEnvironmentVariable("MAGPIE_KEY", "User")` 仅注入当次进程。仍缺失时询问用户配置位置，用户拒绝则停止。不要把密钥放进参数、任务包或日志。
 - 云上 `dshsvc`：没有本地提问框，走 QQ 私聊交互。出站用 `printf '%s\n' '文本' | sudo -n /usr/local/sbin/dsh-admin-dm` 私聊管理员（收件人固定管理员，不发群、不接收调用方传入 QQ 号），发出后记下当时的秒级时间戳；入站用 `sudo -n /usr/local/sbin/dsh-admin-key-read <unix-seconds-cutoff>` 有限轮询读回（默认 5 分钟，可配；超时即停、再发一条超时通知，不重试）。读回按 SnowLuma `messages` 表过滤 `is_group=0 AND session_id=1219043956 AND private_direction=0 AND timestamp > 发问时刻`，按 `sequence` 取最新一条；`private_direction=0` 才是用户发来的回复，`=1` 是机器人发出的出站问题，不能当 key。读回的 key 只注入当次 `claude -p` 进程，用完即弃，不落盘、不回显完整 key、不读 `/etc/dsh-magpie.env`。脚本与 SOP 见 use-vps 技能的 dsh-admin-key-read 模板。用户没有回复就停止并写明阻塞，不回退旧网关。
 
 `ANTHROPIC_BASE_URL` 只写源站 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`，不要带路径后缀。
@@ -180,7 +180,7 @@ wait "$CLAUDE_PID"
 
 ## PowerShell 模板：通用套
 
-本机交互会话的 key 用平台提问工具索取，只从 `$env:MAGPIE_KEY` 读取，绝不写字面量。
+本机先按「密钥与环境变量」读取 `MAGPIE_KEY`，仅缺失时询问配置位置，绝不写字面量。
 
 ```powershell
 $ErrorActionPreference = "Stop"
