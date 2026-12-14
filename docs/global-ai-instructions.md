@@ -11,13 +11,14 @@ working_directory: monorepo 仓库根目录
 generate: node ai-plugins/common-tools/skills/init-ai-md/scripts/sync-instructions.mjs --refresh
 verify: pnpm exec vitest run tests/init-ai-md
 distribution_skill: install-skills
+optional_clients: ai-plugins/common-tools/skills/init-ai-md/scripts/optional-clients.mjs
 ---
 
 # 全局指令全文（只读汇总）
 
 此页由脚本生成，请勿直接编辑。要调整规则，请用 [init-ai-md](../ai-plugins/common-tools/skills/init-ai-md/SKILL.md) 修改下方对应的源文件，再按[维护流程](../ai-plugins/common-tools/skills/init-ai-md/references/global.md)重新生成。Magpie 直接关联各份指令，不读取本页。
 
-来源 [instructions/common/01-language.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/common/01-language.md) · zcode、workbuddy、workbuddy-ai、codex、opencode
+来源 [instructions/common/01-language.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/common/01-language.md) · zcode、workbuddy、workbuddy-ai、codex、opencode、minimax-code（接入后）、kimi（接入后）
 
 ## 语言与沟通
 
@@ -38,7 +39,7 @@ distribution_skill: install-skills
 
 一次只问一个决定。每题给 2 到 4 个选项。方案还模糊时，连续问到能动手为止，问完再改。
 
-来源 [instructions/capabilities/02-codegraph.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/capabilities/02-codegraph.md) · zcode、workbuddy、workbuddy-ai、codex、opencode
+来源 [instructions/capabilities/02-codegraph.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/capabilities/02-codegraph.md) · zcode、workbuddy、workbuddy-ai、codex、opencode、minimax-code（接入后）、kimi（接入后）
 
 ## CodeGraph
 
@@ -52,7 +53,7 @@ distribution_skill: install-skills
 
 禁止在用户没有要求时创建、重建或刷新 `.codegraph/` 索引。
 
-来源 [instructions/common/03-git.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/common/03-git.md) · zcode、workbuddy、workbuddy-ai、codex、opencode
+来源 [instructions/common/03-git.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/common/03-git.md) · zcode、workbuddy、workbuddy-ai、codex、opencode、minimax-code（接入后）、kimi（接入后）
 
 ## Git 与云端操作
 
@@ -78,7 +79,7 @@ distribution_skill: install-skills
 
 这里只保留发现工具和核对授权。各产品已有的启动、简报和写库流程保持原样，不合并成所有 Agent 共用的写库指令。
 
-来源 [instructions/common/05-engineering.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/common/05-engineering.md) · zcode、workbuddy、workbuddy-ai、codex、opencode
+来源 [instructions/common/05-engineering.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/common/05-engineering.md) · zcode、workbuddy、workbuddy-ai、codex、opencode、minimax-code（接入后）、kimi（接入后）
 
 ## 工程实施与验证
 
@@ -143,7 +144,7 @@ distribution_skill: install-skills
 
 区分跨项目偏好和当前仓库的约定。只在任务确实需要时补读相关项目资料。不要把某个项目的私有路径、聊天原文或临时决定复制到全局个性化指令中。
 
-来源 [instructions/platforms/windows.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/platforms/windows.md) · zcode、workbuddy、workbuddy-ai、codex、opencode
+来源 [instructions/platforms/windows.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/platforms/windows.md) · zcode、workbuddy、workbuddy-ai、codex、opencode、minimax-code（接入后）、kimi（接入后）
 
 ## 终端操作注意事项（防卡住）
 

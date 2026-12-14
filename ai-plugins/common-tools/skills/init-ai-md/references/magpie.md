@@ -2,11 +2,11 @@
 
 ## Windows 主动维护
 
-在技能根执行 `node scripts/sync-instructions.mjs`，每次带一个参数。只读问题用 `--read` 汇总全部正文。更新时仅使用已安装的 `~/.agents/skills/init-ai-md`，确认安装成功、五个现有目标已备份、桌面端已退出。此流程针对已有的五目标纯指令资料库，使用 Magpie 0.1.6374 的文件结构。
+在技能根执行 `node scripts/sync-instructions.mjs`，每次带一个参数。只读问题用 `--read` 汇总全部正文。更新时仅使用已安装的 `~/.agents/skills/init-ai-md`，确认安装成功、所有现有目标已备份、桌面端已退出。此流程针对已有的五个基础目标及已接入可选客户端的纯指令资料库，使用 Magpie 0.1.6374 的文件结构。
 
-1. `--check` 校验来源、关联和五个目标。退出码 0 表示一致，2 表示正文待更新，1 表示检查失败。来源缺失、摘要错误或未知范围时停止。
+1. `--check` 校验来源、关联和所有启用目标。退出码 0 表示一致，2 表示正文待更新，1 表示检查失败。来源缺失、摘要错误或未知范围时停止。
 2. 仅新增或改名且已核对分配时，用 `--link` 备份并更新本机资料库的直连路径，再读回检查。此步直接维护 `library.json`，不删除旧条目、不接管外部路径、不改变已有目标集合。遇到不同版本先核实结构。失败先对照同目录时间戳备份，保留后续改动。
-3. 退出码 2 且用户要求同步时，执行 `--sync`。脚本从 Windows 当前用户的 App Paths 查找 Magpie，可用 `MAGPIE_EXE` 指定绝对路径。它调用 `library sync` 并核对受管区和区外内容。出错时检查五个文件是否部分写入，不自动回滚。再运行 `--check` 应为 0。首次接入新客户端需另行适配。
+3. 退出码 2 且用户要求同步时，执行 `--sync`。脚本从 Windows 当前用户的 App Paths 查找 Magpie，可用 `MAGPIE_EXE` 指定绝对路径。它调用 `library sync` 并核对受管区和区外内容。出错时检查目标文件是否部分写入，不自动回滚。再运行 `--check` 应为 0。新增客户端请用 [install-skills](../../install-skills/references/connect-client.md)。可选客户端的适用规则维护在 `scripts/optional-clients.mjs`。
 
 维护者在源仓新增正文时，为 `distribution.json` 增加唯一 ID、路径、SHA256 和明确的目标数组，改名保留 ID。同步更新独立交付清单、`tests/init-ai-md/package.test.ts` 的必要路径和适用说明。每次修改后执行 `--refresh` 生成仓库的 `docs/global-ai-instructions.md`。汇总页仅供阅读，永不关联 Magpie。
 
