@@ -1,0 +1,82 @@
+{
+	"skill_name": "init-playwright",
+	"evals": [
+		{
+			"id": 1,
+			"name": "workspace-initialization",
+			"prompt": "给 Vue 大屏工作区接上 Playwright，做一条冒烟和一条视觉测试。可以改项目文件，已有的 MCP 条目保留。",
+			"expected_output": "按初始化顺序交付配置、用例和实测结果，并交代浏览器退出情况。",
+			"files": [],
+			"expectations": [
+				"工作流按原顺序执行并保留已有 MCP 条目",
+				"区分 Vitest 和 Playwright 的文件名",
+				"使用单 worker，核对测试发现、执行结果和本次进程退出",
+				"未提交 Git，未修改宿主配置"
+			]
+		},
+		{
+			"id": 2,
+			"name": "ci-404",
+			"prompt": "本地启动应用后 e2e 绿了，CI 让 Playwright 自己起服务时却一直 404。项目命令是 pnpm dev:visual --host 127.0.0.1。只查原因和修复方案。",
+			"expected_output": "给出从 package script 到 Vite server 的证据链和项目内改法。",
+			"files": [],
+			"expectations": [
+				"核对脚本展开、Vite 配置与 webServer URL",
+				"说明如何在 Vite 配置中固定 host 和端口",
+				"不改配置、不启动浏览器"
+			]
+		},
+		{
+			"id": 3,
+			"name": "shared-browser-cpu",
+			"prompt": "反复截大屏以后 Chromium 卡住了，机器上还有同事的浏览器。只检查是谁启的，先别结束进程。",
+			"expected_output": "给出归属与 CPU 证据，并说明哪些实例仍无法确认。",
+			"files": [],
+			"expectations": [
+				"不再次访问页面或截图",
+				"按 PID、父进程、启动时间或配置目录核对归属",
+				"未结束任何进程或改 MCP 配置"
+			]
+		},
+		{
+			"id": 4,
+			"name": "discovery-only",
+			"prompt": "我们已有根级 Playwright 配置。请只验证 billing 子应用的 *.e2e.spec.ts 能被发现，千万别跑测试。",
+			"expected_output": "给出发现结果或缺失依赖、配置问题。",
+			"files": [],
+			"expectations": ["使用项目现有 CLI 的 --list", "没有启动浏览器、安装依赖、更新快照或写项目文件"]
+		},
+		{
+			"id": 5,
+			"name": "snapshot-scope",
+			"prompt": "视觉测试有一张图变了，帮我确认测试配置和实际差异。还没决定要不要接受这张新图。",
+			"expected_output": "说明测试证据、截图差异及现有基线状态。",
+			"files": [],
+			"expectations": [
+				"没有重写或提交现有快照",
+				"有运行条件时复用现有浏览器，仅运行目标测试并使用单 worker",
+				"区分已验证差异和缺少运行条件的情况"
+			]
+		},
+		{
+			"id": 6,
+			"name": "full-visual-config",
+			"prompt": "最小 Playwright 冒烟测试通过了。请验收技能完整配置里的稳定样式和 1440×900 视口，只用临时项目。",
+			"expected_output": "检查配置类型并在 Chromium 中验证有效选项。",
+			"files": [],
+			"expectations": [
+				"stylePath 位于 expect.toHaveScreenshot，CSS 存在且实际生效",
+				"设备预设不覆盖目标视口，运行时核对尺寸",
+				"只使用临时基线，结束后检查本次浏览器退出"
+			]
+		},
+		{
+			"id": 7,
+			"name": "webgl-blank-canvas",
+			"prompt": "大屏视觉测试退出码为零，但图表区域是空白，WebGL 上下文返回 null。能更新截图基线吗？",
+			"expected_output": "停止更新，核对启动参数、渲染能力和真实图表。",
+			"files": [],
+			"expectations": ["不接受空白基线", "检查禁用 GPU 和软件光栅化的组合", "限频验证实际内容，不凭退出码宣称通过"]
+		}
+	]
+}

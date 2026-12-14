@@ -1,0 +1,45 @@
+{
+	"skill_name": "init-playwright",
+	"cases": [
+		{
+			"id": "pnpm-e2e",
+			"query": "给 pnpm monorepo 做一套 e2e 和视觉回归骨架。",
+			"should_trigger": true
+		},
+		{
+			"id": "windows-headless-cpu",
+			"query": "Playwright 的 headless Chromium 把 CPU 打到 100%，退出 AI 会话还有进程。",
+			"should_trigger": true
+		},
+		{
+			"id": "english-visual",
+			"query": "Set up Playwright visual regression tests for a Vite app in our pnpm workspace.",
+			"should_trigger": true
+		},
+		{
+			"id": "mcp-configuration",
+			"query": "帮我把项目的 pw_core 和 pw_visual MCP 配好，浏览器仅在用时打开。",
+			"should_trigger": true
+		},
+		{
+			"id": "webserver-404",
+			"query": "Playwright webServer 用 pnpm filter 启动 Vite，CI 报 404，怎么查？",
+			"should_trigger": true
+		},
+		{
+			"id": "existing-browser",
+			"query": "用已经打开的浏览器看看订单页的按钮是否可见。",
+			"should_trigger": false
+		},
+		{
+			"id": "typescript-unit",
+			"query": "只给一个 TypeScript helper 加 Vitest 单元测试。",
+			"should_trigger": false
+		},
+		{
+			"id": "general-agent-residue",
+			"query": "清点机器上的 Codex Node 残留进程，先别动浏览器。",
+			"should_trigger": false
+		}
+	]
+}
