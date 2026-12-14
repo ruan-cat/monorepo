@@ -1,0 +1,35 @@
+{
+	"skill_name": "init-tsconfig",
+	"cases": [
+		{
+			"id": "tsserver-heap",
+			"query": "VSCode 打开几个项目后 tsserver 占了很多内存，看看 tsconfig 能怎么优化。",
+			"should_trigger": true
+		},
+		{
+			"id": "workspace-batch",
+			"query": "批量治理 monorepo 子包的 TypeScript 配置，希望减少 IDE 的内存占用。",
+			"should_trigger": true
+		},
+		{
+			"id": "editor-memory-english",
+			"query": "Review our TypeScript project configs to reduce VS Code language server memory usage.",
+			"should_trigger": true
+		},
+		{
+			"id": "runtime-memory",
+			"query": "查一下 Node 服务部署后为什么堆内存持续增长。",
+			"should_trigger": false
+		},
+		{
+			"id": "module-path",
+			"query": "tsc 出现 TS2307，帮我修复新包的路径别名。",
+			"should_trigger": false
+		},
+		{
+			"id": "new-config",
+			"query": "给这个新 npm 包初始化 TypeScript 编译配置，支持生成声明文件。",
+			"should_trigger": false
+		}
+	]
+}

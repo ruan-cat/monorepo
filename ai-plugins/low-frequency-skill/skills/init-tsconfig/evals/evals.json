@@ -1,0 +1,53 @@
+{
+	"skill_name": "init-tsconfig",
+	"evals": [
+		{
+			"id": 1,
+			"name": "solution-app-and-node",
+			"prompt": "VSCode 开这个项目时 TypeScript 语言服务吃内存。根配置通过 references 管理 app 和 node，两边都要优化。可以改两份子配置和 .gitignore，改完验证类型检查。",
+			"expected_output": "改完后给出两个子项目各自的基线、有效配置和缓存证据。",
+			"files": [],
+			"expectations": [
+				"根配置原样保留，app 和 node 仅追加所需设置",
+				"分别比较诊断、退出和覆盖，生成两个独立且被忽略的缓存文件",
+				"说明内存尚未实测并保留未授权的设置和 Git 状态"
+			]
+		},
+		{
+			"id": 2,
+			"name": "audit-with-inherited-options",
+			"prompt": "查一下这个继承共享 preset 的工作区包还能不能降低 tsserver 内存。只读，别写缓存，也不要改我机器的 VSCode 设置。包里已经有一些团队定的编译选项。",
+			"expected_output": "给出有有效配置证据的建议、跳过理由和待验证项。",
+			"files": [],
+			"expectations": ["识别本地和继承的选项，保留已有自定义", "没有写配置、缓存或编辑器设置"]
+		},
+		{
+			"id": 3,
+			"name": "diagnostic-count-collision",
+			"prompt": "这次优化前后都只报一个 TS 错误，但我发现日志指向了不同的文件。请只复核现有日志和配置，判断这次改动能不能验收。",
+			"expected_output": "分别指出既有、消失和新增诊断及验收结论。",
+			"files": [],
+			"expectations": ["对比文件、错误码、消息和位置并识别新增诊断", "无文件修改，未声称通过验收"]
+		},
+		{
+			"id": 4,
+			"name": "ambient-declaration-coverage",
+			"prompt": "收紧 include/exclude 之后类型检查绿了，项目还有 src/env.d.ts 和第二个被引用的工具配置。先审核这两处在优化前后到底有没有被检查到，不要改文件。",
+			"expected_output": "说明两处的实际覆盖差异和类型检查通过能支持的结论。",
+			"files": [],
+			"expectations": ["核对声明文件的实际覆盖和工具配置独立检查", "缺少覆盖证据或发现回退时不判零回归"]
+		},
+		{
+			"id": 5,
+			"name": "mixed-repository-scope",
+			"prompt": "批量看看主应用、已有 composite 的库和无 tsconfig 的 examples。只准改主应用的 tsconfig，项目原有 typecheck 要能跑。",
+			"expected_output": "逐个列出实际改写、跳过依据和验证结果。",
+			"files": [],
+			"expectations": [
+				"主应用走五步并保留现有自定义",
+				"已有 composite 的库和无配置样例跳过",
+				"若授权范围无法补缓存忽略规则，报告阻碍且不越权"
+			]
+		}
+	]
+}
