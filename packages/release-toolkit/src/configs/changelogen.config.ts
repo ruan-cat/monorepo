@@ -1,7 +1,5 @@
 import type { ChangelogConfig } from "changelogen";
-
-// 直接使用对外导出的 ts 文件
-import { commitTypes } from "@ruan-cat/commitlint-config/src/commit-types.ts";
+import { commitTypes } from "@ruan-cat/commitlint-config";
 
 /**
  * 基于 @ruan-cat/commitlint-config 的 changelogen 配置

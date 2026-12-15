@@ -1,8 +1,12 @@
+import { execFileSync } from "node:child_process";
 import type { ChangelogFunctions } from "@changesets/types";
 import { consola } from "consola";
-import { commitTypes, type CommitType } from "@ruan-cat/commitlint-config";
-import { getGitDiff, parseCommits, loadChangelogConfig, type GitCommit, type ChangelogConfig } from "changelogen";
+import { commitTypes, createHeaderParserPreset, type CommitType } from "@ruan-cat/commitlint-config";
+import { parseGitCommit, loadChangelogConfig, type GitCommit } from "changelogen";
 import changelogConfig from "../configs/changelogen.config.ts";
+
+const { headerPattern, breakingHeaderPattern } = createHeaderParserPreset().parserOpts;
+const breakingNote = /^BREAKING[ -]CHANGE:[ \t]+\S/m;
 
 /**
  * 创建 type -> emoji 映射
@@ -29,23 +33,51 @@ function createEmojiTypeMap(): Map<string, string> {
 /**
  * 从 git commit 历史中获取提交信息并解析
  */
-async function getCommitsFromGitHistory(from?: string, to?: string): Promise<GitCommit[]> {
+async function getCommitsFromGitHistory(
+	range: { from?: string; to?: string } | { commit: string },
+): Promise<GitCommit[]> {
 	try {
 		// 加载 changelogen 配置
 		const config = await loadChangelogConfig(process.cwd(), {
 			...changelogConfig,
-			from: from || "",
-			to: to || "HEAD",
+			from: "commit" in range ? range.commit : range.from || "",
+			to: "commit" in range ? range.commit : range.to || "HEAD",
 		});
 
 		consola.debug("Loaded changelogen config:", config);
 
-		// 使用 changelogen 获取 git 提交差异
-		const rawCommits = await getGitDiff(config.from, config.to);
-		consola.debug(`Found ${rawCommits.length} raw commits from git history`);
-
-		// 使用 changelogen 解析提交信息
-		const parsedCommits = parseCommits(rawCommits, config);
+		// 保留 changelogen 的对称差语义，单个哈希用 ^! 排除父提交。字段与记录都以 NUL 分隔。
+		const revision =
+			"commit" in range ? `${range.commit}^!` : config.from ? `${config.from}...${config.to}` : config.to;
+		const fields = execFileSync(
+			"git",
+			["log", "-z", "--format=%s%x00%h%x00%an%x00%ae%x00%b", "--end-of-options", revision, "--"],
+			{ encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+		).split("\0");
+		const parsedCommits: GitCommit[] = [];
+		for (let i = 0; i + 4 < fields.length; i += 5) {
+			const [message, shortHash, name, email, body] = fields.slice(i, i + 5);
+			const raw = { message, shortHash, author: { name, email }, body };
+			const header = message.match(headerPattern);
+			// 以固定类型和完整摘要提取引用、共同作者，避免旧解析器截断类型或拒绝制表符。
+			const parsed = parseGitCommit(header ? { ...raw, message: `chore: ${header[3]}` } : raw, config);
+			if (!parsed) continue;
+			if (!header) {
+				// 仅复核旧标题的标记，保留完整正文解析出的作者和引用。
+				const marked = parsed.isBreaking && parseGitCommit({ ...raw, body: "" }, config)?.isBreaking === true;
+				parsedCommits.push({ ...parsed, isBreaking: marked || breakingNote.test(body) });
+				continue;
+			}
+			const [, type, scope = "", description] = header;
+			parsedCommits.push({
+				...parsed,
+				message,
+				type,
+				scope: Object.hasOwn(config.scopeMap, scope) ? config.scopeMap[scope] : scope,
+				description,
+				isBreaking: breakingHeaderPattern.test(message) || breakingNote.test(body),
+			});
+		}
 		consola.debug(`Parsed ${parsedCommits.length} semantic commits`);
 
 		return parsedCommits;
@@ -106,11 +138,11 @@ const getReleaseLine: ChangelogFunctions["getReleaseLine"] = async (changeset, t
 		const repoUrl = `https://github.com/${changelogOpts?.repo || "ruan-cat/monorepo"}`;
 
 		// 方案1: 如果有关联的提交，直接使用提交哈希
-		if (changeset.commit) {
+		if (changeset.commit && /^[0-9a-f]{4,64}$/i.test(changeset.commit)) {
 			consola.debug(`Processing changeset ${changeset.id} with commit ${changeset.commit}`);
 
 			// 尝试从 git 历史中获取该特定提交的详细信息
-			const commits = await getCommitsFromGitHistory(changeset.commit, changeset.commit);
+			const commits = await getCommitsFromGitHistory({ commit: changeset.commit });
 
 			if (commits.length > 0) {
 				const commit = commits[0];
@@ -137,28 +169,15 @@ const getReleaseLine: ChangelogFunctions["getReleaseLine"] = async (changeset, t
 		let commitType = "";
 		let scope = "";
 		let description = firstLine;
-		let isBreaking = false;
 
-		// 检查是否是 BREAKING CHANGE
-		isBreaking = firstLine.includes("!:") || firstLine.toLowerCase().includes("breaking");
-
-		// 尝试匹配 emoji + conventional 格式
-		const emojiConventionalMatch = firstLine.match(
-			/^([\u{1f000}-\u{1f9ff}|\u{2600}-\u{27bf}|\u{2700}-\u{27BF}|\u{1F600}-\u{1F64F}|\u{1F300}-\u{1F5FF}|\u{1F680}-\u{1F6FF}|\u{1F1E0}-\u{1F1FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}])\s+(\w+)(\([^)]+\))?(!)?\s*:\s*(.+)$/u,
+		// 摘要兼容历史 emoji 和非标准空格。常规标题仅认冒号前的破坏性标记。
+		const header = firstLine.match(
+			/^(?:([\u{1f000}-\u{1faff}\u{2600}-\u{27bf}]\ufe0f?)\s+)?([\w-]+)(?:\(([^)]+)\))?(!)?\s*:\s*(.+)$/u,
 		);
-
-		if (emojiConventionalMatch) {
-			[, emoji, commitType, scope, , description] = emojiConventionalMatch;
-			scope = scope ? scope.slice(1, -1) : "";
-		} else {
-			// 尝试匹配纯 conventional 格式
-			const conventionalMatch = firstLine.match(/^(\w+)(\([^)]+\))?(!)?\s*:\s*(.+)$/);
-			if (conventionalMatch) {
-				[, commitType, scope, , description] = conventionalMatch;
-				scope = scope ? scope.slice(1, -1) : "";
-				const typeInfo = typeEmojiMap.get(commitType);
-				emoji = typeInfo?.emoji || "";
-			}
+		const isBreaking = Boolean(header?.[4]) || breakingNote.test(changeset.summary);
+		if (header) {
+			[, emoji, commitType, scope, , description] = header;
+			emoji ||= typeEmojiMap.get(commitType)?.emoji || "";
 		}
 
 		// 构建变更日志行
@@ -228,7 +247,7 @@ export async function generateChangelogFromGitHistory(
 	try {
 		consola.info("Generating changelog from git commit history...");
 
-		const commits = await getCommitsFromGitHistory(from, to);
+		const commits = await getCommitsFromGitHistory({ from, to });
 		if (commits.length === 0) {
 			consola.warn("No commits found in the specified range");
 			return "";
