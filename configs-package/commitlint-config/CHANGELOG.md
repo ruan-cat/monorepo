@@ -1,5 +1,13 @@
 # @ruan-cat/commitlint-config 更新日志
 
+## 5.1.0
+
+### Minor Changes
+
+- 提交配置新增可选的 `skillScopes` 和只读 `scopes --json` 查询，让 cz-git、commitlint 与提交工具共用项目范围和暂存文件归属。现有项目保留原行为。启用时请在 `getUserConfig` 中配置技能登记表、各目录及聚合范围，并将单技能提交的旧缩写换成技能原名。 ([`50a8460`](https://github.com/ruan-cat/monorepo/commit/50a846028530bbf1942f97f5d1b2daf4a3897637))
+
+  发布日志修复了带 emoji、短横线类型、多范围和破坏性标记的标题解析，保留历史标题的兼容读取和提交链接。
+
 ## 5.0.0
 
 ### Major Changes
@@ -515,9 +523,9 @@
 
   ```json
   {
-  	"repository": {
-  		"url": "git+https://github.com/ruan-cat/monorepo.git"
-  	}
+    "repository": {
+      "url": "git+https://github.com/ruan-cat/monorepo.git"
+    }
   }
   ```
 
