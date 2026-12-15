@@ -73,12 +73,15 @@ jobs:
       - name: 跳过已经格式化过的提交
         id: gate
         if: steps.pr.outputs.skip == 'false'
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         shell: bash
         run: |
           set -euo pipefail
           author="$(git log -1 --format='%an')"
           subject="$(git log -1 --format='%s')"
-          if [ "$author" = "github-actions[bot]" ] && [[ "$subject" == "🌈 style: 自动格式化 PR #"*" 改动" ]]; then
+          pattern="^🌈 style(\([a-z0-9]+(-[a-z0-9]+)*\))?: 自动格式化 PR #${PR_NUMBER} 改动$"
+          if [ "$author" = "github-actions[bot]" ] && [[ "$subject" =~ $pattern ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "当前提交已是自动格式化结果，不再安装依赖。"
             exit 0
@@ -125,16 +128,47 @@ jobs:
         if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
         run: pnpm --filter "@ruan-cat/commitlint-config..." build
 
-      - name: 提交格式化结果
+      - name: 按实际暂存的技能生成格式化标题
+        id: title
         if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
         env:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         shell: bash
         run: |
+          set -euo pipefail
+          node -e '
+            const pkg = require("./node_modules/@ruan-cat/commitlint-config/package.json");
+            if (!pkg.version || pkg.bin?.["@ruan-cat/commitlint-config"] !== "./dist/cli.cjs") {
+              throw new Error("请检查工作区 commitlint-config 版本和 bin 入口");
+            }
+          '
+          node ./node_modules/@ruan-cat/commitlint-config/dist/cli.cjs scopes --json --config ./commitlint.config.cjs --staged |
+            node -e '
+              const result = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+              if (result.schemaVersion !== 1) throw new Error("无法识别范围查询结果");
+              const names = new Set();
+              for (const { source, scopes } of result.matchedFiles) {
+                if (source !== "skill" && source !== "test") continue;
+                if (!Array.isArray(scopes) || !scopes.length) throw new Error("缺少技能范围");
+                for (const name of scopes) {
+                  if (typeof name !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) throw new Error("无效的技能名");
+                  names.add(name);
+                }
+              }
+              const scope = names.size > 1 ? "(skills)" : names.size ? `(${[...names][0]})` : "";
+              console.log(`subject=🌈 style${scope}: 自动格式化 PR #${process.env.PR_NUMBER} 改动`);
+            ' >> "$GITHUB_OUTPUT"
+
+      - name: 提交格式化结果
+        if: steps.pr.outputs.skip == 'false' && steps.gate.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
+        env:
+          SUBJECT: ${{ steps.title.outputs.subject }}
+        shell: bash
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git diff --cached --check
-          git commit -m "🌈 style: 自动格式化 PR #${PR_NUMBER} 改动"
+          git commit -m "$SUBJECT"
           git status --short
 
       - name: 推送格式化提交到 PR head

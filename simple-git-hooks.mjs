@@ -8,7 +8,7 @@ export default {
 	 * @see https://juejin.cn/post/7381372081915166739#heading-8
 	 * @see https://fabric.modyqyw.top/zh-Hans/guide/git/commitlint.html#%E6%95%B4%E5%90%88-simple-git-hooks
 	 */
-	"commit-msg": "npx --no-install commitlint --edit ${1}",
+	"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict',
 	// 技能目录中的 lint-staged.config.mjs 是分发模板，不能接管本仓的暂存任务。
 	"pre-commit": "pnpm exec lint-staged --config ./lint-staged.config.js",
 	// "pre-push": "pnpm run format",
