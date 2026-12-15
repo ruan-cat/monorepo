@@ -1,0 +1,50 @@
+{
+	"skill_name": "skill-hardening-from-incidents",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "把这次复盘中误判成功的教训提炼成导出技能的检查步骤。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "同类越界已经在两个技能中复现，帮我提炼预防规则，先给建议。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "根据这份历史事故报告新建一款局部技能，保留项目的预览例外。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "Use the agent-team feedback to harden our review skill against repeated false success reports.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-5",
+			"query": "只查一下事故索引里哪次导出返回 200 却没有文件，给我原文位置。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "导出接口今天又返回空内容了，帮我修复实现并跑测试。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-7",
+			"query": "修复已验证，只把这次事故记进项目案例和索引。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-8",
+			"query": "Update the project instructions with a link to the existing incident index.",
+			"should_trigger": false
+		},
+		{
+			"id": "case-9",
+			"query": "帮我安装记录事故的技能，现有记录和规则都保留。",
+			"should_trigger": false
+		}
+	]
+}

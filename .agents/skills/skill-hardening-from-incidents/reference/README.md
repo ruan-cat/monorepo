@@ -43,3 +43,10 @@
 | `use-other-model` 旧任务封包模板           | `archive/use-other-model/context-packet-v0.9.0-pre-split.md`    | 升级任务合同 schema 前保留旧模板                    | 已归档，NON-NORMATIVE |
 | `use-other-model` 旧失败分流               | `archive/use-other-model/failure-routing-v0.9.0-pre-split.md`   | 统一失败层与重试语义前保留旧规则                    | 已归档，NON-NORMATIVE |
 | `use-other-model` 旧 references 导航       | `archive/use-other-model/references-readme-v0.9.0-pre-split.md` | 重排渐进披露阅读路线前保留旧导航                    | 已归档，NON-NORMATIVE |
+
+### 2026-12-16 · v1.6.0 分项授权
+
+v1.5.0 的「核心执行流程」「最终边界」、写入与派生规则、团队收口和完成条件曾要求同步三份根指令，或在 MCP 可用时存储与 `resolve` 记忆。该默认行为已废弃（Deprecated），因为本地修复或技能验收不能证明其他写入已获授权。原文可从 Git 基准 `74a4572d` 追溯。
+
+- [写入目标](workflow-boundaries.md#写入目标) 和 [证据读取清单](workflow-boundaries.md#证据读取清单) 承接各项授权与新旧项目索引的读取规则。派生关系、手写定制、锁文件例外、分发自包含和归档隔离继续有效。
+- [团队收口](agent-team-loop.md#收口顺序) 和 [完成前验证](validation-and-failure-modes.md#完成前验证) 分别核对本地结果和实际同步证据。已对照原入口、当前参考文件和题集，复核仅查询、仅记录、提炼建议与授权修改的边界。静态检查不代表真实模型执行结果。

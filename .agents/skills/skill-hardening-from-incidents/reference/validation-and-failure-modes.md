@@ -2,17 +2,25 @@
 
 ## 完成前验证
 
+先核对 [写入目标](workflow-boundaries.md#写入目标)，按请求判断是否通过。
+
+- 仅查询时，给出索引命中项、依据和限制，或说明具体缺口。未创建或改动文件即可放行。
+- 仅提炼建议时，核对规则能追溯到脱敏证据、保留项目例外并给出验证方法。无需落盘。
+- 仅获准把规则写进指定技能时，未同步根指令、未写入 Memorix、未执行 `resolve` 均可放行。
+
+实际修改技能时，按获准的源码和影响范围执行以下检查。
+
 - 新增或修改的 skill 有 YAML frontmatter，至少包含 `name`、`description`；按项目要求补齐 `metadata.version` 和 `user-invocable`。
 - `description` 以 `Use when...` 开头，只描述触发条件，不写 workflow 摘要。
 - 正文覆盖写入目标、证据读取、规则提炼、角色闭环、编辑准则、验证清单、常见错误和完成条件，或明确链接到对应参考文件。
-- 根级 `CLAUDE.md`、`AGENTS.md`、`GEMINI.md` 的技能表同步一致。
+- 获准维护项目指令时核对指定入口的差异、链接和客户端定制。未授权的根指令和安装副本保持原状。
 - 主代理查看实际 diff；不能只信子代理总结。
 - 对目标 skill 运行路径污染、失效链接、孤立参考文件和内容迁移台账扫描。
 - 从正文移除的**当前仍有效规则**能在当前 `reference/*.md` 找到，并保留原规则、反例和验证方式。
 - 只用于保留旧版本原貌的全文/旧模板/旧规则进入 `reference/archive/<skill>/`，并在 archive 索引登记 NON-NORMATIVE、归档日期、替代规则和原因。
 - 正常执行阅读路线没有加载 `reference/archive/**`；活跃导航不把具体历史快照与当前规范并列。
 - 对外分发 skill 已通过“离开 monorepo 后仍可运行”的自包含检查：运行时必要规则、模板、验证边界和当前设计依据都在该 skill 自己的分发目录中。
-- 有 Memorix MCP 时，存储本次决策链或完成状态，并 resolve 过期任务记忆。
+- 另获授权的 Memorix 操作须有同一 Git 根下的项目身份、对应操作授权和回读结果。未执行或回读失败时不能报告同步成功。
 
 ## 路径污染扫描
 
@@ -57,7 +65,7 @@ rg -n "pre-split|Deprecated historical|NON-NORMATIVE" .agents/skills/skill-harde
 | 错误                                 | 修正                                                                                      |
 | ------------------------------------ | ----------------------------------------------------------------------------------------- |
 | 直接贴事故流水                       | 改写成现象、根因、未来规则、验证方式                                                      |
-| 只改 `SKILL.md` 不同步 AI 记忆       | 新增或改名项目局部 skill 时，同步根级三份 AI 记忆文档                                     |
+| 自动同步三份根指令                   | 只修改获准维护的实际入口，保留重定向和手写例外                                            |
 | 只信子代理报告不看 diff              | 主代理亲自查看 diff、目标文件和关键命令输出                                               |
 | 没清理旧 agent team                  | 开始前确认旧任务、旧 handoff、旧计划不会污染本轮目标                                      |
 | `description` 写 workflow 摘要       | `description` 只写 `Use when...` 触发条件                                                 |
@@ -68,7 +76,7 @@ rg -n "pre-split|Deprecated historical|NON-NORMATIVE" .agents/skills/skill-harde
 | archive 没有替代关系                 | 在 `reference/archive/README.md` 标注 NON-NORMATIVE、日期、替代规则和原因                 |
 | README 与当前 SKILL 漂移             | README 只做导航；发现重试、路由、状态等冲突时立即同步当前规则                             |
 | 对外分发 skill 暴露开发路径          | 改成安装目录相对路径，移除本机绝对路径、开发期报告和内部测试/CI 路径                      |
-| 完成后不收口 Memorix                 | 有 MCP 时存储决策链、文件变化和下一步，并 resolve 已完成任务                              |
+| 本地通过就写库或 `resolve`           | 分别核对每项授权，未授权时不操作，不把本地验证当成同步证据                                |
 
 ## 完成条件
 
@@ -78,5 +86,5 @@ rg -n "pre-split|Deprecated historical|NON-NORMATIVE" .agents/skills/skill-harde
 - 对外分发 skill 在只保留自身目录的全新项目中仍具备完整运行时规则和必要当前设计记忆。
 - 当前规范与历史 archive 物理隔离，archive 不参与正常执行。
 - 被压缩的当前规则与历史原貌都能按各自层级恢复，没有知识丢失。
-- 根级 AI 记忆和 Memorix 已按需同步。
+- 各项操作的授权、实际差异和验证结果一致，未授权的目标无写入。
 - 主代理完成独立验证，并明确剩余风险或待人工确认项。

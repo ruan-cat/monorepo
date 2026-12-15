@@ -3,7 +3,7 @@ name: skill-hardening-from-incidents
 description: Use when upgrading, hardening, or creating skills from reports, incident reviews, historical lessons, agent-team feedback, or repeated workflow failures
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.5.0"
+  version: "1.6.0"
 user-invocable: true
 ---
 
@@ -15,7 +15,7 @@ user-invocable: true
 
 ## 使用场景 / 不使用场景
 
-使用场景：
+用户要求从事故、报告或反馈中提炼规则或维护技能时使用。
 
 - 用户要求根据报告、事故复盘、历史经验、Memorix 记忆或 agent team 反馈升级、加固或新建 skill。
 - 事故已经有结论，需要把经验沉淀为后续 agent 可复用的流程、警戒项或验证清单。
@@ -25,7 +25,10 @@ user-invocable: true
 
 - 事故仍在排查，根因、修复方式或验证证据还没有定论。
 - 用户只是要求修 bug、改实现、跑测试，而没有要求沉淀 skill 规则。
+- 用户只查历史或记录已验证的修复。按项目索引只读查询，记录交给 `record-bug-fix-memory`，授权仅覆盖案例和索引。
 - 可以用脚本、测试或 schema 自动防住的问题；这类约束优先自动化，skill 只记录需要判断的部分。
+
+「根据这次复盘给我一条防错规则，先不改文件。」只交付有依据的规则、例外和验证方法。「把这条规则补进本项目的导出技能。」先核对授权源码，再按下方流程修改和验证。
 
 ## 知识保留与迁移协议
 
@@ -76,19 +79,21 @@ user-invocable: true
 
 ## 核心执行流程
 
-1. **界定写集**：明确本轮允许修改的 skill、当前参考文件、历史 archive、根级 AI 记忆和（如适用）对外分发入口；不确定时先问用户。
+1. **界定写集** 按 [写入目标](reference/workflow-boundaries.md#写入目标) 明确本轮获准修改的 skill 源码、题集、当前参考文件、历史 archive 和对外分发入口。记录事故不授权改技能，仅提建议时保持只读。目标不明先问用户。
 2. **建立基线**：在编辑前运行压力场景或静态断言，记录当前缺口和可复现的失败输出。
-3. **读取证据**：核对用户材料、当前 skill、相关 diff、根级 AI 记忆、同类事故和发布/同步元数据；默认不读 archive，只有迁移审计需要时才定向读取。
-4. **提炼规则**：按“现象 → 根因 → 错误诱因 → 未来规则 → 验证方式”编写，禁止把事故流水账直接贴进正文。
+3. **读取证据** 核对用户材料、当前 skill、相关 diff、根级 AI 记忆和发布/同步元数据。按 [证据读取清单](reference/workflow-boundaries.md#证据读取清单) 从 `docs/incidents/README.md` 或项目现用的旧索引只读获准的命中案例，保留定制与例外。默认不读 archive，只有迁移审计需要时才定向读取。
+4. **提炼规则** 按“现象 → 根因 → 错误诱因 → 未来规则 → 验证方式”编写，禁止把事故流水账直接贴进正文。仅提建议时核对依据和例外，在答复中交付后停止。
 5. **迁移与编辑**：当前有效规则先迁移到当前 reference；历史原貌先归档到 `reference/archive/<skill>/` 并登记；对外 skill 的当前必要记忆同步进入其自身分发目录，再用最小补丁更新入口。
 6. **独立验证**：主代理亲自查看最终 diff，执行 frontmatter、链接、路径污染、内容保留、archive 隔离、外发自包含和关键命令检查；不能只相信子代理报告。
-7. **同步收口**：需要时同步根级 `CLAUDE.md`、`AGENTS.md`、`GEMINI.md`；有 Memorix MCP 时记录决策链和完成状态，并 resolve 已完成任务。
+7. **核对授权与结果** 维护项目指令、写入 Memorix 和 `resolve` 分别需要独立授权。未获授权时不操作，按 [验证清单](reference/validation-and-failure-modes.md#完成前验证) 区分本地验证和实际同步结果。
 
 ## 写入目标与证据读取
 
 项目局部、对外分发、全局 skill、根级 AI 记忆和 Memorix 的边界及读取清单见 [`reference/workflow-boundaries.md`](reference/workflow-boundaries.md)。局部经验不得误塞进对外分发 skill；对外 skill 的示例必须以安装后目录为基准，当前运行规则也必须在安装后目录内自包含。
 
 ## 规则提炼
+
+处理项目事故时，本技能负责从命中案例提炼项目规则。用仓内 `ruancat-skill-creator` 复核源码归属、旧能力与回归题。至少两款技能复现同类失误，或一次事故暴露通用越权、数据丢失或假验收风险时，再核对 Creator 是否缺少通用判断。已有规则足够时只修获准的落地缺口。发现通用缺口但未获准修改 Creator 时，交付脱敏反例、应放行的对照和建议位置，不改其他技能或全局安装副本。缺少 Creator 时继续已有检查并列明待复核项，不自动安装。
 
 好的规则必须是可操作约束，例如：`对外分发 skill 的示例路径必须以安装目录为基准`。坏的规则是无法执行或验证的流水账，例如：`某次任务忘记改 README，后来又补了两次`。完整的五步提炼法见 [`reference/rule-extraction.md`](reference/rule-extraction.md)。
 
@@ -112,5 +117,5 @@ user-invocable: true
 - 对外分发 skill 在只保留自身目录的全新项目中仍能恢复正常执行规则和必要当前设计记忆。
 - 被正文移除的当前规则均已进入当前 `reference/`；历史原貌进入 `reference/archive/<skill>/` 并登记。
 - archive 没有进入正常执行阅读路线，也没有被当作当前真值。
-- 根级 AI 记忆和 Memorix 已按需同步。
+- 项目指令与 Memorix 各项操作均可核对授权和实证，未授权的目标无写入。
 - 主代理完成独立验证，并明确剩余风险或待人工确认项。
