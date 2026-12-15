@@ -86,6 +86,12 @@ function snapshot(directory: string) {
 	);
 }
 
+it("检查器仅供工作区与 Creator 使用，禁止 npm 发布", () => {
+	const manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
+	expect(manifest.private).toBe(true);
+	expect(manifest).not.toHaveProperty("publishConfig");
+});
+
 describe("Creator 独立检查器", () => {
 	let temporary: string;
 	let build: ReturnType<typeof buildCreatorBundle>;
