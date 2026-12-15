@@ -23,8 +23,12 @@ export type UseAxiosOptionsWithReturnWrapper<T = any> = UseAxiosOptionsBase<Apif
  * 这里最重要的是使用 ApifoxModel 来约束你的接口返回数据
  * 否则你每次定义接口请求函数时，都要写一次 ApifoxModel 来约束返回值结构，很繁琐。
  */
-interface _Params<K extends KeyAxiosRequestConfig, T = any, D = any>
-	extends UseAxiosWrapperParams<K, T, UseAxiosOptionsBase<ApifoxModel<T>>, D> {}
+interface _Params<K extends KeyAxiosRequestConfig, T = any, D = any> extends UseAxiosWrapperParams<
+	K,
+	T,
+	UseAxiosOptionsBase<ApifoxModel<T>>,
+	D
+> {}
 
 /**
  * 建议封装接口请求函数不传递 useAxios 的 instance 和 options 参数。

@@ -35,8 +35,12 @@ type UseAxiosWrapperUseKey<T extends HttpParamWay, K extends KeyAxiosRequestConf
 	//
 	T extends HttpParamWay ? Exclude<K, AxiosRequestConfigBaseKey> : never;
 
-interface _Params<K extends KeyAxiosRequestConfig, T = any, D = any>
-	extends UseAxiosWrapperParams<K, T, UseAxiosOptionsBase<JsonVO<T>>, D> {
+interface _Params<K extends KeyAxiosRequestConfig, T = any, D = any> extends UseAxiosWrapperParams<
+	K,
+	T,
+	UseAxiosOptionsBase<JsonVO<T>>,
+	D
+> {
 	httpParamWay: HttpParamWay;
 	upType?: UpType;
 }

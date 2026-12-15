@@ -19,32 +19,20 @@ export async function resolve(specifier, context, nextResolve) {
 
 function runEntrypoint(source: string, rejectConsola = false) {
 	if (!rejectConsola) {
-		return spawnSync(
-			process.execPath,
-			["--input-type=module", "--eval", source],
-			{
-				cwd: packageRoot,
-				encoding: "utf8",
-			},
-		);
+		return spawnSync(process.execPath, ["--input-type=module", "--eval", source], {
+			cwd: packageRoot,
+			encoding: "utf8",
+		});
 	}
 
-	const loaderDirectory = mkdtempSync(
-		resolve(tmpdir(), "ruan-cat-utils-loader-"),
-	);
+	const loaderDirectory = mkdtempSync(resolve(tmpdir(), "ruan-cat-utils-loader-"));
 	const loaderPath = resolve(loaderDirectory, "reject-consola-loader.mjs");
 	writeFileSync(loaderPath, rejectConsolaLoader, "utf8");
 
 	try {
 		return spawnSync(
 			process.execPath,
-			[
-				"--experimental-loader",
-				pathToFileURL(loaderPath).href,
-				"--input-type=module",
-				"--eval",
-				source,
-			],
+			["--experimental-loader", pathToFileURL(loaderPath).href, "--input-type=module", "--eval", source],
 			{ cwd: packageRoot, encoding: "utf8" },
 		);
 	} finally {
@@ -54,10 +42,7 @@ function runEntrypoint(source: string, rejectConsola = false) {
 
 describe("@ruan-cat/utils 构建后的窄子路径出口", () => {
 	test("node-cjs 的声明文件保留 conditions 导出", () => {
-		const declaration = readFileSync(
-			resolve(packageRoot, "dist/node-cjs/index.d.cts"),
-			"utf8",
-		);
+		const declaration = readFileSync(resolve(packageRoot, "dist/node-cjs/index.d.cts"), "utf8");
 
 		expect(declaration).toContain("isConditionsEvery");
 	});
