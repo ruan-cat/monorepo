@@ -77,5 +77,9 @@
 - [x] [验证] `packages/skill-check/package.json` - 7.1 按 package-linter 复核包，运行 `pnpm --filter @ruan-cat/skill-check run build` 和 `pnpm --filter @ruan-cat/skill-check run test`；本仓分发与局部技能分开只读核对，合成样本验证业务仓零新增。记录未实测的模型、远端和私有范围。
 - [x] [验证] `tests/ruancat-skill-creator/review_changes.py` - 7.2 运行 `python -X utf8 -B tests/ruancat-skill-creator/review_changes.py`、`python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator` 和 `./ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1 -Check`。区分并行变更和本轮失败，禁止改门禁消除失败。
 - [x] [验证] `openspec/changes/add-central-skill-check/tasks.md` - 7.3 独立对照四份规格和差异，严格校验，确认所有前序证据、阻塞、授权和未验证项；向用户提交验收，未验收前保持旧交接有效。
-- [ ] [修改] `docs/plan/2026-12-15-local-skill-maintenance/handoff.md` - 7.4 仅整项任务完成并获验收后按过期清单标注日期、失效入口和已核实后继，回读 YAML 与标题，保留历史证据。
-- [ ] [修改] `docs/plan/2026-12-15-local-skill-maintenance/README.md` - 7.5 同步过期状态，检查指向旧交接的链接和启动提示，复核工作区与固定状态文件。归档、提交、推送、分发和发布均另核授权。
+- [x] [修改] `packages/skill-check/package.json` - 7.6 声明私有工作区包并移除发布配置，复验冻结安装、工作区链接、构建和 Creator 同源校验。
+- [x] [修改] `packages/skill-check/tests/distribution.test.ts` - 7.7 用包清单断言防止误开启 npm 发布，验证完整分发回归。
+- [x] [修改] `packages/skill-check/README.md` - 7.8 说明内部使用边界、中央工作流的源码入口和 Creator 副本，实际运行文档中的本地检查命令。
+- [x] [修改] `docs/plan/2026-12-14-low-cost-model-skills/handoff.md` - 7.9 更新指向后继交接的历史提示，核对不再引导重新启动。
+- [x] [修改] `docs/plan/2026-12-15-local-skill-maintenance/handoff.md` - 7.4 仅整项任务完成并获验收后按过期清单标注日期、失效入口和已核实后继，回读 YAML 与标题，保留历史证据。
+- [x] [修改] `docs/plan/2026-12-15-local-skill-maintenance/README.md` - 7.5 同步过期状态，检查指向旧交接的链接和启动提示，复核工作区与固定状态文件。归档、提交、推送、分发和发布均另核授权。

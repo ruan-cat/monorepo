@@ -10,7 +10,7 @@ successor: "../2026-12-15-local-skill-maintenance/handoff.md"
 >
 > 十二批改造、16.0.0 发布和 common 局部技能试点均已结束。下文的启动步骤、批次队列、命令与授权均已失效。不得据此继续改造、提交、推送、安装或发版，也不再滚动更新本文。
 >
-> 如需讨论后续主题，请读 [跨项目局部技能自动维护交接](../2026-12-15-local-skill-maintenance/handoff.md)。其他任务以用户当次请求、目标仓库现行指令和实时状态为准。
+> [跨项目局部技能自动维护交接](../2026-12-15-local-skill-maintenance/handoff.md) 也已过期。现行入口见 [skill-check 使用说明](../../../packages/skill-check/README.md)。
 
 **2026-12-15 十二批首轮改造已完成。** 三个插件共 35 款已有题集和回归，不重复实施。下面的批次队列供历史核对。后续按用户实际请求开展，不自动执行发版、安装或业务清理。目标是即使失去高级模型订阅，成熟工程流程仍可由低成本模型独立、可靠地完成。高级模型负责设计、排障和验收，把可复用的经验留在技能里。
 
@@ -18,7 +18,7 @@ successor: "../2026-12-15-local-skill-maintenance/handoff.md"
 
 全局技能改造和 AI Plugins 16.0.0 发布完成后，common 的 7 款局部技能也已完成首轮改造，[交付提交](https://github.com/ruan-cat/common/commit/60287a5b5485b4da155218a940b898cb888e60cf) 及 [自动回归](https://github.com/ruan-cat/common/actions/runs/49362175146) 可查。两仓合计 42 款、645 道内置题，实际模型验证为抽样。下方「第一分钟」和批次队列仅供历史追溯。
 
-新主题是 [跨项目局部技能自动维护体系](../2026-12-15-local-skill-maintenance/README.md)。下一次对话从 [新交接](../2026-12-15-local-skill-maintenance/handoff.md) 开始，只读讨论后再决定设计。本次不启动新任务。
+后续的 [跨项目局部技能自动维护体系](../2026-12-15-local-skill-maintenance/README.md) 已完成，交接资料仅供追溯。
 
 ## 【已失效】原会话启动步骤
 

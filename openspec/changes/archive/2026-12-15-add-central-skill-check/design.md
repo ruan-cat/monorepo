@@ -2,7 +2,7 @@
 
 ## 现状与取舍
 
-[提案](proposal.md) 限定业务仓零新增维护设施。[Creator 检查器](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/inspect_skill.py) 已有单技能、描述和旧执行题对照，[分发测试](../../../tests/ruancat-skill-creator/test_inspect.py) 按名单核对已发技能。common 独立维护 Node 检查器，按目录及数组位置对照题集。改名、过期题、未建题的新技能需要单独处理。二者都保留，第一版不替换原门禁。
+[提案](proposal.md) 限定业务仓零新增维护设施。[Creator 检查器](../../../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/inspect_skill.py) 已有单技能、描述和旧执行题对照，[分发测试](../../../../tests/ruancat-skill-creator/test_inspect.py) 按名单核对已发技能。common 独立维护 Node 检查器，按目录及数组位置对照题集。改名、过期题、未建题的新技能需要单独处理。二者都保留，第一版不替换原门禁。
 
 静态检查独立给出事实，不读取模型密钥或执行目标代码。中央工作流另设喜鹊评测步骤，按 [模型评测规格](specs/skill-model-evaluation/spec.md) 提供限定条件下的真实抽测证据。自动改题、跨仓回写、实时事件接收、部署独立推理服务和发布均不在本次实现范围。
 
@@ -16,7 +16,7 @@
 | 统一检查 | `@ruan-cat/skill-check` 提供本地 API 与 CLI。中央调度层负责发现、读取快照、分开调度静态与模型检查、管理检查点并汇总 | monorepo 一份包、一份工作流                  |
 | 安装更新 | 由构建命令从同一入口生成可独立运行的 Creator 脚本，现有 skills CLI 随技能更新该脚本                                 | 单一生成副本，版本与行为在打包后比对         |
 
-只靠中央 CI 看不到未提交工作区。逐仓复制脚本又会增加升级负担。因此在 Creator 内携带打包后的本地 CLI，剔除中央凭据和调度代码，不依赖目标仓 node_modules。普通 Turbo 构建只写包内 dist，显式生成命令才更新 Creator，校验模式在临时目录中重建并比较。发布包独立声明依赖和许可，禁止携带测试材料或源机器路径。保留 Python 入口及兼容行为；若旧工具不接受新题型，报告冲突，不改掉测试或绕过门禁。
+只靠中央 CI 看不到未提交工作区。逐仓复制脚本又会增加升级负担。因此在 Creator 内携带打包后的本地 CLI，剔除中央凭据和调度代码，不依赖目标仓 node_modules。普通 Turbo 构建只写包内 dist，显式生成命令才更新 Creator，校验模式在临时目录中重建并比较。`@ruan-cat/skill-check` 是私有工作区包，保留版本用于追踪检查规则和生成物。根依赖通过 `workspace:^` 链接，中央工作流以 `tsx` 加载检出的 `src/central.ts`，无需发布到 npm 或为此包配置可信发布。工具包独立声明依赖和许可，禁止携带测试材料或源机器路径。保留 Python 入口及兼容行为；若旧工具不接受新题型，报告冲突，不改掉测试或绕过门禁。
 
 分发验收使用两个本地 Git 测试版本和真实 skills CLI。隔离用户目录、配置、缓存及客户端目标，先验证所有写入路径都在临时环境内，再首装、更新并在无源仓依赖的目录核对版本及结果。无法隔离时停止该验证并记为未完成，禁止改用真实用户目录。
 

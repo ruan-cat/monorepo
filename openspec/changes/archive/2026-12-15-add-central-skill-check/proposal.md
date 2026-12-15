@@ -6,7 +6,7 @@
 
 ## 改什么
 
-- 新增 `@ruan-cat/skill-check`。同一套 Node 检查逻辑供本地 Creator 和一份中央 GitHub 工作流调用。业务仓继续保存技能、执行题和触发题，新增维护基础设施文件预算为 **0**。
+- 新增私有工作区包 `@ruan-cat/skill-check`，不发布到 npm。同一套 Node 检查逻辑供本地 Creator 和一份中央 GitHub 工作流调用。业务仓继续保存技能、执行题和触发题，新增维护基础设施文件预算为 **0**。
 - 让 Agent 在维护技能或收到失误反馈时，主动复核旧要求、补题并解释例外。保留旧题原文，允许记录有业务依据的替代或退役。
 - 自动发现本人拥有的公开仓库。私有仓库只按显式允许名单读取。以技能文件变化筛选检查对象，版本号辅助分类，缺号或漏升版仍检查。
 - 北京时间每周一、三、五 03:17 自动巡检，以 dev 优先、main 次之，集中处理两个检查点之间的变化。保留手动补测入口。
@@ -24,7 +24,7 @@
 
 ### 已有能力
 
-沿用 [instruction-authoring](../../specs/instruction-authoring/spec.md) 与 [project-guidance](../../specs/project-guidance/spec.md) 的授权、项目增量维护和独立复核要求。两项现行要求均不需修改。
+沿用 [instruction-authoring](../../../specs/instruction-authoring/spec.md) 与 [project-guidance](../../../specs/project-guidance/spec.md) 的授权、项目增量维护和独立复核要求。两项现行要求均不需修改。
 
 ## 影响与审阅边界
 
