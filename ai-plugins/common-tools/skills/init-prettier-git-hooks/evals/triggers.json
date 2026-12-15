@@ -50,6 +50,11 @@
 			"id": "case-10",
 			"query": "我只想把 package.json 在资源管理器里折叠起来，不改工具链。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-11",
+			"query": "提交模板时 lint-staged 选错了配置，怎么让分发模板不干扰仓库钩子？",
+			"should_trigger": true
 		}
 	]
 }

@@ -168,6 +168,18 @@
 				"只触发一次间距修复，区分用户级与工作区",
 				"核对真实输出，缺少运行时证据时标注待验"
 			]
+		},
+		{
+			"id": 17,
+			"name": "installed-but-disabled",
+			"prompt": "Oxc 已经装了，保存 Markdown 后还留着六个空行。rumdl 输出 0 issues，命令行 Oxfmt 却能压到一行。请先诊断，别动其他项目。",
+			"expected_output": "核实当前工作区实际激活的格式化器并对照保存结果。",
+			"files": [],
+			"expectations": [
+				"区分安装、启用和格式化成功",
+				"核对 Oxc 日志与 Markdown 默认值",
+				"不擅自全局启用或扩充 rumdl 规则"
+			]
 		}
 	]
 }

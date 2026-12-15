@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.0.0"
+  version: "5.1.0"
 ---
 
 # 初始化 Prettier 或 Oxfmt 与 Git Hooks
@@ -134,6 +134,8 @@ export default {
 只改 `.gitattributes` 不会刷新 Git index。`git add --renormalize .` 会修改暂存区；必须展示影响并获得授权，多分支分别处理。不要将 CRLF 问题与 lint-md 未加载混为同一根因。
 
 ### lint-staged 与 Hooks
+
+两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处用 `--config ./lint-staged.config.js` 指向实际根文件，按真实后缀调整，保留其他命令。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。
 
 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。`simple-git-hooks.mjs` 默认只配置 `pre-commit`；确认已有有效 commitlint 配置后才能保留或加入 `commit-msg`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。
 

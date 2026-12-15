@@ -62,10 +62,10 @@ function parse(root, name) {
 	return config;
 }
 
-test("内置评测含 16 个用例，附件从 evals.json 所在目录解析", () => {
+test("内置评测含 17 个用例，附件从 evals.json 所在目录解析", () => {
 	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
 	assert.equal(skill_name, "init-vscode");
-	assert.equal(evals.length, 16);
+	assert.equal(evals.length, 17);
 	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
 	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
 	for (const item of evals) {

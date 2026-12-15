@@ -35,6 +35,11 @@
 			"id": "case-7",
 			"query": "只调整 lint-staged 的 Oxfmt 命令，不改编辑器。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-8",
+			"query": "命令行能排版，VS Code 保存却没反应，能看看这个工作区的 Oxc 启用状态吗？",
+			"should_trigger": true
 		}
 	]
 }
