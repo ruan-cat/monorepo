@@ -96,31 +96,11 @@ function fixture() {
 		"README.md",
 	])
 		text(join(root, file), "ai-plugins/common-tools\n");
-	text(
-		join(root, ".github/workflows/ai-plugins-skill-registry-check.yml"),
-		[
-			"ai-plugins/common-tools/skills/**",
-			"ai-plugins/dev-skills/skills/**",
-			"ai-plugins/low-frequency-skill/skills/**",
-			"ai-plugins/skill-registry.json",
-			"generate-skill-registry.ps1",
-			"skill-transitions.ps1",
-			"tests/release-ai-plugins",
-			"-Check",
-			"contents: read",
-		].join("\n"),
-	);
-	const generator = join(root, "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1");
-	text(
-		generator,
-		[
-			"param([switch]$Apply,[switch]$Check)",
-			`$calls = Join-Path '${root.replaceAll("'", "''")}' 'calls.log'`,
-			"Add-Content -Path $calls -Value $(if($Apply){'Apply'}else{'Check'})",
-			`if($Apply){Set-Content -Path (Join-Path '${root.replaceAll("'", "''")}' 'ai-plugins/skill-registry.json') -Value '{\"schemaVersion\":\"1\",\"roots\":[],\"skills\":[]}'}`,
-		].join("\n"),
-	);
-	cpSync(resolve(script, "../skill-transitions.ps1"), resolve(generator, "../skill-transitions.ps1"));
+	const workflow = ".github/workflows/ai-plugins-skill-registry-check.yml";
+	text(join(root, workflow), readFileSync(join(repoRoot, workflow), "utf8"));
+	cpSync(resolve(script, "../.."), join(root, "ai-plugins/common-tools/skills/release-ai-plugins"), {
+		recursive: true,
+	});
 	run("git", ["add", "."], root);
 	run("git", ["commit", "-m", "fixture"], root);
 	return root;
@@ -161,6 +141,9 @@ describe("release changelog same version", () => {
 		}
 		expect(readFileSync(join(root, "ai-plugins/common-tools/skills/pinned-skill/SKILL.md"), "utf8")).toContain(
 			'version: "1.0.0"',
+		);
+		expect(readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8")).toMatch(
+			/pinned-skill\/SKILL\.md\).*?1\.0\.0/,
 		);
 		const common = readFileSync(join(root, "ai-plugins/common-tools/CHANGELOG.md"), "utf8");
 		const dev = readFileSync(join(root, "ai-plugins/dev-skills/CHANGELOG.md"), "utf8");

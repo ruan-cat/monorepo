@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 300000 });
@@ -23,7 +23,14 @@ function text(path: string, value: string) {
 	mkdirSync(resolve(path, ".."), { recursive: true });
 	writeFileSync(path, value);
 }
-function fixture() {
+function snapshot(root: string) {
+	return readdirSync(root, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile() && !entry.parentPath.split(sep).includes(".git"))
+		.map((entry) => join(entry.parentPath, entry.name))
+		.sort()
+		.map((file) => [file, readFileSync(file)]);
+}
+function fixture(failRegistry = "") {
 	const root = mkdtempSync(join(tmpdir(), "release-transition-"));
 	dirs.push(root);
 	run("git", ["init"], root);
@@ -76,31 +83,22 @@ function fixture() {
 		"README.md",
 	])
 		text(join(root, file), "ai-plugins/common-tools\n");
-	text(
-		join(root, ".github/workflows/ai-plugins-skill-registry-check.yml"),
-		[
-			"ai-plugins/common-tools/skills/**",
-			"ai-plugins/dev-skills/skills/**",
-			"ai-plugins/low-frequency-skill/skills/**",
-			"ai-plugins/skill-registry.json",
-			"generate-skill-registry.ps1",
-			"skill-transitions.ps1",
-			"tests/release-ai-plugins",
-			"-Check",
-			"contents: read",
-		].join("\n"),
-	);
-	const generator = join(root, "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1");
+	const workflow = ".github/workflows/ai-plugins-skill-registry-check.yml";
+	text(join(root, workflow), readFileSync(join(repoRoot, workflow), "utf8"));
+	// 只在临时副本的真实 Registry CLI 记录实际调用，覆盖 PowerShell 转发与目录 CLI 的嵌套校验。
+	const skill = join(root, "ai-plugins/common-tools/skills/release-ai-plugins");
+	cpSync(resolve(script, "../.."), skill, { recursive: true });
+	const generator = join(skill, "scripts/generate-skill-registry.mjs");
 	text(
 		generator,
 		[
-			"param([switch]$Apply,[switch]$Check)",
-			`$calls = Join-Path '${root.replaceAll("'", "''")}' 'calls.log'`,
-			"Add-Content -Path $calls -Value $(if($Apply){'Apply'}else{'Check'})",
-			`if($Apply){Set-Content -Path (Join-Path '${root.replaceAll("'", "''")}' 'ai-plugins/skill-registry.json') -Value '{\"schemaVersion\":\"1\",\"roots\":[],\"skills\":[]}'}`,
+			'import { appendFileSync } from "node:fs";',
+			`appendFileSync(${JSON.stringify(join(root, "calls.log"))}, process.argv[2] + "\\n");`,
+			`if (process.argv[2] === ${JSON.stringify(failRegistry)}) process.exit(42);`,
+			readFileSync(generator, "utf8"),
 		].join("\n"),
 	);
-	cpSync(resolve(script, "../skill-transitions.ps1"), resolve(generator, "../skill-transitions.ps1"));
+	text(join(root, "ai-plugins/docs/skills-catalog.md"), "previous catalog\n");
 	run("git", ["add", "."], root);
 	run("git", ["commit", "-m", "fixture"], root);
 	rmSync(join(root, "ai-plugins/low-frequency-skill/skills/init-simple-memorix"), { recursive: true });
@@ -120,7 +118,7 @@ describe("release skill transitions", () => {
 
 	powershellTest("TRANSITION-01 resolves rename-move and keeps DryRun byte-identical", () => {
 		const root = fixture();
-		const before = readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8");
+		const before = snapshot(root);
 		const result = run(
 			psExe,
 			[
@@ -143,7 +141,8 @@ describe("release skill transitions", () => {
 		);
 		expect(result.status, result.stdout + result.stderr).toBe(0);
 		expect(result.stdout).toContain("rename-move");
-		expect(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8")).toBe(before);
+		expect(result.stdout).toContain("ai-plugins/docs/skills-catalog.md");
+		expect(snapshot(root)).toEqual(before);
 	});
 
 	powershellTest("TRANSITION-02 rejects conflicts missing targets and old-directory residue", () => {
@@ -195,7 +194,10 @@ describe("release skill transitions", () => {
 			root,
 		);
 		expect(result.status, result.stdout + result.stderr).toBe(0);
-		expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(["Apply", "Check"]);
+		expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(["--apply", "--check"]);
+		const catalog = readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8");
+		expect(catalog).toContain("../common-tools/skills/use-memorix/SKILL.md");
+		expect(catalog).not.toContain("init-simple-memorix");
 		expect(JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8")).metadata.version).toBe(
 			"14.0.0",
 		);
@@ -234,6 +236,9 @@ describe("release skill transitions", () => {
 		);
 		expect(result.status, result.stdout + result.stderr).toBe(0);
 		expect(result.stdout).toContain("move");
+		expect(readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8")).toContain(
+			"../dev-skills/skills/fixture-common-tools/SKILL.md",
+		);
 		expect(existsSync(join(root, "ai-plugins/dev-skills/skills/fixture-common-tools/SKILL.md"))).toBe(true);
 		expect(existsSync(join(root, "ai-plugins/common-tools/skills/fixture-common-tools"))).toBe(false);
 	});
@@ -260,7 +265,53 @@ describe("release skill transitions", () => {
 		);
 		expect(result.status, result.stdout + result.stderr).toBe(0);
 		expect(result.stdout).toContain("remove");
+		const catalog = readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8");
+		expect(catalog).toContain("../common-tools/skills/fixture-common-tools/SKILL.md");
+		expect(catalog).not.toContain("fixture-dev-skills");
 		for (const plugin of ["common-tools", "dev-skills", "low-frequency-skill"])
 			expect(existsSync(join(root, `ai-plugins/${plugin}/skills/fixture-dev-skills`))).toBe(false);
 	});
+
+	powershellTest.each(["--apply", "--check", "catalog"])(
+		"TRANSITION-06 stops after %s fails without a second bump",
+		(fault) => {
+			const root = fixture(fault);
+			const source = join(root, "ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md");
+			const changed = readFileSync(source, "utf8").replace("description: fixture", "description: changed");
+			text(
+				source,
+				fault === "catalog" ? changed.replace("metadata:", "metadata:\n  dependencies: [invalid]") : changed,
+			);
+			const result = run(
+				psExe,
+				[
+					"-NoProfile",
+					"-ExecutionPolicy",
+					"Bypass",
+					"-File",
+					script,
+					"-RepositoryRoot",
+					root,
+					"-Version",
+					"14.0.0",
+					"-Skill",
+					"fixture-common-tools",
+					"-ChangeType",
+					"patch",
+					"-Apply",
+				],
+				root,
+			);
+			const output = result.stdout + result.stderr;
+			expect(result.status, output).not.toBe(0);
+			expect(readFileSync(source, "utf8")).toContain('version: "1.0.1"');
+			expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(
+				fault === "--apply" ? ["--apply"] : ["--apply", "--check"],
+			);
+			expect(readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8")).toBe("previous catalog\n");
+			expect(output).toContain("generate-skill-registry.mjs --check");
+			expect(output).toContain("generate-skill-catalog.mjs --apply");
+			expect(output).not.toContain("release-ai-plugins.ps1 -Apply");
+		},
+	);
 });

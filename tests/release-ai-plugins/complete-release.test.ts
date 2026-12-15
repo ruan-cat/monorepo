@@ -3,6 +3,7 @@ import { release } from "../../ai-plugins/common-tools/skills/release-ai-plugins
 
 const sha = "a".repeat(40);
 const old = "b".repeat(40);
+const catalog = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs";
 
 function fixture(fault = "") {
 	let branch = "dev";
@@ -35,6 +36,9 @@ function fixture(fault = "") {
 		run: async (bin: string, args: string[]) => {
 			const line = args.join(" ");
 			calls.push(bin + " " + line);
+			if (args[0] === catalog && ["catalog missing", "catalog stale", "registry stale"].includes(fault)) {
+				return { code: 1, out: "", err: fault };
+			}
 			let out = "";
 			let code = 0;
 			if (line.includes("Get-Process -Name magpie")) out = fault === "running" ? "running" : "stopped";
@@ -104,8 +108,22 @@ describe("完整技能发布", () => {
 	test("默认预检没有写入", async () => {
 		const f = fixture();
 		await f.start(false);
+		expect(f.calls.filter((c) => c.includes("generate-skill-"))).toEqual([`${process.execPath} ${catalog} --check`]);
 		expect(f.calls.join("\n")).not.toMatch(/git push|skills add|update-main-skills|git checkout|sync-instructions/);
 	});
+	test.each(["catalog missing", "catalog stale", "registry stale"])(
+		"%s 在读取远端分支前阻断预检与执行",
+		async (fault) => {
+			for (const apply of [false, true]) {
+				const f = fixture(fault);
+				await expect(f.start(apply)).rejects.toThrow(fault);
+				expect(f.calls.at(-1)).toBe(`${process.execPath} ${catalog} --check`);
+				expect(f.calls.join("\n")).not.toMatch(
+					/--apply|git ls-remote|git push|skills add|update-main-skills|sync main/,
+				);
+			}
+		},
+	);
 	test("即使本次只改其他技能，也在安装后检查差异、按需同步并复核", async () => {
 		const f = fixture("changed");
 		await f.start();
@@ -135,6 +153,9 @@ describe("完整技能发布", () => {
 	test("本机按顺序安装，全程不动工作区", async () => {
 		const f = fixture("dirty");
 		await f.start();
+		const check = f.calls.indexOf(`${process.execPath} ${catalog} --check`);
+		expect(check).toBeGreaterThan(-1);
+		expect(check).toBeLessThan(f.calls.findIndex((c) => c.startsWith("git ls-remote")));
 		const installs = f.calls.filter((l) => l.includes("skills add"));
 		expect(installs).toHaveLength(2);
 		expect(installs[0]).toContain("dev-skills");
