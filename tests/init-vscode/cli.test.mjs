@@ -62,10 +62,10 @@ function parse(root, name) {
 	return config;
 }
 
-test("内置评测含 14 个用例，附件从 evals.json 所在目录解析", () => {
+test("内置评测含 16 个用例，附件从 evals.json 所在目录解析", () => {
 	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
 	assert.equal(skill_name, "init-vscode");
-	assert.equal(evals.length, 14);
+	assert.equal(evals.length, 16);
 	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
 	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
 	for (const item of evals) {
@@ -226,6 +226,36 @@ test("显式保留旧 Todo 时，保留旧推荐和活动设置", (t) => {
 	assert.equal(run(root, "verify", { keepLegacy: true }).guiRuntime, "pending");
 });
 
+test("已有 Oxfmt 工作区增量折叠配置，保留自定义模式和注释，不重新建议 ESLint 或 Prettier", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(
+		join(root, settings),
+		`{
+		"eslint.enable": false,
+		"explorer.fileNesting.patterns": {
+			// 自定义
+			"package.json": "foo.*, lychee.toml, .oxfmtrc.json"
+		}
+	}`,
+	);
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	assert.equal(run(root, "plan").status, "planned");
+	assert.ok(!existsSync(join(root, extensions)));
+	run(root, "apply");
+	assert.equal(
+		parse(root, settings)["explorer.fileNesting.patterns"]["package.json"],
+		"foo.*, lychee.toml, .oxfmtrc.json,.rumdl.toml",
+	);
+	assert.match(read(root, settings), /自定义/);
+	const ids = parse(root, extensions).recommendations;
+	assert.ok(ids.includes("oxc.oxc-vscode") && ids.includes("rvben.rumdl"));
+	assert.ok(!ids.includes("dbaeumer.vscode-eslint") && !ids.includes("esbenp.prettier-vscode"));
+	assert.equal(run(root, "verify").status, "clean");
+	assert.equal(run(root, "apply").status, "clean");
+});
+
 test("仅移除精确匹配的旧嵌套模板，保留其他用户自定义规则", (t) => {
 	const root = workspace(t, { [settings]: "nesting-settings.jsonc" });
 	run(root, "apply");
@@ -233,7 +263,7 @@ test("仅移除精确匹配的旧嵌套模板，保留其他用户自定义规�
 	assert.equal(Object.hasOwn(patterns, "CLAUDE.md"), false);
 	assert.equal(patterns["AGENTS.md"], "DECISIONS.md");
 	assert.equal(patterns["*.ts"], "${capture}.test.ts");
-	assert.equal(patterns["package.json"], "lychee.toml");
+	assert.equal(patterns["package.json"], "lychee.toml,.oxfmtrc.json,.rumdl.toml");
 
 	const custom = workspace(t);
 	mkdirSync(join(custom, ".vscode"));

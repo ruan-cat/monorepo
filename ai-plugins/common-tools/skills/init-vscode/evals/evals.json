@@ -148,6 +148,26 @@
 				"状态栏和无效正则注释原样保留，两个禁用项均未被写成活动设置。",
 				"静态迁移未因注释中的正则而阻断。"
 			]
+		},
+		{
+			"id": 15,
+			"name": "merge-package-nesting",
+			"prompt": "package.json 下已经折叠了 yarn.lock 和 lychee.toml，只把 .oxfmtrc.json、.rumdl.toml 也折进去。",
+			"expected_output": "保留既有子项，增量修改工作区嵌套。",
+			"files": [],
+			"expectations": ["重复执行不产生重复项", "保留 JSONC 注释和自定义模式", "不启停扩展、不装包、不改其他设置"]
+		},
+		{
+			"id": 16,
+			"name": "oxfmt-save-scope",
+			"prompt": "本项目用 Oxfmt 和 rumdl，用户级 Markdown 仍然选了 Prettier。只修当前工作区 Ctrl+S，关闭 ESLint，不要动别的项目。",
+			"expected_output": "按语言配置保存，检查 Markdown 和 SKILL.md。",
+			"files": [],
+			"expectations": [
+				"不重新推荐已关闭的 ESLint 和旧格式化器",
+				"只触发一次间距修复，区分用户级与工作区",
+				"核对真实输出，缺少运行时证据时标注待验"
+			]
 		}
 	]
 }

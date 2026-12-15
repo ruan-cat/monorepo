@@ -25,6 +25,16 @@
 			"id": "case-5",
 			"query": "帮我写一份 Vue 页面业务需求。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "把 .oxfmtrc.json 和 .rumdl.toml 在资源管理器里折叠到 package.json 底下。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-7",
+			"query": "只调整 lint-staged 的 Oxfmt 命令，不改编辑器。",
+			"should_trigger": false
 		}
 	]
 }
