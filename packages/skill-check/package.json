@@ -1,6 +1,7 @@
 {
 	"name": "@ruan-cat/skill-check",
 	"version": "0.1.0",
+	"private": true,
 	"description": "只读检查 Agent 技能、历史题集与模型抽测结果。",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -42,11 +43,6 @@
 		"url": "https://github.com/ruan-cat"
 	},
 	"license": "MIT",
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/",
-		"tag": "beta"
-	},
 	"files": [
 		"dist/**",
 		"src",
