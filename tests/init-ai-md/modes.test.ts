@@ -31,6 +31,19 @@ const newFlowTexts = [
 const legacyImperatives = ["整节替换", "不进入多选", "每次执行都强制", "删除全部原有内容"] as const;
 
 describe("init-ai-md modes (static routing)", () => {
+	test("公共规则承担技能维护路由，项目模式不扩展默认写入范围", () => {
+		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
+		const section = engineering.split("### Agent Skills 维护")[1]?.split("\n### ")[0];
+		expect(section).toContain("ruancat-skill-creator");
+		expect(section).toMatch(/误触发.*漏步骤.*越界.*假完成/);
+		expect(section).toContain("只读请求停在诊断");
+		expect(section).toContain("日常使用、安装和纯升版不启动改写");
+		expect(section).toContain("不给业务仓复制维护设施");
+		expect(section).toContain("新增或改变 CI 门禁前确认");
+		expect(project).toContain("默认只有目标根目录的");
+		expect(project).toContain("不覆盖用户自定义内容");
+	});
+
 	test("SKILL.md routes by intent and declares read-only zero-write", () => {
 		expect(skill).toMatch(/`references\/global\.md`/);
 		expect(skill).toMatch(/`references\/project\.md`/);
