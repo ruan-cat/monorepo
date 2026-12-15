@@ -107,7 +107,7 @@ function verifyIndex(path, root, env) {
 	throw new Error("临时索引必须是当前工作树 Git 目录直属的独立普通文件");
 }
 
-function readPlan(file, number, root) {
+function readPlan(file, number, root, target) {
 	let packet;
 	try {
 		if (!lstatSync(file).isFile()) throw new Error();
@@ -129,9 +129,17 @@ function readPlan(file, number, root) {
 		}
 		return values;
 	}
+	// Git 会展开 Windows 短路径。只接受经文件系统确认指向同一根的目标别名。
+	// 不解析具体文件，删除或移动后的旧路径可能已经不存在。
+	const alias = realpathSync.native(target) === realpathSync.native(root) ? target : root;
 	function paths(list, field, allowEmpty = false) {
 		return strings(list, field, allowEmpty).map((input) => {
-			const path = (isAbsolute(input) ? relative(root, input) : input).replaceAll("\\", "/").replace(/\/$/, "");
+			let local = input;
+			if (isAbsolute(input)) {
+				local = relative(root, input);
+				if (isAbsolute(local) || local.split(/[\\/]/)[0] === "..") local = relative(alias, input);
+			}
+			const path = local.replaceAll("\\", "/").replace(/\/$/, "");
 			if (
 				/[*?]/.test(path) ||
 				(field === "forbidden_paths" && /[\[\]{}]/.test(path)) ||
@@ -213,7 +221,7 @@ try {
 	const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
 	env.GIT_NO_LAZY_FETCH = "1";
 	const root = git(["rev-parse", "--show-toplevel"], { cwd: values.target, env }).replace(/\n$/, "");
-	const group = values.plan !== undefined ? readPlan(values.plan, values.group, root) : undefined;
+	const group = values.plan !== undefined ? readPlan(values.plan, values.group, root, values.target) : undefined;
 	const paths = group?.files ?? values.expect;
 	if (values["index-file"] !== undefined) {
 		if (!expectedHead) throw new Error("选择临时索引时必须提供 --expect-head");
