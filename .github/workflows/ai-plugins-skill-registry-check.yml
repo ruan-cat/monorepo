@@ -8,10 +8,28 @@ name: AI Plugins Skill Registry Check
 on:
   pull_request:
     paths:
+      - "packages/skill-check/**"
+      - ".agents/skills/**"
+      - "skills-lock.json"
+      - "tests/init-ai-md/**"
       - "ai-plugins/common-tools/skills/**"
       - "ai-plugins/dev-skills/skills/**"
       - "ai-plugins/low-frequency-skill/skills/**"
       - "ai-plugins/skill-registry.json"
+      - "ai-plugins/docs/skills-catalog.md"
+      - "ai-plugins/docs/README.md"
+      - "ai-plugins/docs/ai-instructions.md"
+      - "ai-plugins/docs/skills-development.md"
+      - "ai-plugins/docs/use-vercel-skills-install.md"
+      - "ai-plugins/*/README.md"
+      - "README.md"
+      - "docs/agent-maintenance.md"
+      - "docs/global-ai-instructions.md"
+      - ".claude-plugin/README.md"
+      - ".cursor-plugin/README.md"
+      - ".agents/plugins/README.md"
+      - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs"
+      - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1"
@@ -24,10 +42,28 @@ on:
     branches:
       - dev
     paths:
+      - "packages/skill-check/**"
+      - ".agents/skills/**"
+      - "skills-lock.json"
+      - "tests/init-ai-md/**"
       - "ai-plugins/common-tools/skills/**"
       - "ai-plugins/dev-skills/skills/**"
       - "ai-plugins/low-frequency-skill/skills/**"
       - "ai-plugins/skill-registry.json"
+      - "ai-plugins/docs/skills-catalog.md"
+      - "ai-plugins/docs/README.md"
+      - "ai-plugins/docs/ai-instructions.md"
+      - "ai-plugins/docs/skills-development.md"
+      - "ai-plugins/docs/use-vercel-skills-install.md"
+      - "ai-plugins/*/README.md"
+      - "README.md"
+      - "docs/agent-maintenance.md"
+      - "docs/global-ai-instructions.md"
+      - ".claude-plugin/README.md"
+      - ".cursor-plugin/README.md"
+      - ".agents/plugins/README.md"
+      - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs"
+      - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs"
       - "ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1"
@@ -65,6 +101,10 @@ jobs:
       - name: 校验 Skill Registry 未过期
         shell: pwsh
         run: ./ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1 -Check
+
+      - name: 校验技能目录未过期
+        shell: pwsh
+        run: node ./ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
 
   creator-review:
     name: Creator regression and review
@@ -112,6 +152,9 @@ jobs:
     steps:
       - name: 检出仓库
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: 初始化 monorepo 环境
         uses: ./.github/actions/setup-monorepo
@@ -130,3 +173,31 @@ jobs:
             --config tests/vitest.config.ts `
             --reporter=default `
             tests/release-ai-plugins
+
+      - name: 构建本仓技能检查器并核对类型
+        shell: pwsh
+        run: pnpm --filter @ruan-cat/skill-check run build && pnpm --filter @ruan-cat/skill-check run typecheck
+
+      - name: 验证跨技能依赖、快照与隔离安装契约
+        shell: pwsh
+        run: |
+          pnpm --filter @ruan-cat/skill-check exec vitest run `
+            tests/dependency-pilot.test.ts tests/installation-contract.test.ts `
+            tests/dependencies.test.ts tests/impact.test.ts tests/distribution.test.ts `
+            tests/local.test.ts tests/central.test.ts tests/orchestration.test.ts
+
+      - name: 回归指令同步接口
+        shell: pwsh
+        run: pnpm exec vitest run --config tests/vitest.config.ts tests/init-ai-md
+
+      - name: 离线检查本仓技能依赖和受影响的调用方
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if (!$env:BASE_SHA -or $env:BASE_SHA -match '^0+$') {
+            Write-Host "首次推送没有前序提交，按当前 HEAD 全量检查。"
+            node packages/skill-check/dist/cli.js .
+          } else {
+            node packages/skill-check/dist/cli.js . --base "$env:BASE_SHA"
+          }
