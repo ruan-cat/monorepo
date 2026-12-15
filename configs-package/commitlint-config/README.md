@@ -176,6 +176,66 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 });
 ```
 
+### 按项目启用技能范围
+
+只有在 `getUserConfig` 中配置 `skillScopes` 才会开启增强校验。默认导出和 `init` 模板保留原有行为。请在项目根的 `commitlint.config.cjs` 中保留已有自定义项，按项目实际目录加入以下配置。
+
+```cjs
+module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
+	config: { isPrintScopes: false },
+	skillScopes: {
+		root: __dirname,
+		registry: "registry.json",
+		distributedRoots: ["plugins/example/skills"],
+		localRoots: ["local-skills"],
+		testRoots: ["tests"],
+		relatedFiles: ["docs/catalog.md"], // 可选，随技能更新的目录等生成物
+		aggregates: { skills: "skills", plugins: "plugins" },
+	},
+});
+```
+
+`registry.json` 的 `roots` 要与 `distributedRoots` 一致。`entry` 从项目根起算，指向技能目录下的 `SKILL.md`。例如，以下条目对应的 Markdown 文件须有含 `name: alpha` 的 YAML 头。
+
+```json
+{
+	"schemaVersion": "1",
+	"roots": ["plugins/example/skills"],
+	"skills": [{ "name": "alpha", "entry": "plugins/example/skills/alpha/SKILL.md" }]
+}
+```
+
+交互候选、校验与只读查询共用包名、公共范围、`userScopes`、已登记技能、局部根下的直接子技能和聚合值。同名只列一次。仅修改 `alpha`、其测试或一并更新登记表与关联文件时，标题须含 `alpha`，例如 `test(alpha): 补充空输入用例`。不可拆分的多技能变更可用逗号列出原名，统一维护可用 `skills`。`publish(plugins)` 需要插件发布清单或发布记录作为依据。
+
+### 只读查询范围
+
+在已安装本地依赖的受信项目根运行。`--config` 必须显式指定项目内的相对 `.cjs` 路径，不能经过符号链接。加载配置会执行其中的 JavaScript，先核对配置及其依赖。`scopes` 不安装依赖、不运行 `init`、不修改暂存区。
+
+只读自动化可直接运行已核对的本地 bin。缺少入口时停止，不下载或初始化依赖。
+
+```bash
+node ./node_modules/@ruan-cat/commitlint-config/dist/cli.cjs scopes --json --config ./commitlint.config.cjs
+```
+
+pnpm 会在执行命令前检查依赖，有时会自动更新安装状态。确认本地命令存在且依赖齐全后，也可以使用以下写法。需要禁用 pnpm 的运行前依赖检查时，在当前进程环境中设置 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`。
+
+```bash
+# 先核对 Commands 中是否有 scopes
+pnpm exec commitlint-config --help
+# 只列当前工作树的合法值
+pnpm exec commitlint-config scopes --json --config ./commitlint.config.cjs
+# 预览指定文件组。group.json 是 UTF-8 文件，内容示例为 ["tests/alpha/example.test.ts"]
+pnpm exec commitlint-config scopes --json --config ./commitlint.config.cjs --files-from group.json
+# 暂存后用实际索引复核，保留同仓的 GIT_INDEX_FILE
+pnpm exec commitlint-config scopes --json --config ./commitlint.config.cjs --staged
+```
+
+`--files-from` 与 `--staged` 互斥。文件数组只接受项目相对路径。空数组或无暂存变更时查询成功，`recommended` 为空。暂存查询从索引读取登记表和技能声明，删除时可从 HEAD 核对旧名，改名时保留新旧路径。
+
+成功时 stdout 只输出一份 `schemaVersion: 1` 的 JSON。`allowed` 是合法值，`sources` 记录每个值的来源。`recommended` 给出建议，`matchedFiles` 给出路径、匹配依据与范围。先复核 `unmatchedFiles`、`ambiguous` 和 `diagnostics`，再决定如何分组和拟定标题。例如，新增技能尚未登记时，请核对入口声明与登记表。
+
+命令失败会以非零状态退出，原因写入 stderr。先修复配置、JSON、路径、登记表或 Git 索引冲突，再按原输入复查。旧版帮助明确没有 `scopes` 时沿用项目原规则。需要回退增强校验时，移除新增的 `skillScopes` 和对应查询调用，保留既有配置与钩子，无需重新初始化。
+
 ## 类似功能的依赖包
 
 - [@commitlint/config-pnpm-scopes](https://npm.im/@commitlint/config-pnpm-scopes)
@@ -195,9 +255,12 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 <!-- automd:file src="./src/config.ts" code -->
 
 ```ts [config.ts]
-import { type UserConfig } from "cz-git";
-import { convertCommitTypesToCzGitFormat, getScopes, getTypes } from "./utils.ts";
+import { type SyncRule, type UserConfig } from "cz-git";
+import { cloneDeep } from "lodash";
+import { convertCommitTypesToCzGitFormat, getScopes, getTypes, type ScopesTypeItem } from "./utils.ts";
 import { getDefaultScope } from "./get-default-scope.ts";
+import { createHeaderParserPreset } from "./header.ts";
+import { analyzeSkillScopes, type ScopeQueryInput, type SkillScopeOptions } from "./skill-scopes.ts";
 
 /**
  * @description
@@ -208,7 +271,7 @@ import { getDefaultScope } from "./get-default-scope.ts";
  * @see https://cz-git.qbb.sh/zh/config/#中英文对照模板
  * @see https://cz-git.qbb.sh/zh/recipes/#
  */
-export const config: UserConfig = {
+const base: UserConfig = {
 	/**
 	 * @see https://blog.csdn.net/gitblog_00135/article/details/150699293
 	 * @see https://commitlint.js.org/#/reference-rules
@@ -216,9 +279,6 @@ export const config: UserConfig = {
 	rules: {
 		// 提交类型做报错
 		"type-enum": [2, "always", getTypes()],
-
-		// 提交范围做警告
-		"scope-enum": [1, "always", getScopes()],
 	},
 
 	prompt: {
@@ -282,10 +342,107 @@ export const config: UserConfig = {
 		scopeOverrides: undefined,
 		defaultBody: "",
 		defaultIssues: "",
-		defaultScope: getDefaultScope() || "",
 		defaultSubject: "",
 	},
 };
+
+/** 保留未启用项目的旧规则和默认值，单纯加载模块不扫描工作区或打印文件。 */
+export function createLegacyConfig(): UserConfig {
+	const userConfig = cloneDeep(base);
+	// 第一次读写之后仍是普通可修改属性，兼容直接定制默认配置的项目。
+	function lazy(target: object, key: string, read: () => unknown) {
+		const set = (value: unknown) =>
+			Object.defineProperty(target, key, { enumerable: true, configurable: true, writable: true, value });
+		Object.defineProperty(target, key, {
+			enumerable: true,
+			configurable: true,
+			set,
+			get() {
+				const value = read();
+				set(value);
+				return value;
+			},
+		});
+	}
+	lazy(userConfig.rules!, "scope-enum", () => [1, "always", getScopes()]);
+	lazy(userConfig.prompt!, "defaultScope", () => getDefaultScope() || "");
+	return userConfig;
+}
+
+export const config = createLegacyConfig();
+
+export function createSkillConfig(options: SkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
+	// commitlint 和 cz-git 都会读取多个字段，单次加载绑定同一份索引快照。
+	let cached: ReturnType<typeof analyzeSkillScopes> | undefined;
+	const current = () => (cached ??= analyzeSkillScopes(options, user, { staged: true }));
+	const scopeRule: SyncRule = ({ scope, type, subject }) => {
+		const data = current();
+		if (data.empty) return [true];
+		const selected = scope?.split(/, ?/) ?? [];
+		const { skills, plugins } = options.aggregates;
+		const names = [...data.subjects];
+		if (type === "publish" && selected.includes(plugins)) {
+			return data.pluginRelease
+				? [true]
+				: [false, `${plugins} 发版必须有对应插件的版本清单或发布记录，不得夹带业务修改`];
+		}
+		if (!data.mixed && names.length === 1 && !selected.includes(names[0])) {
+			return [false, `本次只修改了 ${names[0]}，提交范围必须包含 ${names[0]}`];
+		}
+		if (selected.includes(skills) && names.length < 2) return [false, `${skills} 仅适用于多技能批量维护`];
+		if (
+			!data.mixed &&
+			names.length > 1 &&
+			!selected.includes(skills) &&
+			!names.every((name) => selected.includes(name))
+		) {
+			return [false, `请使用涉及的技能原名 ${names.join(",")} 或批量维护范围 ${skills}`];
+		}
+		if (type === "publish" && !scope && subject === "release package(s)" && !data.packageRelease) {
+			return [false, "自动发包标题仅适用于包版本和发布记录"];
+		}
+		return [true];
+	};
+	const userConfig = cloneDeep(base);
+	userConfig.parserPreset = createHeaderParserPreset();
+	userConfig.defaultIgnores = false;
+	userConfig.ignores = [
+		(message) =>
+			/^Merge (?:branch|remote-tracking branch|tag) '[^'\r\n]+'(?: of [^\r\n]+)?(?: into \S+)?(?:\r?\n|$)/.test(
+				message,
+			),
+		(message) => /^Merge pull request #\d+ from \S+\/\S+(?:\r?\n|$)/.test(message),
+		(message) => /^Revert "[^\n]+"\r?\n\r?\nThis reverts commit [0-9a-f]{40,64}\./.test(message),
+	];
+	userConfig.plugins = [{ rules: { "skill-scope": scopeRule } }];
+	userConfig.rules = {
+		...userConfig.rules,
+		"type-empty": [2, "never"],
+		"subject-empty": [2, "never"],
+		get "scope-enum"(): [2, "always", string[]] {
+			return [2, "always", current().result.allowed];
+		},
+		"skill-scope": [2, "always"],
+	};
+	userConfig.prompt = {
+		...userConfig.prompt,
+		get scopes() {
+			return current().choices;
+		},
+		get defaultScope() {
+			const { recommended } = current().result;
+			return recommended.length > 1 ? recommended : (recommended[0] ?? "");
+		},
+	};
+	// CLI 可能与项目配置使用不同的 CJS 实例。非枚举接口不会进入 commitlint 配置校验。
+	return Object.defineProperty(userConfig, Symbol.for("@ruan-cat/commitlint-config/queryScopes"), {
+		value: (input: ScopeQueryInput = {}) => {
+			const analysis = analyzeSkillScopes(options, user, input);
+			if (input.staged) cached = analysis;
+			return analysis.result;
+		},
+	});
+}
 ```
 
 <!-- /automd -->
