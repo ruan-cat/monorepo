@@ -63,9 +63,8 @@ metadata:
    - 优先使用 github MCP
    - 其次使用 gh cli
 4. 上下文要求：
-   - 主动阅读目标项目根目录的 `AGENTS.md` 和项目级别 `record-bug-fix-memory` 技能存储的经验教训。
-   - 首先阅读 `.agents\skills\record-bug-fix-memory\SKILL.md` ，找到与本次任务可能相关的错误，作为你的历史参考。
-   - 针对性的阅读 `.agents\skills\record-bug-fix-memory` 目录内提供的详细错误经验。
+   - 先读目标项目根目录的 `AGENTS.md`，按项目指向查事故索引。没有指定入口时，检查 `docs/incidents/README.md`。未安装全局技能也能直接阅读，只打开项目内与本次任务相关的案例。
+   - 旧项目沿用局部 `record-bug-fix-memory` 的案例索引，原位只读。新旧并存时保留现行指向，报告差异。没有可读入口时说明缺口并跳过查阅，不为此安装技能、改项目文件或写 Memorix。
    - 通过 `Skill Router MCP` 获取指导 skills： 用这款 skill-router-mcp 来获取本任务必要的指导技能。
 5. pr 稿 title 要求：
    - 优先使用 `@Skill Router MCP` 连接器/skill-router-mcp 获取指导技能 `git-commit` 来编写 pr 稿 title 。
