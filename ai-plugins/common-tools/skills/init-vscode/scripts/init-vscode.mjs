@@ -228,6 +228,16 @@ function fillSettings(source, defaults, name, warnings) {
 			const parent = childAt(root, path);
 			const existing = childAt(parent, [key]);
 			const value = getNodeValue(defaultNode);
+			// 旧模板只有 lychee.toml。追加格式化配置时保留用户的顺序、通配符和原有间距。
+			if (path[0] === nestingKey && key === "package.json" && existing?.type === "string") {
+				const children = existing.value.split(",").map((item) => item.trim());
+				const missing = value.split(",").filter((item) => !children.includes(item));
+				if (missing.length) {
+					const prefix = existing.value.trim() ? existing.value.replace(/,\s*$/, "") + "," : "";
+					source = setProperty(source, parent, key, prefix + missing.join(","));
+				}
+				continue;
+			}
 			const setting = path[0] ?? key;
 			const enforce =
 				(path.length === 0 && policyKeys.has(key)) ||
@@ -466,6 +476,11 @@ function run() {
 		}
 		const settingsRoot = (source) => parseDocument(source, settings.label);
 		const existingSettings = settingsRoot(settings.snapshot?.source ?? "{}");
+		const current = getNodeValue(existingSettings);
+		const usesOxfmt =
+			current["editor.defaultFormatter"] === "oxc.oxc-vscode" ||
+			[".oxfmtrc.json", ".oxfmtrc.jsonc"].some((file) => lstat(join(root, file))?.isFile());
+		const usesRumdl = current["rumdl.enable"] ?? lstat(join(root, ".rumdl.toml"))?.isFile();
 		const { migrations, manual, oldRecommended } = inspectMigration(
 			existingSettings,
 			existingExtensions,
@@ -500,6 +515,12 @@ function run() {
 		for (const key of ["recommendations", "unwantedRecommendations"]) {
 			const omitLegacy = key === "recommendations" && !keepLegacy;
 			let defaults = getNodeValue(childAt(extensions.defaults, [key]));
+			if (key === "recommendations") {
+				if (usesOxfmt) defaults = defaults.filter((id) => id !== "esbenp.prettier-vscode");
+				if (current["eslint.enable"] === false) defaults = defaults.filter((id) => id !== "dbaeumer.vscode-eslint");
+				if (usesOxfmt) defaults.push("oxc.oxc-vscode");
+				if (usesRumdl) defaults.push("rvben.rumdl");
+			}
 			if (key === "unwantedRecommendations" && keepLegacy) {
 				defaults = defaults.filter((value) => value.toLowerCase() !== oldId);
 				if (defaults.length === 0 && extensions.snapshot) continue;
@@ -511,7 +532,9 @@ function run() {
 				}
 			}
 			extensions.result = mergeArray(extensions.result, extensionRoot, [key], defaults, {
-				exclude: (value) => omitLegacy && value.toLowerCase() === oldId,
+				exclude: (value) =>
+					(omitLegacy && value.toLowerCase() === oldId) ||
+					(!extensions.snapshot && key === "recommendations" && !defaults.includes(value)),
 				id: (value) => value.toLowerCase(),
 			});
 		}
@@ -544,7 +567,11 @@ function run() {
 			result.changed = delta;
 			result.status = command === "verify" ? "drift" : "planned";
 		}
-		result.warnings.push("项目 Prettier JSONC override 与可选插件配置需要按项目情况人工核对。");
+		result.warnings.push(
+			usesOxfmt
+				? "核对分语言默认格式化器、保存动作与 Oxfmt 排除规则。已有扩展推荐仅按明确授权移除。"
+				: "项目 Prettier JSONC override 与可选插件配置需要按项目情况人工核对。",
+		);
 	} catch (error) {
 		result.status = error instanceof Blocked ? "blocked" : "error";
 		result.message = error.message;

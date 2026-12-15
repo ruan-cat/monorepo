@@ -32,7 +32,7 @@
 	"explorer.fileNesting.enabled": true,
 	"explorer.fileNesting.patterns": {
 		"AGENTS.md": "CLAUDE.md,GEMINI.md,DESIGN.md",
-		"package.json": "lychee.toml"
+		"package.json": "lychee.toml,.oxfmtrc.json,.rumdl.toml"
 	},
 	"terminal.integrated.cwd": "${workspaceFolder}",
 	"terminal.integrated.splitCwd": "workspaceRoot",

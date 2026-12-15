@@ -28,9 +28,9 @@
 
 		// ========== 代码格式化与检查 ==========
 
-		// 使用 prettier 实现格式化
+		// 默认推荐 Prettier，已使用 Oxfmt 时按项目替换默认推荐
 		"esbenp.prettier-vscode",
-		// 使用 eslint 实现代码检查
+		// 项目明确关闭 ESLint 时跳过该默认推荐
 		"dbaeumer.vscode-eslint",
 		// 行内展示错误与警告信息，提升错误可见性
 		"usernamehw.errorlens",

@@ -1,5 +1,29 @@
 # 工作区专项处理
 
+## Oxfmt 与 rumdl
+
+- 检查工作区、分语言 formatter 与保存动作。已有根 `.oxfmtrc.json`、`.oxfmtrc.jsonc` 或默认 Oxc 时，脚本推荐 `oxc.oxc-vscode`，不补 Prettier。根 `.rumdl.toml` 或工作区启用 rumdl 时推荐 `rvben.rumdl`，显式关闭优先。已有推荐仅按授权移除。动态配置手工核对。
+- 获准切换后按语言合并下方设置。检查用户级 JS、TS、Vue、JSON、JSONC、YAML 等覆盖值，必要时按 Markdown 的方式逐项设置。保留无关动作。仅在要求关闭 ESLint 时将工作区 `eslint.enable` 设为 false，`source.fixAll.eslint` 设为 `never`，避免重新推荐。关闭其他 formatter 前核对未覆盖语言。
+- 仅排版时略去 rumdl。需要中文间距时先确认项目只启用 MD089。不要同时启用 fixOnSave 和 source.fixAll.rumdl。用户级禁用、工作区启用需要单独的用户设置授权和备份。推荐不会自动安装或启停扩展。
+
+```jsonc
+{
+	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"editor.formatOnSave": true,
+	"editor.formatOnSaveMode": "file",
+	"oxc.enable.oxfmt": true,
+	"oxc.enable.oxlint": false,
+	"[markdown]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[skill]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"rumdl.enable": true,
+	"rumdl.lint.run": "onSave",
+	"rumdl.fixOnSave": false,
+	"editor.codeActionsOnSave": { "source.fixAll.rumdl": "explicit" }
+}
+```
+
+静态验收检查折叠、推荐、有效分语言设置和排除项。重启扩展宿主后记录实际运行的版本与来源，特别是 rumdl 可能使用内置二进制。实际保存普通 Markdown 和 SKILL.md，核对中文英数间距、链接和围栏代码，比较项目命令输出。报告未测项。
+
 ## JSONC 与格式化
 
 > 注意：模板文件顶部说明使用 `//` 行注释，说明该文件在 monorepo 内为何被工作区关联为 `jsonc`，以及作为 JSONC（`extensions.json` 特例）的编写约束。写入目标项目的 `.vscode/extensions.json` 后，由 VS Code 按 JSONC 正常解析；如果目标项目也维护模板副本，应显式关联为 `jsonc`，不要降级成纯文本。
@@ -99,7 +123,7 @@ pnpm exec prettier --check .vscode/settings.json
 ```json
 {
 	"AGENTS.md": "CLAUDE.md,GEMINI.md,DESIGN.md",
-	"package.json": "lychee.toml"
+	"package.json": "lychee.toml,.oxfmtrc.json,.rumdl.toml"
 }
 ```
 
@@ -107,4 +131,4 @@ pnpm exec prettier --check .vscode/settings.json
 
 - 如果存在旧模板项 `"CLAUDE.md": "GEMINI.md,AGENTS.md"`，先移除该项，再写入新的 `AGENTS.md` 项；不要把两个根节点并列保留。
 - 保留用户其他无关的 `explorer.fileNesting.patterns` 配置；用户已明确自定义的 `AGENTS.md` 值按用户优先原则处理，并在反馈中说明未完全收敛。
-- `"package.json": "lychee.toml"` 用于把断链门禁配置文件嵌套在 `package.json` 下，配合 `init-prettier-git-hooks` 的链接完整性门禁使用。该 pattern 是惰性的：项目不存在 `lychee.toml` 时无任何副作用，无需按项目条件增删。
+- `"package.json": "lychee.toml,.oxfmtrc.json,.rumdl.toml"` 把断链门禁与两个格式化配置折叠在同级 `package.json` 下。已有规则按逗号分隔追加缺项、去重并保留自定义模式。没有对应文件时不创建文件、不切换工具。
