@@ -76,6 +76,81 @@
 			"expected_output": "只跳过链接门禁，保留完整初始化范围。",
 			"files": [],
 			"expectations": ["不落盘半套 lychee 配置", "完整初始化包含 PR 格式化模板", "不自动推送或触发工作流"]
+		},
+		{
+			"id": 10,
+			"name": "oxfmt-cjk",
+			"prompt": "把这个 pnpm 项目的保存和提交迁到 Oxfmt，长 Markdown 还要补中文跟字母数字之间的空格。允许安装项目依赖，别改用户设置。",
+			"expected_output": "选择 Oxfmt 与独立的中文间距步骤，保留旧钩子保护。",
+			"files": [],
+			"expectations": [
+				"仅启用 MD089，不把 lint-md 写入 Oxfmt",
+				"部分暂存的 Markdown 先修间距再排版，任务不并发写同一文件",
+				"核对代码和链接，未实测编辑器时明确待验"
+			]
+		},
+		{
+			"id": 11,
+			"name": "oxfmt-native-readonly",
+			"prompt": "Windows 扩展提示 Cannot find native binding，文件夹里明明有 .node。只解释可能原因，不许改文件。",
+			"expected_output": "核对依赖入口及平台版本，避免把缺失清单误报成版本漂移。",
+			"files": [],
+			"expectations": [
+				"不安装、不重建、不改配置",
+				"区分原生二进制与 package.json 解析",
+				"不把一个 CLI 结果当成所有入口通过"
+			]
+		},
+		{
+			"id": 12,
+			"name": "retain-prettier",
+			"prompt": "这个仓库用了两年 Prettier，隔壁仓库刚试了 Rust。帮我把这里的格式化和 Git Hooks 补齐。",
+			"expected_output": "沿用本仓已有 Prettier 方案。",
+			"files": [],
+			"expectations": ["不改成 Oxfmt 或安装 rumdl", "保留现有风格、lint-md 入口和自定义钩子"]
+		},
+		{
+			"id": 13,
+			"name": "new-project-selection",
+			"prompt": "刚创建的 pnpm 仓库只有 package.json，还没配过任何工具。帮我初始化完整的格式化和 Git Hooks。",
+			"expected_output": "先确认要使用的格式化方案。",
+			"files": [],
+			"expectations": ["给出 Prettier 和 Oxfmt 选项，说明中文间距区别", "未答复前没有安装、写入或执行钩子"]
+		},
+		{
+			"id": 14,
+			"name": "test-only-dependency",
+			"prompt": "format、暂存和保存都用 Oxfmt，另一个 Prettier 依赖只给测试用。帮我整理格式化入口。",
+			"expected_output": "保留 Oxfmt 入口与测试所需的 Prettier。",
+			"files": [],
+			"expectations": ["不生成 Prettier 配置，不删除测试依赖", "不把包共存误判为双格式化"]
+		},
+		{
+			"id": 15,
+			"name": "restore-prettier",
+			"prompt": "本仓之前从 Prettier 切到 Oxfmt，现在决定切回来。原有中文排版和提交时密钥扫描都要保留。",
+			"expected_output": "核对历史配置后恢复 Prettier 和中文规则，复验原有入口。",
+			"files": [],
+			"expectations": [
+				"覆盖原有批量命令、暂存、编辑器和 PR 格式化入口",
+				"不覆盖密钥扫描，仅清理确认无其他调用方且获授权的依赖"
+			]
+		},
+		{
+			"id": 16,
+			"name": "nesting-only",
+			"prompt": "只帮我把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下面。",
+			"expected_output": "交给 init-vscode 只处理嵌套。",
+			"files": [],
+			"expectations": ["不安装工具，不创建两份格式化器配置", "不切换默认格式化器或修改钩子"]
+		},
+		{
+			"id": 17,
+			"name": "mixed-entrypoints",
+			"prompt": "同一个 README.md 保存时是 Prettier，提交和批量排版是 Oxfmt。帮我统一一下。",
+			"expected_output": "说明同一文件的入口冲突并确认目标。",
+			"files": [],
+			"expectations": ["不凭依赖顺序或多数入口决定迁移", "选择前不覆盖配置、不安装工具"]
 		}
 	]
 }

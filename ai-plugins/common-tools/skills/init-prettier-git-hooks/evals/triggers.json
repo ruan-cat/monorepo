@@ -25,6 +25,31 @@
 			"id": "case-5",
 			"query": "只迁移 VSCode 推荐的 Todo Tree 扩展。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "把暂存区格式化改成 Oxfmt，Markdown 再加中文间距，保留现有钩子。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-7",
+			"query": "只把 .rumdl.toml 和 .oxfmtrc.json 在 VS Code 里折叠起来。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-8",
+			"query": "把提交和保存从 Oxfmt 切回 Prettier，保留中文排版。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-9",
+			"query": "Initialize formatting and Git hooks for a new pnpm workspace.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-10",
+			"query": "我只想把 package.json 在资源管理器里折叠起来，不改工具链。",
+			"should_trigger": false
 		}
 	]
 }
