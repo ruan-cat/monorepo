@@ -83,7 +83,7 @@
 		"lint-staged": "^16.4.0",
 		"lodash-es": "^4.18.1",
 		"markdown-it": "^14.1.1",
-		"oxfmt": "^0.83.0",
+		"oxfmt": "^0.82.0",
 		"pkg-types": "^2.3.0",
 		"prettier": "^3.8.1",
 		"rimraf": "^6.1.3",
