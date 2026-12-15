@@ -1,0 +1,5 @@
+{
+ "extends":"../../tsconfig.base.json",
+ "compilerOptions":{"resolveJsonModule":true,"types":["node"],"moduleResolution":"Bundler","composite":false,"incremental":false,"emitDeclarationOnly":false,"declarationMap":false,"rootDir":"src","outDir":"dist"},
+ "include":["src/**/*.ts"]
+}

@@ -1,0 +1,69 @@
+{
+	"name": "@ruan-cat/skill-check",
+	"version": "0.1.0",
+	"description": "只读检查 Agent 技能、历史题集与模型抽测结果。",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"bin": {
+		"skill-check": "./dist/cli.js"
+	},
+	"homepage": "https://github.com/ruan-cat/monorepo/tree/main/packages/skill-check",
+	"bugs": {
+		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ruan-cat/monorepo.git",
+		"directory": "packages/skill-check"
+	},
+	"scripts": {
+		"prebuild": "node ../../scripts/run-automd.cjs",
+		"build": "tsup",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"creator:bundle": "node scripts/creator-bundle.mjs",
+		"creator:check": "node scripts/creator-bundle.mjs --check"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./cli": "./dist/cli.js"
+	},
+	"keywords": [
+		"agent-skills",
+		"evaluation"
+	],
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
+	"license": "MIT",
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/",
+		"tag": "beta"
+	},
+	"files": [
+		"dist/**",
+		"src",
+		"tsconfig.json",
+		"README.md",
+		"!src/**/tests/**",
+		"!*.test.*"
+	],
+	"dependencies": {
+		"tinyglobby": "^0.2.17",
+		"yaml": "^2.9.1"
+	},
+	"devDependencies": {
+		"@types/node": "^22.19.15",
+		"automd": "^0.4.3",
+		"tsup": "^8.5.1",
+		"typescript": "^5.9.3",
+		"vitest": "^4.1.12"
+	}
+}
