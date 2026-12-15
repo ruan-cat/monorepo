@@ -25,6 +25,36 @@
 			"id": "case-5",
 			"query": "请执行现有的 VS Code 初始化流程。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "这项技能的检查明明说通过，执行时却跳过了确认。我只想知道它在哪里判断错了。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-7",
+			"query": "整理仓库里所有自有项目技能和它们的题集，保留第三方副本和现有回归。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-8",
+			"query": "给这款已有的局部技能补一个只读分支和对应的评测场景，现有规则继续生效。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-9",
+			"query": "按已有的变更日志技能为当前项目写一份变更日志。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-10",
+			"query": "把已经发布的两个技能装到 Codex，沿用现在的分发方式。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-11",
+			"query": "只把这两款技能的版本号从 1.2.2 改成 1.2.3，其余照旧。",
+			"should_trigger": false
 		}
 	]
 }
