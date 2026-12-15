@@ -44,6 +44,38 @@ class InspectSkillTests(unittest.TestCase):
         self.assertNotIn("hidden", str(result))
         self.assertFalse((self.skill / "evals").exists())
 
+    def test_version_advisory_is_read_only_and_non_blocking(self):
+        self.assertNotIn("versionAdvisory", self.inspect())
+        baseline = self.root / "baseline.md"
+        skill_file = self.skill / "SKILL.md"
+        header = "---\r\nname: sample\r\ndescription: 示例\r\n"
+        baseline.write_bytes((header + "---\r\n").encode("utf-8-sig"))
+        cases = [
+            ("", "缺少 metadata.version"),
+            ("version: 2.3.4\nmetadata:\n  notes:\n    version: 2.3.4", "缺少 metadata.version"),
+            ('metadata:\n  version: "1.0"', "建议使用三段数字字符串"),
+            ("metadata:\n  version:", "建议使用三段数字字符串"),
+            ('metadata: {version: "2.3.4"}', "无法确认 metadata.version"),
+            ("source-version: &release 2.3.4\nmetadata:\n  version: *release", "无法确认 metadata.version"),
+            ("metadata:\n  version: >-\n    2.3.4", "无法确认 metadata.version"),
+            ("metadata:\n  version: 2.3.4\n  version: 3.4.5", "无法确认 metadata.version"),
+            ('metadata: # 说明\n  version: "2.3.4" # 版本', None),
+            ('"metadata":\n    \'version\': \'2.3.4\'', None),
+            ("metadata:\n  dependencies: >-\n    reference\n  version: 2.3.4", None),
+        ]
+        for metadata, expected in cases:
+            with self.subTest(metadata=metadata):
+                fields = metadata.replace("\n", "\r\n") + "\r\n" if metadata else ""
+                original = (header + fields + "---\r\nmetadata:\r\n  version: 9.9.9\r\n").encode("utf-8-sig")
+                skill_file.write_bytes(original)
+                report = self.inspect("--baseline", baseline)
+                self.assertTrue(report["descriptionUnchanged"])
+                if expected is None:
+                    self.assertNotIn("versionAdvisory", report)
+                else:
+                    self.assertIn(expected, report["versionAdvisory"])
+                self.assertEqual(skill_file.read_bytes(), original)
+
     def test_all_shipped_cases(self):
         dev = SKILLS.parents[1] / "dev-skills/skills"
         low = SKILLS.parents[1] / "low-frequency-skill/skills"
