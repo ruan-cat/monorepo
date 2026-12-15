@@ -6,6 +6,10 @@ export interface Finding {
 	severity: "error" | "review" | "incomplete";
 	id?: Question["id"];
 	path?: string;
+	line?: number;
+	kind?: "required" | "module" | "registry";
+	target?: string;
+	reason?: string;
 }
 
 /** 旧字段不可变，状态只能追加。只接受向后引用，因此替代链不可能成环。 */

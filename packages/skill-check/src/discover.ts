@@ -10,6 +10,7 @@ import type { Finding } from "./lifecycle.ts";
 export type Snapshot = Map<string, Buffer | null>;
 
 const lockPath = "skills-lock.json";
+export const registryPath = "ai-plugins/skill-registry.json";
 const markers = new Set(["SKILL.md", "evals/evals.json", "evals/triggers.json"]);
 const reserved = /^(?:templates?|examples?|fixtures?|__fixtures__|node_modules)$/i;
 type TextPolicy = "text" | "auto";
@@ -71,7 +72,14 @@ export function skillFiles(files: Snapshot, root: string): Snapshot {
 	const prefix = root === "." ? "" : `${root}/`;
 	return new Map(
 		[...files]
-			.filter(([path]) => path.startsWith(prefix) && path !== lockPath && safePath(path) && !blockedPath(files, path))
+			.filter(
+				([path]) =>
+					path.startsWith(prefix) &&
+					path !== lockPath &&
+					path !== registryPath &&
+					safePath(path) &&
+					!blockedPath(files, path),
+			)
 			.map(([path, content]) => [path.slice(prefix.length), content]),
 	);
 }
@@ -225,6 +233,7 @@ async function collect(root: string, directory: string, relative: string, files:
 	if (directory !== root && entries.some(({ name }) => name.toLowerCase() === ".git")) return;
 	for (const entry of entries) {
 		const path = skillPath(relative, entry.name);
+		if (path === registryPath) continue;
 		if (entry.name.toLowerCase() === ".git" || entry.name === "node_modules" || !safePath(path)) continue;
 		const absolute = join(directory, entry.name);
 		if (entry.isDirectory()) await collect(root, absolute, path, files);
@@ -260,10 +269,20 @@ export async function readWorktree(root: string, single?: string): Promise<Snaps
 	const files: Snapshot = new Map();
 	const lock = join(root, lockPath);
 	if (await pathInfo(lock)) files.set(lockPath, await readRegular(lock));
+	const patterns = [".agents/skills/*"];
+	if (single === undefined) {
+		const plugins = join(root, "ai-plugins");
+		if ((await pathInfo(plugins))?.isDirectory() && !(await pathInfo(join(plugins, ".git")))) {
+			patterns.push("ai-plugins/*/skills/*");
+			const registry = join(root, registryPath);
+			if (await pathInfo(registry)) files.set(registryPath, await readRegular(registry));
+		}
+	}
 	const candidates =
 		single === undefined
-			? await glob([".agents/skills/*", "ai-plugins/*/skills/*"], {
+			? await glob(patterns, {
 					cwd: root,
+					ignore: [registryPath],
 					dot: true,
 					onlyDirectories: true,
 					followSymbolicLinks: false,

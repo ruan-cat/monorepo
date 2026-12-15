@@ -1,9 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { version } from "../package.json";
-import { discover, readWorktree, type Snapshot } from "./discover";
+import { analyzeDependencies } from "./dependencies";
+import { discover, readWorktree, registryPath, sameContent, type Snapshot } from "./discover";
 import { compare, readBaseline } from "./history";
+import { dependencyImpacts } from "./impact";
 import { validate } from "./validate";
 import type { Finding } from "./lifecycle";
 
@@ -27,14 +30,47 @@ export function checkSnapshot(
 	incremental = false,
 ) {
 	const { roots, findings } = discoverRoots(files, single);
-	const history = old ? compare(files, old, roots, discoverRoots(old, single).roots) : undefined;
+	const oldRoots = old ? discoverRoots(old, single).roots : [];
+	const history = old ? compare(files, old, roots, oldRoots) : undefined;
 	if (history) findings.push(...history.findings);
 	if (unavailable) findings.push({ code: unavailable, severity: "incomplete" });
+	const current = analyzeDependencies(files, roots, single);
+	const before = old ? analyzeDependencies(old, oldRoots, single) : undefined;
+	findings.push(...current.registryFindings);
+	for (const finding of before?.registryFindings ?? []) {
+		findings.push({ ...finding, code: "baseline-invalid-registry", reason: "核对基线中的分发清单与对应技能入口。" });
+	}
+	if (!single && old?.has(registryPath) && !files.has(registryPath)) {
+		findings.push({
+			code: "registry-missing",
+			path: registryPath,
+			kind: "registry",
+			severity: "review",
+			reason: "确认是否移除分发清单，重新核对归属和依赖。",
+		});
+	}
+	const impacts = history && before ? dependencyImpacts(history, oldRoots, before.edges, current.edges) : [];
+	const affected = new Set(impacts.map(({ path }) => path));
+	const registryOnly =
+		!single &&
+		old &&
+		!sameContent(files, registryPath, old) &&
+		history?.previous.size === oldRoots.length &&
+		![...history.changes.values()].some((changes) => changes.length);
 	const skills = roots.map((path) => {
 		const changes = history ? (history.changes.get(path) ?? []) : ["new"];
 		const previous = history?.previous.get(path);
-		const skipped = incremental && !!history && !changes.length;
+		// 只扩大静态复核范围。模型抽样仍只看技能自身的 changes。
+		const skipped =
+			incremental &&
+			!!history &&
+			!changes.length &&
+			!registryOnly &&
+			!affected.has(path) &&
+			current.registered.get(path) === before?.registered.get(path) &&
+			isDeepStrictEqual(current.findings.get(path), before?.findings.get(path));
 		if (skipped) return { path, previous, changes, skipped };
+		findings.push(...(current.findings.get(path) ?? []));
 		const checked = validate(files, path, previous ? old : undefined, previous);
 		for (const finding of checked.findings) findings.push({ ...finding, path: finding.path ?? path });
 		const changed = (...kinds: string[]) => kinds.some((k) => changes.includes(k));
@@ -60,6 +96,7 @@ export function checkSnapshot(
 		behavior: "not_run" as const,
 		history: old ? "compared" : "structure-only",
 		skills,
+		impacts,
 		findings,
 		exitCode: level("incomplete") ? 2 : level("error") ? 1 : 0,
 	};

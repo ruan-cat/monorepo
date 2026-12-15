@@ -8,6 +8,7 @@ import {
 	parseEntry,
 	readLock,
 	record,
+	registryPath,
 	safePath,
 	sameContent,
 	skillFiles,
@@ -92,7 +93,13 @@ export async function readBaseline(
 			const path = field.slice(tab + 1);
 			if (!match || !objectId.test(match[3])) throw new Error("baseline-tree-unavailable");
 			if (!safePath(path)) continue;
-			if (
+			if (path.startsWith(`${registryPath}/`)) {
+				if (single === undefined) files.set(registryPath, null);
+				continue;
+			}
+			if (path === registryPath) {
+				if (single !== undefined) continue;
+			} else if (
 				path !== "skills-lock.json" &&
 				!(single === "." || (single ? path.startsWith(`${single}/`) : sourceRoot(path)))
 			)

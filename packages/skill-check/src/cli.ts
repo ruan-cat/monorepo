@@ -30,10 +30,35 @@ async function run() {
 			"技能",
 			result.skills.length,
 			result.history === "compared" ? "已对照历史" : "仅检查当前结构",
+			"受影响调用方",
+			result.impacts.length,
 			"行为未测",
 		);
-		for (const item of result.findings)
-			console.log(item.severity, item.code, JSON.stringify(item.path ?? ""), item.id ?? "");
+		const location = (path = "", line?: number) => JSON.stringify(line ? `${path}:${line}` : path);
+		for (const { path, sources } of result.impacts) {
+			console.log("复核调用接口", JSON.stringify(path));
+			for (const source of sources) {
+				console.log(
+					source.snapshot === "current" ? "  当前" : "  基线",
+					source.kind,
+					location(source.path, source.line),
+					"→",
+					JSON.stringify(source.target),
+				);
+			}
+		}
+		for (const item of result.findings) {
+			const details = [
+				item.severity,
+				item.code,
+				location(item.path, item.line),
+				item.kind,
+				JSON.stringify(item.id),
+				JSON.stringify(item.target),
+				item.reason,
+			];
+			console.log(details.filter(Boolean).join(" "));
+		}
 	}
 	return result.exitCode;
 }

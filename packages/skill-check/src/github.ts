@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { registryPath } from "./discover";
 
 const origin = "https://api.github.com";
 const ownerPattern = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
@@ -337,13 +338,13 @@ export class Github {
 			}
 		};
 		for (const [path, entry] of roots) {
-			if (path === "skills-lock.json") addFile(path, entry);
+			if (path === "skills-lock.json" || path === registryPath) addFile(path, entry);
 			else await readSkillRoot(path, entry);
 		}
 		const result = new Map<string, Buffer | null>();
 		const blobs = new Map<string, Buffer>();
 		for (const [path, entry] of files) {
-			if (entry.mode === "120000" || entry.mode === "160000") {
+			if (entry.mode !== "100644" && entry.mode !== "100755") {
 				result.set(path, null);
 				continue;
 			}
@@ -432,7 +433,12 @@ export class Github {
 			}
 			if (entry.path === "ai-plugins" && entry.mode === "040000") {
 				const { entries } = await tree(entry.sha);
-				for (const plugin of entries.filter(({ mode }) => mode === "040000")) {
+				for (const plugin of entries) {
+					if (`${entry.path}/${plugin.path}` === registryPath) {
+						roots.set(registryPath, plugin);
+						continue;
+					}
+					if (plugin.mode !== "040000") continue;
 					const { entries } = await tree(plugin.sha);
 					const root = entries.find(({ path }) => path === "skills");
 					if (root) roots.set(`ai-plugins/${plugin.path}/skills`, root);

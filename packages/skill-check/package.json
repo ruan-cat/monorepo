@@ -1,6 +1,6 @@
 {
 	"name": "@ruan-cat/skill-check",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
 	"description": "只读检查 Agent 技能、历史题集与模型抽测结果。",
 	"type": "module",
@@ -52,6 +52,7 @@
 		"!*.test.*"
 	],
 	"dependencies": {
+		"acorn": "^8.19.0",
 		"tinyglobby": "^0.2.17",
 		"yaml": "^2.9.1"
 	},
