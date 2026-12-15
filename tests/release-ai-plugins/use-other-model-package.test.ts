@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -25,6 +25,124 @@ function readJson<T>(file: string) {
 function execute(command: string, args: string[], cwd: string) {
 	return execFileSync(command, args, { cwd, encoding: "utf8", windowsHide: true, timeout: 30_000 });
 }
+
+describe("实际委托封包与 git-commit 的只读核对", () => {
+	const gitSkill = join(repo, "ai-plugins/common-tools/skills/git-commit");
+	const example = (file: string) => {
+		const text = readFileSync(file, "utf8");
+		const block = text.match(/```json\s+([\s\S]*?)\s*```/);
+		if (!block) throw new Error(`缺少 JSON 封包示例 ${file}`);
+		return JSON.parse(block[1]);
+	};
+	const plan = example(join(gitSkill, "SKILL.md"));
+	const contract = example(join(repo, skillPath, "references/delegation-contract.md"));
+	const template = example(join(repo, skillPath, "references/context-packet-template.md"));
+	const { allowedPaths, groups, ...rest } = plan;
+	const { commitScopes, ...group } = groups[0];
+	const legacy = { ...rest, scope: allowedPaths, groups: [{ ...group, scope: commitScopes.join(",") }] };
+	const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+	let fixture: string;
+	let root: string;
+	let index: Buffer;
+
+	beforeAll(() => {
+		fixture = realpathSync(mkdtempSync(join(tmpdir(), "commit-plan-")));
+		root = join(fixture, "repo");
+		mkdirSync(join(root, "tests/git-commit"), { recursive: true });
+		cpSync(join(gitSkill, "scripts/inspect.mjs"), join(fixture, "inspect.mjs"));
+		const path = "tests/git-commit/inspect.test.mjs";
+		writeFileSync(join(root, path), "staged\n");
+		execFileSync("git", ["init", "-q"], { cwd: root, env });
+		execFileSync("git", ["add", "--", path], { cwd: root, env });
+		index = readFileSync(join(root, ".git/index"));
+	});
+
+	afterAll(() => {
+		if (fixture) rmSync(fixture, { recursive: true, force: true });
+	});
+
+	function inspect(packet: unknown, number = "1", extra: string[] = []) {
+		const file = join(fixture, "plan.json");
+		writeFileSync(file, JSON.stringify(packet));
+		const result = spawnSync(
+			process.execPath,
+			[join(fixture, "inspect.mjs"), "--target", root, "--plan", file, "--group", number, ...extra],
+			{ cwd: root, env, encoding: "utf8", windowsHide: true, timeout: 10_000 },
+		);
+		expect(result.error).toBeUndefined();
+		expect(readFileSync(join(root, ".git/index"))).toEqual(index);
+		expect(result.stdout + result.stderr).not.toMatch(/Assisted-by|ExampleModel|private-value|git diff --cached/);
+		return result;
+	}
+
+	test("三份真实示例的字段和内容一致，完整旧包和一致混合包仍可用", () => {
+		expect(contract.git_commit_plan).toEqual(plan);
+		expect(template.git_commit_plan).toEqual(plan);
+		expect(allowedPaths).toEqual(["tests/git-commit/inspect.test.mjs"]);
+		expect(commitScopes).toEqual(["git-commit"]);
+		const mixed = { ...plan, scope: [join(root, allowedPaths[0])], groups: [{ ...groups[0], scope: "git-commit" }] };
+		for (const packet of [plan, contract, template, legacy, mixed]) {
+			const result = inspect(packet);
+			expect(result.status, result.stderr).toBe(0);
+			expect(JSON.parse(result.stdout)).toMatchObject({ commitScopes, expectation: { missing: [], unexpected: [] } });
+		}
+	}, 15_000);
+
+	test("授权目录按边界匹配，组号从 1 起，不执行验证字符串，不泄露身份", () => {
+		const packet = {
+			...plan,
+			allowedPaths: ["tests/git-commit"],
+			groups: [
+				{ ...groups[0], files: ["tests/git-commit/other"] },
+				{ ...group, scope: "git-commit,utils" },
+			],
+			verification: [`node -e "require('node:fs').writeFileSync('unexpected', 'private-value')"`],
+			identityCheck: { ...plan.identityCheck, model: "private-value" },
+		};
+		expect(inspect(packet).status).toBe(1);
+		const selected = inspect({ git_commit_plan: packet }, "2");
+		expect(selected.status, selected.stderr).toBe(0);
+		expect(JSON.parse(selected.stdout).commitScopes).toEqual(["git-commit", "utils"]);
+		expect(existsSync(join(root, "unexpected"))).toBe(false);
+		for (const number of ["0", "3", "1.0"]) expect(inspect(packet, number).status).toBe(2);
+		expect(inspect(packet, "2", ["--expect", allowedPaths[0]]).status).toBe(2);
+	}, 15_000);
+
+	test.each([
+		["缺授权", { allowedPaths: undefined }],
+		["空授权", { allowedPaths: [] }],
+		["同层授权冲突", { scope: ["notes.md"] }],
+		["同层标题冲突", { groups: [{ ...groups[0], scope: "utils" }] }],
+		["目录前缀越界", { allowedPaths: ["tests/git"] }],
+		["上级目录", { allowedPaths: ["../repo/tests"] }],
+		["缺排除清单", { exclude: undefined }],
+		["命中排除目录", { exclude: ["tests/git-commit"] }],
+		["缺组内文件", { groups: [{ ...groups[0], files: [] }] }],
+		["缺组内标题", { groups: [group] }],
+		["空标题项", { groups: [{ ...group, scope: "git-commit," }] }],
+		["缺验证", { verification: [] }],
+		["空验证", { verification: [" "] }],
+		["缺身份", { identityCheck: undefined }],
+		["缺 trailer 结论", { identityCheck: { ...plan.identityCheck, trailer: "" } }],
+	] as const)("拒绝 %s", (_, changes) => {
+		const result = inspect({ git_commit_plan: { ...plan, ...changes } });
+		expect(result.status).toBe(2);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toMatch(/封包/);
+	});
+
+	test("绝对路径必须属于当前 Git 根", () => {
+		expect(inspect({ ...plan, allowedPaths: [join(fixture, "outside")] }).status).toBe(2);
+		expect(inspect({ ...plan, groups: [{ ...groups[0], files: [join(fixture, "outside")] }] }).status).toBe(2);
+	});
+
+	test("计划不能扩大外层权限或静默覆盖另一套计划", () => {
+		expect(inspect({ ...template, write_allowlist: ["tests"] }).status).toBe(0);
+		expect(inspect({ ...template, write_allowlist: ["notes.md"] }).status).toBe(2);
+		expect(inspect({ ...template, forbidden_paths: ["tests"] }).status).toBe(2);
+		expect(inspect({ ...template, scope: ["notes.md"] }).status).toBe(2);
+	});
+});
 
 describe("use-other-model 隔离发布包", () => {
 	let fixture: string;
@@ -54,6 +172,8 @@ describe("use-other-model 隔离发布包", () => {
 			repo,
 		);
 		execute("tar", ["-xf", archive, "-C", snapshot], repo);
+		// 两份清单都用归档中的生成器构建，避免把 HEAD 清单既有的漂移算作候选技能的改动。
+		execute(process.execPath, [join(snapshot, generatorPath), "--apply"], snapshot);
 		baselineRegistry = readJson<{ skills: RegistryEntry[] }>(join(snapshot, registryPath)).skills;
 
 		const targetSkill = join(snapshot, skillPath);
