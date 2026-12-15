@@ -32,6 +32,7 @@ function counts() {
 	return {
 		checked: 0,
 		skipped: 0,
+		disabled: 0,
 		structureOnly: 0,
 		review: 0,
 		errors: 0,
@@ -85,6 +86,11 @@ export async function inspectPublic({
 	}
 	let selected = 0;
 	for (const listed of all) {
+		// 停用仓库仍可出现在公开列表中，但详情请求可能返回 451。不要沿用旧检查点。
+		if (listed.disabled) {
+			stats.disabled++;
+			continue;
+		}
 		try {
 			const repo = await api.repo(owner, listed.name);
 			if (repo.id !== listed.id || repo.private || repo.owner.toLowerCase() !== owner.toLowerCase()) throw Error();

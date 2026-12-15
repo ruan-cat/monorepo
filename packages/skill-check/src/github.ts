@@ -14,6 +14,7 @@ export interface Repo {
 	owner: string;
 	name: string;
 	private: boolean;
+	disabled?: boolean;
 	defaultBranch: string;
 }
 
@@ -98,6 +99,7 @@ function parseRepo(value: unknown): Repo {
 		owner,
 		name: item.name,
 		private: item.private,
+		...(item.disabled === true && { disabled: true }),
 		defaultBranch: item.default_branch,
 	};
 }
