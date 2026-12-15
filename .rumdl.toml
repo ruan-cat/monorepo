@@ -1,0 +1,20 @@
+# 仅修复 Markdown 中英文和数字间距，随后由 Oxfmt 负责排版。
+[global]
+enable = ["MD089"]
+include = ["**/*.md", "**/*.markdown"]
+exclude = [
+	"**/snippets/**",
+	"**/node_modules/**",
+	"**/dist/**",
+	"**/.output/**",
+	"**/.nuxt/**",
+	"**/.vuepress/.temp/**",
+	"**/.vuepress/.cache/**",
+	"**/.turbo/**",
+	"**/.vercel/**",
+	"**/.vitest-reporter-html/**",
+	"**/.cache/**",
+	"**/.temp/**",
+	"docs/prompts/skill-router-mcp/stage2-design/current-state-audit.md",
+]
+force-exclude = true

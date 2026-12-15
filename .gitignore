@@ -52,8 +52,8 @@ web_modules/
 # Optional npm cache directory
 .npm
 
-# Optional eslint cache
-.eslintcache
+# rumdl 本地缓存
+.rumdl_cache/
 
 # Optional stylelint cache
 .stylelintcache
@@ -148,9 +148,6 @@ components.d.ts
 .vercel
 # 忽略自动生成vercel部署配置文件
 vercel.null.def.json
-
-# 忽略 @eslint/config-inspector 生成文档
-.eslint-config-inspector
 
 # 忽略掉自己配置的 vitest 报告文件 忽略掉其生成的缓存文件
 .vitest-reporter-html

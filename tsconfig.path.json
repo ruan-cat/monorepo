@@ -31,12 +31,10 @@
 		"./types/**/*.ts",
 		// 为配置文件提供来自其他地方准备的类型
 		"./commitlint.config.cjs",
-		"prettier.config.mjs",
 		"./scripts"
 	],
 	"exclude": [
 		"**/dist",
-		"tests/monorepo-3/typedoc.config.js",
-		"./eslint.config.js"
+		"tests/monorepo-3/typedoc.config.js"
 	]
 }
