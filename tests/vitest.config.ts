@@ -22,6 +22,7 @@ export default defineConfig({
 			"init-ai-md/**/*.test.ts",
 			"init-prettier-git-hooks/**/*.test.ts",
 			"init-shadcn-docs-nuxt/**/*.test.ts",
+			"record-bug-fix-memory/**/*.test.ts",
 			"release-ai-plugins/**/*.test.ts",
 			"sync-local-global-agents-skills/**/*.test.ts",
 			"use-memorix/**/*.test.ts",
