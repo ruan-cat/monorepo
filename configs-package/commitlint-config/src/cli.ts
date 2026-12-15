@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync, writeFileSync, existsSync, lstatSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join, dirname, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import consola from "consola";
 
 // 获取当前模块的文件名和目录名
@@ -95,6 +96,60 @@ function initCommand(options: { force?: boolean }): void {
      pnpm cz  # 或 npm run cz`);
 }
 
+function isProjectPath(path: unknown): path is string {
+	return (
+		typeof path === "string" &&
+		path.trim().length > 0 &&
+		!path.includes("\0") &&
+		!win32.parse(path).root &&
+		!path.split(/[/\\]/).includes("..")
+	);
+}
+
+function loadScopeQuery(config: string) {
+	if (!isProjectPath(config) || !config.endsWith(".cjs")) {
+		throw new Error("--config 必须是当前项目内的相对 .cjs 文件路径");
+	}
+	let file = process.cwd();
+	for (const part of config.split(/[/\\]/)) {
+		file = join(file, part);
+		if (lstatSync(file).isSymbolicLink()) throw new Error("--config 路径不能经过链接");
+	}
+	if (!lstatSync(file).isFile()) throw new Error("--config 必须指向普通文件");
+
+	// 只执行显式指定的受信配置。独立构建的 CLI 与配置包通过全局 Symbol 共享查询入口。
+	const project = createRequire(import.meta.url)(file);
+	const query = project?.[Symbol.for("@ruan-cat/commitlint-config/queryScopes")];
+	if (typeof query !== "function") throw new Error("请核对配置包版本，并在 getUserConfig 中显式开启 skillScopes");
+	return query;
+}
+
+function scopesCommand(options: { config: string; filesFrom?: string; staged?: boolean }) {
+	// 配置和依赖可能直接写 stdout。为本次命令保留原始写入函数，只让最终 JSON 使用它。
+	const writeResult = process.stdout.write.bind(process.stdout);
+	process.stdout.write = process.stderr.write.bind(process.stderr);
+	try {
+		let files: string[] | undefined;
+		if (options.filesFrom !== undefined) {
+			const input: unknown = JSON.parse(readFileSync(options.filesFrom, "utf8").replace(/^\uFEFF/, ""));
+			if (!Array.isArray(input) || !input.every(isProjectPath)) {
+				throw new Error("--files-from 的内容必须是项目内相对文件路径组成的 JSON 数组");
+			}
+			files = input;
+		}
+		const query = loadScopeQuery(options.config);
+		const result = query({ files, staged: options.staged });
+		const fields = ["allowed", "recommended", "matchedFiles", "unmatchedFiles", "ambiguous", "diagnostics"];
+		if (result?.schemaVersion !== 1 || !fields.every((key) => Array.isArray(result[key])) || !result.sources) {
+			throw new Error("范围查询结果无效，请核对配置包和本地 CLI 版本");
+		}
+		writeResult(JSON.stringify(result) + "\n");
+	} catch (error) {
+		console.error("scopes:", error instanceof Error ? error.message : error);
+		process.exitCode = 1;
+	}
+}
+
 // 创建 commander 程序实例
 const program = new Command();
 
@@ -122,6 +177,15 @@ Force overwrite existing files`,
 	.action((options) => {
 		initCommand(options);
 	});
+
+program
+	.command("scopes")
+	.description("只读查询当前受信项目的合法提交范围与推荐依据")
+	.requiredOption("--json", "仅向 stdout 输出一份 JSON")
+	.requiredOption("--config <path>", "显式指定受信任的项目内 CJS 配置，例如 ./commitlint.config.cjs")
+	.addOption(new Option("--files-from <path>", "读取包含项目相对路径数组的 JSON 文件").conflicts("staged"))
+	.option("--staged", "只分析当前 Git 索引中的暂存变更")
+	.action(scopesCommand);
 
 // 自定义帮助信息
 program.on("--help", () => {

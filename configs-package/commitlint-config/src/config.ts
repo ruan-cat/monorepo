@@ -1,6 +1,9 @@
-import { type UserConfig } from "cz-git";
-import { convertCommitTypesToCzGitFormat, getScopes, getTypes } from "./utils.ts";
+import { type SyncRule, type UserConfig } from "cz-git";
+import { cloneDeep } from "lodash";
+import { convertCommitTypesToCzGitFormat, getScopes, getTypes, type ScopesTypeItem } from "./utils.ts";
 import { getDefaultScope } from "./get-default-scope.ts";
+import { createHeaderParserPreset } from "./header.ts";
+import { analyzeSkillScopes, type ScopeQueryInput, type SkillScopeOptions } from "./skill-scopes.ts";
 
 /**
  * @description
@@ -11,7 +14,7 @@ import { getDefaultScope } from "./get-default-scope.ts";
  * @see https://cz-git.qbb.sh/zh/config/#中英文对照模板
  * @see https://cz-git.qbb.sh/zh/recipes/#
  */
-export const config: UserConfig = {
+const base: UserConfig = {
 	/**
 	 * @see https://blog.csdn.net/gitblog_00135/article/details/150699293
 	 * @see https://commitlint.js.org/#/reference-rules
@@ -19,9 +22,6 @@ export const config: UserConfig = {
 	rules: {
 		// 提交类型做报错
 		"type-enum": [2, "always", getTypes()],
-
-		// 提交范围做警告
-		"scope-enum": [1, "always", getScopes()],
 	},
 
 	prompt: {
@@ -85,7 +85,104 @@ export const config: UserConfig = {
 		scopeOverrides: undefined,
 		defaultBody: "",
 		defaultIssues: "",
-		defaultScope: getDefaultScope() || "",
 		defaultSubject: "",
 	},
 };
+
+/** 保留未启用项目的旧规则和默认值，单纯加载模块不扫描工作区或打印文件。 */
+export function createLegacyConfig(): UserConfig {
+	const userConfig = cloneDeep(base);
+	// 第一次读写之后仍是普通可修改属性，兼容直接定制默认配置的项目。
+	function lazy(target: object, key: string, read: () => unknown) {
+		const set = (value: unknown) =>
+			Object.defineProperty(target, key, { enumerable: true, configurable: true, writable: true, value });
+		Object.defineProperty(target, key, {
+			enumerable: true,
+			configurable: true,
+			set,
+			get() {
+				const value = read();
+				set(value);
+				return value;
+			},
+		});
+	}
+	lazy(userConfig.rules!, "scope-enum", () => [1, "always", getScopes()]);
+	lazy(userConfig.prompt!, "defaultScope", () => getDefaultScope() || "");
+	return userConfig;
+}
+
+export const config = createLegacyConfig();
+
+export function createSkillConfig(options: SkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
+	// commitlint 和 cz-git 都会读取多个字段，单次加载绑定同一份索引快照。
+	let cached: ReturnType<typeof analyzeSkillScopes> | undefined;
+	const current = () => (cached ??= analyzeSkillScopes(options, user, { staged: true }));
+	const scopeRule: SyncRule = ({ scope, type, subject }) => {
+		const data = current();
+		if (data.empty) return [true];
+		const selected = scope?.split(/, ?/) ?? [];
+		const { skills, plugins } = options.aggregates;
+		const names = [...data.subjects];
+		if (type === "publish" && selected.includes(plugins)) {
+			return data.pluginRelease
+				? [true]
+				: [false, `${plugins} 发版必须有对应插件的版本清单或发布记录，不得夹带业务修改`];
+		}
+		if (!data.mixed && names.length === 1 && !selected.includes(names[0])) {
+			return [false, `本次只修改了 ${names[0]}，提交范围必须包含 ${names[0]}`];
+		}
+		if (selected.includes(skills) && names.length < 2) return [false, `${skills} 仅适用于多技能批量维护`];
+		if (
+			!data.mixed &&
+			names.length > 1 &&
+			!selected.includes(skills) &&
+			!names.every((name) => selected.includes(name))
+		) {
+			return [false, `请使用涉及的技能原名 ${names.join(",")} 或批量维护范围 ${skills}`];
+		}
+		if (type === "publish" && !scope && subject === "release package(s)" && !data.packageRelease) {
+			return [false, "自动发包标题仅适用于包版本和发布记录"];
+		}
+		return [true];
+	};
+	const userConfig = cloneDeep(base);
+	userConfig.parserPreset = createHeaderParserPreset();
+	userConfig.defaultIgnores = false;
+	userConfig.ignores = [
+		(message) =>
+			/^Merge (?:branch|remote-tracking branch|tag) '[^'\r\n]+'(?: of [^\r\n]+)?(?: into \S+)?(?:\r?\n|$)/.test(
+				message,
+			),
+		(message) => /^Merge pull request #\d+ from \S+\/\S+(?:\r?\n|$)/.test(message),
+		(message) => /^Revert "[^\n]+"\r?\n\r?\nThis reverts commit [0-9a-f]{40,64}\./.test(message),
+	];
+	userConfig.plugins = [{ rules: { "skill-scope": scopeRule } }];
+	userConfig.rules = {
+		...userConfig.rules,
+		"type-empty": [2, "never"],
+		"subject-empty": [2, "never"],
+		get "scope-enum"(): [2, "always", string[]] {
+			return [2, "always", current().result.allowed];
+		},
+		"skill-scope": [2, "always"],
+	};
+	userConfig.prompt = {
+		...userConfig.prompt,
+		get scopes() {
+			return current().choices;
+		},
+		get defaultScope() {
+			const { recommended } = current().result;
+			return recommended.length > 1 ? recommended : (recommended[0] ?? "");
+		},
+	};
+	// CLI 可能与项目配置使用不同的 CJS 实例。非枚举接口不会进入 commitlint 配置校验。
+	return Object.defineProperty(userConfig, Symbol.for("@ruan-cat/commitlint-config/queryScopes"), {
+		value: (input: ScopeQueryInput = {}) => {
+			const analysis = analyzeSkillScopes(options, user, input);
+			if (input.staged) cached = analysis;
+			return analysis.result;
+		},
+	});
+}

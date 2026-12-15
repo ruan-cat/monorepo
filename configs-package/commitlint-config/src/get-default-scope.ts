@@ -1,9 +1,8 @@
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import * as fs from "node:fs";
 import { globSync } from "tinyglobby";
 import { minimatch } from "minimatch";
 import { load } from "js-yaml";
-import { isUndefined } from "lodash-es";
 import { type PackageJson } from "pkg-types";
 import { type PnpmWorkspace } from "@ruan-cat/utils";
 
@@ -13,7 +12,8 @@ import { printList, isMonorepoProject } from "@ruan-cat/utils/node-cjs";
 import { createPackagescopes } from "./utils.ts";
 import { commonScopes } from "./common-scopes.ts";
 
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
+import type { ScopeQueryInput, SkillScopeOptions } from "./skill-scopes.ts";
 import consola from "consola";
 
 /**
@@ -237,4 +237,154 @@ export function getDefaultScope(): string | string[] | undefined {
 		consola.error("获取默认范围时出错:", error);
 		return undefined;
 	}
+}
+
+export type ScopeFile = { path: string; previousPath?: string };
+
+export function relativeScopePath(path: string) {
+	if (typeof path !== "string" || !path.trim() || path.includes("\0")) {
+		throw new Error(`非法项目路径：${path}`);
+	}
+	const normalized = path.replaceAll("\\", "/").replace(/^\.\//, "");
+	if (/^[a-z]:/i.test(normalized) || normalized.split("/").some((part) => !part || part === ".." || part === ".")) {
+		throw new Error(`项目路径必须位于仓库内：${path}`);
+	}
+	return normalized;
+}
+
+function readGit(root: string, args: string[], input?: string) {
+	const env: NodeJS.ProcessEnv = { ...process.env, GIT_OPTIONAL_LOCKS: "0" };
+	if (process.env.GIT_INDEX_FILE) env.GIT_INDEX_FILE = resolve(process.env.GIT_INDEX_FILE);
+	return execFileSync("git", args, { cwd: root, env, input, maxBuffer: 64 * 1024 * 1024, stdio: "pipe" });
+}
+
+function changedPaths(root: string): ScopeFile[] {
+	const fields = readGit(root, ["diff", "--cached", "--name-status", "-z", "-M"]).toString().split("\0");
+	const files: ScopeFile[] = [];
+	for (let i = 0; i < fields.length - 1;) {
+		const status = fields[i++];
+		if (!/^(?:[ADMT]|R\d+)$/.test(status)) throw new Error(`Git 暂存区冲突或状态无法识别：${status}`);
+		const first = relativeScopePath(fields[i++]);
+		files.push(
+			status.startsWith("R") ? { previousPath: first, path: relativeScopePath(fields[i++]) } : { path: first },
+		);
+	}
+	return files;
+}
+
+/** 逐个解析 blob 字节长度，不按行拆分中文、换行文件名或多行 Markdown。 */
+function readBlobs(root: string, ids: Map<string, string>) {
+	const docs = new Map<string, string>();
+	if (!ids.size) return docs;
+	const bytes = readGit(root, ["cat-file", "--batch"], [...ids.values()].join("\n") + "\n");
+	let offset = 0;
+	for (const [path, oid] of ids) {
+		const end = bytes.indexOf(10, offset);
+		const [sha, type, size] = bytes.toString("ascii", offset, end).split(" ");
+		const next = end + 1 + Number(size);
+		if (sha !== oid || type !== "blob" || bytes[next] !== 10) throw new Error(`Git 无法读取：${path}`);
+		docs.set(path, bytes.toString("utf8", end + 1, next));
+		offset = next + 1;
+	}
+	return docs;
+}
+
+/** 暂存分析只读当前索引。显式输入和只列候选都从工作树读取，不依赖默认索引。 */
+export function readScopeSnapshot(options: SkillScopeOptions, input: ScopeQueryInput) {
+	const root = fs.realpathSync(options.root ?? process.cwd());
+	const roots = [...options.distributedRoots, ...options.localRoots];
+	const isEntry = (path: string) =>
+		roots.some((dir) => path.startsWith(dir + "/") && /^[^/]+\/SKILL\.md$/.test(path.slice(dir.length + 1)));
+	let files: ScopeFile[];
+	let documents: Map<string, string>;
+	if (input.staged) {
+		if (input.files !== undefined) throw new Error("files 和 staged 不能同时指定");
+		if (process.env.GIT_INDEX_FILE && !fs.existsSync(process.env.GIT_INDEX_FILE))
+			throw new Error("指定的 GIT_INDEX_FILE 不存在");
+		const top = readGit(root, ["rev-parse", "--show-toplevel"]).toString().trimEnd();
+		if (fs.realpathSync(top) !== root) throw new Error("配置目录与 Git 根不一致");
+		files = changedPaths(root);
+		const ids = new Map<string, string>();
+		for (const line of readGit(root, ["ls-files", "--stage", "-z"]).toString().split("\0")) {
+			if (!line) continue;
+			const tab = line.indexOf("\t");
+			const [mode, oid, stage] = line.slice(0, tab).split(" ");
+			if (stage !== "0") throw new Error("Git 暂存区含冲突");
+			const path = line.slice(tab + 1);
+			if (
+				path === options.registry ||
+				path === "pnpm-workspace.yaml" ||
+				isEntry(path) ||
+				path.endsWith("/package.json")
+			) {
+				if (!mode.startsWith("100")) throw new Error(`配置文件不能是链接：${path}`);
+				ids.set(path, oid);
+			}
+		}
+		documents = readBlobs(root, ids);
+	} else {
+		files = [...new Set((input.files ?? []).map(relativeScopePath))].map((path) => ({ path }));
+		documents = new Map();
+		function read(path: string) {
+			const absolute = join(root, path);
+			if (fs.realpathSync(absolute) !== absolute || !fs.statSync(absolute).isFile()) {
+				throw new Error(`配置路径不能是链接或目录：${path}`);
+			}
+			documents.set(path, fs.readFileSync(absolute, "utf8"));
+		}
+		read(options.registry);
+		const glob = (patterns: string[]) =>
+			globSync(patterns, { cwd: root, followSymbolicLinks: false, ignore: ["**/node_modules/**"] });
+		if (fs.existsSync(join(root, "pnpm-workspace.yaml"))) {
+			read("pnpm-workspace.yaml");
+			const yaml = load(documents.get("pnpm-workspace.yaml")!) as PnpmWorkspace;
+			if (!Array.isArray(yaml?.packages)) throw new Error("pnpm-workspace.yaml 缺少 packages");
+			const patterns = yaml.packages.map((pattern) => relativeScopePath(pattern) + "/package.json");
+			for (const file of glob(patterns)) read(relativeScopePath(file));
+		}
+		for (const file of glob(roots.map((dir) => dir + "/*/SKILL.md"))) {
+			if (isEntry(file)) read(file);
+		}
+	}
+
+	// 旧声明仅用于核实本次删除、改名或发版中的技能版本，未出生分支没有旧树。
+	const requested = new Set<string>();
+	const compareEntries = files.some(
+		({ path }) =>
+			path.endsWith("/plugin.json") ||
+			path.endsWith("CHANGELOG.md") ||
+			(input.files && isEntry(path) && !documents.has(path)),
+	);
+	for (const { path, previousPath } of files) {
+		for (const dir of roots) {
+			const old = previousPath ?? path;
+			if (!old.startsWith(dir + "/")) continue;
+			const entry = dir + "/" + old.slice(dir.length + 1).split("/")[0] + "/SKILL.md";
+			if (!documents.has(entry) || (compareEntries && old === entry)) requested.add(entry);
+		}
+	}
+	const oldIds = new Map<string, string>();
+	const oldModes = new Map<string, string>();
+	if (requested.size && fs.existsSync(join(root, ".git"))) {
+		const head = readGit(root, ["rev-parse", "--revs-only", "HEAD"]).toString().trim();
+		const tree = head ? readGit(root, ["ls-tree", "-r", "-z", head, "--", ...roots]).toString() : "";
+		const explicit = new Set(input.files ? files.map(({ path }) => path) : []);
+		for (const line of tree.split("\0")) {
+			const tab = line.indexOf("\t");
+			const path = line.slice(tab + 1);
+			if (explicit.has(path)) oldModes.set(path, line.slice(0, 6));
+			if (!requested.has(path)) continue;
+			const [mode, type, oid] = line.slice(0, tab).split(" ");
+			if (type !== "blob" || !mode.startsWith("100")) throw new Error(`无效的旧技能声明：${path}`);
+			oldIds.set(path, oid);
+		}
+	}
+	// 同一份 HEAD 证明旧路径确实存在、新路径原先不存在，且工作树中的旧文件确实已移除。
+	function moved(from: string, to: string) {
+		if (!oldModes.get(from)?.startsWith("100") || oldModes.has(to)) return false;
+		if (fs.lstatSync(join(root, from), { throwIfNoEntry: false })) return false;
+		const target = join(root, to);
+		return fs.lstatSync(target, { throwIfNoEntry: false })?.isFile() === true && fs.realpathSync(target) === target;
+	}
+	return { files, documents, previous: readBlobs(root, oldIds), moved };
 }

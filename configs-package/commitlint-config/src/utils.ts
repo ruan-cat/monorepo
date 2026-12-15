@@ -2,6 +2,7 @@ import { commitTypes } from "./commit-types.ts";
 import { join } from "node:path";
 import * as fs from "node:fs";
 import { globSync } from "tinyglobby";
+import { minimatch } from "minimatch";
 import { load } from "js-yaml";
 import { isUndefined } from "lodash";
 import { pathChange, isMonorepoProject } from "@ruan-cat/utils/node-cjs";
@@ -279,4 +280,41 @@ export function getScopes() {
 			// 优先从 value 取值，如果 value 不存在，则从 name 取值。 value 才是包名，才是 scope 提交范围。
 			scope.value ?? scope.name,
 	);
+}
+
+/** 增强模式从同一份工作树或索引快照提取包名及目录。 */
+export function readWorkspaceScopes(documents: Map<string, string>) {
+	const packages = new Map<string, ScopesTypeItem>();
+	const yaml = documents.get("pnpm-workspace.yaml");
+	if (yaml === undefined) return packages;
+	const patterns = (load(yaml) as PnpmWorkspace)?.packages;
+	if (!Array.isArray(patterns) || !patterns.every((pattern) => typeof pattern === "string")) {
+		throw new Error("pnpm-workspace.yaml 缺少有效的 packages 数组");
+	}
+	for (const [file, text] of documents) {
+		if (!file.endsWith("/package.json")) continue;
+		const dir = file.slice(0, -"/package.json".length);
+		if (!patterns.some((p) => !p.startsWith("!") && minimatch(dir, p))) continue;
+		if (patterns.some((p) => p.startsWith("!") && minimatch(dir, p.slice(1)))) continue;
+		const pkg = JSON.parse(text) as PackageJson;
+		if (!pkg.name) throw new Error(`${file} 缺少有效的包名`);
+		packages.set(dir, { name: createLabelName(pkg), value: createPackagescopes(pkg) });
+	}
+	return packages;
+}
+
+/** 同名范围共用一个标题值，保留各来源供查询，优先采用用户提供的显示名。 */
+export function mergeScopeChoices(groups: Record<string, ScopesTypeItem[]>) {
+	const choices = new Map<string, ScopesTypeItem>();
+	const sources: Record<string, string[]> = Object.create(null);
+	for (const [source, items] of Object.entries(groups)) {
+		for (const item of items) {
+			const value = item.value ?? item.name;
+			if (!value || /[\s(),!:/\\]/u.test(value)) throw new Error(`非法提交范围：${value}`);
+			if (!choices.has(value)) choices.set(value, { name: item.name, value });
+			const origins = (sources[value] ??= []);
+			if (!origins.includes(source)) origins.push(source);
+		}
+	}
+	return { choices: [...choices.values()], allowed: [...choices.keys()], sources };
 }

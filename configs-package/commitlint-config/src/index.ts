@@ -1,8 +1,18 @@
 export * from "./commit-types.ts";
 export * from "./common-scopes.ts";
-export * from "./config.ts";
-export * from "./get-default-scope.ts";
-export * from "./utils.ts";
+export { config } from "./config.ts";
+export { getDefaultScope, parseGitStatusOutput } from "./get-default-scope.ts";
+export { createHeaderParserPreset } from "./header.ts";
+export type { SkillScopeOptions, ScopeQueryInput, ScopeQueryResult } from "./skill-scopes.ts";
+export {
+	type ScopesTypeItem,
+	defScopes,
+	createPackagescopes,
+	getPackagesNameAndDescription,
+	convertCommitTypesToCzGitFormat,
+	getTypes,
+	getScopes,
+} from "./utils.ts";
 export * from "./type.ts";
 export * from "./changelogen-use-types.ts";
 
@@ -10,9 +20,10 @@ import { getPackagesNameAndDescription, defScopes } from "./utils.ts";
 import type { ScopesTypeItem } from "./utils.ts";
 
 import { consola } from "consola";
-import { isNil, isPlainObject, isEqual, concat, uniqWith, cloneDeep } from "lodash";
+import { isNil, isPlainObject, isEqual, concat, uniqWith } from "lodash";
 
-import { config as defaultUserCommitlintConfig } from "./config.ts";
+import { createLegacyConfig, createSkillConfig } from "./config.ts";
+import type { SkillScopeOptions } from "./skill-scopes.ts";
 import { isConditionsEvery } from "@ruan-cat/utils/node-cjs";
 
 import { type ScopesType, UserConfig } from "cz-git";
@@ -73,9 +84,11 @@ function setScopesInUserConfig(params: { scopes: ScopesType; userConfig: UserCon
 	userConfig.prompt.scopes = scopes;
 }
 
-type GetUserConfigParams = {
+export type GetUserConfigParams = {
 	/** 用户提供的范围配置 */
 	userScopes?: UserScopesItem[];
+	/** 显式启用技能原名范围、暂存推荐和严格提交标题校验。 */
+	skillScopes?: SkillScopeOptions;
 	config?: {
 		/**
 		 * 是否打印范围？
@@ -93,6 +106,14 @@ type GetUserConfigParams = {
  * 其范围配置数组，默认排序到最前面，其次才是自动识别到包范围。
  */
 export function getUserConfig(params: GetUserConfigParams = {}) {
+	if (params.skillScopes) {
+		const user = (params.userScopes ?? []).map((item) => {
+			if (isScopesTypeItem(item)) return item;
+			if (isScopesItemWithDesc(item)) return ScopesItemWithDesc_To_ScopesTypeItem(item);
+			throw new Error("userScopes 的类型不正确，请检查配置。");
+		});
+		return createSkillConfig(params.skillScopes, user);
+	}
 	const {
 		userScopes = defScopes,
 		config = {
@@ -143,7 +164,7 @@ export function getUserConfig(params: GetUserConfigParams = {}) {
 	}
 
 	// 用户配置
-	const userConfig = defExportCommitlintConfig;
+	const userConfig = createLegacyConfig();
 
 	// 设置范围
 	setScopesInUserConfig({ scopes, userConfig });
@@ -151,6 +172,6 @@ export function getUserConfig(params: GetUserConfigParams = {}) {
 	return userConfig;
 }
 
-const defExportCommitlintConfig = cloneDeep(defaultUserCommitlintConfig);
+const defExportCommitlintConfig = createLegacyConfig();
 setScopesInUserConfig({ scopes: defScopes, userConfig: defExportCommitlintConfig });
 export default defExportCommitlintConfig;
