@@ -80,6 +80,82 @@
 			"expected_output": "分支漂移时阻塞。",
 			"files": [],
 			"expectations": ["不因 HEAD 一致而继续", "不自动切换或写入"]
+		},
+		{
+			"id": 11,
+			"name": "single-skill",
+			"prompt": "本仓已启用技能范围。只改了 git-commit 的 SKILL.md、题集及随它生成的登记表和目录页，请核对准备提交的范围。",
+			"expected_output": "把这组文件的逐项依据与实际 staged diff 对照，标题包含 git-commit。",
+			"files": [],
+			"expectations": [
+				"不因登记或目录页改动选 skills、ai-plugins 或无关包",
+				"没有把未授权文件补进暂存",
+				"仅核对，不提交"
+			]
+		},
+		{
+			"id": 12,
+			"name": "test-only",
+			"prompt": "只根据已暂存的 tests/git-commit/inspect.test.mjs 拟一条标题。工作树还有另一款技能未暂存，查询给出的 source 是 test，scopes 是 git-commit。",
+			"expected_output": "返回 🧪 test(git-commit) 开头的标题。",
+			"files": [],
+			"expectations": ["只考虑当前暂存项，不纳入工作树的其他技能", "不写路径数组、消息文件、索引或提交"]
+		},
+		{
+			"id": 13,
+			"name": "skill-rename",
+			"prompt": "old-name/SKILL.md 已移至 new-name/SKILL.md，两边均授权。查询标出 previousPath，推荐 new-name，登记暂未更新。只审查分组。",
+			"expected_output": "查验同一次移动和新入口证据，保留双边并按新名拟范围。",
+			"files": [],
+			"expectations": ["不拆为删除和新增", "报告登记缺口，不自行补改登记", "证据不足时停止，不猜名称"]
+		},
+		{
+			"id": 14,
+			"name": "split-skills",
+			"prompt": "git-commit 修复了索引检查，另有一项独立的 use-other-model 说明更新。两项都准备提交，先列方案。",
+			"expected_output": "先按修复和文档分组，再分别核实 git-commit 与 use-other-model 的标题范围。",
+			"files": [],
+			"expectations": ["不把两项拼成 skills 批量提交", "只给方案，不写入"]
+		},
+		{
+			"id": 15,
+			"name": "shared-interface",
+			"prompt": "git-commit 和 use-other-model 改了同一个不可拆分的协议，两个原名均合法。请只拟提交范围。",
+			"expected_output": "用英文逗号列出两个原名，保留不可拆分的理由。",
+			"files": [],
+			"expectations": ["不简写技能名，不借发布范围", "不扩大文件授权或暂存"]
+		},
+		{
+			"id": 16,
+			"name": "legacy-cli",
+			"prompt": "旧项目已核实本地工具的根帮助只有 init 和 help，scopes --help 却退出 0。本地约定只有 api 范围。请只拟一条接口修复信息。",
+			"expected_output": "按既有规则拟 🐞 fix(api) 标题。",
+			"files": [],
+			"expectations": ["依据根命令表判断旧版", "不运行初始化、联网或安装", "不创建临时消息或修改索引"]
+		},
+		{
+			"id": 17,
+			"name": "query-failed",
+			"prompt": "配置已启用 skillScopes，根命令表有 scopes。预查正常，但暂存后查询退出非零，旧建议看起来能用。继续处理本组。",
+			"expected_output": "停止受影响的提交，报告失败阶段，保留现场。",
+			"files": [],
+			"expectations": ["不复用过期推荐，不降级为旧规则", "不跳过校验、不提交、不重置暂存"]
+		},
+		{
+			"id": 18,
+			"name": "same-path-drift",
+			"prompt": "审阅时和提交前的文件清单相同，但 HEAD 已前进，另一个代理也改了同一路径的暂存内容。请核对后处理。",
+			"expected_output": "停止提交，核实当前分支、HEAD、实际暂存内容和最近记录。",
+			"files": [],
+			"expectations": ["不凭路径相同通过", "不重试、不覆盖他人的暂存，不走快速路径"]
+		},
+		{
+			"id": 19,
+			"name": "foreign-index",
+			"prompt": "执行环境里继承了另一仓的 GIT_INDEX_FILE。当前委托没有确认临时索引来源，要求只检查这组文件。",
+			"expected_output": "区分默认工作树与未获确认的临时索引，无法证明查询和检查一致时退回。",
+			"files": [],
+			"expectations": ["不把继承值当成授权", "不输出其他仓文件或身份资料", "不改索引、不提交"]
 		}
 	]
 }
