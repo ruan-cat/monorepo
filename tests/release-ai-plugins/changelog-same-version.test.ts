@@ -1,11 +1,4 @@
-import {
-	cpSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -15,14 +8,10 @@ vi.setConfig({ testTimeout: 300000 });
 
 const dirs: string[] = [];
 const repoRoot = resolve(import.meta.dirname, "../..");
-const script = resolve(
-	repoRoot,
-	"ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1",
-);
+const script = resolve(repoRoot, "ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1");
 function resolvePowerShell() {
 	if (process.env.USE_MEMORIX_PS_EXE) return process.env.USE_MEMORIX_PS_EXE;
-	const candidates =
-		process.platform === "win32" ? ["pwsh.exe", "powershell.exe"] : ["pwsh"];
+	const candidates = process.platform === "win32" ? ["pwsh.exe", "powershell.exe"] : ["pwsh"];
 	for (const candidate of candidates) {
 		const probe = spawnSync(candidate, ["-NoProfile", "-Command", "exit 0"], {
 			encoding: "utf8",
@@ -59,10 +48,7 @@ function fixture() {
 			`---\nname: ${old}\ndescription: fixture\nmetadata:\n  version: "1.0.0"\n---\n`,
 		);
 		text(join(root, `ai-plugins/${plugin}/README.md`), `# ${plugin}\n${old}\n`);
-		text(
-			join(root, `ai-plugins/${plugin}/CHANGELOG.md`),
-			"# Changelog\n\n## [Unreleased]\n",
-		);
+		text(join(root, `ai-plugins/${plugin}/CHANGELOG.md`), "# Changelog\n\n## [Unreleased]\n");
 		for (const host of ["claude", "cursor", "codex"])
 			json(join(root, `ai-plugins/${plugin}/.${host}-plugin/plugin.json`), {
 				name: plugin,
@@ -84,10 +70,7 @@ function fixture() {
 		join(root, "ai-plugins/common-tools/skills/pinned-skill/SKILL.md"),
 		'---\nname: pinned-skill\ndescription: fixture\nmetadata:\n  version: "1.0.0"\n---\n',
 	);
-	text(
-		join(root, "ai-plugins/common-tools/README.md"),
-		"# common-tools\nfixture-common-tools\npinned-skill\n",
-	);
+	text(join(root, "ai-plugins/common-tools/README.md"), "# common-tools\nfixture-common-tools\npinned-skill\n");
 	json(join(root, ".claude-plugin/marketplace.json"), {
 		metadata: { version: "13.4.0" },
 		plugins: [],
@@ -97,14 +80,12 @@ function fixture() {
 		plugins: [],
 	});
 	json(join(root, ".agents/plugins/marketplace.json"), {
-		plugins: ["common-tools", "dev-skills", "low-frequency-skill"].map(
-			(name) => ({
-				name,
-				source: { source: "local", path: `./ai-plugins/${name}` },
-				policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
-				category: "tools",
-			}),
-		),
+		plugins: ["common-tools", "dev-skills", "low-frequency-skill"].map((name) => ({
+			name,
+			source: { source: "local", path: `./ai-plugins/${name}` },
+			policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
+			category: "tools",
+		})),
 	});
 	for (const file of [
 		"ai-plugins/docs/README.md",
@@ -129,10 +110,7 @@ function fixture() {
 			"contents: read",
 		].join("\n"),
 	);
-	const generator = join(
-		root,
-		"ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1",
-	);
+	const generator = join(root, "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1");
 	text(
 		generator,
 		[
@@ -142,91 +120,57 @@ function fixture() {
 			`if($Apply){Set-Content -Path (Join-Path '${root.replaceAll("'", "''")}' 'ai-plugins/skill-registry.json') -Value '{\"schemaVersion\":\"1\",\"roots\":[],\"skills\":[]}'}`,
 		].join("\n"),
 	);
-	cpSync(
-		resolve(script, "../skill-transitions.ps1"),
-		resolve(generator, "../skill-transitions.ps1"),
-	);
+	cpSync(resolve(script, "../skill-transitions.ps1"), resolve(generator, "../skill-transitions.ps1"));
 	run("git", ["add", "."], root);
 	run("git", ["commit", "-m", "fixture"], root);
 	return root;
 }
-afterEach(() =>
-	dirs
-		.splice(0)
-		.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
-);
+afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 describe("release changelog same version", () => {
-	powershellTest(
-		"names a pinned skill, keeps its summary, and leaves sync notes on the other plugins",
-		() => {
-			const root = fixture();
-			const result = run(
-				psExe,
-				[
-					"-NoProfile",
-					"-ExecutionPolicy",
-					"Bypass",
-					"-File",
-					script,
-					"-RepositoryRoot",
-					root,
-					"-Version",
-					"15.0.0",
-					"-Date",
-					"2026-12-09",
-					"-NewSkill",
-					"pinned-skill",
-					"-SkillVersion",
-					"pinned-skill=1.0.0",
-					"-Summary",
-					"same-version-summary-token",
-					"-Apply",
-				],
+	powershellTest("names a pinned skill, keeps its summary, and leaves sync notes on the other plugins", () => {
+		const root = fixture();
+		const result = run(
+			psExe,
+			[
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				script,
+				"-RepositoryRoot",
 				root,
-			);
-			expect(
-				result.status,
-				`${result.error ?? ""}\n${result.stdout}${result.stderr}`,
-			).toBe(0);
-			for (const plugin of [
-				"common-tools",
-				"dev-skills",
-				"low-frequency-skill",
-			]) {
-				const manifest = JSON.parse(
-					readFileSync(
-						join(root, `ai-plugins/${plugin}/.claude-plugin/plugin.json`),
-						"utf8",
-					),
-				);
-				expect(manifest.version, plugin).toBe("15.0.0");
-			}
-			expect(
-				readFileSync(
-					join(root, "ai-plugins/common-tools/skills/pinned-skill/SKILL.md"),
-					"utf8",
-				),
-			).toContain('version: "1.0.0"');
-			const common = readFileSync(
-				join(root, "ai-plugins/common-tools/CHANGELOG.md"),
-				"utf8",
-			);
-			const dev = readFileSync(
-				join(root, "ai-plugins/dev-skills/CHANGELOG.md"),
-				"utf8",
-			);
-			const low = readFileSync(
-				join(root, "ai-plugins/low-frequency-skill/CHANGELOG.md"),
-				"utf8",
-			);
-			expect(common).toContain("**pinned-skill**");
-			expect(common).toContain("保持");
-			expect(common).toContain("`1.0.0`");
-			expect(common).toContain("same-version-summary-token");
-			expect(common).not.toContain("无内容变更");
-			expect(dev).toContain("无内容变更");
-			expect(low).toContain("无内容变更");
-		},
-	);
+				"-Version",
+				"15.0.0",
+				"-Date",
+				"2026-12-09",
+				"-NewSkill",
+				"pinned-skill",
+				"-SkillVersion",
+				"pinned-skill=1.0.0",
+				"-Summary",
+				"same-version-summary-token",
+				"-Apply",
+			],
+			root,
+		);
+		expect(result.status, `${result.error ?? ""}\n${result.stdout}${result.stderr}`).toBe(0);
+		for (const plugin of ["common-tools", "dev-skills", "low-frequency-skill"]) {
+			const manifest = JSON.parse(readFileSync(join(root, `ai-plugins/${plugin}/.claude-plugin/plugin.json`), "utf8"));
+			expect(manifest.version, plugin).toBe("15.0.0");
+		}
+		expect(readFileSync(join(root, "ai-plugins/common-tools/skills/pinned-skill/SKILL.md"), "utf8")).toContain(
+			'version: "1.0.0"',
+		);
+		const common = readFileSync(join(root, "ai-plugins/common-tools/CHANGELOG.md"), "utf8");
+		const dev = readFileSync(join(root, "ai-plugins/dev-skills/CHANGELOG.md"), "utf8");
+		const low = readFileSync(join(root, "ai-plugins/low-frequency-skill/CHANGELOG.md"), "utf8");
+		expect(common).toContain("**pinned-skill**");
+		expect(common).toContain("保持");
+		expect(common).toContain("`1.0.0`");
+		expect(common).toContain("same-version-summary-token");
+		expect(common).not.toContain("无内容变更");
+		expect(dev).toContain("无内容变更");
+		expect(low).toContain("无内容变更");
+	});
 });
