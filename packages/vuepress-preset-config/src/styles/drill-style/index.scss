@@ -159,8 +159,8 @@ hr {
 // a标签
 .external-link-icon .theme-hope-content {
 	a {
-		&[href*="://"],&[target=_blank]
-		{
+		&[href*="://"],
+		&[target="_blank"] {
 			// position: relative;
 
 			&:not(.no-external-link-icon) {

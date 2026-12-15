@@ -44,10 +44,7 @@ function resolveRootDir(rootDir?: string): string {
  * @returns 是否存在指定的 Claude 文件夹
  * @internal 该函数为内部使用，不对外暴露
  */
-function hasClaudeFolder(
-	folderPath: string,
-	options?: { rootDir?: string },
-): boolean {
+function hasClaudeFolder(folderPath: string, options?: { rootDir?: string }): boolean {
 	const root = resolveRootDir(options?.rootDir);
 	const claudeFolderPath = path.join(root, folderPath);
 	const exists = fs.existsSync(claudeFolderPath);
