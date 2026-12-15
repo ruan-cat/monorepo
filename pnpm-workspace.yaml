@@ -27,6 +27,4 @@ publicHoistPattern:
   - "mermaid"
   - "dayjs"
   - "debug"
-  - "*eslint*"
-  - "*prettier*"
 ignoreWorkspaceRootCheck: true
