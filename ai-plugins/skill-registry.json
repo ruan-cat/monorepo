@@ -67,7 +67,7 @@
       "plugin": "common-tools",
       "name": "git-commit",
       "description": "创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息 （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、 暂存变更或将工作拆分为多个提交时使用此技能。当用户提及【破坏性变更】关键词时， 必须按照本技能的 BREAKING CHANGE 规范使用感叹号格式编写提交信息。 优先针对 git 暂存区（staged）中的文件进行提交，只有当暂存区为空时才考虑整个工作树。 当用户提及【分门别类】关键词时，必须按照本技能的多提交拆分规范， 从文件类型、业务模块、修改类型、修改范围四个维度认真拆分多个提交。 本技能只追加 Assisted-by，不再生成、审核或拦截 Co-authored-by。 emoji/type 只读取本技能 references/commit-types.ts，不要联网查询。 多个 agent 共用同一工作副本时，按 references/shared-worktree-race.md 用 git stash 保存、排序、弹出并清掉自己的提交；提交失败先看状态和 HEAD， 禁止盲目重试或强推。",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "entry": "ai-plugins/common-tools/skills/git-commit/SKILL.md"
     },
     {
@@ -75,7 +75,7 @@
       "plugin": "common-tools",
       "name": "init-ai-md",
       "description": "按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式按事实维护项目根或明确指定的局部 AGENTS.md， 迁移模式先预览再逐项确认。只问答时不写文件。 触发：初始化记忆文件、更新 AGENTS.md、迁移 CLAUDE.md/GEMINI.md、同步 AI 记忆、init-ai-md。 Use when initializing or updating project AI memory, editing an authorized instruction source, or previewing a migration. Read-only questions do not write.",
-      "version": "26.4.0",
+      "version": "27.0.0",
       "entry": "ai-plugins/common-tools/skills/init-ai-md/SKILL.md"
     },
     {
@@ -91,7 +91,7 @@
       "plugin": "common-tools",
       "name": "init-linux-cloud-agent-env",
       "description": "当用户需要在云 linux 环境内初始化 AI agent 的基础环境时使用本技能：安装 Anthropic Python MCP cli 客户端， 按 templates/mcp.json 安装并验证 github、skill-router-mcp、vercel、Neon 四款 http 类型 MCP， 安装 gh cli 与 vercel cli，并落地基于 github pr 的云任务执行规范（连接器优先级、备份降级、 pr 稿进度工件与阶段收尾汇报）。只要用户提到初始化云 linux 环境、云端 agent 环境、云任务自测自检、 MCP 客户端安装、github MCP 连接失败、skill-router-mcp 等场景，都应该使用本技能。 Use when initializing an AI agent environment on a cloud Linux host: installing the Anthropic Python MCP CLI client, installing and verifying the four HTTP MCP servers (github, skill-router-mcp, vercel, Neon) from templates/mcp.json, installing the gh and vercel CLIs, and following GitHub-PR-based cloud task conventions such as connector priority, fallback ordering, PR-body progress artifacts and stage-close reporting.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "entry": "ai-plugins/common-tools/skills/init-linux-cloud-agent-env/SKILL.md"
     },
     {
@@ -107,7 +107,7 @@
       "plugin": "common-tools",
       "name": "init-prettier-git-hooks",
       "description": "Use when 初始化或纠偏 Node.js 项目的 Prettier、lint-staged、simple-git-hooks、LF 行尾配置，或需要在 GitHub PR 云端任务中安装 Node/pnpm 环境并安全格式化 PR 改动；适用于 prettier-plugin-lint-md 版本漂移、插件加载失败、git hooks、EOL、CRLF/LF 和幽灵修改问题， 也适用于修复任意目标仓库里已有的危险 post-commit。 支持迁移至 Oxfmt，配合 rumdl MD089 保留 Markdown 中英文与数字间距。",
-      "version": "5.1.0",
+      "version": "5.2.0",
       "entry": "ai-plugins/common-tools/skills/init-prettier-git-hooks/SKILL.md"
     },
     {
@@ -123,7 +123,7 @@
       "plugin": "dev-skills",
       "name": "init-release-base-relizy-and-bumpp",
       "description": "Use when 需要为 pnpm monorepo 从零接入 relizy + bumpp 组合发版方案，或处理 init relizy、init bumpp、接入发版、monorepo 发版初始化、relizy + bumpp、 relizy.config、bump.config、changelog.config、独立版本、GitHub Release 自动化。 也用于单应用或私有站点的轻量发版接入。仅部署或只讨论版本时跳过。",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "entry": "ai-plugins/dev-skills/skills/init-release-base-relizy-and-bumpp/SKILL.md"
     },
     {
@@ -203,7 +203,7 @@
       "plugin": "common-tools",
       "name": "release-ai-plugins",
       "description": "Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。",
-      "version": "2.6.0",
+      "version": "3.0.0",
       "entry": "ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md"
     },
     {
@@ -211,7 +211,7 @@
       "plugin": "common-tools",
       "name": "ruancat-skill-creator",
       "description": "在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "entry": "ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md"
     },
     {
@@ -275,7 +275,7 @@
       "plugin": "common-tools",
       "name": "use-other-model",
       "description": "Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Claude Code session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。 从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。 用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。 用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。 单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。 方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。 On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "entry": "ai-plugins/common-tools/skills/use-other-model/SKILL.md"
     },
     {

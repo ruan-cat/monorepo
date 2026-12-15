@@ -27,6 +27,23 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [17.0.0] - 2026-12-16
+
+### Added
+
+- **record-bug-fix-memory** `1.0.0` 首发。独立技能负责查阅项目事故和记录已验证的修复，案例和索引保存在项目的 `docs/incidents/`。旧项目可原位读取，迁移时先按 [迁移说明](skills/record-bug-fix-memory/references/migration.md) 预览来源、落点和回退方法，再按授权执行。
+
+### Changed
+
+- **init-ai-md** `26.4.0` → `27.0.0`（破坏性变更）。退役内置的 `templates/record-bug-fix-memory/`。旧复制流程改为从 `common-tools` 安装独立技能，按项目指向读取事故索引。初始化项目指令时保留已有事故入口。
+- **release-ai-plugins** `2.6.0` → `3.0.0`（破坏性变更）。发布预检要求 [技能目录](../docs/skills-catalog.md) 和 Registry 都与源文件一致。原先只维护 Registry 的自动化需在生成 Registry 后用 `generate-skill-catalog.mjs --apply` 生成目录并一起提交，预检用 `generate-skill-catalog.mjs --check`。
+- **git-commit** `3.0.0` → `3.1.0`。启用 `skillScopes` 的项目按实际暂存文件校验技能原名。新增封包和同仓临时索引核验，保留完整旧封包和原 `--expect` 调用。
+- **use-other-model** `1.1.0` → `1.2.0`。提交委托分别核对 `allowedPaths` 文件授权和 `commitScopes` 标题范围。完整旧封包仍可按映射读取。
+- **init-prettier-git-hooks** `5.1.0` → `5.2.0`。Prettier 和 Oxfmt 共用条件式提交校验模板，接入时保留项目已配置的校验规则和 PR 格式化逻辑。
+- **ruancat-skill-creator** `1.1.0` → `1.2.0`。依赖检查支持比较改动前后的快照，追踪技能及资源变动影响到的直接和间接调用方。
+- **init-linux-cloud-agent-env** `0.2.0` → `0.2.1`。云端初始化按项目指向读取事故索引，保留旧项目只读回退。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `17.0.0`。
+
 ## [16.2.0] - 2026-12-15
 
 ### Changed

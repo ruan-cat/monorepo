@@ -24,6 +24,12 @@
   - **重写 `fallback/install-mcp.ps1` 为定点文本编辑**：PS 5.1 的 `ConvertFrom-Json` 无法解析 `~/.claude.json`（含仅大小写不同的重复键），`ConvertTo-Json` 又固定输出 4 空格 + CRLF；同时该脚本必须以 **UTF-8 with BOM** 保存，否则 PS 5.1 按 ANSI 解码会把中文注释解析成非法 token。
   - `references/memorix-setup-notes.md`、`references/workbuddy-mcp-notes.md` 中 12 处 `full mode` 表述改为 mode 中性（默认 micro）。
 
+## [17.0.0] - 2026-12-16
+
+### Changed
+
+- `low-frequency-skill` 插件版本随 Claude、Cursor 和 Codex 分发清单同步至 `17.0.0`。
+
 ## [16.2.0] - 2026-12-15
 
 ### Changed

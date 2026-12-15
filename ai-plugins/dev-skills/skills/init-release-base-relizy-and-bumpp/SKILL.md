@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.1.0"
+  version: "3.2.0"
 ---
 
 # Init Release Base — 单应用与 Monorepo 发版配置

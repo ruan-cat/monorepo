@@ -14,7 +14,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # 初始化云 linux agent 环境
