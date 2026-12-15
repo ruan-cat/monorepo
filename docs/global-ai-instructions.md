@@ -166,6 +166,14 @@ optional_clients: ai-plugins/common-tools/skills/init-ai-md/scripts/optional-cli
 
 区分跨项目偏好和当前仓库的约定。只在任务确实需要时补读相关项目资料。不要把某个项目的私有路径、聊天原文或临时决定复制到全局个性化指令中。
 
+来源 [instructions/harnesses/07-codex.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/harnesses/07-codex.md) · codex
+
+## Codex 按需设计 AI 团队
+
+仅当用户要求从零设计 AI 团队，或为具体工作搭建多 Agent 协作流程时，读取 `~/.agents/skills/init-ai-md/references/prompts/codex-astra-6-3.md`，按模板交付方案。Astra 6.3 只标记模板版本，无需识别或切换模型。
+
+普通开发、临时委派、讨论或维护提示词时跳过。模板不可读时说明缺失，按用户原请求继续，不声称已使用模板。设计方案本身不授权启动 Agent、写文件或执行外部操作。
+
 来源 [instructions/platforms/windows.md](../ai-plugins/common-tools/skills/init-ai-md/instructions/platforms/windows.md) · zcode、workbuddy、workbuddy-ai、codex、opencode、minimax-code（接入后）、kimi（接入后）
 
 ## 终端操作注意事项（防卡住）

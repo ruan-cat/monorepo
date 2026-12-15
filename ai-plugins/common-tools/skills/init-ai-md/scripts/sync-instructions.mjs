@@ -62,6 +62,20 @@ function source() {
 			f.body && !f.body.includes("<!-- magpie:") && createHash("sha256").update(data).digest("hex") === f.sha256,
 			"正文或摘要异常 " + f.relativePath,
 		);
+		if (f.prompt || f.body.includes("~/.agents/skills/init-ai-md/references/prompts/")) {
+			const { relativePath, sha256 } = f.prompt ?? {};
+			requireTrue(
+				/^references\/prompts\/[\w-]+\.md$/.test(relativePath) &&
+					f.body.includes(`\`~/.agents/skills/init-ai-md/${relativePath}\``) &&
+					realpathSync(resolve(root, relativePath)).startsWith(realpathSync(root) + sep),
+				"提示词路径与入口不符 " + f.id,
+			);
+			const prompt = readFileSync(resolve(root, relativePath));
+			requireTrue(
+				normalize(prompt.toString()) && createHash("sha256").update(prompt).digest("hex") === sha256,
+				"提示词或摘要异常 " + relativePath,
+			);
+		}
 	}
 	for (const file of readdirSync(base, { recursive: true, withFileTypes: true })) {
 		const name = "instructions/" + resolve(file.parentPath, file.name).slice(base.length).replaceAll(sep, "/");

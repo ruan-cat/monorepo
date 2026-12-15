@@ -18,11 +18,24 @@
 | `instructions/capabilities/04-memorix.md`   | 已配置 Memorix 的 Agent                              |
 | `instructions/common/05-engineering.md`     | 负责编码或排障的 Agent                               |
 | `instructions/harnesses/06-workbuddy.md`    | WorkBuddy 中文版和 WorkBuddy AI 国际版的共用会话偏好 |
+| `instructions/harnesses/07-codex.md`        | 仅 Codex，在用户要求设计 AI 团队时读取模板           |
 | `instructions/platforms/windows.md`         | 仅 Windows 且使用 PowerShell                         |
 
 非 Windows 不接收 `windows.md`。说明页、历史事故和整份技能正文不进入组合。分发证据见 `magpie.md`。
 
 仓库自己的推送、发布、部署授权和凭据不得写入这些文件。
+
+## 维护 Codex 专属提示词
+
+「只给 Codex 更新团队设计提示词」走全局模式。「帮我为客户回访设计一个 AI 团队」由 Codex 按已分发的入口处理，不调用本技能改规则。
+
+Magpie 按客户端分配。保留 `pilot-07-codex` 和 `targets: ["codex"]`，不探测模型。短入口写触发意图、跳过场景、安装路径与缺失处理。完整提示词放在技能内的 [Astra 6.3 模板](prompts/codex-astra-6-3.md)，由用户提供的 @AnatoliKopadze 团队搭建提示词改编。模板只在需要时读取，不进入常驻正文或项目模板。
+
+- 修订同版时只改模板和 `distribution.json` 中的 `prompt.sha256`。脚本按原始字节校验模板，即使入口没变也要更新安装包才能生效。
+- 换版时把新模板放到 `references/prompts/`，同步改入口中的版本与路径、清单的 `prompt.relativePath` 和摘要、本节链接与测试。只指向一个现行版本，旧版由 Git 保留。不要把模板单独登记为 Magpie 正文。
+- 暂停时保留原 ID、路径和目标，将短入口换成停用说明，移除 `prompt` 字段和对应模板引用。退役时清理失效文件与链接，按题集规则保留历史用例。现有 `--link` 不删除关联，彻底移除需另行核对并解除已安装端的对应关联。
+
+凡改入口都按 [分发流程](magpie.md) 更新入口摘要、独立清单、测试和全文页。授权分发后，分别核验 Codex 入口和安装副本中的模板。只看到 Magpie 受管区一致，不能证明模型实际读取过模板。
 
 ## 按需入口
 

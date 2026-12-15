@@ -12,6 +12,7 @@ const EXPECTED_TARGETS: Record<string, string> = {
 	"instructions/capabilities/04-memorix.md": "已配置 Memorix 的 Agent",
 	"instructions/common/05-engineering.md": "负责编码或排障的 Agent",
 	"instructions/harnesses/06-workbuddy.md": "WorkBuddy 中文版和 WorkBuddy AI 国际版",
+	"instructions/harnesses/07-codex.md": "仅 Codex 按需读取模型提示词",
 	"instructions/platforms/windows.md": "仅 Windows 且使用 PowerShell",
 };
 
@@ -153,6 +154,54 @@ describe("init-ai-md instruction delivery package", () => {
 				.trim(),
 		);
 	});
+	test("只有 Codex 收到入口，完整模板不进入常驻指令", () => {
+		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8"));
+		const entry = files.find(
+			(file: { relativePath: string }) => file.relativePath === "instructions/harnesses/07-codex.md",
+		);
+		expect(entry).toMatchObject({ id: "pilot-07-codex", targets: ["codex"] });
+		const overview = execFileSync(process.execPath, [resolve(skillRoot, "scripts/sync-instructions.mjs"), "--read"], {
+			encoding: "utf8",
+		});
+		expect(overview).toContain(`07-codex.md) · codex\n`);
+		expect(overview).not.toContain("START HERE FIRST");
+		const route = readFileSync(resolve(skillRoot, entry.relativePath), "utf8");
+		expect(route).toContain(`~/.agents/skills/init-ai-md/${entry.prompt.relativePath}`);
+		expect(route).toContain("无需识别或切换模型");
+		expect(route).toContain("设计 AI 团队");
+		const prompt = readFileSync(resolve(skillRoot, entry.prompt.relativePath), "utf8");
+		for (const field of ["JOB", "NEVER DO", "INPUT", "OUTPUT", "DONE MEANS", "STOP AND ASK ME", "START HERE FIRST"]) {
+			expect(prompt).toContain(field);
+		}
+	});
+
+	test("安装副本缺少按需模板或正文被改时，分发前拒绝通过", () => {
+		const dir = copySkill("init-ai-md-prompt-");
+		try {
+			const manifest = resolve(dir, "distribution.json");
+			const files = JSON.parse(readFileSync(manifest, "utf8"));
+			const entry = files.find((file: { id: string }) => file.id === "pilot-07-codex");
+			const { prompt } = entry;
+			const path = resolve(dir, prompt.relativePath);
+			const read = () =>
+				execFileSync(process.execPath, [resolve(dir, "scripts/sync-instructions.mjs"), "--read"], {
+					stdio: "pipe",
+				});
+			expect(read).not.toThrow();
+			delete entry.prompt;
+			writeFileSync(manifest, JSON.stringify(files));
+			expect(read).toThrow(/提示词路径与入口不符/);
+			entry.prompt = prompt;
+			writeFileSync(manifest, JSON.stringify(files));
+			writeFileSync(path, "# drift");
+			expect(read).toThrow(/提示词或摘要异常/);
+			rmSync(path);
+			expect(read).toThrow(/ENOENT/);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
 	test("real skill tree matches the independent manifest", () => {
 		expect(validateInstructionPackage(collectInstructionFiles(skillRoot), loadManifest())).toEqual([]);
 	});

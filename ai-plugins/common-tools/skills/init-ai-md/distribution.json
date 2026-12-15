@@ -36,6 +36,16 @@
 		"targets": ["workbuddy", "workbuddy-ai"]
 	},
 	{
+		"id": "pilot-07-codex",
+		"relativePath": "instructions/harnesses/07-codex.md",
+		"sha256": "b9af063b90d8b8245b96cd49deb28913687bbeca32bbc6cbbfdd0a53af368056",
+		"targets": ["codex"],
+		"prompt": {
+			"relativePath": "references/prompts/codex-astra-6-3.md",
+			"sha256": "42c5dc8ddf1b5861de04eaa379c9bbf2f53f525bcff707c2e816cee642ec3a3a"
+		}
+	},
+	{
 		"id": "pilot-windows",
 		"relativePath": "instructions/platforms/windows.md",
 		"sha256": "ec1afc08ecd14f605f2475963a5d6539a1a2975e68d58f33e1b4f91198365dd0",

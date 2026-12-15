@@ -35,6 +35,16 @@
 			"id": "case-7",
 			"query": "只写一条 Git 提交信息。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-8",
+			"query": "更新全局 AGENTS.md 的指令源，只给 Codex 换一版团队设计提示词。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-9",
+			"query": "帮我设计一个做客户回访的 AI 团队，给每个角色写一份提示词。",
+			"should_trigger": false
 		}
 	]
 }

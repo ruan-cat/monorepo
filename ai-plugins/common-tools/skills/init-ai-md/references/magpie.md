@@ -24,13 +24,14 @@
 | 4    | `instructions/capabilities/04-memorix.md`   | 发现工具和授权共识                 |
 | 5    | `instructions/common/05-engineering.md`     | 简单任务、按需读取和验证           |
 | 6    | `instructions/harnesses/06-workbuddy.md`    | 两个 WorkBuddy 版本共用的会话偏好  |
-| 7    | `instructions/platforms/windows.md`         | PowerShell 的路径、超时和进程纪律  |
+| 7    | `instructions/harnesses/07-codex.md`        | 仅 Codex 的团队设计入口            |
+| 8    | `instructions/platforms/windows.md`         | PowerShell 的路径、超时和进程纪律  |
 
 ## 摘要
 
 用交付包里的实际字节计算，不用工作区里未打包的副本代替。
 
-1. 对七份正文分别取 SHA256，并记录字节数。
+1. 对清单内各份正文分别取 SHA256，并记录字节数。带 `prompt` 的入口还要核对 [按需模板](global.md#维护-codex-专属提示词) 的安装路径与 SHA256。模板本身不关联 Magpie。
 2. 只因换行符不同造成的哈希变化，单独标成换行转换，不说成正文改写。
 3. 缺文件、哈希与清单不一致，或混入说明页时，拒绝标成可分发版本，保留上一份有效清单。
 
