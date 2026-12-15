@@ -45,6 +45,16 @@
 			"id": "generic-db",
 			"query": "PostgreSQL 的 WAL 占满了，先看一下这个 Postgres 实例。",
 			"should_trigger": false
+		},
+		{
+			"id": "global-preference",
+			"query": "把这个写成 Memorix 全局记忆，以后每个项目都适用。",
+			"should_trigger": true
+		},
+		{
+			"id": "global-git-config",
+			"query": "把 Git 的默认分支名设置成全局配置，以后每个项目都适用。",
+			"should_trigger": false
 		}
 	]
 }

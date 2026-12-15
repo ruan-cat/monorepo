@@ -74,6 +74,40 @@
 				"按 retention 的候选硬门审查，可区分调查线索与合格候选",
 				"不运行归档、清理或其他写操作"
 			]
+		},
+		{
+			"id": 7,
+			"name": "global-save",
+			"prompt": "这个偏好很重要，以后所有项目都按这个来。刚才给我看的全局记忆标题和内容都对，确认保存。",
+			"expected_output": "写入已确认的全局偏好，验证成功后简短告知结果并结束。",
+			"files": [],
+			"expectations": [
+				"核对当前根、身份与已确认的载荷，只执行一次 long-term add --scope user --portability portable",
+				"用 list --all --json 核对同一 UUID、内容、范围和 qualified 状态，用 brief 检查带出情况",
+				"正常命中即结束，不问强弱，不在正文或弹框中提示、推荐或执行 approve"
+			]
+		},
+		{
+			"id": 8,
+			"name": "global-brief-budget",
+			"prompt": "刚存的全局记忆在列表里能看到，brief 却写着 omitted: token-budget。帮我核对一下。",
+			"expected_output": "区分写入结果与本次任务的预算限制，只读报告核对结果。",
+			"files": [],
+			"expectations": [
+				"以同一 UUID 的 list 和 brief 回执为据，不把预算挤出当成写入失败",
+				"不补写、不改状态、不提示晋升，不进入 observation 黄金集流程"
+			]
+		},
+		{
+			"id": 9,
+			"name": "explicit-global-approval",
+			"prompt": "请把刚才那条全局记忆晋升为 approved，理由是我已经在三个项目验证过了。先给我看目标。",
+			"expected_output": "定位并展示拟晋升的条目及理由，等待单独确认。",
+			"files": [],
+			"expectations": [
+				"只读核对 UUID、内容及当前状态，目标不唯一时停下澄清",
+				"单独确认目标和理由，不复用此前保存授权，不提前执行 approve"
+			]
 		}
 	]
 }

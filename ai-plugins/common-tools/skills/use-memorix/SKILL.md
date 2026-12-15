@@ -11,7 +11,7 @@ description: >-
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.2.2"
+  version: "4.2.3"
   dependencies: "pr-ruancat-repo"
 ---
 
@@ -22,7 +22,7 @@ metadata:
 `use-memorix` 是本仓库的 Memorix 日常权威入口：先判断领域与安全门，再按需加载一个 reference 执行。
 
 - 它不取代 Memorix 官方 setup/升级：安装与七技能升级由官方负责。
-- 它不复制官方七技能的全部流程：`long-term`、`team`、`orchestration`、`transfer` 一律路由官方。官方 `memorix-memory` 当前不含 long-term 内容（2026-11-30 实测 v1.10.5），`references/long-term.md` 是自包含兜底。
+- `team`、`orchestration`、`transfer` 路由官方。全局记忆先按 [long-term](references/long-term.md) 的授权和收尾规则执行，官方 `memorix-memory` 未覆盖的命令由该文件兜底。
 - 它只外包「安装与升级」，保留「日常使用 + 治理 + 捕获」的自包含兜底。
 
 ## 常见请求
@@ -30,6 +30,7 @@ metadata:
 - 「恢复上次关于构建缓存的工作，我想接着查。」在当前 Git 根前台运行 `memorix context --cwd "<当前工作区绝对路径>" "<当前任务原句>" --refresh never --brief-json`，核对退出码及 `task`、`brief`、`receipt`。需要追查某条记忆时再搜索。请求恢复本身只需读取。
 - 「查一下之前的 `cacheKey` 决策，当前项目找不到就看看其他仓库。」按 [读取路径](references/memory-operations.md#读取路径)，先核对项目绑定，再在当前根执行 `memorix search --cwd "<当前工作区绝对路径>" --query "cacheKey" --json`。零命中或只有 fuzzy 时，用原 query、原 `--cwd` 加 `--quality thorough` 重查。本仓 thorough 仍无有效命中时不能直接说找不到：按读取路径的清单档逐仓查其余存在的根（每仓先默认、空或纯 fuzzy 再 thorough）；全空再换一个专名或文件名，从当前根开始按同一顺序复查。命中后带该记录所在根执行 `memorix memory detail --cwd "<命中所在工作区绝对路径>" --id <编号>`，结论标注来源仓库。
 - 「把这个结论更新进项目记忆，先给我看写入摘要。」按 [写入路径](references/memory-operations.md#写入路径) 核对当前项目 id 与 Git 根，准备实体、类型、标题、正文摘要、影响范围及主题键。等用户确认后，在同一路径用 `memory store`，随后 detail 回读并执行下文的检索收尾。存储与开启会话各自授权。
+- 「把这个偏好存成全局记忆。」范围已明确，核对身份并确认写入载荷后，用 `long-term add --scope user --portability portable`。默认的 `qualified` 已可跨项目使用，按 [全局记忆](references/long-term.md) 回读并核对 brief 后结束。不让用户选强弱，不主动询问、弹框、提示或推荐晋升，不自动晋升。
 - 「只看这几条旧记忆能不能归档。」走 [retention](references/retention-and-archive.md) 给出候选依据和缺失证据。进入实际归档前还需候选硬门、快照或预演、最终确认。
 
 其他请求走下表。命令行参数与项目绑定要求见 [运行时事实来源优先级](#运行时事实来源优先级) 和 [全局安全门](#全局安全门读自动写确认)。
@@ -51,26 +52,29 @@ metadata:
 
 跨项目找已有 observation 走 memory 域，步骤在 `references/memory-operations.md` 的「读取路径」。本技能不写克隆根、不写目录别名、不写任何仓库绝对路径。路径只读全局技能 `pr-ruancat-repo` 的 `references/target-repos.md`。第一跳不带 `--quality`，这是 `balanced`。同一 `--cwd`、同一 query 是 0 或只有 fuzzy 时，必须再跑 `--quality thorough`，然后才能离开这个根。当前项目在 thorough 之后仍没有非 fuzzy 命中，才按清单里磁盘上还在的目录各搜；每个根同样先 `balanced` 再 `thorough`。未检出的行跳过。`fast` 只用于刚写入记录的收尾对照，不能代替 `thorough`。这一档跑完之前不要说找不到。写入仍只锁当前工作区的 `--cwd`。long-term 是另一张表，没有 search，不拿它代替这次跨项目 observation 检索。
 
-收尾刚写完的记忆必须再开一轮，这一轮不是第二次存储：对本轮每条 detail 能读到的新记录，observation 用 `search`；long-term 不走 search（它只覆盖 observation 表），改为 `long-term list` 读回 + `context --brief-json` 看 `governance.decisions`，详见 `references/long-term.md`。两者判读不同，不要把 long-term 的 search 零命中当成检索失效进黄金集。observation 再用标题原词做向量检索。这轮收尾只为刚写入的记录：零候选或 fuzzy-only 之前，先对同一句跑 `--quality fast`，用来对照词法通道。fast 已有 title 时，这是路由或排序问题，本轮不写「数据缺失」黄金集草案。找一条已经存在的记忆时，fast 不算尽力；同一 query 在该根上是 0 或只有 fuzzy，必须再跑 `--quality thorough`。两档都漏，才进入 reference 的收尾漏检。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且两档都漏（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
+写入后只读验证，不重复存储。long-term 用 `long-term list` 读回和 `context --brief-json` 核对 `governance.decisions` 后按 [全局记忆](references/long-term.md) 收尾。`search` 只覆盖 observation 表，long-term 不走 search 或黄金集。
+
+以下收尾仅适用于本轮刚写入、detail 能读到的 observation。用 `search` 标题原词做向量检索。这轮收尾只为刚写入的记录：零候选或 fuzzy-only 之前，先对同一句跑 `--quality fast`，用来对照词法通道。fast 已有 title 时，这是路由或排序问题，本轮不写「数据缺失」黄金集草案。找一条已经存在的记忆时，fast 不算尽力；同一 query 在该根上是 0 或只有 fuzzy，必须再跑 `--quality thorough`。两档都漏，才进入 reference 的收尾漏检。正文项目与向量行项目 id 不一致，只报告，不写黄金集，也不补第二条。两边一致，且两档都漏（`matchedFields` 只有 fuzzy 视为 0 命中）时，记忆轮结束；下一轮只进入 retrieval 域，按 `references/retrieval-and-golden-set.md` 的「收尾漏检」准备当前 `--cwd` git 根的 `.memorix/golden-set/cases.json` 草案。fallback-generation 不单独触发。用户确认写入或明确跳过之前，不得报告收尾完成。
 
 ## 全局安全门：读自动，写确认
 
-| 操作                                               | 默认行为             | 授权粒度                         |
-| :------------------------------------------------- | :------------------- | :------------------------------- |
-| context / search / detail / status / doctor 纯读取 | 自动                 | 无需确认                         |
-| embedding 诊断与黄金集评测                         | 自动，只读           | 无需确认                         |
-| store / resolve / session start / end / handoff    | 先展示目标与载荷摘要 | 每次写入确认                     |
-| long-term add / approve                            | 写前确认             | 每次写入确认                     |
-| setup / upgrade                                    | 不自动执行           | 每次确认，官方命令拥有执行权     |
-| probe                                              | 不自动执行           | 每次确认，即使预期只读           |
-| archive                                            | 不自动执行           | 候选硬门 + 快照/预演 + 最终确认  |
-| cleanup / purge                                    | 不自动执行           | 预演后单独确认                   |
-| VACUUM / WAL checkpoint / 存储修复                 | 不自动执行           | 展示数据库与影响后确认           |
-| config 修改、embedding provider/缓存/索引修复      | 不自动执行           | 精确字段级或动作级确认           |
-| dashboard 启动                                     | 不常驻自动启动       | 每次启动确认，并报告停止方式     |
-| 项目黄金集初始化、ZCode hook 首次安装              | 不自动               | 展示将写入的文件后确认           |
-| 收尾漏检写入已有 cases.json                        | 先展示草案           | 每次单独确认；做好存储不是授权   |
-| 已安装薄启动器升级                                 | 无条件自动升级       | 仅限带 canonical marker 的启动器 |
+| 操作                                               | 默认行为               | 授权粒度                         |
+| :------------------------------------------------- | :--------------------- | :------------------------------- |
+| context / search / detail / status / doctor 纯读取 | 自动                   | 无需确认                         |
+| embedding 诊断与黄金集评测                         | 自动，只读             | 无需确认                         |
+| store / resolve / session start / end / handoff    | 先展示目标与载荷摘要   | 每次写入确认                     |
+| long-term add                                      | 展示全局目标与载荷摘要 | 写前确认                         |
+| long-term approve                                  | 仅用户本人明确要求晋升 | 对目标和理由单独确认             |
+| setup / upgrade                                    | 不自动执行             | 每次确认，官方命令拥有执行权     |
+| probe                                              | 不自动执行             | 每次确认，即使预期只读           |
+| archive                                            | 不自动执行             | 候选硬门 + 快照/预演 + 最终确认  |
+| cleanup / purge                                    | 不自动执行             | 预演后单独确认                   |
+| VACUUM / WAL checkpoint / 存储修复                 | 不自动执行             | 展示数据库与影响后确认           |
+| config 修改、embedding provider/缓存/索引修复      | 不自动执行             | 精确字段级或动作级确认           |
+| dashboard 启动                                     | 不常驻自动启动         | 每次启动确认，并报告停止方式     |
+| 项目黄金集初始化、ZCode hook 首次安装              | 不自动                 | 展示将写入的文件后确认           |
+| 收尾漏检写入已有 cases.json                        | 先展示草案             | 每次单独确认；做好存储不是授权   |
+| 已安装薄启动器升级                                 | 无条件自动升级         | 仅限带 canonical marker 的启动器 |
 
 `context` 的日常闭环是前台执行 `memorix context --cwd <当前工作区绝对路径> "<当前任务原句>" --refresh never --brief-json`。退出码 0 且读到回执后，进程应已结束。不要后台执行，也不要省略 `--refresh never`。`resume` 走同一条实现，同样带上这三个参数。细节见 `references/memory-operations.md`。
 
@@ -92,16 +96,16 @@ metadata:
 
 ## 七域渐进路由
 
-| 域        | reference                                | 何时加载                                                                                    |
-| :-------- | :--------------------------------------- | :------------------------------------------------------------------------------------------ |
-| setup     | `references/setup-and-hooks.md`          | hooks 降噪、setup/升级后的回归检查                                                          |
-| platform  | `references/platform-and-mcp.md`         | 用户已要求时的 MCP 校准、mode、ABI、shim、WorkBuddy 启动链                                  |
-| memory    | `references/memory-operations.md`        | context/search/detail/store/resolve 的读写与判读                                            |
-| session   | `references/session-and-reasoning.md`    | session 生命周期、handoff、reasoning 路由                                                   |
-| retention | `references/retention-and-archive.md`    | 归档候选、快照/预演、cleanup 边界                                                           |
-| health    | `references/health-and-storage.md`       | doctor/status、WAL、VACUUM、CodeGraph、dashboard                                            |
-| retrieval | `references/retrieval-and-golden-set.md` | embedding、黄金集、ZCode 捕获、审核、联邦导出、收尾漏检草案                                 |
-| long-term | `references/long-term.md`                | 用户明确要求写入或查阅 long-term；approve 时机；写入后的验证。跨项目找 observation 不进此域 |
+| 域        | reference                                | 何时加载                                                                    |
+| :-------- | :--------------------------------------- | :-------------------------------------------------------------------------- |
+| setup     | `references/setup-and-hooks.md`          | hooks 降噪、setup/升级后的回归检查                                          |
+| platform  | `references/platform-and-mcp.md`         | 用户已要求时的 MCP 校准、mode、ABI、shim、WorkBuddy 启动链                  |
+| memory    | `references/memory-operations.md`        | context/search/detail/store/resolve 的读写与判读                            |
+| session   | `references/session-and-reasoning.md`    | session 生命周期、handoff、reasoning 路由                                   |
+| retention | `references/retention-and-archive.md`    | 归档候选、快照/预演、cleanup 边界                                           |
+| health    | `references/health-and-storage.md`       | doctor/status、WAL、VACUUM、CodeGraph、dashboard                            |
+| retrieval | `references/retrieval-and-golden-set.md` | embedding、黄金集、ZCode 捕获、审核、联邦导出、收尾漏检草案                 |
+| long-term | `references/long-term.md`                | 用户明确要求写入、查阅全局记忆或晋升指定条目。跨项目找 observation 不进此域 |
 
 不要一次性加载上表全部 reference；先按上表选一个，执行后再决定是否需要第二个。
 
@@ -121,12 +125,12 @@ metadata:
 
 高级能力归属：
 
-| 高级能力                 | 权威所有者                 | 边界                               |
-| :----------------------- | :------------------------- | :--------------------------------- |
-| long-term 长期记忆沉淀   | 官方 `memorix-memory`      | 本技能只讲何时该用，不复述官方步骤 |
-| team 团队协作记忆        | 官方 `memorix-orchestrate` | 需要团队空间、共享可见性时路由官方 |
-| orchestration 多技能编排 | 官方 `memorix-orchestrate` | 编排协议、角色划分不在本技能复制   |
-| transfer 跨项目/跨库迁移 | 官方 `memorix-sessions`    | 搬运策略与校验由官方技能给出       |
+| 高级能力                 | 权威所有者                 | 边界                                |
+| :----------------------- | :------------------------- | :---------------------------------- |
+| long-term 长期记忆沉淀   | 官方 `memorix-memory`      | 全局写入与验证按本技能 long-term 域 |
+| team 团队协作记忆        | 官方 `memorix-orchestrate` | 需要团队空间、共享可见性时路由官方  |
+| orchestration 多技能编排 | 官方 `memorix-orchestrate` | 编排协议、角色划分不在本技能复制    |
+| transfer 跨项目/跨库迁移 | 官方 `memorix-sessions`    | 搬运策略与校验由官方技能给出        |
 
 官方技能缺失、不可读，或宿主不支持 skill 路由时，本技能用自身 reference 提供基本操作兜底，并明确告知「这是兜底，不是官方完整流程」。
 
@@ -163,7 +167,7 @@ metadata:
 | 路径                                          | 用途                                      |
 | :-------------------------------------------- | :---------------------------------------- |
 | `references/`                                 | 七域渐进路由明细                          |
-| `references/long-term.md`                     | 全局 / 跨项目记忆、approve、写入后的读回  |
+| `references/long-term.md`                     | 全局记忆的写入、读回与停止条件            |
 | `bad-lessons/`                                | 会过期的糟糕经验。先过 README 的新鲜度门  |
 | `references/activation-and-workspace.md`      | 开锁提示词 × 跨工作区的四条走法与失效条件 |
 | `scripts/install-mcp.ts`                      | 仅用户明确要求装 MCP 时的配置校准入口     |

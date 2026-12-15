@@ -59,7 +59,8 @@
 | 需要完整会话协议、receipt、复杂恢复流程 | 官方 `memorix-sessions`        |
 | 需要 reasoning 审阅、推理链评估         | 官方 `memorix-reasoning`       |
 | 需要 team 协作、多 agent 编排           | 官方 `memorix-orchestrate`     |
-| 需要 long-term 沉淀、promote 流程       | 官方 `memorix-memory`          |
+| 明确要求保存全局记忆或晋升指定全局条目  | [long-term](long-term.md)      |
+| 从 observation 提取记忆的 promote 流程  | 官方 `memorix-memory`          |
 | 需要跨项目/跨库迁移（transfer）         | 官方 `memorix-sessions`        |
 | 官方技能不可用                          | 本文件兜底，并声明这是简化流程 |
 

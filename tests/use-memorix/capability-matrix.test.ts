@@ -142,4 +142,18 @@ describe("use-memorix capability matrix", () => {
 		for (const capability of ["long-term", "team", "orchestration", "transfer"])
 			expect(text).toMatch(new RegExp(`${capability}.*官方|官方.*${capability}`, "i"));
 	});
+
+	test("CAP-16 stops after a verified global add and gates promotion independently", () => {
+		const entry = read("SKILL.md");
+		const guide = read("references/long-term.md");
+		expect(entry).toMatch(/全局记忆.*qualified.*结束/);
+		expect(entry).toMatch(/long-term add\s*\|.*载荷.*确认/);
+		expect(entry).toMatch(/long-term approve\s*\|.*用户本人明确要求晋升.*单独确认/);
+		expect(guide).toContain("--scope user");
+		expect(guide).toContain("--portability portable");
+		expect(guide).toMatch(/list --all --json[\s\S]*receipt\.governance\.decisions/);
+		expect(guide).toMatch(/不主动.*弹框.*推荐.*approve/);
+		expect(guide).not.toContain("用户确认后 approve");
+		expect(read("references/memory-operations.md")).not.toContain("走黄金集；改走 `long-term list`");
+	});
 });
