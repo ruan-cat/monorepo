@@ -1,84 +1,34 @@
 {
-	"prettier.ignorePath": ".prettierignore",
-	// Enable the ESlint flat config support
-	// (remove this if your ESLint extension above v3.0.5)
-	"eslint.experimental.useFlatConfig": true,
-	// 在项目内，我们指定格式化工具默认为 prettier
-	"editor.defaultFormatter": "esbenp.prettier-vscode",
-	// Disable the default formatter, use eslint instead
-	// 与antfu不同的是，我们使用prettier作为格式化工具。
-	"prettier.enable": true,
+	// 用户设置里的分语言格式化器优先于通用默认值，工作区逐项覆盖。
+	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"editor.formatOnSave": true,
-	// Auto fix
+	"editor.formatOnSaveMode": "file",
+	"oxc.enable.oxfmt": true,
+	"oxc.enable.oxlint": false,
+	"prettier.enable": false,
+	"eslint.enable": false,
+	"rumdl.enable": true,
+	"rumdl.lint.run": "onSave",
+	"rumdl.fixOnSave": false,
 	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "explicit",
+		"source.fixAll.rumdl": "explicit",
+		"source.fixAll.eslint": "never",
 		"source.organizeImports": "never"
 	},
-	/** 
-    - https://www.cnblogs.com/sq800/p/17484485.html
-  */
-	"eslint.format.enable": true,
-	// Silent the stylistic rules in you IDE, but still auto fix them
-	"eslint.rules.customizations": [
-		{
-			"rule": "style/*",
-			"severity": "off"
-		},
-		{
-			"rule": "format/*",
-			"severity": "off"
-		},
-		{
-			"rule": "*-indent",
-			"severity": "off"
-		},
-		{
-			"rule": "*-spacing",
-			"severity": "off"
-		},
-		{
-			"rule": "*-spaces",
-			"severity": "off"
-		},
-		{
-			"rule": "*-order",
-			"severity": "off"
-		},
-		{
-			"rule": "*-dangle",
-			"severity": "off"
-		},
-		{
-			"rule": "*-newline",
-			"severity": "off"
-		},
-		{
-			"rule": "*quotes",
-			"severity": "off"
-		},
-		{
-			"rule": "*semi",
-			"severity": "off"
-		}
-	],
-	// Enable eslint for all supported languages
-	"eslint.validate": [
-		"javascript",
-		"javascriptreact",
-		"typescript",
-		"typescriptreact",
-		"vue",
-		"html",
-		"markdown",
-		"json",
-		"jsonc",
-		"yaml",
-		"toml",
-		"xml",
-		"gql",
-		"graphql",
-		"astro"
-	],
+	"[markdown]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[skill]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[css]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[scss]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[html]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[jsonc]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[vue]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[yaml]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[toml]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	/**
 	 * Specifies the speech language for voice accessibility.
 	 *
@@ -105,7 +55,7 @@
 		// https://nodejs.org/en/learn/typescript/run#registering-tsx-via-node
 		"typescript": "pnpm dotenvx run -- tsx $fullFileName"
 	},
-	/** 
+	/**
 		让volar对md提供基础的类型支持
 		- https://github.com/vuejs/language-tools/tree/master/extensions/vscode#configs
 		- https://vitepress.dev/guide/using-vue#vs-code-intellisense-support
@@ -176,7 +126,7 @@
 		"**/logs": true,
 		"**/*.log": true
 	},
-	/** 
+	/**
 		排除文件或文件夹的文件系统监视（watcher）。vscode 默认会监视文件系统的变化，
 		但对于大型项目，监视过多文件可能会导致性能问题。
 	*/
@@ -267,7 +217,8 @@
 	"explorer.fileNesting.enabled": true,
 	/** AI 大模型记忆文件嵌套折叠配置 */
 	"explorer.fileNesting.patterns": {
-		"AGENTS.md": "CLAUDE.md,GEMINI.md,DESIGN.md"
+		"AGENTS.md": "CLAUDE.md,GEMINI.md,DESIGN.md",
+		"package.json": "lychee.toml,.oxfmtrc.json,.rumdl.toml"
 	},
 	"files.eol": "\n"
 }
