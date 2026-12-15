@@ -45,6 +45,16 @@
 			"id": "case-9",
 			"query": "帮我设计一个做客户回访的 AI 团队，给每个角色写一份提示词。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-10",
+			"query": "初始化本项目的 AGENTS.md，给已有的事故索引补一条入口。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-11",
+			"query": "导出失败的原因已经查明，修复也复验通过了。只把这次事故写成案例，补到索引。",
+			"should_trigger": false
 		}
 	]
 }

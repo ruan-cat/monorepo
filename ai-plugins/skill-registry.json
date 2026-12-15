@@ -122,7 +122,7 @@
       "id": "init-release-base-relizy-and-bumpp",
       "plugin": "dev-skills",
       "name": "init-release-base-relizy-and-bumpp",
-      "description": "Use when 需要为 pnpm monorepo 从零接入 relizy + bumpp 组合发版方案，或处理 init relizy、init bumpp、接入发版、monorepo 发版初始化、relizy + bumpp、 relizy.config、bump.config、changelog.config、独立版本、GitHub Release 自动化。",
+      "description": "Use when 需要为 pnpm monorepo 从零接入 relizy + bumpp 组合发版方案，或处理 init relizy、init bumpp、接入发版、monorepo 发版初始化、relizy + bumpp、 relizy.config、bump.config、changelog.config、独立版本、GitHub Release 自动化。 也用于单应用或私有站点的轻量发版接入。仅部署或只讨论版本时跳过。",
       "version": "3.1.0",
       "entry": "ai-plugins/dev-skills/skills/init-release-base-relizy-and-bumpp/SKILL.md"
     },
@@ -189,6 +189,14 @@
       "description": "将已审阅的开发分支提交同步到 main。默认只快进，不切分支、不收走工作区。遇到竞态或分叉交回模型。 暂存区非空、stash 里已有 git-commit 的 gcq 队列、或已有未弹回的 rebase2main 条目时停止。 当用户提及「同步到 main」「rebase 到 main」「更新 main」 「推送到主分支」「把 dev 合到 main」等关键词时使用此技能。 即使用户没有明确说 rebase，只要意图是把开发分支内容同步到 main，就应触发此技能。",
       "version": "0.4.0",
       "entry": "ai-plugins/common-tools/skills/rebase2main/SKILL.md"
+    },
+    {
+      "id": "record-bug-fix-memory",
+      "plugin": "common-tools",
+      "name": "record-bug-fix-memory",
+      "description": "当用户要求在 bug 已经定位并修复后，记录排错经验、事故结论、AI 记忆更新、 复盘摘要或本地 MCP 记忆时使用。这个技能只负责沉淀 \"发生了什么、为什么会发生、如何修好、以后要记住什么\"， 不要把它用于实际修复 bug。 也用于只读查询项目历史事故、预览或按授权迁移旧事故记录。仅安装技能或提炼规则时不触发。",
+      "version": "1.0.0",
+      "entry": "ai-plugins/common-tools/skills/record-bug-fix-memory/SKILL.md"
     },
     {
       "id": "release-ai-plugins",

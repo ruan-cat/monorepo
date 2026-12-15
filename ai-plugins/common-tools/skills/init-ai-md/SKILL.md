@@ -45,14 +45,14 @@ metadata:
 - 不默认清空 `CLAUDE.md` 或 `GEMINI.md`。
 - 不用脚本批处理记忆文件。
 - 不因为用户没选模板就补写模板 12。
-- 不无条件安装 `record-bug-fix-memory`。缺少时只提示可选安装。
 - 项目模式默认只写根目录 `AGENTS.md`。明确指定子包、普通子目录或嵌套仓库时，按 [局部范围](references/local-scope.md) 判断是否需要写入。
-- 事故技能的安装顺序是：先核对 `.agents/skills/` 与 `.claude/skills/` 里的已有副本，再列出将新增的路径，用户确认之后才复制。未确认则零额外写入。
+- 「给项目指令补上事故入口」按 [事故入口](references/project.md#事故入口) 核对已有索引。旧副本只读，先保留原指向。迁移指令不包含搬迁事故数据、复制模板或安装技能。
+- 「记录这次修复」或「预览旧事故迁移」交给 `common-tools` 正式分发的 `record-bug-fix-memory`。未安装仍可读项目索引。仅在明确要求安装时交给 `install-skills` 核对来源和目标，选装全局 `record-bug-fix-memory`，发现同名冲突先停止。
 
 细节、示例和分发约定用到才读：
 
 - `references/step-details.md`
 - `references/execution-examples.md`
 - `references/magpie.md`
-- `templates/` 里的项目模板和可选事故技能
+- `templates/` 里的项目模板
 - `instructions/` 里的公共正文及 `distribution.json` 中的目标分配

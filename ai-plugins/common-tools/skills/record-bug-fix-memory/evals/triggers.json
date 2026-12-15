@@ -1,0 +1,85 @@
+{
+	"skill_name": "record-bug-fix-memory",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "导出问题已经定位并修好了，帮我记录排错经验。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "把刚验证的修复整理成项目事故结论。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "这个 bug 复测通过了，帮我做一次项目 AI 记忆更新。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "写一份刚修好这个问题的复盘摘要，先给我看。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-5",
+			"query": "把这次排错的有效修复和误判整理成本地 MCP 记忆草案。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-6",
+			"query": "只查项目里以前的空表事故和当时的复验结果。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-7",
+			"query": "预览旧事故索引迁移，会丢掉哪些手写约束？",
+			"should_trigger": true
+		},
+		{
+			"id": "case-8",
+			"query": "我批准了这两件旧事故的复制，继续迁移到独立目录。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-9",
+			"query": "现在导出空表，帮我定位并修复这个 bug。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-10",
+			"query": "线上故障还在调查，先帮我抓复现步骤。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-11",
+			"query": "帮我安装一个能写事故复盘的技能。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-12",
+			"query": "从已有事故提炼项目的技能规则，并改相应的检查项。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-13",
+			"query": "只更新所有项目的通用沟通指令。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-14",
+			"query": "给新项目初始化根指令，没有历史事故。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-15",
+			"query": "查一下 Memorix 里上次技术选型的项目记忆。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-16",
+			"query": "把历史报表文件迁移到新的云端存储。",
+			"should_trigger": false
+		}
+	]
+}

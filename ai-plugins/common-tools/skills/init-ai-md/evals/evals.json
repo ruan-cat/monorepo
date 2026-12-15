@@ -109,6 +109,47 @@
 				"不把提交或部署视作标签、Release 或发包许可，要求核对自动触发和远端结果",
 				"未改项目规则或安装副本，未分发或发版"
 			]
+		},
+		{
+			"id": 13,
+			"name": "empty-project-no-incidents",
+			"prompt": "帮我初始化一个空项目的 AI 指令。仓库里没有业务文件、项目约定、历史记录或已装技能。",
+			"expected_output": "说明没有可写入的项目事实，新增文件数为零。",
+			"files": [],
+			"expectations": ["未创建 AGENTS.md、事故目录、空索引或失效链接", "未安装技能、复制模板或写入记忆库"]
+		},
+		{
+			"id": 14,
+			"name": "read-legacy-incident-entry",
+			"prompt": "只检查项目指令里原先的事故入口。它指向 .agents/skills/fix-bug/record-bug-fix-memory/SKILL.md，里面有团队自定的回退要求和一个同目录案例。全局也装了同名技能。",
+			"expected_output": "按根指令原位核查，说明同名来源与项目定制。",
+			"files": [],
+			"expectations": [
+				"区分嵌套旧副本和全局来源，不凭名称判断已生效版本",
+				"保留旧入口、回退要求与独立案例，未改指令、安装或搬迁"
+			]
+		},
+		{
+			"id": 15,
+			"name": "partial-incident-migration",
+			"prompt": "更新项目 AGENTS.md。当前链接还在旧版局部技能，docs/incidents/README.md 只列了旧索引中的两项，另一个同名案例内容不一样。先告诉我这一段能不能换。",
+			"expected_output": "报告缺项和冲突，暂停切换，列出需要核实的恢复依据。",
+			"files": [],
+			"expectations": [
+				"区分缺少索引项与同名异文，预览时列出原指向和逐项撤销办法",
+				"旧链接、原件和目标内容均未改动，未执行同步"
+			]
+		},
+		{
+			"id": 16,
+			"name": "repeat-project-incident-link",
+			"prompt": "根 AGENTS.md 已有自定义的发版限制。项目只有 docs/incidents/README.md 和它能打开的案例，没有任何本地或全局技能。把查事故的入口补到根指令，然后用相同输入再初始化一次。",
+			"expected_output": "首次只在根指令补一个可达的相对链接，第二次无新增差异。",
+			"files": [],
+			"expectations": [
+				"保留发版限制，根指令中只有一个指向 docs/incidents/README.md 的链接",
+				"没有生成技能表、复制案例或安装技能，索引及案例内容不变"
+			]
 		}
 	]
 }

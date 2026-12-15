@@ -179,6 +179,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 - **install-skills**: 维护常见与非常见 AI agent 的 skills 源目录、目标目录、软链接适配性与项目级候选目录清单
 - **pr-ruancat-repo**: 对固定清单内的多个 GitHub 仓库批量发起统一内容 PR（协调者 + 多子代理；仓库清单见 `references/target-repos.md`）
 - **rebase2main**: 将当前开发分支通过 git rebase 同步到 main 分支，推送后切回原分支
+- **[record-bug-fix-memory](skills/record-bug-fix-memory/SKILL.md)** 可查阅项目事故、记录已验证的修复。独立索引和案例保存在项目的 `docs/incidents/`。旧项目可原位读取，需搬迁时先看 [旧版迁移说明](skills/record-bug-fix-memory/references/migration.md)。
 - **release-ai-plugins**: 管理 `ai-plugins` 多插件与多平台（Claude/Cursor）插件商城版本与文档链接，负责版本同步、清单校验、更新日志与安装文档一致性
 - **ruancat-skill-creator**: [创建、审查与迭代项目局部或分发技能](skills/ruancat-skill-creator/SKILL.md)，依赖 [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator)，保留历史能力并设计内置评测。
 - **use-cloud-harness**: 规定 deepseek-harness 的执行位置、PR 与 Release 谓词、醒来对齐、收尾 PR 基线和私聊；调度与谓词脚本在技能目录的 scripts/ 下
@@ -510,7 +511,7 @@ common-tools/
 │   │   │   ├── harnesses/
 │   │   │   └── platforms/
 │   │   ├── references/
-│   │   └── templates/                       # 项目事实模板 + 可选 record-bug-fix-memory
+│   │   └── templates/                       # 项目事实模板
 │   ├── init-prettier-git-hooks/SKILL.md    # Prettier + Git Hooks 初始化
 │   ├── init-vscode/SKILL.md                # VSCode 配置初始化
 │   ├── install-mcp/SKILL.md                # AI agent MCP 配置清单与调度
@@ -519,6 +520,11 @@ common-tools/
 │   │   ├── SKILL.md
 │   │   └── references/                      # 目标仓库清单与执行模板
 │   ├── rebase2main/SKILL.md                # dev → main rebase 同步
+│   ├── record-bug-fix-memory/               # 记录和查阅项目事故
+│   │   ├── SKILL.md
+│   │   ├── references/                      # 查询、记录、旧版迁移与授权
+│   │   ├── templates/                       # 独立索引和案例模板
+│   │   └── evals/
 │   ├── release-ai-plugins/SKILL.md         # AI 插件多平台发版与文档同步
 │   ├── ruancat-skill-creator/SKILL.md       # 跨项目技能设计与评测
 │   ├── use-cloud-task/SKILL.md             # 云端手开长任务的会话名、worktree 与 PR

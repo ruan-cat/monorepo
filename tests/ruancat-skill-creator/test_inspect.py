@@ -87,7 +87,7 @@ class InspectSkillTests(unittest.TestCase):
                      "use-other-model", "release-ai-plugins", "rebase2main",
                      "use-cloud-harness", "use-cloud-task",
                      "cleanup-agent-team-node-processes", "init-linux-cloud-agent-env",
-                     "use-mermaid"),
+                     "use-mermaid", "record-bug-fix-memory"),
             dev: ("use-agent-browser", "use-openspec", "nitro-api-development",
                   "init-release-base-relizy-and-bumpp", "init-shadcn-docs-nuxt",
                   "init-pure-admin-iconify", "use-vercel-deploy-in-monorepo"),
