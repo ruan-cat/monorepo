@@ -13,8 +13,11 @@ export default {
 	 * @see https://fabric.modyqyw.top/zh-Hans/guide/git/commitlint.html#%E6%95%B4%E5%90%88-simple-git-hooks
 	 */
 	"pre-commit": "pnpm exec lint-staged",
-	// 仅当项目已有有效 commitlint 配置时启用：
-	// "commit-msg": "pnpm exec commitlint --edit ${1}",
+	// Prettier 与 Oxfmt 共用。已有命令原样保留。项目已有有效配置和本地 CLI，且获准新增校验时才按策略二选一。
+	// 普通项目沿用自己的配置和警告级别。
+	// "commit-msg": 'pnpm exec commitlint --edit "${1}"',
+	// 项目已启用增强范围校验并要求严格模式时，沿用当前 Git 索引，校验失败即阻断提交。
+	// "commit-msg": 'pnpm exec commitlint --edit "${1}" --strict',
 
 	/**
 	 * [可选，默认关闭] post-commit：只恢复本次提交里「内容相同、仅行尾不同」的文件。

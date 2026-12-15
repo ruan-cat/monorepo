@@ -9,7 +9,7 @@
 1. 获得安装授权后在 pnpm 工作区根执行 `pnpm add -Dw oxfmt rumdl`，单包去掉 `-w`。没有中文需求时仅安装 oxfmt。不引入 Oxlint 或 ESLint。按项目需要保留其他测试或生成器仍依赖的 Prettier 包。
 2. 将 [Oxfmt 模板](../templates/oxfmtrc.json) 合入根 `.oxfmtrc.json`。核对 LF、文件末尾换行、缩进及 package.json 排序。模板保护 Markdown 围栏内容。按项目合并 tsconfig、锁文件、生成物、片段和 JSONC 例外。不要整仓改写。
 3. Oxfmt 不能直接加载 prettier-plugin-lint-md。需要中英数字间距时将 [rumdl 示例](../templates/rumdl.toml.example) 合入 `.rumdl.toml`。仅启用 MD089，两个工具的 Markdown 排除项对齐，显式文件也须排除。已有其他规则时先确认是否保留。链接显示文本、裸网址、强调和行内代码外侧的间距与原插件可能不同。
-4. 批量命令为 `rumdl fmt --no-cache . && oxfmt --write .`。参考 [互斥的暂存任务](../templates/lint-staged.oxfmt.mjs)，让 lint-staged 传路径，禁止追加点号。仅排版时批量命令用 `oxfmt --write .`，暂存任务只用 `oxfmt --write --no-error-on-unmatched-pattern`。保留主入口第 4 节原钩子及安装边界。
+4. 批量命令为 `rumdl fmt --no-cache . && oxfmt --write .`。参考 [互斥的暂存任务](../templates/lint-staged.oxfmt.mjs)，让 lint-staged 传路径，禁止追加点号。仅排版时批量命令用 `oxfmt --write .`，暂存任务只用 `oxfmt --write --no-error-on-unmatched-pattern`。单用 Oxfmt 或联用 rumdl 均遵守 [同一套钩子与安装规则](../SKILL.md#lint-staged-与-hooks)，仅迁移格式化器不新增或替换 `commit-msg`。
 5. 既有 PR 流程只替换格式化步骤。完整初始化按主入口第 6 节安装工作流时，在写入前把模板的 Prettier 循环体替换为下方内容，同步改显示名。保留同仓校验、触发限制和精确暂存。仅排版时省略 case。不要同时运行两套格式化流程。
 
 ```bash

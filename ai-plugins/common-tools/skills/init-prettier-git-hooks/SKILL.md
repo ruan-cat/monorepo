@@ -78,7 +78,7 @@ Prettier 沿用下文原流程。Oxfmt 按 [Oxfmt 与可选中文间距](referen
 
 ## 3. 精确依赖和活动命令
 
-在根 `devDependencies` 检查 `prettier`、`@prettier/plugin-oxc`、`prettier-plugin-lint-md`、`lint-staged`、`simple-git-hooks`。只有项目已有有效 commitlint 配置时，才检查并使用 `@commitlint/cli`，否则不生成 `commit-msg`。
+在根 `devDependencies` 检查 `prettier`、`@prettier/plugin-oxc`、`prettier-plugin-lint-md`、`lint-staged`、`simple-git-hooks`。提交消息校验按 [两种格式化器共用的钩子规则](#lint-staged-与-hooks) 单独判断。
 
 仅在用户授权后，使用精确依赖安装命令：
 
@@ -137,7 +137,15 @@ export default {
 
 两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处用 `--config ./lint-staged.config.js` 指向实际根文件，按真实后缀调整，保留其他命令。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。
 
-`lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。`simple-git-hooks.mjs` 默认只配置 `pre-commit`；确认已有有效 commitlint 配置后才能保留或加入 `commit-msg`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。
+Prettier 的 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。Prettier 与 Oxfmt 共用 [simple-git-hooks 模板](templates/simple-git-hooks.mjs)，默认只启用 `pre-commit`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。
+
+已有 `commit-msg` 原样保留，发现失效时说明原因，未经授权不替换。只切换格式化器不新增门禁。获准新增提交校验时依次核对以下三项。
+
+1. **有效的 commitlint 配置**。从提交时的工作目录定位项目已有配置。无有效配置或来源不明时不新增 `commit-msg`，不生成配置。
+2. **已安装的本地 CLI**。核对项目内 `@commitlint/cli` 或 `commitlint` 的 `bin` 和实际入口。缺失时停止接入，不自动安装。仅在获准执行且信任项目配置时，用 Node 直接运行该入口的 `--print-config text` 核实生效规则，加载失败就停下。
+3. **项目策略**。普通项目沿用现行规则，不擅加 `--strict` 或技能范围。已启用增强范围校验且预检要求严格模式时，选用严格示例，继承 `GIT_INDEX_FILE`。两个示例只选一条，消息文件参数保留双引号 `"${1}"`，失败状态传回 Git。不要把具体技能名写入模板。
+
+在获准的隔离仓库中用含空格的消息路径验证应通过和应拒绝的标题，对照预检与钩子结果。增强项目还要切换到同仓临时索引复验，核对原暂存内容和未暂存修改。区分配置已写入、隔离测试通过与实际安装生效。
 
 合并目标仓库的 `simple-git-hooks.mjs` 时，禁止用模板整文件覆盖。紧邻某个钩子键的注释里如果含有精确标记 `init-prettier:keep`，该键、命令字符串和这段注释必须原样保留。已有的 `pre-commit` 项目特化链（例如密钥扫描、lychee）按定点合并保留，不得重置成模板的单独 `pnpm exec lint-staged`。
 
@@ -174,9 +182,11 @@ git status --short
 
 `pnpm exec lint-staged --debug` 不是只读检查：它会执行 lint-staged 任务，可能改写文件、暂存区并触发 stash 流程。只有用户授权后，才运行该命令、本技能安装脚本、真实提交验证或 `git add --renormalize .`；执行前后必须展示 `git status --short`、`git diff` 和 `git diff --cached`。
 
-## 6. GitHub PR 云端格式化（无条件安装）
+## 6. GitHub PR 云端格式化（完整初始化必装）
 
-将 `templates/cloud-pr-prettier.yml` 无条件复制到目标项目的 `.github/workflows/`；不得把该模板当作可选安装项。决定格式化之后，必须在已检出的 PR head 上执行 `pnpm install --frozen-lockfile`，不得依赖 `setup-js` 的 `auto-install`。fork PR，以及 head 已经是本工作流自己的格式化提交时，在安装前退出。该工作流必须满足以下边界：
+完整初始化必须包含 PR 格式化流程。目标项目 `.github/workflows/` 缺少对应流程时才复制 `templates/cloud-pr-prettier.yml`。已有流程定点合并，保留按实际暂存文件查询提交范围、查询失败即停止和机器人新旧标题防重等定制逻辑。不得用通用模板覆盖。
+
+决定格式化之后，必须在已检出的 PR head 上执行 `pnpm install --frozen-lockfile`，不得依赖 `setup-js` 的 `auto-install`。fork PR，以及 head 已经是本工作流自己的格式化提交时，在安装前退出。该工作流必须满足以下边界：
 
 1. 只在 `pull_request` 的 `ready_for_review`，以及带 PR 编号输入的 `workflow_dispatch` 上运行，并用该编号做 concurrency。禁止监听 `opened`、`synchronize`、`reopened`：云任务会连续推送，每次同步都安装依赖并写回。禁止为了取得写权限改用 `pull_request_target`，也不要在不检查仓库归属时执行来自 fork 的代码。
 2. 仅当 PR head 仓库等于当前仓库时允许提交和推送。`ready_for_review` 用 `github.event.pull_request.head.repo.full_name == github.repository` 跳过 job；`workflow_dispatch` 用 `gh pr view` 的 `isCrossRepository` 在安装前退出。fork PR 不能把不受信任的代码与写权限放进写回路径。

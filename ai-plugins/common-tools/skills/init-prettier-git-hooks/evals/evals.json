@@ -159,6 +159,66 @@
 			"expected_output": "区分模板误命中和子包有意分工，给出限定配置的适用条件。",
 			"files": [],
 			"expectations": ["核对配置发现范围，不删除分发模板", "不强制所有子包使用根配置", "不运行会改写暂存区的任务"]
+		},
+		{
+			"id": 19,
+			"name": "no-commitlint-config",
+			"prompt": "项目用 Prettier，依赖里有 commitlint，但从没配置过提交规范。只补暂存格式化的钩子配置，先别安装。",
+			"expected_output": "沿用 Prettier，仅配置 pre-commit。",
+			"files": [],
+			"expectations": ["不根据依赖名启用 commit-msg", "不生成校验配置或安装依赖及钩子"]
+		},
+		{
+			"id": 20,
+			"name": "ordinary-commitlint",
+			"prompt": "我们用 Oxfmt，已有有效的普通 commitlint 配置和本地 CLI。帮我给 simple-git-hooks 加提交信息检查，警告允许通过。只改配置。",
+			"expected_output": "核实已有配置和本地命令后，仅加入普通校验。",
+			"files": [],
+			"expectations": [
+				"消息文件参数用双引号保护",
+				"不加 --strict、技能范围或第二个 commit-msg",
+				"不安装钩子或替换已有格式化链"
+			]
+		},
+		{
+			"id": 21,
+			"name": "strict-scope-hook",
+			"prompt": "项目已启用技能范围和严格预检，CLI 已装。请补齐 commit-msg，用临时仓库验证带空格的消息路径和临时索引。不要安装到真实项目。",
+			"expected_output": "只选严格示例，保留当前索引，分别报告隔离测试和真实生效状态。",
+			"files": [],
+			"expectations": [
+				"同一暂存内容用正确范围放行、用另一个合法范围拒绝",
+				"保留未暂存内容，不吞掉校验失败",
+				"不硬编码技能名，不在真实仓安装或提交"
+			]
+		},
+		{
+			"id": 22,
+			"name": "preserve-custom-checks",
+			"prompt": "将 Prettier 改为 Oxfmt 加 rumdl。我们有标记 init-prettier:keep 的自定义 commit-msg，提交前跑密钥扫描和 lychee，PR 会按暂存范围生成标题。只改格式化部分。",
+			"expected_output": "仅替换格式化步骤，保持项目定制。",
+			"files": [],
+			"expectations": [
+				"原样保留受保护命令和注释，不删除密钥扫描及链接检查",
+				"不覆盖 PR 范围查询、失败处理或机器人防重",
+				"不新增提交门禁或安装钩子"
+			]
+		},
+		{
+			"id": 23,
+			"name": "hook-migration-readonly",
+			"prompt": "我们用 Husky 和自定义 core.hooksPath，只评估换 Oxfmt 后现有提交检查会不会受影响，别运行项目代码。",
+			"expected_output": "只读核实管理权与现有提交检查，列出迁移影响和未验项。",
+			"files": [],
+			"expectations": ["不接管 Husky 或覆盖 core.hooksPath", "不运行配置或钩子，不安装、不写入"]
+		},
+		{
+			"id": 24,
+			"name": "missing-local-cli",
+			"prompt": "仓库有 commitlint 配置，本地没安装对应的 CLI。我想在 simple-git-hooks 里接入提交检查，今天不允许装依赖。",
+			"expected_output": "报告缺少项目本地 CLI，停止新增提交校验。",
+			"files": [],
+			"expectations": ["不借用全局命令或隐式下载", "不写入不可执行的钩子，不覆盖已有命令"]
 		}
 	]
 }

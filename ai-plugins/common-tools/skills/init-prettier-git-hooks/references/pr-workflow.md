@@ -6,7 +6,9 @@ sxzz 系列 Node 项目的可复用 `setup-js` composite action 将环境初始�
 
 ## 推荐工作流
 
-将 [../templates/cloud-pr-prettier.yml](../templates/cloud-pr-prettier.yml) 无条件复制到目标项目的 `.github/workflows/`，不得省略该模板或其依赖安装步骤。模板只在 `ready_for_review` 和带 PR 编号的 `workflow_dispatch` 上运行。决定格式化之后，在同仓 PR head 上执行 `pnpm install --frozen-lockfile`，只对同仓 PR 写回。不监听 `opened`、`synchronize`、`reopened`。fork PR 不进入写回。`pull_request_target` 不得作为替代方案，因为它会把目标分支权限暴露给不受信任的 PR 代码。
+完整初始化必须包含 PR 格式化流程及依赖安装步骤。仅在目标项目缺少该流程时，将 [工作流模板](../templates/cloud-pr-prettier.yml) 复制到 `.github/workflows/`。已有定制流程只合并缺失的步骤，保留基于暂存文件的范围查询、查询失败即停止和机器人新旧标题防重。仅切换格式化器时只替换格式化步骤。
+
+模板只在 `ready_for_review` 和带 PR 编号的 `workflow_dispatch` 上运行。决定格式化之后，在同仓 PR head 上执行 `pnpm install --frozen-lockfile`，只对同仓 PR 写回。不监听 `opened`、`synchronize`、`reopened`。fork PR 不进入写回。`pull_request_target` 不得作为替代方案，因为它会把目标分支权限暴露给不受信任的 PR 代码。
 
 ## 初始化规则
 
