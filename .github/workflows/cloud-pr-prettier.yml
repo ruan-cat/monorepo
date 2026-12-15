@@ -1,4 +1,4 @@
-name: Cloud PR Prettier
+name: Cloud PR Format (Oxfmt + rumdl)
 
 on:
   # 云任务会连续推代码。每次推送都安装依赖并写回，会多出一条格式化提交，写回还会再触发一轮。
