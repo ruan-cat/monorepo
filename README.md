@@ -69,10 +69,11 @@ flowchart TB
 - [`dev-skills`](./ai-plugins/dev-skills/README.md)：工程化开发技能
 - [`low-frequency-skill`](./ai-plugins/low-frequency-skill/README.md)：不常用、也不常改的技能
 
-全部技能见 [`ai-plugins/skill-registry.json`](./ai-plugins/skill-registry.json)。
+在 [技能目录](./ai-plugins/docs/skills-catalog.md) 查看用途、版本和必要依赖。程序可读取 [`ai-plugins/skill-registry.json`](./ai-plugins/skill-registry.json)。
 
-安装，以及三个市场怎么加，从这里进：
-
+- [全局指令全文](./docs/global-ai-instructions.md)
+- [全局、项目与局部指令怎么维护](./ai-plugins/docs/ai-instructions.md)
+- [技能开发与维护](./ai-plugins/docs/skills-development.md)
 - [安装本仓库技能](./ai-plugins/docs/use-vercel-skills-install.md)
 - [AI Plugins 使用总览](./ai-plugins/docs/README.md)
 - [Claude Code 插件市场](./.claude-plugin/README.md)

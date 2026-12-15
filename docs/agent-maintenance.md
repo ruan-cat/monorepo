@@ -2,6 +2,8 @@
 
 ## 技能分发与市场
 
+查阅 [全局指令全文](./global-ai-instructions.md)、[指令维护说明](../ai-plugins/docs/ai-instructions.md) 和 [技能开发指南](../ai-plugins/docs/skills-development.md)。更新分发清单时，先生成并校验 [Registry](../ai-plugins/skill-registry.json)，再生成并校验 [技能目录](../ai-plugins/docs/skills-catalog.md)，最后检查文档链接。
+
 - `.agents/skills/` 面向本仓任务，`ai-plugins/{common-tools,dev-skills,low-frequency-skill}/skills/` 面向分发。安装后的目录是 `~/.agents/skills/<name>/`。脚本、资源、兜底实现都留在技能自己的目录，命令示例从该目录使用相对路径。分发文档不引用 monorepo 内的 CI、测试、开发期报告或本机绝对路径，设计文档随实现同步。
 - MCP 和技能的配置目标分别查 [install-mcp](../ai-plugins/common-tools/skills/install-mcp/SKILL.md) 和 [install-skills](../ai-plugins/common-tools/skills/install-skills/SKILL.md)。未经验证的安装目标只列作候选，分享边界与实装由对应专项技能负责。
 - 按 [release-ai-plugins](../ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md) 同步受影响插件版本、registry 与平台清单、安装更新卸载文档及 CHANGELOG。Claude、Cursor、Codex 各自使用其 schema 和安装入口，市场入口分别为 [.claude-plugin](../.claude-plugin/marketplace.json)、[.cursor-plugin](../.cursor-plugin/marketplace.json)、[.agents/plugins](../.agents/plugins/marketplace.json)。用户安装入口见 [AI Plugins 使用总览](../ai-plugins/docs/README.md)。

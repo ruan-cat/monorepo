@@ -1,95 +1,63 @@
 # 使用 `npx skills` 安装本仓库技能
 
-你可以使用 [`npx skills`](https://github.com/vercel-labs/skills)（npm 包名 [`skills`](https://www.npmjs.com/package/skills)）从 GitHub 远程安装本仓库外发技能。
-
-## 本仓库维护者的 Agent 使用偏好
-
-以下分类用于说明**个人使用频率**，不影响 `npx skills` 的安装目标：批量安装时仍可将技能同步到所列全部客户端；若你只想装到其中一部分，可删减对应的 `-a` 参数。
-
-| 频率 | 产品         | `skills` CLI 的 `--agent` / `-a` 名称                  |
-| ---- | ------------ | ------------------------------------------------------ |
-| 常用 | OpenAI Codex | `codex`                                                |
-| 低频 | Claude Code  | `claude-code`                                          |
-| 低频 | Cursor       | `cursor`                                               |
-| 低频 | Antigravity  | `antigravity`                                          |
-| 低频 | Trae         | `trae`（国内版客户端若单独区分，官方还提供 `trae-cn`） |
-| 低频 | Qoder        | `qoder`                                                |
-
-**为何必须写 `-a`：** 在非交互场景使用 `-y` 时，若不指定 `-a`，CLI 可能将技能安装到其支持的**全部** agent。通过 repeated `-a` 显式列出本机会用的客户端，可避免向未安装的 IDE 目录写入或无意义的占位。
-
-**仅常用一端时：** 可只保留 `-a codex`。
-
-下文示例中的 `-a` 列表收敛为 `-a claude-code -a codex`，与本仓库维护者当前实际使用的客户端一致。
+如果要安装整套插件，请到 [对应的平台市场](#相关文档) 操作。下面用 [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) 直接管理技能，先在 [技能目录](./skills-catalog.md) 查名称、所属插件和必要依赖。
 
 ## 重要原则
 
-不要直接对整个仓库做通配安装：
+只选 `ai-plugins/<插件>/skills` 子目录。对仓库根使用通配符可能混入仓内专用技能。日常工具和工程开发对应 `common-tools`、`dev-skills` 两组，`low-frequency-skill` 按需选装。
 
-```bash
-# 不推荐：会扫描整仓，混入本仓库内部技能；且缺少 -a 时，配合 -y 易装到全部 agent
-npx skills add ruan-cat/monorepo --skill '*' -g -y
-```
-
-本仓库是 monorepo，存在大量仅供仓库内部使用的技能。请将安装源严格限制在 `ai-plugins` 下。
+以下示例使用公开的 `main` 分支。每组第一条只列出候选，核对后再决定是否执行第二条。第二条用 `--skill '*'` 选择整组，`-g` 表示用户级安装，`-a codex` 指定示例客户端，`-y` 跳过交互确认。按需替换 [客户端名称](https://github.com/vercel-labs/skills/blob/main/docs/agents.md#supported-agents)。已安装 CLI 时可把 `npx skills` 换成 `skills`。
 
 ## 批量安装 `common-tools` 全部技能
 
 ```bash
 npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/common-tools/skills --list
-npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/common-tools/skills --skill '*' -g -y \
-  -a claude-code -a codex
+npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/common-tools/skills --skill '*' -g -y -a codex
 ```
 
 ## 批量安装 `dev-skills` 全部技能
 
 ```bash
 npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/dev-skills/skills --list
-npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/dev-skills/skills --skill '*' -g -y \
-  -a claude-code -a codex
+npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/dev-skills/skills --skill '*' -g -y -a codex
 ```
 
 ## 批量安装 `low-frequency-skill` 全部技能
 
 ```bash
 npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/low-frequency-skill/skills --list
-npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/low-frequency-skill/skills --skill '*' -g -y \
-  -a claude-code -a codex
+npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/low-frequency-skill/skills --skill '*' -g -y -a codex
 ```
-
-## 个人高频一键安装命令
-
-以下是本仓库维护者日常高频使用的命令，直接从 `dev` 开发分支安装 **`common-tools`**、 **`dev-skills`** 与 **`low-frequency-skill`** 全部技能：
-
-```bash
-skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/dev-skills/skills --skill '*' -g -y -a claude-code -a codex
-skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/common-tools/skills --skill '*' -g -y -a claude-code -a codex
-skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/low-frequency-skill/skills --skill '*' -g -y -a claude-code -a codex
-```
-
-> 注意：上述命令使用 `skills`（全局安装后可直接调用），而不是 `npx skills`；且指向 `dev` 分支，以获取最新开发版技能。若需要稳定版，请将 URL 中的 `dev` 改为 `main`。
-
-> 维护者提示：这三条命令属于完整命令型简单任务。用户要求执行时，agent 应先执行原命令并读取退出码和关键输出；只有失败，或用户另外要求同步、发布时，才进入同步器或 release。
 
 ## 单独安装某个技能
 
-```bash
-npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/common-tools/skills/<skill-name> -g -y \
-  -a claude-code -a codex
-npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/dev-skills/skills/<skill-name> -g -y \
-  -a claude-code -a codex
-npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/low-frequency-skill/skills/<skill-name> -g -y \
-  -a claude-code -a codex
+例如只给 Codex 安装 [add-favicon](../common-tools/skills/add-favicon/SKILL.md)。换成其他技能时，同时核对来源目录和 `--skill` 后的名称。
+
+```sh
+npx skills add https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/common-tools/skills --skill add-favicon -g -y -a codex
 ```
 
-## 常见问题
+## 更新已安装的技能
 
-- **开发分支安装**：把 URL 中的 `main` 改为 `dev`。
-- **误装了整仓技能**：使用 `npx skills remove` 或手动清理全局技能目录后，按本文的子目录 URL 重新安装。
-- **官方 agent 名称**：以 [skills 包 README / Supported Agents](https://github.com/vercel-labs/skills#supported-agents) 为准；`npx skills add --help` 可查看当前 CLI 版本支持的选项。
+要沿用原来的来源、范围和客户端，重新执行对应的 `skills add` 命令。只更新单款时保留技能名，避免通配符把整组都装上。核对命令的退出码、技能名称与安装位置，再用 `npx skills list -g -a codex` 检查结果。
+
+维护者日常用哪个分支、更新哪些组以及发往哪些客户端，统一见 [个人安装偏好与常用命令](../common-tools/skills/install-skills/references/personal-install-preferences.md)。若还要同步公共指令，按 [分发与回读流程](./ai-instructions.md#全局规则改完后怎样确认生效) 单独核验。
+
+## 卸载单款技能
+
+以下命令以上例的 Codex 用户级安装为目标。先确认清单中的技能和共享目录，再运行移除命令并按提示确认，最后复查清单和客户端实际目录。
+
+```sh
+npx skills list -g -a codex
+npx skills remove add-favicon -g -a codex
+npx skills list -g -a codex
+```
+
+若其他客户端仍能发现该技能，按 [全局技能卸载流程](../common-tools/skills/install-skills/SKILL.md#全局技能卸载流程) 核对来源、链接和残留。通过插件市场安装的内容，请回到原平台管理。
 
 ## 相关文档
 
-- 多平台总览：[`./README.md`](./README.md)
-- Claude 插件安装：[`../../.claude-plugin/README.md`](../../.claude-plugin/README.md)
-- Cursor 插件安装：[`../../.cursor-plugin/README.md`](../../.cursor-plugin/README.md)
-- Codex 插件市场：[`../../.agents/plugins/README.md`](../../.agents/plugins/README.md)
+- [AI 插件总览](./README.md)
+- [Claude Code 插件市场](../../.claude-plugin/README.md)
+- [Cursor 插件市场](../../.cursor-plugin/README.md)
+- [Codex 插件市场](../../.agents/plugins/README.md)
