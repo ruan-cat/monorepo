@@ -354,9 +354,7 @@ async function main(): Promise<void> {
 	const workdirIndex = args.indexOf("--workdir");
 	// 默认使用脚本自身所在目录作为工作目录，确保 cd 到任意位置执行都不会读错配置
 	const workdir: string =
-		workdirIndex >= 0 && workdirIndex + 1 < args.length
-			? path.resolve(args[workdirIndex + 1])
-			: __dirname;
+		workdirIndex >= 0 && workdirIndex + 1 < args.length ? path.resolve(args[workdirIndex + 1]) : __dirname;
 
 	const parallelArg = args.find((a) => a.startsWith("--parallel="));
 	const parallelCount = parallelArg ? Number.parseInt(parallelArg.split("=")[1], 10) : 1;
@@ -390,11 +388,7 @@ async function main(): Promise<void> {
 	const defaultCommitMessage = fs.existsSync(commitMsgPath) ? fs.readFileSync(commitMsgPath, "utf-8").trim() : "";
 
 	console.log("=".repeat(60));
-	console.log(
-		mergeMode
-			? "  批量 PR 合并脚本"
-			: "  批量 PR 执行脚本",
-	);
+	console.log(mergeMode ? "  批量 PR 合并脚本" : "  批量 PR 执行脚本");
 	console.log(`  PR 标题: ${config.prTitle}`);
 	console.log(`  来源分支: ${config.sourceBranch}`);
 	console.log(`  仓库数: ${config.repos.length}`);
@@ -769,14 +763,32 @@ async function mergeRepo(repoCfg: RepoConfig, useAdmin: boolean, dryRun = false)
 
 	if (!fs.existsSync(localPath)) {
 		console.log(`  ⏭  跳过：本地路径不存在`);
-		return { repo, localPath, status: "skipped", targetBranch: null, prNumber: null, prUrl: null, branchDeleted: false, reason: "本地路径不存在" };
+		return {
+			repo,
+			localPath,
+			status: "skipped",
+			targetBranch: null,
+			prNumber: null,
+			prUrl: null,
+			branchDeleted: false,
+			reason: "本地路径不存在",
+		};
 	}
 
 	// 1. 探测目标分支
 	const targetBranch = detectTargetBranch(localPath, false);
 	if (!targetBranch) {
 		console.log(`  ⏭  跳过：无法确定目标分支`);
-		return { repo, localPath, status: "skipped", targetBranch: null, prNumber: null, prUrl: null, branchDeleted: false, reason: "无法确定目标分支" };
+		return {
+			repo,
+			localPath,
+			status: "skipped",
+			targetBranch: null,
+			prNumber: null,
+			prUrl: null,
+			branchDeleted: false,
+			reason: "无法确定目标分支",
+		};
 	}
 	console.log(`  目标分支: ${targetBranch}`);
 
@@ -795,7 +807,16 @@ async function mergeRepo(repoCfg: RepoConfig, useAdmin: boolean, dryRun = false)
 
 	if (!prInfo || !prInfo.number) {
 		console.log(`  ⏭  跳过：未找到 ${sourceBranch} → ${targetBranch} 的开放 PR`);
-		return { repo, localPath, status: "skipped", targetBranch, prNumber: null, prUrl: null, branchDeleted: false, reason: "未找到开放 PR" };
+		return {
+			repo,
+			localPath,
+			status: "skipped",
+			targetBranch,
+			prNumber: null,
+			prUrl: null,
+			branchDeleted: false,
+			reason: "未找到开放 PR",
+		};
 	}
 
 	console.log(`  [dry-run] 将合并 PR #${prInfo.number}: ${prInfo.url}${useAdmin ? " （--admin 强制）" : ""}`);

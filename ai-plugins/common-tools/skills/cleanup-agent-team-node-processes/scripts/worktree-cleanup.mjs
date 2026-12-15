@@ -24,17 +24,9 @@ import {
  */
 export function runGit(cwd, args) {
 	const removesByForce =
-		args[0] === "worktree" &&
-		(args.includes("-f") || args.includes("prune") || args.includes("--prune"));
-	if (
-		args[0] === "push" ||
-		args.includes("--force") ||
-		args.includes("-D") ||
-		removesByForce
-	) {
-		return Promise.reject(
-			new Error("禁止 git push、--force、git worktree prune 和 git branch -D"),
-		);
+		args[0] === "worktree" && (args.includes("-f") || args.includes("prune") || args.includes("--prune"));
+	if (args[0] === "push" || args.includes("--force") || args.includes("-D") || removesByForce) {
+		return Promise.reject(new Error("禁止 git push、--force、git worktree prune 和 git branch -D"));
 	}
 	return new Promise((resolve, reject) => {
 		const child = spawn("git", args, { cwd, windowsHide: true });
@@ -96,33 +88,19 @@ export function parseArgs(argv) {
  */
 async function readRepo(repo, cwd, execGit, platform) {
 	const listed = await execGit(repo, ["worktree", "list", "--porcelain"]);
-	if (listed.code !== 0)
-		throw new Error(listed.stderr.trim() || "git worktree list 失败");
+	if (listed.code !== 0) throw new Error(listed.stderr.trim() || "git worktree list 失败");
 	const worktrees = parseWorktreePorcelain(listed.stdout);
 	const main = worktrees.find((item) => item.isMain);
 	if (!main) throw new Error("git worktree list 没有主检出");
 
-	const repoCommon = await execGit(repo, [
-		"rev-parse",
-		"--path-format=absolute",
-		"--git-common-dir",
-	]);
-	const top = await execGit(cwd, [
-		"rev-parse",
-		"--path-format=absolute",
-		"--show-toplevel",
-	]);
+	const repoCommon = await execGit(repo, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+	const top = await execGit(cwd, ["rev-parse", "--path-format=absolute", "--show-toplevel"]);
 	let currentPath = null;
 	if (top.code === 0 && repoCommon.code === 0) {
-		const cwdCommon = await execGit(top.stdout.trim(), [
-			"rev-parse",
-			"--path-format=absolute",
-			"--git-common-dir",
-		]);
+		const cwdCommon = await execGit(top.stdout.trim(), ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
 		if (
 			cwdCommon.code === 0 &&
-			normalizePath(cwdCommon.stdout, platform) ===
-				normalizePath(repoCommon.stdout, platform)
+			normalizePath(cwdCommon.stdout, platform) === normalizePath(repoCommon.stdout, platform)
 		) {
 			currentPath = top.stdout.trim();
 		}
@@ -139,17 +117,14 @@ export function describeSelection(worktree, context) {
 	const layout = classifyLayout(worktree, context.mainPath, context.platform);
 	const isCurrent =
 		context.currentPath != null &&
-		normalizePath(worktree.path, context.platform) ===
-			normalizePath(context.currentPath, context.platform);
+		normalizePath(worktree.path, context.platform) === normalizePath(context.currentPath, context.platform);
 	if (layout === "main") return { layout, selected: false, keepReason: "main" };
 	if (isCurrent) return { layout, selected: false, keepReason: "current" };
-	if (layout === "sibling-branch" || layout === "sibling-pr-base")
-		return { layout, selected: true, keepReason: null };
+	if (layout === "sibling-branch" || layout === "sibling-pr-base") return { layout, selected: true, keepReason: null };
 	if (layout === "internal") {
 		const named =
 			context.namedPath != null &&
-			normalizePath(worktree.path, context.platform) ===
-				normalizePath(context.namedPath, context.platform);
+			normalizePath(worktree.path, context.platform) === normalizePath(context.namedPath, context.platform);
 		return { layout, selected: named, keepReason: named ? null : "needs-path" };
 	}
 	return { layout, selected: false, keepReason: "layout" };
@@ -164,24 +139,13 @@ export function describeSelection(worktree, context) {
 async function applyBranch(main, worktree, execGit) {
 	const head = await execGit(main, ["rev-parse", "--abbrev-ref", "HEAD"]);
 	const upstream = worktree.branch
-		? await execGit(main, [
-				"rev-parse",
-				"--abbrev-ref",
-				`${worktree.branch}@{upstream}`,
-			])
+		? await execGit(main, ["rev-parse", "--abbrev-ref", `${worktree.branch}@{upstream}`])
 		: { code: 1, stdout: "", stderr: "" };
 	const upstreamName = upstream.stdout.trim();
-	const hasUpstream =
-		upstream.code === 0 &&
-		upstreamName.length > 0 &&
-		!upstreamName.endsWith("@{upstream}");
+	const hasUpstream = upstream.code === 0 && upstreamName.length > 0 && !upstreamName.endsWith("@{upstream}");
 	let uniqueCount = Number.NaN;
 	if (hasUpstream && worktree.branch) {
-		const listed = await execGit(main, [
-			"rev-list",
-			"--count",
-			`${upstreamName}..${worktree.branch}`,
-		]);
+		const listed = await execGit(main, ["rev-list", "--count", `${upstreamName}..${worktree.branch}`]);
 		uniqueCount = listed.code === 0 ? Number(listed.stdout.trim()) : Number.NaN;
 	}
 	const decision = decideBranchAction({
@@ -192,8 +156,7 @@ async function applyBranch(main, worktree, execGit) {
 		uniqueCount,
 		deleteRefused: false,
 	});
-	if (decision.action === "none")
-		return { action: "none", from: null, to: null, error: null };
+	if (decision.action === "none") return { action: "none", from: null, to: null, error: null };
 	if (decision.action === "skipped") {
 		return {
 			action: "skipped",
@@ -202,8 +165,7 @@ async function applyBranch(main, worktree, execGit) {
 			error: decision.reason,
 		};
 	}
-	if (!worktree.branch)
-		return { action: "none", from: null, to: null, error: null };
+	if (!worktree.branch) return { action: "none", from: null, to: null, error: null };
 
 	if (decision.action === "delete-local") {
 		const deleted = await execGit(main, ["branch", "-d", worktree.branch]);
@@ -216,11 +178,7 @@ async function applyBranch(main, worktree, execGit) {
 			};
 	}
 
-	const short = await execGit(main, [
-		"rev-parse",
-		"--short=12",
-		worktree.branch,
-	]);
+	const short = await execGit(main, ["rev-parse", "--short=12", worktree.branch]);
 	const full = await execGit(main, ["rev-parse", worktree.branch]);
 	if (short.code !== 0 || full.code !== 0) {
 		return {
@@ -235,16 +193,10 @@ async function applyBranch(main, worktree, execGit) {
 		leftoverBranchName(worktree.branch, full.stdout.trim()),
 	];
 	for (const name of names) {
-		const exists = await execGit(main, [
-			"show-ref",
-			"--verify",
-			"--quiet",
-			`refs/heads/${name}`,
-		]);
+		const exists = await execGit(main, ["show-ref", "--verify", "--quiet", `refs/heads/${name}`]);
 		if (exists.code === 0) continue;
 		const moved = await execGit(main, ["branch", "-m", worktree.branch, name]);
-		if (moved.code === 0)
-			return { action: "rename", from: worktree.branch, to: name, error: null };
+		if (moved.code === 0) return { action: "rename", from: worktree.branch, to: name, error: null };
 		return {
 			action: "failed",
 			from: worktree.branch,
@@ -269,16 +221,11 @@ export async function runWorktreeCleanup(options = {}) {
 	const cwd = options.cwd ?? process.cwd();
 	const repo = options.repo ?? cwd;
 	const apply = options.apply === true;
-	const namedPath = options.worktree
-		? path.resolve(cwd, options.worktree)
-		: null;
+	const namedPath = options.worktree ? path.resolve(cwd, options.worktree) : null;
 	const execGit = options.execGit ?? runGit;
 	const loadProcesses = options.loadProcesses ?? loadProcessSnapshot;
-	const stopProcess =
-		options.stopProcess ?? ((pid) => process.kill(pid, "SIGTERM"));
-	const sleep =
-		options.sleep ??
-		((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+	const stopProcess = options.stopProcess ?? ((pid) => process.kill(pid, "SIGTERM"));
+	const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 	const selfPid = options.selfPid ?? process.pid;
 
 	const repoState = await readRepo(repo, cwd, execGit, platform);
@@ -290,11 +237,7 @@ export async function runWorktreeCleanup(options = {}) {
 	};
 	const namedMatch =
 		namedPath == null ||
-		repoState.worktrees.some(
-			(item) =>
-				normalizePath(item.path, platform) ===
-				normalizePath(namedPath, platform),
-		);
+		repoState.worktrees.some((item) => normalizePath(item.path, platform) === normalizePath(namedPath, platform));
 
 	/**
 	 * @param {typeof repoState.worktrees[number]} worktree 一条记录
@@ -313,8 +256,7 @@ export async function runWorktreeCleanup(options = {}) {
 			const status = await execGit(worktree.path, ["status", "--porcelain"]);
 			if (status.code !== 0) blockers.push("status-error");
 			else if (status.stdout.trim() !== "") blockers.push("dirty");
-			if (snapshot.observation !== "known")
-				blockers.push("process-observation-unknown");
+			if (snapshot.observation !== "known") blockers.push("process-observation-unknown");
 			else {
 				const part = partitionOccupants({
 					worktreePath: worktree.path,
@@ -340,11 +282,7 @@ export async function runWorktreeCleanup(options = {}) {
 			blockers,
 			occupied,
 			stopPids,
-			decision: selection.selected
-				? blockers.length === 0
-					? "would-remove"
-					: "blocked"
-				: "keep",
+			decision: selection.selected ? (blockers.length === 0 ? "would-remove" : "blocked") : "keep",
 			directoryRemoved: false,
 			branchAction: "none",
 			branchFrom: null,
@@ -355,16 +293,13 @@ export async function runWorktreeCleanup(options = {}) {
 
 	const initialSnapshot = await loadProcesses();
 	const entries = [];
-	for (const worktree of repoState.worktrees)
-		entries.push(await assess(worktree, initialSnapshot));
+	for (const worktree of repoState.worktrees) entries.push(await assess(worktree, initialSnapshot));
 
 	let failed = 0;
 	if (apply) {
 		for (const entry of entries) {
 			if (!entry.selected) continue;
-			const source = repoState.worktrees.find(
-				(item) => item.path === entry.path,
-			);
+			const source = repoState.worktrees.find((item) => item.path === entry.path);
 			if (!source) continue;
 			const before = await loadProcesses();
 			const again = await assess(source, before);
@@ -389,12 +324,7 @@ export async function runWorktreeCleanup(options = {}) {
 				entry.error = "still-occupied";
 				continue;
 			}
-			const removed = await execGit(repoState.mainPath, [
-				"worktree",
-				"remove",
-				"--",
-				source.path,
-			]);
+			const removed = await execGit(repoState.mainPath, ["worktree", "remove", "--", source.path]);
 			if (removed.code !== 0) {
 				entry.decision = "failed";
 				entry.error = removed.stderr.trim() || "git worktree remove 失败";
@@ -402,18 +332,11 @@ export async function runWorktreeCleanup(options = {}) {
 				continue;
 			}
 			entry.directoryRemoved = true;
-			const branchResult = await applyBranch(
-				repoState.mainPath,
-				source,
-				execGit,
-			);
+			const branchResult = await applyBranch(repoState.mainPath, source, execGit);
 			entry.branchAction = branchResult.action;
 			entry.branchFrom = branchResult.from;
 			entry.branchTo = branchResult.to;
-			if (
-				branchResult.action === "failed" ||
-				branchResult.action === "skipped"
-			) {
+			if (branchResult.action === "failed" || branchResult.action === "skipped") {
 				entry.decision = "removed-branch-failed";
 				entry.error = branchResult.error;
 				failed += 1;
@@ -437,8 +360,7 @@ export async function runWorktreeCleanup(options = {}) {
 		worktrees: entries,
 		summary: {
 			selected: entries.filter((item) => item.selected).length,
-			wouldRemove: entries.filter((item) => item.decision === "would-remove")
-				.length,
+			wouldRemove: entries.filter((item) => item.decision === "would-remove").length,
 			removed: entries.filter((item) => item.directoryRemoved).length,
 			blocked: entries.filter((item) => item.decision === "blocked").length,
 			kept: entries.filter((item) => item.decision === "keep").length,
@@ -455,9 +377,7 @@ async function main() {
 	try {
 		const options = parseArgs(process.argv.slice(2));
 		if (options.help) {
-			console.log(
-				"node scripts/worktree-cleanup.mjs [--repo <主检出>] [--worktree <路径>] [--apply]",
-			);
+			console.log("node scripts/worktree-cleanup.mjs [--repo <主检出>] [--worktree <路径>] [--apply]");
 			return 0;
 		}
 		const result = await runWorktreeCleanup({
@@ -469,26 +389,19 @@ async function main() {
 		return result.code;
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		process.stdout.write(
-			`${JSON.stringify({ ok: false, error: message }, null, 2)}\n`,
-		);
+		process.stdout.write(`${JSON.stringify({ ok: false, error: message }, null, 2)}\n`);
 		return 2;
 	}
 }
 
-if (
-	process.argv[1] &&
-	path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	main().then(
 		(code) => {
 			process.exitCode = code;
 		},
 		(error) => {
 			const message = error instanceof Error ? error.message : String(error);
-			process.stdout.write(
-				`${JSON.stringify({ ok: false, error: message }, null, 2)}\n`,
-			);
+			process.stdout.write(`${JSON.stringify({ ok: false, error: message }, null, 2)}\n`);
 			process.exitCode = 2;
 		},
 	);

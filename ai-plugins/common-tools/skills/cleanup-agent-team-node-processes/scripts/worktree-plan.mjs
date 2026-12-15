@@ -57,11 +57,7 @@ function parentPath(value) {
  * @param {NodeJS.Platform} [platform] 路径比较所用平台
  * @returns {WorktreeLayout} 布局分类
  */
-export function classifyLayout(
-	worktree,
-	mainPath,
-	platform = process.platform,
-) {
+export function classifyLayout(worktree, mainPath, platform = process.platform) {
 	const main = normalizePath(mainPath, platform);
 	const target = normalizePath(worktree.path, platform);
 	if (!main || !target) return "other";
@@ -72,14 +68,10 @@ export function classifyLayout(
 	const directSibling = parentPath(target) === parent;
 	if (directSibling && baseName(target).startsWith(`${repoName}-`)) {
 		if (worktree.branch) {
-			const expected = normalizePath(
-				`${parent}/${repoName}-${worktree.branch}`,
-				platform,
-			);
+			const expected = normalizePath(`${parent}/${repoName}-${worktree.branch}`, platform);
 			if (target === expected) return "sibling-branch";
 		}
-		if (worktree.detached && baseName(target).endsWith("-pr-base"))
-			return "sibling-pr-base";
+		if (worktree.detached && baseName(target).endsWith("-pr-base")) return "sibling-pr-base";
 	}
 
 	if (!target.startsWith(`${main}/`)) return "other";
@@ -122,9 +114,7 @@ export function parseWorktreePorcelain(text) {
 		if (line.startsWith("HEAD ")) current.head = line.slice("HEAD ".length);
 		else if (line.startsWith("branch ")) {
 			const ref = line.slice("branch ".length);
-			current.branch = ref.startsWith("refs/heads/")
-				? ref.slice("refs/heads/".length)
-				: ref;
+			current.branch = ref.startsWith("refs/heads/") ? ref.slice("refs/heads/".length) : ref;
 		} else if (line === "detached") current.detached = true;
 		else if (line.startsWith("locked")) current.locked = true;
 	}
@@ -242,8 +232,7 @@ export function partitionOccupants(input) {
 
 	for (const proc of input.processes) {
 		if (!proc.pid || self.has(proc.pid)) continue;
-		if (!proc.cwd || !isInsidePath(proc.cwd, input.worktreePath, platform))
-			continue;
+		if (!proc.cwd || !isInsidePath(proc.cwd, input.worktreePath, platform)) continue;
 		if (isProtectedProcess(proc)) {
 			occupied.push({ pid: proc.pid, reason: "protected" });
 			continue;
@@ -268,11 +257,7 @@ export function partitionOccupants(input) {
  */
 export function decideBranchAction(input) {
 	if (input.detached || !input.branch) return { action: "none", reason: null };
-	if (
-		input.branch === input.currentBranch ||
-		input.branch === "main" ||
-		input.branch === "master"
-	) {
+	if (input.branch === input.currentBranch || input.branch === "main" || input.branch === "master") {
 		return { action: "skipped", reason: "protected-branch" };
 	}
 	if (input.hasUpstream && input.uniqueCount === 0 && !input.deleteRefused) {

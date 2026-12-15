@@ -11,18 +11,12 @@ function git(args, input) {
 		timeout: 60000,
 		env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
 	});
-	if (r.status !== 0)
-		throw Error(
-			"git " + args[0] + " 未通过，请核对本地和远端引用，禁止自动重试",
-		);
+	if (r.status !== 0) throw Error("git " + args[0] + " 未通过，请核对本地和远端引用，禁止自动重试");
 	return r.stdout.trim();
 }
 
 export async function withSyncLock(task) {
-	const dir = resolve(
-		git(["rev-parse", "--git-common-dir"]),
-		"rebase2main.lock",
-	);
+	const dir = resolve(git(["rev-parse", "--git-common-dir"]), "rebase2main.lock");
 	try {
 		mkdirSync(dir);
 	} catch {
@@ -35,54 +29,22 @@ export async function withSyncLock(task) {
 	}
 }
 
-export function syncMain(
-	sha,
-	expected,
-	apply,
-	source = "dev",
-	requireRemote = true,
-) {
-	if (
-		!/^[a-f0-9]{40}$/.test(sha) ||
-		!/^[a-f0-9]{40}$/.test(expected) ||
-		source === "main"
-	)
+export function syncMain(sha, expected, apply, source = "dev", requireRemote = true) {
+	if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(expected) || source === "main")
 		throw Error("请提供已审阅的源提交与 main 基线");
 	const ref = "refs/heads/" + source;
 	git(["check-ref-format", ref]);
 	const read = (name) => git(["rev-parse", "--verify", name]);
-	const remote = (name) =>
-		git([
-			"ls-remote",
-			"--exit-code",
-			"--heads",
-			"origin",
-			"refs/heads/" + name,
-		]).split(/\s/)[0];
+	const remote = (name) => git(["ls-remote", "--exit-code", "--heads", "origin", "refs/heads/" + name]).split(/\s/)[0];
 	const ensure = (ok, msg) => {
-		if (!ok)
-			throw Error(
-				msg + "，交回模型核对 " + source + "=" + sha + " main基线=" + expected,
-			);
+		if (!ok) throw Error(msg + "，交回模型核对 " + source + "=" + sha + " main基线=" + expected);
 	};
 	const url = git(["remote", "get-url", "--all", "origin"]);
-	ensure(
-		!url.includes("\n") &&
-			git(["remote", "get-url", "--push", "--all", "origin"]) === url,
-		"远端读写地址不一致",
-	);
+	ensure(!url.includes("\n") && git(["remote", "get-url", "--push", "--all", "origin"]) === url, "远端读写地址不一致");
 	function inspect() {
-		ensure(
-			git(["symbolic-ref", "HEAD"]) === ref && read(ref) === sha,
-			"源分支或提交已变化",
-		);
+		ensure(git(["symbolic-ref", "HEAD"]) === ref && read(ref) === sha, "源分支或提交已变化");
 		ensure(read("refs/heads/main") === expected, "本地 main 已变化");
-		ensure(
-			!git(["worktree", "list", "--porcelain"])
-				.split("\n")
-				.includes("branch refs/heads/main"),
-			"main 正被使用",
-		);
+		ensure(!git(["worktree", "list", "--porcelain"]).split("\n").includes("branch refs/heads/main"), "main 正被使用");
 		for (const flag of [
 			"MERGE_HEAD",
 			"CHERRY_PICK_HEAD",
@@ -92,13 +54,9 @@ export function syncMain(
 			"REBASE_HEAD",
 			"sequencer",
 		])
-			ensure(
-				!existsSync(git(["rev-parse", "--git-path", flag])),
-				"存在进行中的 Git 操作 " + flag,
-			);
+			ensure(!existsSync(git(["rev-parse", "--git-path", flag])), "存在进行中的 Git 操作 " + flag);
 		ensure(
-			!git(["diff", "--cached", "--name-only"]) &&
-				!/gcq\||rebase2main\|/.test(git(["stash", "list", "--format=%s"])),
+			!git(["diff", "--cached", "--name-only"]) && !/gcq\||rebase2main\|/.test(git(["stash", "list", "--format=%s"])),
 			"暂存或队列占用",
 		);
 	}
@@ -111,9 +69,7 @@ export function syncMain(
 			[
 				"start",
 				"symref-verify HEAD " + ref,
-				write
-					? "update refs/heads/main " + sha + " " + expected
-					: "verify refs/heads/main " + expected,
+				write ? "update refs/heads/main " + sha + " " + expected : "verify refs/heads/main " + expected,
 				"prepare",
 				write ? "commit" : "abort",
 				"",
@@ -132,21 +88,15 @@ export function syncMain(
 	if (requireRemote) ensure(remote(source) === sha, "推送后源分支变化");
 	transaction(true);
 	ensure(
-		read("refs/heads/main") === sha &&
-			git(["symbolic-ref", "HEAD"]) === ref &&
-			read(ref) === sha,
+		read("refs/heads/main") === sha && git(["symbolic-ref", "HEAD"]) === ref && read(ref) === sha,
 		"同步后本地引用变化",
 	);
 }
 
-if (
-	process.argv[1] &&
-	pathToFileURL(resolve(process.argv[1])).href === import.meta.url
-) {
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
 	const [source, sha, main, flag, ...extra] = process.argv.slice(2);
 	try {
-		if (!source || extra.length || (flag && flag !== "--apply"))
-			throw Error("参数：源分支 源SHA main基线 [--apply]");
+		if (!source || extra.length || (flag && flag !== "--apply")) throw Error("参数：源分支 源SHA main基线 [--apply]");
 		const task = () => syncMain(sha, main, flag === "--apply", source, false);
 		if (flag) await withSyncLock(task);
 		else task();

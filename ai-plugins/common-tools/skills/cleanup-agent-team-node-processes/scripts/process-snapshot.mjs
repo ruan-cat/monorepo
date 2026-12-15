@@ -3,13 +3,7 @@
  * 查询失败时 observation 为 unknown，调用方不得当成没有占用。
  */
 import { spawn } from "node:child_process";
-import {
-	mkdtempSync,
-	readFileSync,
-	readdirSync,
-	readlinkSync,
-	rmSync,
-} from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,15 +28,7 @@ function runWindowsSnapshot(outputPath) {
 	return new Promise((resolve, reject) => {
 		const child = spawn(
 			"powershell.exe",
-			[
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-File",
-				script,
-				"-OutputPath",
-				outputPath,
-			],
+			["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-OutputPath", outputPath],
 			{ windowsHide: true },
 		);
 		let stderr = "";
@@ -71,17 +57,13 @@ async function loadWindowsSnapshot() {
 				listeningPids: [],
 			};
 		}
-		const parsed = JSON.parse(
-			readFileSync(outputPath, "utf8").replace(/^\uFEFF/, ""),
-		);
+		const parsed = JSON.parse(readFileSync(outputPath, "utf8").replace(/^\uFEFF/, ""));
 		return {
 			observation: parsed.observation === "known" ? "known" : "unknown",
 			error: parsed.error ?? null,
 			processes: asArray(parsed.processes).map((proc) => {
 				const record =
-					/** @type {{ pid?: number, ppid?: number, name?: string, commandLine?: string, cwd?: string }} */ (
-						proc
-					);
+					/** @type {{ pid?: number, ppid?: number, name?: string, commandLine?: string, cwd?: string }} */ (proc);
 				return {
 					pid: Number(record.pid),
 					ppid: Number(record.ppid),
@@ -124,10 +106,7 @@ function readListenInodes(filePath) {
  */
 function loadLinuxSnapshot() {
 	try {
-		const inodes = new Set([
-			...readListenInodes("/proc/net/tcp"),
-			...readListenInodes("/proc/net/tcp6"),
-		]);
+		const inodes = new Set([...readListenInodes("/proc/net/tcp"), ...readListenInodes("/proc/net/tcp6")]);
 		/** @type {Array<{ pid: number, ppid: number, name: string, commandLine: string, cwd: string | null }>} */
 		const processes = [];
 		/** @type {number[]} */
@@ -152,10 +131,7 @@ function loadLinuxSnapshot() {
 			}
 			let commandLine = "";
 			try {
-				commandLine = readFileSync(`/proc/${pid}/cmdline`)
-					.toString("utf8")
-					.replaceAll("\0", " ")
-					.trim();
+				commandLine = readFileSync(`/proc/${pid}/cmdline`).toString("utf8").replaceAll("\0", " ").trim();
 			} catch {
 				commandLine = name;
 			}
