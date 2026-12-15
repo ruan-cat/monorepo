@@ -27,7 +27,7 @@ type SkillTransition =
 5. 同一 id 不得出现在冲突 transition；重复 id、非法 plugin/semver、旧目录残留都在写入前非零退出。
 6. `-SkillVersion` 精确设版本，不参与 `-ChangeType` 计算。
 7. DryRun 零写入；Apply 先用 `[System.IO.File]::Replace` 原子替换（目标不存在才 `Move-Item`），
-   再调用 registry `-Apply` 与 `-Check` 各一次。
+   再调用一次 Registry `-Apply`，随后由目录 CLI 校验一次 Registry、生成并回读目录。
 
 transition 集成测试固定覆盖：rename、rename-move、move、remove、冲突、目标缺失、旧目录残留、
 DryRun 字节不变、Apply 后无 `.tmp` 残留。
@@ -98,8 +98,9 @@ HTML-sensitive escape、冒号空格、数组缩进或 CRLF 的 runtime-specific
 
 Node `--check` 只生成 canonical 文本并与已提交文件逐字节比较，不写文件；缺失或 stale 时以非零退出并
 提示 `--apply` 修复命令。Node `--apply` 只写 registry，随后执行等价检查。release 主脚本在所有 Skill
-version、manifest 和 CHANGELOG 更新完成后集中调用一次 PowerShell `-Apply` 兼容入口，再调用一次
-`-Check`；wrapper 分别转发为 Node `--apply` / `--check`。禁止在 changed-Skill 循环中重复 full scan。
+version、manifest 和 CHANGELOG 更新完成后集中调用一次 PowerShell `-Apply` 兼容入口，将其转发为 Node `--apply`。
+随后运行 `generate-skill-catalog.mjs --apply`，由它调用一次 `generate-skill-registry.mjs --check`。
+主脚本不再额外调用 wrapper 的 `-Check`。禁止在 changed-Skill 循环中重复 full scan。
 新增、删除、重命名由当前树自然反映为 entry 增加、消失和旧 id 消失/新 id 出现。
 
 Registry 与 Skill 必须同一 Git commit。Skill Router MCP 在单次 tool call 内使用同一 exact commit
@@ -107,18 +108,24 @@ Registry 与 Skill 必须同一 Git commit。Skill Router MCP 在单次 tool cal
 可选带回该 SHA 以保持 search -> load 的快照一致性。release 技能不解析 SHA、不上传 KV/R2、不部署
 Worker，也不维护增量 registry 数据库。
 
+### 目录与预检
+
+目录 CLI 根据通过校验的 Registry 和每个入口的 `metadata.dependencies` 生成 `ai-plugins/docs/skills-catalog.md`。
+默认和 `--check` 均只读。只有显式 `--apply` 才写入变化的目录并回读核对。
+完整发布脚本在读取远端分支前调用目录 CLI `--check`，一次覆盖清单和目录。缺失、陈旧或无效输入均须非零退出。
+若版本已写入，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 单独处理生成物，不重复升版。
+
 ### CI 契约
 
-CI 只运行兼容入口 `-Check`，不 Apply、commit 或 push；wrapper 随即委托 Node generator，stale gate
-与完整 release gate 分离。
+CI 保留兼容入口 `-Check` 的独立校验，再运行目录 CLI `--check`。两项均只读，与完整发布分离。
 
 固定 workflow：`.github/workflows/ai-plugins-skill-registry-check.yml`。它必须保持：
 
-- `pull_request` 与 `push: dev` 的 Skill roots、registry、`.ps1` wrapper、`.mjs` generator 和 workflow 自身 path filter。
+- `pull_request` 与 `push: dev` 均监听 Skill roots、Registry、目录、导航文档、`.ps1` wrapper、`.mjs` generator 和 workflow 自身。
 - `permissions: contents: read`。
 - Ubuntu 与 Windows 都执行同一 Node generator，验证 OS 不影响 canonical output。
 - Node 版本固定为根 `package.json` 的最低 `engines.node` 版本；当前为 `22.14.0`。
-- generator 只使用 Node 内置模块，因此 CI 不执行 `pnpm install`。
+- 两项生成物检查只使用 Node 内置模块，无需安装项目依赖。导航测试随两个 Windows transition 作业运行。
 - 兼容入口继续以 PowerShell `-Check` 调用，确保 release 主脚本现有接缝也被覆盖。
 - 不包含 `-Apply` / `--apply`、`git commit` 或 `git push`。
 

@@ -37,13 +37,14 @@ metadata:
 | 可以直接这样说                                                   | 执行与停止点                                                                                                  |
 | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
 | 「只查 registry stale，别写文件。」                              | 执行 [Node `--check`](#ci-workflow-维护契约)，回报退出码及首个差异，到此停止。                                |
+| 「检查技能目录有没有过期，先别改文件。」                         | 执行 [目录只读检查](#技能目录与中断恢复)，区分清单错误和目录差异，报告后停止。                                |
 | 「这两个技能准备发新版，先让我看计划。」                         | 明确根目录、技能、版本、变更级别和说明，走 [本地预演](#本地版本准备入口)。核对待改技能和文件，停在 Apply 前。 |
-| 「按审过的计划写入发布文件，只做本地准备。」                     | 用原参数改为 `-Apply`，按 [验收清单](#验收清单) 核对实际 diff 和 registry Check，到此停止。                   |
+| 「按审过的计划写入发布文件，只做本地准备。」                     | 用原参数改为 `-Apply`，按 [验收清单](#验收清单) 核对实际 diff、Registry 和目录，到此停止。                    |
 | 「把技能改名并搬到另一个插件，先看发版计划。」                   | 走 [Skill transition](#skill-transition)，核对 HEAD 来源与 working tree 目标。冲突或旧目录残留时停在写入前。  |
 | 「完整发布本次技能迭代，等 CI、本机与主力机更新，再同步 main。」 | 逐项核对授权，按 [完整流程](references/full-skill-release-workflow.md) 准备、审阅提交、预检并执行。           |
 | 「我只要从这个 URL 安装或更新现有技能。」                        | 走 [install-skills](../install-skills/SKILL.md)。                                                             |
 
-本地 Apply 后回报变更文件、版本、registry Check 和 `git diff --check` 的实际结果；客户端 smoke test 缺证据时标为“未验证”。发现部分写入时保留现场并核对实际 diff、版本和 registry，避免重复 bump。
+本地 Apply 后回报变更文件、版本、Registry、目录和 `git diff --check` 的实际结果。客户端 smoke test 缺证据时标为“未验证”。部分写入时按 [中断恢复](#技能目录与中断恢复) 处理，禁止重复升版。
 
 完整发布在 dev 推送前中断时，先核对已审阅 SHA、暂存区和远端 dev/main，再按完整流程决定是否重新预检。推送是否成功不明，先查远端。dev 已推送时，按原 SHA 核对 dev/main、工作流、安装与分发输出、残留进程及专用 stash，只处理已确认尚未执行且获授权的步骤。CI 或 Registry Check 红灯停在安装前，main 的 Release 红灯保留失败结论。
 
@@ -76,10 +77,10 @@ transition 从 **HEAD skill tree** 读取 `from`、从 **working tree** 读取 `
 | `-SkillVersion` | 精确版本优先；未指定时迁移目标保留已有版本，普通升级按 `-ChangeType`          |
 
 冲突、重复 id、非法 plugin/semver、rename 后旧目录残留，都在写盘前非零退出。DryRun 只列
-旧 entry 删除、新 entry 添加、plugin 出入、版本、README、CHANGELOG 与 registry 变化，零写入。
+旧 entry 删除、新 entry 添加、plugin 出入、版本、README、CHANGELOG、Registry 与技能目录计划，零写入。
 
 Apply 顺序固定：先落盘 move/remove 的目录结构，再写 SKILL.md 与 JSON/CHANGELOG/README，
-最后只调用一次 registry `-Apply` 与一次 `-Check`。`Write-Atomic` 在目标存在时使用
+最后按下方顺序生成 Registry 与技能目录。`Write-Atomic` 在目标存在时使用
 `[System.IO.File]::Replace`，目标不存在时才 `Move-Item`；中断不得留下只剩 `.tmp` 的状态。
 
 ## `-NewSkill` 的版本升级行为
@@ -99,8 +100,8 @@ Apply 顺序固定：先落盘 move/remove 的目录结构，再写 SKILL.md 与
 2. 只升级本次确实变更的 Skill `metadata.version`，不得顺手升级其他 Skill。
 3. 同步九个 `plugin.json`、Claude/Cursor 两个带版本 marketplace；校验 Codex marketplace 和三个 Codex manifest 的专属字段。
 4. 更新三个插件 CHANGELOG；新增 Skill 先通过对应插件 README 阻断校验。
-5. Apply 时，在所有 Skill 版本和发布文件完成后只调用一次 registry Apply，再只调用一次 Check。
-   release 主脚本可继续通过 PowerShell 兼容入口调用；实际生成和比较必须由 Node `.mjs` 完成。
+5. 全部版本和发布文件写完后，调用一次 `generate-skill-registry.ps1 -Apply`，再调用一次 `generate-skill-catalog.mjs --apply`。
+   目录 CLI 内部先运行一次 `generate-skill-registry.mjs --check`，再生成目录并回读。发布主脚本不再额外调用 `-Check`。
 6. 完成既有 JSON、版本、README、CHANGELOG、安装文档和 `git diff --check` 验收。
 
 多 Skill 批量发布不得在 changed-Skill 循环中重复生成 registry。Generator 始终从三个
@@ -129,12 +130,28 @@ manifest，不是人工维护的第二真源。v1 只包含 `schemaVersion`、�
 - PowerShell `-Check/-Apply` 仅是兼容别名，必须转发到 Node `--check/--apply`，不得形成第二套生成逻辑。
 - Skill registry stale、entry/version 与 `SKILL.md` 不一致，或批量发布重复调用 generator，均属于禁止完成条件。
 
+## 技能目录与中断恢复
+
+[`ai-plugins/docs/skills-catalog.md`](../../../docs/skills-catalog.md) 的名称、版本、描述和入口来自已校验的 Registry，必要依赖来自对应 `SKILL.md` 的 `metadata.dependencies`。两份生成物都禁止手改。仓库根的只读检查命令如下。
+
+```bash
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
+```
+
+完整发布的 `complete-release.mjs` 也在访问远端分支前执行这条命令。Registry 校验失败、目录缺失或过期均须停止，报告非零退出码及出错路径或差异。只要求检查时到此为止，不写文件、不推送、不安装。
+
+若本地 Apply 已写入版本后中断，保留现场并核对 `git diff`、实际版本、清单、CHANGELOG 和 README。不要重跑升版。仅在已有本地写入授权并确认来源后，按以下顺序恢复。
+
+1. 先用 [独立检查](#ci-workflow-维护契约) 核对 Registry。仅在它缺失或过期时，修正来源并运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs --apply`。
+2. Registry 确认有效后，运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --apply`。目录已一致时不会重写。
+3. 重新执行上面的目录只读检查和原有发布验收。任一步失败立即停止，列出已写内容和未通过的检查。
+
 ## CI Workflow 维护契约
 
 固定维护入口是 `.github/workflows/ai-plugins-skill-registry-check.yml`。它保持只读 `-Check` 契约，
-并覆盖三个 Skill roots、registry、`.ps1` 兼容入口、`.mjs` generator 和 workflow 自身；不允许 Apply、commit 或 push。
+并覆盖三个 Skill roots、Registry、技能目录、导航文档、`.ps1` 兼容入口、`.mjs` generator 和 workflow 自身。禁止写回、提交或推送。
 
-- CI 在 Ubuntu 与 Windows 上运行同一 Node generator，验证 canonical output 不依赖操作系统。
+- Ubuntu 与 Windows 均保留 Registry 兼容入口的独立检查，再运行目录 CLI `--check`。两项均只用 Node 内置模块，导航测试随下列已安装依赖的作业运行。
 - `transition-powershell` 与 `transition-pwsh` 两个 job 分别在 `windows-latest` 上用
   `powershell.exe` / `pwsh.exe` 运行 `tests/release-ai-plugins`；任一链路失败即阻塞发布，不允许 skip。
 - path filter 必须覆盖 release 主脚本、`skill-transitions.ps1`、`tests/release-ai-plugins/**` 与
@@ -181,7 +198,7 @@ CLI 或官方安装验证后才能标记已验证。受账号、客户端或环�
 - 插件主版本来源是 `.claude-plugin/marketplace.json` 的 `metadata.version`，必须同步到 Cursor marketplace
   与九个 `plugin.json`；Codex marketplace 不得虚构版本字段。
 - Skill 的 `metadata.version` 独立演进，只在该 Skill 确实变化时升级。
-- Node `.mjs` generator 是 registry 的唯一 canonical 写入者；PowerShell wrapper 只是兼容适配器；release 主脚本只把 registry 作为严格白名单中的预期产物。
+- Registry 与目录各由对应 Node `.mjs` 写入，均在发布白名单内。PowerShell wrapper 只适配 Registry 的兼容命令。
 - 参考字段矩阵、CHANGELOG 格式、Codex smoke test 和 exact-commit 规则见
   [`references/release-contract.md`](references/release-contract.md)。
 
@@ -217,17 +234,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 
 - 漏改任一 manifest、marketplace、CHANGELOG 或新增 Skill README。
 - Skill tree 已变更但 registry stale、registry 不是 Node generator canonical 输出，或 entry/version 与真实 `SKILL.md` 不一致。
+- 技能目录缺失、过期、入口或依赖无效，或写后回读失败。
 - PowerShell wrapper 再次出现 JSON serializer、HTML escape、缩进重算或 CRLF canonicalization 逻辑。
 - 仅凭构建成功、JSON 解析、口头说明或 `git status` 声称完成。
 - 用 registry 自身字段冒充 source commit，或把 CI 自动修复/Cloudflare 同步当作 release 步骤。
 
 ## 验收清单
 
-- [ ] DryRun 输出 Skill、十二个 JSON、三个 CHANGELOG、README、registry 计划且零写入。
-- [ ] Apply 后 Node generator Apply 与最终 Check 均通过，且批量只各调用一次。
+- [ ] DryRun 输出 Skill、十二个 JSON、三个 CHANGELOG、README、Registry 和目录计划且零写入。
+- [ ] Apply 时 Registry 生成和校验各一次，随后目录生成及回读通过，批量发布也遵守相同次数。
 - [ ] PowerShell 兼容入口只转发参数，不含任何 registry 文本/JSON 处理逻辑。
 - [ ] `.github/workflows/ai-plugins-skill-registry-check.yml` 保持只读核心 contract，且显式监听 `.mjs` generator。
-- [ ] Ubuntu 与 Windows 使用同一 Node 版本执行 registry Check 均通过。
+- [ ] Ubuntu 与 Windows 使用同一 Node 版本执行 Registry 和目录只读检查均通过。
 - [ ] registry 可解析、确定性重生成无 diff，entry 均为有效 POSIX repo-relative `SKILL.md` 路径。
 - [ ] Codex/Claude/Cursor 字段矩阵、安装文档和真实 smoke test 证据已核对；无法取得的证据标为“未验证”。
 - [ ] `git diff --check` 通过，工作区只包含本次预期文件。
@@ -238,6 +256,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 - [`scripts/skill-transitions.ps1`](scripts/skill-transitions.ps1)：HEAD/working tree 索引与 transition 解析。
 - [`scripts/generate-skill-registry.mjs`](scripts/generate-skill-registry.mjs)：registry 唯一 canonical generator。
 - [`scripts/generate-skill-registry.ps1`](scripts/generate-skill-registry.ps1)：兼容旧 `-Check/-Apply` CLI 的薄适配器。
+- [`scripts/generate-skill-catalog.mjs`](scripts/generate-skill-catalog.mjs) 负责 Registry 检查、目录生成与回读，使用 [纯渲染器](scripts/render-skill-catalog.mjs)。
 - [`references/release-contract.md`](references/release-contract.md)：字段矩阵、CHANGELOG 和 smoke test 契约。
 - [Semantic Versioning](https://semver.org/lang/zh-CN/)
 - [Keep a Changelog](https://keepachangelog.com/zh-CN/)

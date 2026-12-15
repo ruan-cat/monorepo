@@ -1,8 +1,9 @@
 ﻿#requires -Version 5.1
+
 <#
 .SYNOPSIS
     ai-plugins 多插件发布脚本：统一升级插件版本、技能 metadata.version、CHANGELOG
-    并生成 skill-registry.json。
+    并依次生成和校验 skill-registry.json 与 skills-catalog.md。
 
 .DESCRIPTION
     默认 DryRun 只输出计划，不写任何文件；只有显式 -Apply 才写文件。
@@ -13,10 +14,11 @@
       - 3 份 CHANGELOG.md（common-tools / dev-skills / low-frequency-skill）
       - 3 份插件 README.md（新增技能时的阻断校验，只读）
       - ai-plugins/skill-registry.json（仅由独立 generator 生成）
+      - ai-plugins/docs/skills-catalog.md（目录生成器先校验 Registry，再写入并回读）
       - -Skill / -NewSkill 显式指定的 SKILL.md
     仓库根目录自动定位（向上查找 pnpm-workspace.yaml 或 .git）。
-    不引入任何第三方依赖，仅使用 PowerShell 内置能力。
-    任何校验失败立即以非零退出码终止，不写任何文件。
+    生成器仅用 Node.js 内置模块。写前校验失败不改文件。
+    写后失败会保留已写版本，须按提示单独修复生成物，禁止重跑升版。
 
 .PARAMETER Version
     新插件主版本号，格式 MAJOR.MINOR.PATCH，如 8.3.3。必填（配合 -Skill / -NewSkill / -Summary 使用时）。
@@ -46,7 +48,7 @@
     默认模式：只打印计划与校验结果，不写文件。
 
 .PARAMETER Apply
-    显式写文件。与 -DryRun 互斥。
+    显式写文件。与 -DryRun 互斥。Registry 生成一次，随后由目录 CLI 校验 Registry 一次并生成目录。
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File .\release-ai-plugins.ps1 `
@@ -152,11 +154,17 @@ $SkillTrees = @(
     "ai-plugins/low-frequency-skill/skills"
 )
 $SkillRegistry = "ai-plugins/skill-registry.json"
+$SkillCatalog = "ai-plugins/docs/skills-catalog.md"
 $SkillRegistryWorkflow = ".github/workflows/ai-plugins-skill-registry-check.yml"
-$SkillRegistryGenerator = Join-Path $Root "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.ps1"
-if (-not (Test-Path -LiteralPath $SkillRegistryGenerator -PathType Leaf)) {
-    Fail ("Skill registry generator 缺失: " + $SkillRegistryGenerator)
+$ReleaseScripts = "ai-plugins/common-tools/skills/release-ai-plugins/scripts"
+$SkillRegistryGenerator = Join-Path $Root "$ReleaseScripts/generate-skill-registry.ps1"
+$SkillCatalogGenerator = Join-Path $Root "$ReleaseScripts/generate-skill-catalog.mjs"
+foreach ($file in @("generate-skill-registry.ps1", "generate-skill-registry.mjs", "generate-skill-catalog.mjs", "render-skill-catalog.mjs")) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Root "$ReleaseScripts/$file") -PathType Leaf)) {
+        Fail ("发布生成器缺失: $ReleaseScripts/$file")
+    }
 }
+if ($DoWrite -and -not (Get-Command node -CommandType Application -ErrorAction SilentlyContinue)) { Fail "生成 Registry 和技能目录需要 Node.js" }
 $SkillRegistryWorkflowPath = Join-Path $Root $SkillRegistryWorkflow
 if (-not (Test-Path -LiteralPath $SkillRegistryWorkflowPath -PathType Leaf)) {
     Fail ("Skill registry CI workflow 缺失: " + $SkillRegistryWorkflow)
@@ -174,6 +182,8 @@ function Assert-SkillRegistryWorkflow {
         "ai-plugins/dev-skills/skills/**",
         "ai-plugins/low-frequency-skill/skills/**",
         "ai-plugins/skill-registry.json",
+        "ai-plugins/docs/skills-catalog.md",
+        "generate-skill-catalog.mjs --check",
         "generate-skill-registry.ps1",
         "skill-transitions.ps1",
         "tests/release-ai-plugins",
@@ -185,7 +195,7 @@ function Assert-SkillRegistryWorkflow {
             Fail ("Skill registry CI workflow 契约缺失: " + $SkillRegistryWorkflow + " 未包含 " + $needle)
         }
     }
-    foreach ($forbidden in @("-Apply", "git commit", "git push")) {
+    foreach ($forbidden in @("-Apply", "--apply", "git commit", "git push")) {
         if ($content.Contains($forbidden)) {
             Fail ("Skill registry CI workflow 不得包含写回动作 " + $forbidden + ": " + $SkillRegistryWorkflow)
         }
@@ -706,6 +716,7 @@ foreach ($sc in $SkillChanges) {
 }
 foreach ($plan in $ChangelogPlans) { Info ("修改: " + $plan.Rel + "（" + $plan.Action + "）") }
 foreach ($plan in $ReadmePlans) { Info ("修改 README: " + $plan.Rel + "（" + $plan.Action + "）") }
+Info ("依次生成并校验: $SkillRegistry -> $SkillCatalog")
 foreach ($t in $Transitions) {
     $target = if ($t.To) { ($t.To.Plugin + "/" + $t.To.Id) } else { "removed" }
     Info ("transition 落盘: " + $t.Kind + " " + $t.From.Plugin + "/" + $t.From.Id + " -> " + $target)
@@ -783,15 +794,24 @@ if ($DoWrite) {
     foreach ($sc in $SkillChanges) { Write-Atomic ($sc.Path.Substring($Root.Length + 1)) $sc.NewText }
     foreach ($plan in $ChangelogPlans) { Write-Atomic $plan.Rel $plan.Content }
     foreach ($plan in $ReadmePlans) { Write-Atomic $plan.Rel $plan.Content }
-    Ok "已写入全部文件（Apply 模式）"
-    # 所有 Skill 版本、manifest 与 CHANGELOG 完成后集中生成一次 registry，避免批量发布重复全量扫描。
-    & $SkillRegistryGenerator -Apply
-    if ($LASTEXITCODE -ne 0) { Fail "skill-registry generator -Apply 失败，发布已阻断" }
-    & $SkillRegistryGenerator -Check
-    if ($LASTEXITCODE -ne 0) { Fail "skill-registry generator -Check 失败，发布已阻断" }
-    Ok ("Skill registry 生成并校验通过: " + $SkillRegistry)
+    Ok "发布计划中的版本、清单和文档已写入，开始生成 Registry 和技能目录"
+    # 目录 CLI 在写页前调用一次 Registry --check，写页后自行回读。
+    try {
+        & $SkillRegistryGenerator -Apply
+        if ($LASTEXITCODE -ne 0) { throw "skill-registry generator -Apply 失败" }
+        & node $SkillCatalogGenerator --apply
+        if ($LASTEXITCODE -ne 0) { throw "Registry 校验或技能目录生成、回读失败" }
+    } catch {
+        Warn "已按上方计划写入发布文件。保留现场，核对版本和 git diff，禁止重跑升版。"
+        Warn "在仓库根先检查清单: node $ReleaseScripts/generate-skill-registry.mjs --check"
+        Warn "仅在清单缺失或过期且修复来源后重建: node $ReleaseScripts/generate-skill-registry.mjs --apply"
+        Warn "核实来源后单独生成目录: node $ReleaseScripts/generate-skill-catalog.mjs --apply"
+        Warn "只读复核两项生成物: node $ReleaseScripts/generate-skill-catalog.mjs --check"
+        Fail ("发布已阻断: " + $_.Exception.Message)
+    }
+    Ok ("生成并校验通过: $SkillRegistry -> $SkillCatalog")
 } else {
-    Warn "DryRun 模式：未写入任何文件。Apply 时将在所有 Skill 更新完成后集中 regenerate registry"
+    Warn "DryRun 模式：未写入任何文件。Apply 时将在所有 Skill 更新后集中生成 Registry 和技能目录"
 }
 
 # ============ 写后校验 ============

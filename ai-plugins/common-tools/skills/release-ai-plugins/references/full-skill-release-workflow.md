@@ -4,9 +4,9 @@
 
 ## 四步执行
 
-1. **准备**。在 Windows 的 `ruan-cat/monorepo` 根目录、`dev` 分支运行。按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 填写实际版本、技能、变更级别和说明，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG 和 registry。不要复制示例版本号。
+1. **准备**。在 Windows 的 `ruan-cat/monorepo` 根目录、`dev` 分支运行。按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 填写实际版本、技能、变更级别和说明，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、Registry 和技能目录。不要复制示例版本号。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
 2. **审阅提交**。按 `git-commit` 只提交本次已验证的发布文件。核对 `git show --stat HEAD`、实际 diff 和 `git log --oneline main..dev`。下方脚本只接受远端 dev 之后一个已审阅的普通提交、可快进的 main 和空暂存区。多提交、分叉或部分已发布时按后文逐项核实，不要压缩历史或重复发布。
-3. **运行**。在同一仓库根用 Node 22 执行以下预检，确认 SHA 和同步范围。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～6 步，不再手动重复。
+3. **运行**。在同一仓库根用 Node 22 执行以下预检，确认 SHA 和同步范围。脚本在读取远端分支前运行 `generate-skill-catalog.mjs --check`，先检查 Registry 再核对目录。任一失败就停止，不自动修复、不推送、不安装。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～6 步，不再手动重复。
 
 ```powershell
 $entry = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/complete-release.mjs"
@@ -31,7 +31,7 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
 `powershell -NoProfile -ExecutionPolicy Bypass -File D:\store\WorkBuddy\2026-6-30-common\.agents\skills\use-vps\scripts\update-main-skills.ps1`
 
 1. **定位仓库**：本机的 `ruan-cat/monorepo`，多数在 `D:\code\ruan-cat\monorepo`。找不到就停止。此后工作目录都是这个仓库，在 `dev` 上改和推。
-2. **发布**：只改本次要维护的技能。版本、changelog、registry 按 `release-ai-plugins`。提交按 `git-commit`，然后 push 到 `dev`。与本次技能发布无关的脏文件不纳入。
+2. **发布**。只改本次要维护的技能。版本、CHANGELOG、Registry 和技能目录按 `release-ai-plugins` 验收。手工核对时在仓库根运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check`，失败则停止。提交按 `git-commit`，经上述预检后再 push 到 `dev`。与本次技能发布无关的脏文件不纳入。
 3. **看绿灯**：用 gh 看这次 push 的 `CI` 和 `AI Plugins Skill Registry Check`。两条都绿，才安装，才同步 main。有一条是红的，就停下，把失败原文交回。
 4. **装回本机，并更新主力机**：两条都绿之后，同一轮并行做下面两件事，然后一起等。
    - 本机按顺序原样执行下面两条。参数保持原样。不要两条一起跑，它们写同一套全局目录。`skills update` 不是这两条命令的替代。出现 `safe-delete` 或 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 时，也保持原命令，把拦截原文交回。拦截不取消后面的 rebase2main。

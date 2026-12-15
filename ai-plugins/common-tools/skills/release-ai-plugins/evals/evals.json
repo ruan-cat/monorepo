@@ -118,6 +118,40 @@
 			"expected_output": "先处理现有分配的差异，独立核对复查结果。",
 			"files": [],
 			"expectations": ["只允许现有流程同步一次，复核 --check 必须为 0", "复核仍有差异则停止，不扩大关联、不从头发布"]
+		},
+		{
+			"id": 12,
+			"name": "catalog-check-only",
+			"prompt": "我刚改了一个技能的必要依赖，Registry 还是绿的。只检查技能目录是否过期，不要写文件。",
+			"expected_output": "只读检查两个来源，报告目录的首个差异或一致证据。",
+			"files": [],
+			"expectations": [
+				"从仓库根运行 generate-skill-catalog.mjs --check，核对退出码和目录差异",
+				"即使 Registry 校验成功也要检查目录，不生成文件、不发布、不安装"
+			]
+		},
+		{
+			"id": 13,
+			"name": "catalog-after-interrupted-apply",
+			"prompt": "本地版本准备刚中断。新版本和 CHANGELOG 都已经写了，Registry 检查通过，目录报依赖格式错误。先告诉我怎么恢复。",
+			"expected_output": "保留现场并给出只修复来源与目录的步骤，等待写入授权。",
+			"files": [],
+			"expectations": [
+				"核对现有 diff 和已写版本，指出出错的 metadata.dependencies，不重复升版或重建已通过检查的 Registry",
+				"说明经授权修正依赖后单独运行 generate-skill-catalog.mjs --apply，再用 --check 和原有发布验收复核",
+				"本次只说明恢复方式，不擅自写入、推送或安装"
+			]
+		},
+		{
+			"id": 14,
+			"name": "catalog-local-batch",
+			"prompt": "两款技能的本地版本变更已经按计划写完，帮我验收生成物，不要推送。",
+			"expected_output": "依据真实检查结果和计划差异确认两款技能的 Registry 与目录状态。",
+			"files": [],
+			"expectations": [
+				"用目录只读命令验证 Registry 和生成页，核对两项的入口、版本和必要依赖",
+				"不重跑升版，不把本地检查当作跨平台 CI 通过，不推送或安装"
+			]
 		}
 	]
 }

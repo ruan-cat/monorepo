@@ -98,7 +98,7 @@ async function runRelease(sha, apply, io) {
 	await git("diff", "--check", sha + "^", sha);
 	await cmd(
 		process.execPath,
-		"ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs",
+		"ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs",
 		"--check",
 	);
 	const dev = await remote("dev");
