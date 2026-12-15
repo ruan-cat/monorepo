@@ -1,15 +1,25 @@
 # @ruan-cat/skill-check
 
-在 Node.js 22.14+ 上只读检查项目自有技能或一款技能。业务仓无需新增脚本、锁文件、工作流或包依赖。安装的 Creator 也携带同源独立 CLI。
+这是 monorepo 内部的私有工作区包，使用 Node.js 22.14+ 只读检查技能和题集。`private: true` 防止 npm 发布。保留版本号用于识别检查规则与生成物，不为此包创建发包 Changeset 或配置 npm OIDC。
+
+## 两个使用入口
+
+- [中央工作流](../../.github/workflows/skill-check.yml) 检出 monorepo，执行 `pnpm install --frozen-lockfile`。根清单的 `workspace:^` 将包链接到本目录，第三方依赖照常从缓存或 registry 获取。构建与测试通过后，工作流用 `node --import tsx packages/skill-check/src/central.ts` 加上 `public` 或 `private` 参数，直接运行检出的源码。
+- [Creator](../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md) 随技能分发内联运行依赖的 [独立脚本](../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs)。从已安装的 Creator 目录执行 `node scripts/skill-check.mjs <目标仓库或技能目录> --json`。业务仓无需安装本包、复制脚本或新增工作流。
+
+修改检查逻辑后，在 monorepo 根执行 `pnpm --filter @ruan-cat/skill-check run creator:bundle`，再用 `pnpm --filter @ruan-cat/skill-check run creator:check` 检查生成物。普通构建只生成包内的 `dist/`。
 
 ## 本地检查
 
-在目标仓执行已安装的命令，或从本包目录用 `node dist/cli.js` 代替 `skill-check`。
+在 monorepo 根目录运行以下命令。业务仓的维护者使用上面的 Creator 入口即可。
 
 ```sh
-skill-check . --json
-skill-check .agents/skills/example --base HEAD
+pnpm --filter @ruan-cat/skill-check run build
+node packages/skill-check/dist/cli.js . --json
+node packages/skill-check/dist/cli.js .agents/skills/package-linter --base HEAD
 ```
+
+构建后也可以在已声明 workspace 依赖的模块中调用 API。
 
 ```js
 import { checkSkills } from "@ruan-cat/skill-check";
