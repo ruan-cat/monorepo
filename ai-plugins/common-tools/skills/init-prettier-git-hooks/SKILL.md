@@ -5,26 +5,42 @@ description: >-
   行尾配置，或需要在 GitHub PR 云端任务中安装 Node/pnpm 环境并安全格式化 PR 改动；适用于
   prettier-plugin-lint-md 版本漂移、插件加载失败、git hooks、EOL、CRLF/LF 和幽灵修改问题，
   也适用于修复任意目标仓库里已有的危险 post-commit。
+  支持迁移至 Oxfmt，配合 rumdl MD089 保留 Markdown 中英文与数字间距。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
   version: "5.0.0"
 ---
 
-# 初始化 Prettier + Git Hooks
+# 初始化 Prettier 或 Oxfmt 与 Git Hooks
 
-本技能由 AI 审计目标项目后逐文件定点修改；只分发操作说明、六份基础配置模板、两份按条件注入的链接门禁模板和历史引用。不得创建或调用迁移 CLI、运行时代码或批量覆盖工具。先确认配置所有权和用户改动，再执行最小修改。
+本技能由 AI 审计目标项目后逐文件定点修改；只分发操作说明、按格式化器选择的基础模板、两份按条件注入的链接门禁模板和历史引用。不得创建或调用迁移 CLI、运行时代码或批量覆盖工具。先确认配置所有权和用户改动，再执行最小修改。
 
 ## 先按请求选范围
 
+- **只调整 VS Code 折叠或扩展推荐**：交给 init-vscode。即使点名 `.oxfmtrc.json` 和 `.rumdl.toml`，也不创建这些文件、不安装依赖、不切换格式化器。
 - **只检查或解释**：按第 1 节查根目录、配置来源和 Git 状态。只读对应分支，列出证据、冲突和未验项后停止。不要安装、运行项目配置、写探针、执行 Hook 或新增工作流。
 - **只修一个问题**：先做第 1 节，lint-md 走第 3 至 5 节的版本与加载检查，行尾走 LF 三层，危险 post-commit 走第 4 节专项修复。只改目标项，不顺带初始化其他集成。
 - **完整初始化**：依次执行第 1 至 6 节，第 6 节 PR 工作流为必装项。第 7 节按文档规模判断。缺授权时仅列明受阻动作，不能将部分完成报成初始化成功。
 - **仅处理 PR 格式化**：核对第 6 节的触发条件、仓库归属与变更范围。生成工作流不包括实际触发、推送或部署。
 
-报告时分开列出配置差异、依赖三处版本、普通 CLI / experimental CLI / VSCode 的各自证据、Hook 是否实际安装，以及工作流和链接检查是否适用。没有编辑器实测时明确待验。
+报告所选方案及依据、配置差异、依赖三处版本、适用的 CLI 和 VSCode 各自的证据、Hook 是否实际安装，以及工作流和链接检查是否适用。没有编辑器实测时明确待验。
 
-## 最高优先级契约
+## 选择格式化器
+
+Prettier 和 Oxfmt 均受支持。先做第 1 节，按目标仓库独立判断。其他项目试点 Oxfmt 不改变本项目的选择。
+
+1. 用户明确指定方案时按指定方案处理。已有项目未要求切换时沿用现状，更新配置、补钩子或修复故障都不授权迁移。
+2. 核对 `scripts.format`、lint-staged、VS Code 分语言格式化器和 PR 工作流，再看各自加载的配置。按文件类型区分有意分工。同类文件的入口冲突且目标不明时，列出证据并询问，选择前不写入。仅有依赖或配置文件名不能证明启用。测试或生成器单独引用的工具要保留，不为它恢复格式化入口。
+3. 新项目未指定且没有现行方案时，先询问选择 Prettier、Oxfmt 或 Oxfmt + rumdl。答复前不装包、不写配置、不装钩子。只检查、只修与选型无关的问题时跳过询问。
+
+Prettier 沿用下文原流程。Oxfmt 按 [Oxfmt 与可选中文间距](references/oxfmt.md) 替换下文 Prettier 专属依赖、配置、命令和验证。LF、已有钩子保护、PR 安全边界和链接门禁仍适用。仅迁移不要额外安装工作流或门禁。
+
+- 「把本仓改成 Oxfmt，中文和数字之间还要空格。」先核对旧插件实际输出，再接入 rumdl 的 MD089，验证保存和提交。
+- 「把本仓从 Oxfmt 回退到 Prettier。」优先从原配置和版本记录恢复风格、排除项与 lint-md 契约，按第 3 至 5 节复验。同步切回批量命令、暂存任务、工作区保存和已有 PR 入口，保留自定义钩子。经授权只清理确认不再被引用的旧配置和依赖。
+- 「只看看换成 Oxfmt 会丢哪些能力。」只读对照，列出行为差异后停止。
+
+## Prettier 分支最高优先级契约
 
 1. `prettier-plugin-lint-md` 必须精确使用 `1.0.1`：`package.json` 声明、lockfile 解析版本与运行时解析版本必须一致。禁止 `^1.0.1`、`~1.0.1` 或 `1.0.3`。
 2. 在唯一生效的 Prettier 配置顶层使用字符串：
@@ -40,7 +56,7 @@ metadata:
 ## 1. 确认操作根、配置所有权与用户边界
 
 1. 从当前目录向上定位根 `package.json`。pnpm monorepo 以 `pnpm-workspace.yaml` 所在目录为根；npm/yarn workspace 以声明 `workspaces` 的 `package.json` 所在目录为根。
-2. 读取根 `package.json`、lockfile、五个目标配置，并用 `git status --short`、`git diff`、`git diff --cached` 检查 Git 状态。已有改动默认属于用户，禁止覆盖、回滚、暂存或纳入无关修改。
+2. 读取根 `package.json`、lockfile、目标配置（含已有 `.oxfmtrc*`、`oxfmt.config.*` 和 `.rumdl.toml`），并用 `git status --short`、`git diff`、`git diff --cached` 检查 Git 状态。已有改动默认属于用户，禁止覆盖、回滚、暂存或纳入无关修改。
 3. 扫描并逐个读取根 `package.json` 的 `prettier` 字段、`prettier.config.*` 与 `.prettierrc*`。发现多个活跃来源、继承关系不明或无法确定唯一有效配置时，停止并请用户决定，禁止新建双配置。
 4. 在修改前列出将创建或定点修改的文件。依赖安装、Hook 安装、`git add --renormalize .` 等会修改 package、lockfile、`.git/hooks` 或暂存区的动作，必须获得用户明确授权。
 

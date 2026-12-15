@@ -1,0 +1,32 @@
+{
+	"printWidth": 120,
+	"useTabs": true,
+	"tabWidth": 2,
+	"jsxSingleQuote": true,
+	"semi": true,
+	"proseWrap": "preserve",
+	"sortPackageJson": false,
+	"endOfLine": "lf",
+	"ignorePatterns": [
+		"**/snippets/**",
+		"**/tsconfig*.json",
+		"pnpm-lock.yaml",
+		"**/dist/**",
+		"**/node_modules/**"
+	],
+	"insertFinalNewline": true,
+	"overrides": [
+		{
+			"files": ["**/*.md", "**/*.markdown"],
+			"options": {
+				"embeddedLanguageFormatting": "off"
+			}
+		},
+		{
+			"files": [".vscode/*.json"],
+			"options": {
+				"trailingComma": "none"
+			}
+		}
+	]
+}

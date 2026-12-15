@@ -1,0 +1,5 @@
+[global]
+enable = ["MD089"]
+include = ["**/*.md", "**/*.markdown"]
+exclude = ["**/snippets/**", "**/dist/**", "**/node_modules/**"]
+force-exclude = true
