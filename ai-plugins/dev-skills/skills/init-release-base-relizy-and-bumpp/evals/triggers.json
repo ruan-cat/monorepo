@@ -40,6 +40,26 @@
 			"id": "plugin-release",
 			"query": "更新 Codex 插件市场清单和插件分发版本。",
 			"should_trigger": false
+		},
+		{
+			"id": "private-site",
+			"query": "pnpm 工作区只给 web 目录的私有站点接入轻量发版，保留部署，不上 npm。",
+			"should_trigger": true
+		},
+		{
+			"id": "single-app",
+			"query": "Set up versioning and tag-only GitHub Releases for one private app with Bumpp and Changelogen.",
+			"should_trigger": true
+		},
+		{
+			"id": "deploy-only",
+			"query": "把私有站点部署到预览环境，不要改发版配置。",
+			"should_trigger": false
+		},
+		{
+			"id": "milestone-only",
+			"query": "看看这个修复是否值得升到 1.2.1，只要建议。",
+			"should_trigger": false
 		}
 	]
 }
