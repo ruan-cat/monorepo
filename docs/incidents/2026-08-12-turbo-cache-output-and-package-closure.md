@@ -40,4 +40,4 @@
 4. 每次修改 exports、bundler external/noExternal、包清单或缓存声明，都要在最新代码 SHA 的完整构建后运行发布入口测试。
 5. 早期绕行一旦被最终证据推翻，必须更正旧记忆，不能让相互矛盾的“最终方案”长期共存。
 
-详细的证据台账、时间线、无效尝试与未覆盖边界见 [`docs/reports/2026-08-12-monorepo-ci-build-cache-and-package-closure-incident.md`](../../../../docs/reports/2026-08-12-monorepo-ci-build-cache-and-package-closure-incident.md)。
+详细的证据台账、时间线、无效尝试与未覆盖边界见 [`docs/reports/2026-08-12-monorepo-ci-build-cache-and-package-closure-incident.md`](../reports/2026-08-12-monorepo-ci-build-cache-and-package-closure-incident.md)。

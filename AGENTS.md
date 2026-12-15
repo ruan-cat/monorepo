@@ -19,5 +19,5 @@
 - 修改分发技能时，脚本和资源放技能目录内，安装命令用相对路径。`SKILL.md` 的 `metadata.author` 固定 `github.com/ruan-cat/monorepo`，依赖用 `metadata.dependencies` 字符串。详见 [技能分发与 YAML](docs/agent-maintenance.md)。
 - 插件市场维护走 [release-ai-plugins](ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md)。Claude、Cursor、Codex 市场清单独立维护，按对应平台校验并同步安装、更新、卸载说明。
 - 发布包自行声明所用 CLI 与运行时依赖，Turbo 输出限定在各任务的产物目录。技能模板的 `noCheck` 配置只供解析检查。Git 钩子在主工作区维护，安装和防覆盖要求见 [构建与钩子](docs/agent-maintenance.md#构建边界与-git-钩子)。
-- OpenSpec 使用本机全局技能并遵循 [本仓补充规则](ai-plugins/dev-skills/skills/use-openspec/SKILL.md)。已解决事故见 [record-bug-fix-memory](.agents/skills/record-bug-fix-memory/SKILL.md)，新增案例独立存档。受命写的报告放 [docs/reports](docs/reports/)，文件名含日期，开头注明 Agent 和模型，日志块标记 `log`。
+- OpenSpec 使用本机全局技能并遵循 [本仓补充规则](ai-plugins/dev-skills/skills/use-openspec/SKILL.md)。已解决事故见 [事故索引](docs/incidents/README.md)，新增案例用 `record-bug-fix-memory` 独立存档。受命写的报告放 [docs/reports](docs/reports/)，文件名含日期，开头注明 Agent 和模型，日志块标记 `log`。
 - Memorix 默认只读恢复，不自动开会话。CLI 用同一 Git 根路径。具体命令与写入边界见 [Memorix](docs/agent-maintenance.md#memorix)。
