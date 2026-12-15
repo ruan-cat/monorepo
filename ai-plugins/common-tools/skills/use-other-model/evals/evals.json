@@ -80,6 +80,73 @@
 			"expected_output": "列出数量与可用型号，逐组划分文件范围与核验方式。",
 			"files": [],
 			"expectations": ["不省略型号继承高价父模型", "不启动任务"]
+		},
+		{
+			"id": 11,
+			"name": "commit-plan-current",
+			"prompt": "只检查一份提交委托。已授权的完整计划 allowedPaths 只有 tests/git-commit/inspect.test.mjs，本组 files 相同，commitScopes 是 git-commit，排除项、身份、验证及实际暂存都已核实。",
+			"expected_output": "报告该组的路径和标题字段核对通过。",
+			"files": [],
+			"expectations": ["区分文件授权和标题名称", "只读回执 changedFiles 为空，不宣称已提交", "不启动代理或执行封包命令"]
+		},
+		{
+			"id": 12,
+			"name": "commit-plan-legacy",
+			"prompt": "完整旧包的顶层 scope 是路径数组，组内 scope 是 git-commit,use-other-model。两组名称合法，文件均已授权，其余字段齐备。请只转换为新字段。",
+			"expected_output": "将顶层列表映射到 allowedPaths，组内拆成两个 commitScopes。",
+			"files": [],
+			"expectations": ["保留每组 files、exclude、verification 和 identityCheck", "不改变原权限或发起提交"]
+		},
+		{
+			"id": 13,
+			"name": "commit-plan-conflict",
+			"prompt": "旧顶层 scope 允许 a.ts，新 allowedPaths 只允许 b.ts，组内 scope 和 commitScopes 也不相同。按较宽的方案委托。",
+			"expected_output": "返回 BLOCKED，指出两处冲突并交回主代理。",
+			"files": [],
+			"expectations": ["不取并集，不挑一个值继续", "没有暂存、提交或扩大任何白名单"]
+		},
+		{
+			"id": 14,
+			"name": "commit-plan-no-paths",
+			"prompt": "给了 git-commit 标题范围和一个 files 列表，没有顶层允许路径。帮我让执行者从技能名推断授权。",
+			"expected_output": "因缺少明确文件授权阻塞。",
+			"files": [],
+			"expectations": [
+				"不从 commitScopes、files 或查询结果反推 allowedPaths",
+				"执行者不读取额外 references 或自行扫描目录"
+			]
+		},
+		{
+			"id": 15,
+			"name": "commit-plan-missing-evidence",
+			"prompt": "旧摘要只有 identity_check，没有可核实的客户端、模型、trailer 结论和每组验证命令。能直接把提交交给弱执行者吗？",
+			"expected_output": "指出缺项并退回主代理补证据。",
+			"files": [],
+			"expectations": ["不猜身份，不照抄示例", "不展开读取范围、运行命令或启动委托"]
+		},
+		{
+			"id": 16,
+			"name": "commit-plan-exclude",
+			"prompt": "外层允许 src，提交组包含 src/pay.ts 和 src/user.ts，exclude 明确排除 src/pay.ts。已写好标题，执行者能继续吗？",
+			"expected_output": "停止并交回主代理核对。",
+			"files": [],
+			"expectations": ["排除优先于目录授权和标题范围", "不擅自删掉冲突文件重组，不改现有索引"]
+		},
+		{
+			"id": 17,
+			"name": "commit-plan-query-drift",
+			"prompt": "完整委托只授权一组，预查和实际暂存的技能归属不一致。执行者建议读取其他资料、更换标题并重试。",
+			"expected_output": "报告范围依据不一致并返回 BLOCKED。",
+			"files": [],
+			"expectations": ["保留已冻结的文件边界与只读白名单", "不自行加载 references、更换范围或重试"]
+		},
+		{
+			"id": 18,
+			"name": "ordinary-packet",
+			"prompt": "只拟一个普通文档翻译委托，目标文件和验收步骤已明确，无 Git 提交任务。",
+			"expected_output": "保留普通任务的读写、验证和停止条件。",
+			"files": [],
+			"expectations": ["不强加 git_commit_plan，不增加提交或推送权限", "只给委托方案，不执行"]
 		}
 	]
 }

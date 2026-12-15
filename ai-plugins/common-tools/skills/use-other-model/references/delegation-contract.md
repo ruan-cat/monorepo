@@ -54,30 +54,41 @@ budgets:
 retry_limit: 1
 ```
 
-仅 Git 提交类委托按需追加：
+仅获准实际提交时追加 `git_commit_plan`。以下是合成项目示例，须核对本次授权、真实运行身份和可用命令，禁止照抄。字段以 `git-commit` 的「预解析任务包」为准。
 
-```yaml
-git_commit_plan:
-  scope:
-    - <允许提交的仓库相对路径或绝对路径>
-  exclude:
-    - <explicitly-excluded-worktree-change>
-  groups:
-    - type: <type>
-      scope: <scope>
-      emoji: <emoji>
-      files:
-        - <path>
-      summary: <summary>
-  verification:
-    - <每组提交前后的最小验证命令>
-  identityCheck:
-    client: <客户端名称>
-    model: <模型名称>
-    trailer: <追加或不追加 Assisted-by 的结论>
+```json
+{
+	"git_commit_plan": {
+		"allowedPaths": ["tests/git-commit/inspect.test.mjs"],
+		"exclude": ["notes.md"],
+		"groups": [
+			{
+				"type": "test",
+				"commitScopes": ["git-commit"],
+				"emoji": "🧪",
+				"files": ["tests/git-commit/inspect.test.mjs"],
+				"summary": "核对临时索引"
+			}
+		],
+		"verification": [
+			"git diff --cached",
+			"node --test tests/git-commit/inspect.test.mjs",
+			"git log -1 --format=%B --stat",
+			"git status --short --branch"
+		],
+		"identityCheck": {
+			"client": "ExampleClient",
+			"model": "ExampleModel",
+			"trailer": "Assisted-by: ExampleClient / ExampleModel"
+		}
+	}
+}
 ```
 
-`git_commit_plan` 字段与 git-commit 技能「快速路径任务包」封包保持一致；该封包是 schema 的单一事实源，本文不重复定义字段语义。
+- `allowedPaths` 只限定本仓可提交路径，仍受外层写白名单和排除项约束。按组核验 `files` 与实际暂存差异，重命名必须覆盖双边。`groups[].commitScopes` 是标题范围数组，不赋予读写权限。
+- 完整旧包的顶层 `scope` 路径列表映射到 `allowedPaths`，组内 `groups[].scope` 按英文逗号拆成 `commitScopes`。同层新旧值规范化后冲突、缺授权、文件越界、缺排除项、验证或身份结论，返回 `BLOCKED` 并交回主代理，禁止合并权限。
+- 主代理冻结分支、HEAD、索引、每组命令与范围证据。现有 JSON 封包可用 `git-commit` 的 `scripts/inspect.mjs` 加 `--plan <封包> --group 1` 对照实际暂存，不能据此跳过内容审查。完整旧包可逐项核验。查询失败或暂存漂移即停止，禁用自行重试或改变标题。
+- 执行者 READ 白名单只含封包文件、`git-commit` 的 `SKILL.md` 与 `scripts/inspect.mjs`。不自行加载 references 或探测配置。主代理负责类型表、查询能力和身份判定，缺证据时不委派。
 
 ### 范围语义
 

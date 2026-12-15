@@ -171,21 +171,42 @@ The execution role is finished only when:
 
 ## Git 提交类附加字段
 
-仅当委托本身就是 Git 提交工作时追加：
+仅在获准实际提交时追加计划。以下为合成项目示例。主代理按当次证据核对路径、授权、命令、真实身份与 trailer 结论，禁止照抄。仅拟文案或仅暂存不走提交委托。
 
-```yaml
-git_commit_plan:
-  exclude:
-    - <excluded-worktree-change>
-  groups:
-    - type: <type>
-      scope: <scope>
-      emoji: <emoji>
-      files:
-        - <path>
-      summary: <summary>
-  identity_check: <client-model-trailer-result>
+```json
+{
+	"git_commit_plan": {
+		"allowedPaths": ["tests/git-commit/inspect.test.mjs"],
+		"exclude": ["notes.md"],
+		"groups": [
+			{
+				"type": "test",
+				"commitScopes": ["git-commit"],
+				"emoji": "🧪",
+				"files": ["tests/git-commit/inspect.test.mjs"],
+				"summary": "核对临时索引"
+			}
+		],
+		"verification": [
+			"git diff --cached",
+			"node --test tests/git-commit/inspect.test.mjs",
+			"git log -1 --format=%B --stat",
+			"git status --short --branch"
+		],
+		"identityCheck": {
+			"client": "ExampleClient",
+			"model": "ExampleModel",
+			"trailer": "Assisted-by: ExampleClient / ExampleModel"
+		}
+	}
+}
 ```
+
+按 `git-commit` 的「预解析任务包」核对。授权只来自 `allowedPaths` 与外层写白名单的交集，`exclude` 和禁止路径始终优先。`groups[].commitScopes` 只写标题。每组 `files` 列出确切路径和移动双边，验证命令逐组执行，不能自行追加文件。
+
+完整旧包的顶层 `scope` 路径列表对应 `allowedPaths`，`groups[].scope` 按英文逗号拆成 `commitScopes`。同层新旧字段冲突、缺授权、缺排除项、验证或身份结论，均返回 `BLOCKED` 并退回主代理。仅有旧模板的 `identity_check` 摘要不足以补全计划。
+
+主代理把已核实的分支、HEAD、索引、查询与停止条件编入执行步骤。子代理只读封包文件、`git-commit` 的 `SKILL.md` 和 `scripts/inspect.mjs`，禁止自行加载 references。遇到查询失败、暂存内容或 HEAD 漂移，立即停下并交回。
 
 普通委托不要为了复用 git-commit 模板强行加入这些字段。
 
