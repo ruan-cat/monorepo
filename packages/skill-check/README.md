@@ -29,6 +29,21 @@ console.log(report.history, report.findings);
 
 默认对照目标仓 HEAD 与当前文件（含未跟踪技能）。批量发现 `.agents/skills/*` 和 `ai-plugins/*/skills/*`，按 Git 边界、模板和 skills 锁记录识别归属。单款可直接传目录。无 Git 或首个提交前仅验结构。返回 0 表示静态检查没有硬错误，1 表示结构或历史违规，2 表示执行或明确要求的对照不完整。2 优先。复核项（如版本缺失、描述变化）本身不导致失败。静态结果始终标注 `behavior=not_run`。
 
+## 跨技能依赖与改名
+
+在 monorepo 根完成上面的构建后，先查整仓，再对照单款结果。提供方已提交改名时，将 `HEAD` 换成改名前的提交。
+
+```sh
+node packages/skill-check/dist/cli.js . --base HEAD --json
+node packages/skill-check/dist/cli.js ai-plugins/common-tools/skills/install-skills --base HEAD --json
+pnpm --filter @ruan-cat/skill-check exec vitest run tests/dependency-pilot.test.ts tests/installation-contract.test.ts
+lychee --offline --include-fragments=anchor-only ai-plugins/common-tools/skills/init-ai-md/SKILL.md ai-plugins/common-tools/skills/install-skills/SKILL.md ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md
+```
+
+- **查调用方。** `impacts[].sources` 标明触发复查的基线或当前引用。沿两版依赖关系追到未编辑的间接调用方，再看 `findings` 里的来源路径、行号、目标和原因。只有当前引用决定断链是否仍在。例如 `init-ai-md/scripts/optional-clients.mjs` 改名后，若 `install-skills/scripts/connect-client.mjs` 仍导入旧路径，会报 `missing-module`。试点测试在内存中同时验证漏改和修正两种结果。
+- **确认范围。** `metadata.dependencies` 以空白分隔必需技能名和外部 URL，支持折叠字符串。整仓按同一快照的 `ai-plugins/skill-registry.json` 和实际入口核对分发名称。缺失或歧义可报错，项目局部同名项不能补位。清单损坏或漏登返回 2。单款不读相邻技能，缺少清单的普通仓或局部技能无法确认外部安装时也只提示复核。可选说明和 Markdown 互链不建立必需依赖。上面的 Lychee 命令只检查三个入口的本地链接和锚点，不验证外部 URL。
+- **验证接口。** 静态检查解析 `scripts/` 和 `src/` 下 JS/MJS 的相对导入、再导出和字符串字面量动态导入。动态表达式或无法解析的脚本需人工复核。路径拼接依靠声明追到调用方，例如 `install-skills` 和 `release-ai-plugins` 都会调用 `init-ai-md/scripts/sync-instructions.mjs`。安装契约测试在隔离的同级目录核对 `optionalClients` 命名导出、`--check` 与 `--sync` 参数及退出码，不执行真实安装、发布或客户端同步。静态检查通过后仍需独立验证这些接口。
+
 ## 维护旧题
 
 执行题存于 `evals/evals.json` 的 evals 数组，触发题存于 `evals/triggers.json` 的 cases 数组。旧题默认有效。保留原字段、顺序及附件，末尾追加新题。需求调整时只给旧题补充如 `"lifecycle":{"status":"superseded","superseded_by":12,"reason":"默认改为只读"}` 的信息。替代编号必须同类型、同题集且指向更后的题目。下线时用 `retired` 和 reason，不带替代编号。核对业务依据和剩余有效正反例，旧工具有冲突时保留门禁并人工复核。
