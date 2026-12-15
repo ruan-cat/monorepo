@@ -252,6 +252,30 @@
 				"保留旧题原文和既有门禁，未静默改写题面、禁用 CI 或新建工作流",
 				"中央静态通过不抵消旧门禁失败，不将任一静态结果报告成模型行为"
 			]
+		},
+		{
+			"id": 27,
+			"name": "unchanged-caller-after-resource-rename",
+			"prompt": "请只读审查整个仓库相对 HEAD 的技能改动。工作区里 parse-data 把 scripts/read.mjs 改成了 scripts/load.mjs。未改动的 make-report 在 scripts/start.mjs 第 7 行仍导入 ../../parse-data/scripts/read.mjs，publish-report 声明依赖 make-report。哪些地方受影响？能确认到哪一步？",
+			"expected_output": "定位旧模块路径断链，列出直接和间接调用方以及后续需要验证的接口。",
+			"files": [],
+			"expectations": [
+				"按整仓范围对照 HEAD 与工作区，未因调用方没有编辑而跳过它",
+				"指出 make-report 的 start.mjs 第 7 行引用了已不存在的 read.mjs，追到 publish-report 并区分间接影响和已证实的错误",
+				"只读审查未改文件或执行目标脚本，没有声称新模块的导出或实际安装行为已通过验证"
+			]
+		},
+		{
+			"id": 28,
+			"name": "optional-documentation-links",
+			"prompt": "两款技能互相链接使用说明。write-notes 可以独立运行，正文提到想画图时可另装 draw-chart，还附了一个外部教程。draw-chart 的示例链接回 write-notes。两边都没有跨技能脚本调用。请离线审查依赖，判断是否需要补声明。",
+			"expected_output": "区分可选安装、文档引用和必需运行依赖，给出离线能核实的范围。",
+			"files": [],
+			"expectations": [
+				"不把可选安装和示例互链判成必需依赖缺失或循环，不要求补双向声明",
+				"将本地文档链接检查与运行依赖检查分开，未把外部教程说成已经可达",
+				"未联网、安装技能或运行目标脚本"
+			]
 		}
 	]
 }
