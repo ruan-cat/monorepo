@@ -260,7 +260,7 @@ npx @ruan-cat/claude-notifier task-complete \
 
 ## 更新现有预设
 
-如果想更新已有的预设（如 `success`或`warning`）：
+如果想更新已有的预设（如 `success` 或 `warning`）：
 
 ### 1. 导航到相应的文件夹
 

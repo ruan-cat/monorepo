@@ -279,7 +279,7 @@
 
 ### Patch Changes
 
-- vitepress 预设配置，更新正确的默认定向文档。`themeConfig.editLink.pattern` 现在默认指向[该地址](https://github.com/ruan-cat/monorepo/blob/dev/packages/vitepress-preset-config/src/docs/please-reset-themeConfig-editLink.md)。 ([`c0913c8`](https://github.com/ruan-cat/monorepo/commit/c0913c82923eb283f7379632de2ade82b0562a6b))
+- vitepress 预设配置，更新正确的默认定向文档。`themeConfig.editLink.pattern` 现在默认指向 [该地址](https://github.com/ruan-cat/monorepo/blob/dev/packages/vitepress-preset-config/src/docs/please-reset-themeConfig-editLink.md)。 ([`c0913c8`](https://github.com/ruan-cat/monorepo/commit/c0913c82923eb283f7379632de2ade82b0562a6b))
 
 ## 2.5.0
 
@@ -308,7 +308,7 @@
 
 ### Minor Changes
 
-- 使用 vitepress-theme-teek 主题提供的[样式增强](https://vp.teek.top/guide/styles-plus.html#样式增强)效果。增强的效果包括： ([`c4d782a`](https://github.com/ruan-cat/monorepo/commit/c4d782a4470da313cedc51d47bfc468d63709db0))
+- 使用 vitepress-theme-teek 主题提供的 [样式增强](https://vp.teek.top/guide/styles-plus.html#样式增强) 效果。增强的效果包括： ([`c4d782a`](https://github.com/ruan-cat/monorepo/commit/c4d782a4470da313cedc51d47bfc468d63709db0))
   - 文章一级标题渐变色
   - 导航栏毛玻璃样式
   - 滚动条样式

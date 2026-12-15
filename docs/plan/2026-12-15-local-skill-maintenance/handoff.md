@@ -8,7 +8,7 @@ status: active
 
 ## 一分钟恢复
 
-**收尾责任**　用户重视文档时效，要求主动防止文档腐烂。本任务完成并验收后，负责收尾的 Agent 必须在最终回复前按[交接过期清单](#交接过期清单)将本文标记为已过期，无需用户再次提醒。
+**收尾责任**　用户重视文档时效，要求主动防止文档腐烂。本任务完成并验收后，负责收尾的 Agent 必须在最终回复前按 [交接过期清单](#交接过期清单) 将本文标记为已过期，无需用户再次提醒。
 
 **当前状态为设计讨论。用户已同意交接和另开对话，尚未批准下文架构。** 新对话先做只读核对，讨论一个最重要的选择，再逐步收敛。不要直接写模板、改全局指令、迁移项目、安装、提交或发布。用户将自行结束旧会话。
 
@@ -42,7 +42,7 @@ status: active
 
 ### monorepo
 
-- [根指令](../../../AGENTS.md) 路由至仓内 [Creator](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md)。查看[自维护判断](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md#何时维护-creator-自身)、[评测规程](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/references/evaluation.md)和[检查器](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/inspect_skill.py)即可，不必加载整套题库。
+- [根指令](../../../AGENTS.md) 路由至仓内 [Creator](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md)。查看 [自维护判断](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md#何时维护-creator-自身)、[评测规程](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/references/evaluation.md) 和 [检查器](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/inspect_skill.py) 即可，不必加载整套题库。
 - [变更检查](../../../tests/ruancat-skill-creator/review_changes.py) 识别多技能、题集、运行资产和 Creator 本身的变化，过滤纯升版。[Python 回归](../../../tests/ruancat-skill-creator/test_inspect.py) 将显式名单与已有题集目录对照。[工作流](../../../.github/workflows/ai-plugins-skill-registry-check.yml) 还负责跨平台 Registry 和 PowerShell 发布迁移测试。这些插件发行任务不应直接复制到普通项目。
 - 检查器能接收独立基线，但 CI 尚未逐款比较全部历史题。显式名单与题集目录相等，也不能发现一款从未登记且没有题集的新技能。
 - 另有三款仓内局部技能未计入 35 款分发技能，分别是 [package-linter](../../../.agents/skills/package-linter/SKILL.md)、[record-bug-fix-memory](../../../.agents/skills/record-bug-fix-memory/SKILL.md)、[skill-hardening-from-incidents](../../../.agents/skills/skill-hardening-from-incidents/SKILL.md)。最后一款已有事故提炼与知识保护规程。是否作为试点、如何与 Creator 分工，留待讨论。
@@ -69,7 +69,7 @@ status: active
 
 公共规则只提醒 Agent 在编写技能或收到失误反馈时使用 Creator，检查适用的局部回归机制。候选源为 [05-engineering.md](../../../ai-plugins/common-tools/skills/init-ai-md/instructions/common/05-engineering.md)，已有 [distribution.json](../../../ai-plugins/common-tools/skills/init-ai-md/distribution.json) 分配。不要直接编辑本机客户端输出。项目仍需保留自身命令、授权例外、源码路径，以及新机器和云端也需要的团队约束。
 
-[init-ai-md](../../../ai-plugins/common-tools/skills/init-ai-md/SKILL.md) 分开处理[公共源](../../../ai-plugins/common-tools/skills/init-ai-md/references/global.md)、[项目指令](../../../ai-plugins/common-tools/skills/init-ai-md/references/project.md)和[迁移](../../../ai-plugins/common-tools/skills/init-ai-md/references/migration.md)。先核对实际客户端等价覆盖，再考虑移除旧段。[install-skills](../../../ai-plugins/common-tools/skills/install-skills/SKILL.md) 保留安装和客户端分发职责，普通第三方安装不应隐式接管项目。
+[init-ai-md](../../../ai-plugins/common-tools/skills/init-ai-md/SKILL.md) 分开处理 [公共源](../../../ai-plugins/common-tools/skills/init-ai-md/references/global.md)、[项目指令](../../../ai-plugins/common-tools/skills/init-ai-md/references/project.md) 和 [迁移](../../../ai-plugins/common-tools/skills/init-ai-md/references/migration.md)。先核对实际客户端等价覆盖，再考虑移除旧段。[install-skills](../../../ai-plugins/common-tools/skills/install-skills/SKILL.md) 保留安装和客户端分发职责，普通第三方安装不应隐式接管项目。
 
 ### 再讨论如何分发与升级
 
@@ -96,5 +96,5 @@ status: active
 
 1. 将顶部 YAML 改为 `status: expired`，用 `expired_at` 记录实际收尾日期（YYYY-MM-DD）。有已核实的后继文档才填写 `successor` 和相对链接。
 2. 一级标题加「【已过期】」，在正文最前面说明任务已结束、本文仅供追溯、不得据此恢复执行或沿用旧授权。将「一分钟恢复」等可能被单独检索到的执行入口标为已失效，保留历史决策与验收证据。
-3. 同步更新[目录说明](README.md)中的任务状态、交接链接和启动提示词，检查其他指向本文的入口，避免继续引导 Agent 启动已结束的任务。
+3. 同步更新 [目录说明](README.md) 中的任务状态、交接链接和启动提示词，检查其他指向本文的入口，避免继续引导 Agent 启动已结束的任务。
 4. 回读状态、标题和入口，验证链接与格式，在最终回复中说明过期标记已完成。若有阻塞，准确说明尚未更新的位置。

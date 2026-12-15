@@ -31,7 +31,7 @@
 | 包                 | 实例                                     | 引入来源                                                                             |
 | ------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------ |
 | vite               | 5.4.21 / 6.1.6 / 6.4.3（3 版本 5 实例）  | 5.4.21←vitepress@1.6.4；6.1.6←@vuepress/bundler-vite@rc.20；6.4.3←5 个 importer 直装 |
-| vitest             | 3.2.7 / 4.1.0                            | 3.2.7←根+domains+cf-build-notifier；4.1.0←skill-router-mcp                           |
+| vitest             | 3.2.7 / 4.1.0                            | 3.2.7←根 +domains+cf-build-notifier；4.1.0←skill-router-mcp                          |
 | @vitest/ui         | 仅 3.2.7（配 vitest 4.1.0 属跨版本组合） | 根                                                                                   |
 | @vitejs/plugin-vue | 仅 5.2.4（peer 变体对应 3 个 vite 实例） | fork/test-app/components                                                             |
 | vite-plugin-dts    | 仅 4.5.4                                 | fork/test-app/components                                                             |
@@ -123,7 +123,7 @@ tests/cleanup-agent-team-node-processes/vitest.config.ts    node  两个具名�
 - **turbo.json**：无 test 任务；build outputs dist/** + .output/**
 - **根 test script**：`vitest --ui --watch --api.port=4000`（开发形态，不可用于 CI）
 - **Node 口径不一**：engines >=22.14.0 / CI 默认 24.18.0 / skill-router 22 / ai-plugins 22.14.0
-- **preinstall 仍跑 corepack**（package.json:37），与 workflow-guard 的"corepack 必炸"结论矛盾（guard 只扫 workflows 管不到本地）
+- **preinstall 仍跑 corepack**（package.json:37），与 workflow-guard 的 "corepack 必炸"结论矛盾（guard 只扫 workflows 管不到本地）
 
 ## 5. 显式 project 清单改造方案（CP-01 第三项任务产出）
 

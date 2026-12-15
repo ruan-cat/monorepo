@@ -34,11 +34,11 @@
 
 使用 Typescript+vite+sass 构建项目
 
-typescript:类型提示不要太爽。
+typescript: 类型提示不要太爽。
 
-vite:轻松编译打包项目，减少配置时间
+vite: 轻松编译打包项目，减少配置时间
 
-sass:简化 css 书写
+sass: 简化 css 书写
 
 ## 项目搭建
 

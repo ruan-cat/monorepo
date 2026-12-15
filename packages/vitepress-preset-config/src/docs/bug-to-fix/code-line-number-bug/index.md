@@ -47,9 +47,9 @@
 
 ## 思考
 
-通过阅读 vitepress 源码得知，vitepress 实现代码行号计算的逻辑是写了一个[内置的 markdown-it 插件](https://github.com/vuejs/vitepress/blob/main/src/node/markdown/plugins/lineNumbers.ts)。
+通过阅读 vitepress 源码得知，vitepress 实现代码行号计算的逻辑是写了一个 [内置的 markdown-it 插件](https://github.com/vuejs/vitepress/blob/main/src/node/markdown/plugins/lineNumbers.ts)。
 
-注意到[这一段代码](https://github.com/vuejs/vitepress/blob/main/src/node/markdown/plugins/lineNumbers.ts#L27-L30)：
+注意到 [这一段代码](https://github.com/vuejs/vitepress/blob/main/src/node/markdown/plugins/lineNumbers.ts#L27-L30)：
 
 ```ts
 const code = rawCode.slice(rawCode.indexOf("<code>"), rawCode.indexOf("</code>"));

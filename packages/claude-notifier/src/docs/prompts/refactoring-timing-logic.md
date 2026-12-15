@@ -139,7 +139,7 @@ check-and-notify 应该根据 hook_event_name 所体现的不同的生命周期�
    - 绝大多数情况下，我几乎不会去设置这个间隔数组。但是你仍然要保留这个接口设计。
 2. 时间格式的具体字符串
    - 存储格式： YYYY-MM-DD HH:mm:ss
-   - 通知文本格式： 仅显示"X 分 Y 秒"
+   - 通知文本格式： 仅显示 "X 分 Y 秒"
 3. 状态文件的存储位置和数据结构
    - 状态文件存储在 os.tmpdir()/.claude-notifier-timer.json ，只是 key 值是基于 cwd，文件并不是存储在 hooks 钩子返回的 cwd 内。
    - 文件内应该是 { [cwd: string]: TaskState } 的结构

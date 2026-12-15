@@ -50,7 +50,7 @@ order: 2
 
 文档源目录根部存在 `CHANGELOG.md` 时，`setUserConfig()` 会在顶部导航追加“更新日志”，并为 `/CHANGELOG` 设置空的专用侧边栏。
 
-若要把仓库根目录的 `CHANGELOG.md` 复制进文档源目录，请使用 [文档同步辅助函数](./document-sync.md)中的 `addChangelog2doc()`。它需要在构建或开发命令的工作目录能找到根目录 `CHANGELOG.md`。
+若要把仓库根目录的 `CHANGELOG.md` 复制进文档源目录，请使用 [文档同步辅助函数](./document-sync.md) 中的 `addChangelog2doc()`。它需要在构建或开发命令的工作目录能找到根目录 `CHANGELOG.md`。
 
 ## 侧边栏赋值位置
 

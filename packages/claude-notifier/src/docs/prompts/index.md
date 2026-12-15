@@ -17,7 +17,7 @@ order: 8000
 
 包 `packages\claude-notifier` 的 `@ruan-cat/claude-notifier long-task` 命令没有生效。long-task 在实际运行时，总是不生效的。
 
-1. 请你检查 `packages\claude-notifier\src\core\timer.ts` 逻辑。一台电脑是会同时运行好多个 claude code 实例的，多个 claude code 实例修改一个`定时器状态文件` `.claude-notifier-timer.json` 时，是否会有冲突呢？你如何去区分多个并行运行的 claude code 对话任务呢？你用的 claude code 对话 id 是什么？从哪里获取？
+1. 请你检查 `packages\claude-notifier\src\core\timer.ts` 逻辑。一台电脑是会同时运行好多个 claude code 实例的，多个 claude code 实例修改一个 `定时器状态文件` `.claude-notifier-timer.json` 时，是否会有冲突呢？你如何去区分多个并行运行的 claude code 对话任务呢？你用的 claude code 对话 id 是什么？从哪里获取？
 2. 请你阅读 https://docs.claude.com/zh-CN/docs/claude-code/hooks 和 https://docs.claude.com/en/docs/claude-code/hooks 文档，我希望使用 node 的能力，读取 stdin 的 JSON 数据，重点使用 session_id 来实现多个 claude code 对话的区分。请你适当的开始改写其他相关代码逻辑，确保能够实现基于 session_id 的长任务标记管理。
 
 我希望你以 session_id 来实现多任务，长时间任务的调度管控。

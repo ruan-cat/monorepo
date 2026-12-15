@@ -18,7 +18,7 @@ Done in 4.4s using pnpm v12.4.1
 
 - 结论：冻结安装通过。corepack 实际固定 `pnpm@12.4.1`（根 package.json `packageManager` 以 preinstall 输出为准；AGENTS.md 所写 10.21.0 为过时描述，已记录到 agent-findings）。
 
-## 2. 版本树`pnpm why vite`
+## 2. 版本树 `pnpm why vite`
 
 ```log
 Found 3 versions, 5 instances of vite
@@ -30,7 +30,7 @@ Found 3 versions, 5 instances of vite
 
 - `$ pnpm exec vite --version` → `vite/6.4.3 win32-x64 node-v22.23.1`
 
-## 3. 版本树`pnpm why vitest`
+## 3. 版本树 `pnpm why vitest`
 
 ```log
 Found 2 versions of vitest

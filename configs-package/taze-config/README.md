@@ -245,7 +245,7 @@ pnpm -r up -L
 比如：
 
 - codemirror 限定到 5 版本。因为 6 版本没有说明清楚变更了什么。况且我也不想花时间迁移配置。
-- cropperjs 限定到 1 版本。尽管有完整的[迁移日志](https://fengyuanchen.github.io/cropperjs/migration.html)，但是我不想花时间在这个包上面。
+- cropperjs 限定到 1 版本。尽管有完整的 [迁移日志](https://fengyuanchen.github.io/cropperjs/migration.html)，但是我不想花时间在这个包上面。
 
 这些依赖需要被锁定范围。
 

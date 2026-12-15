@@ -36,7 +36,7 @@
 | `39c0c4b` |      🔧 config(root) `simple-git-hooks.mjs`       |        post-commit 只还原 EOL 幽灵文件        |
 | `2be8934` |             📃 docs(root) `AGENTS.md`             | 新增「git 钩子行为红线（2026-11-30 起生效）」 |
 | `251f7af` | 🐎 ci(ai-rag-api) `rag-sync-schedule.yaml` 头注释 |  空转≠可随便失败；env 与 activeProvider 对齐  |
-| `c689eab` |    ✨ feat(ai-rag-api) `llm-config.ts` + 测试     |        provider-钥匙对齐断言自描述报错        |
+| `c689eab` |    ✨ feat(ai-rag-api) `llm-config.ts` + 测试     |       provider- 钥匙对齐断言自描述报错        |
 
 ## 3. Capabilities
 

@@ -25,7 +25,7 @@ npm 和 pnpm 都读取 `.npmrc` 文件来获取配置信息。两者共用同一
 - **pnpm 专有配置项**（如 `link-workspace-packages`、`shamefully-hoist`、`store-dir` 等）对 npm 来说是"未知配置"
 - **环境变量**（如 `COREPACK_NPM_REGISTRY`、`NODE_TLS_REJECT_UNAUTHORIZED`）被放在了 `.npmrc` 中，npm 也不认识它们
 
-当 npm 被调用时，它会读取这些配置并发出"Unknown config"警告。
+当 npm 被调用时，它会读取这些配置并发出 "Unknown config" 警告。
 
 ### 触发警告的时机
 

@@ -6,8 +6,8 @@
 
 - 本项目： 即 `configs-package\commitlint-config` 目录的项目。其 package.json 为 `configs-package\commitlint-config\package.json` 。
 - `本包`： 即 `@ruan-cat/commitlint-config` 这个依赖包。
-- `getDefaultScope` ：位于 `configs-package\commitlint-config\src\get-default-scope.ts` 路径内的函数。根据 git status 的信息，获取到默认`提交范围`。
-- `commonScopes` ： 位于 `configs-package\commitlint-config\src\common-scopes.ts` 的对象。即 `本包` 预设的一些`提交范围`。
+- `getDefaultScope` ：位于 `configs-package\commitlint-config\src\get-default-scope.ts` 路径内的函数。根据 git status 的信息，获取到默认 `提交范围`。
+- `commonScopes` ： 位于 `configs-package\commitlint-config\src\common-scopes.ts` 的对象。即 `本包` 预设的一些 `提交范围`。
 
 ## 需求
 

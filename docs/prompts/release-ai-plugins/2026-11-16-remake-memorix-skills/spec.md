@@ -902,7 +902,7 @@ type SkillTransition =
 - [ ] hook 无 `fetch`、child process、worker、shell、后台进程或 Memorix 调用。
 - [ ] 1000 次 warm benchmark 的 P95 `<100ms`。
 - [ ] 未审核 query 仅保存脱敏原文；top-N 只存元数据且最多 5。
-- [ ] 同项目+query+捕获日去重；达到 500 条不自动删除。
+- [ ] 同项目 +query+ 捕获日去重；达到 500 条不自动删除。
 - [ ] 30 天/500 条 cleanup 只有预演后确认才能执行。
 - [ ] accepted 前 one-shot CLI 复跑；联邦导出显式授权且不含 observationId。
 - [ ] tracked/ignored 文件边界和 `.memorix/hooks.json` 保留测试通过。

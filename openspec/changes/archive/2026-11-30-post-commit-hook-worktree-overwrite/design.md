@@ -95,13 +95,13 @@ regenerate 不了），而是合并回主工作区、主工作区 `simple-git-ho
 
 ### 4.1 时间线
 
-| 时间（2026-11-30） |                                                                         事件                                                                          |
-| :----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------: |
-|      事故暴露      |                             发现「并行会话/worktree 中未提交的 workflow 修复被静默覆盖」，复盘定位为 post-commit 钩子所为                             |
-|      即时修复      | worktree `fix/rag-sync-hardening` 上完成 4 笔提交：`39c0c4b` 钩子修复、`2be8934` AGENTS.md 红线、`251f7af` workflow 注释、`c689eab` provider-钥匙断言 |
-|      合并交付      |                                rebase 到 origin/dev（零交集）→ ff-merge 进 dev（`a6794a1..c689eab`）→ 推 `origin/dev`                                 |
-|      钩子生效      |                               主工作区 `npx simple-git-hooks` 重新生成，`.git/hooks/post-commit` 写入新逻辑并 grep 验证                               |
-|        清理        |                                          删除 worktree 与本地分支 `fix/rag-sync-hardening`，终验主工作区干净                                          |
+| 时间（2026-11-30） |                                                                          事件                                                                          |
+| :----------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------: |
+|      事故暴露      |                             发现「并行会话/worktree 中未提交的 workflow 修复被静默覆盖」，复盘定位为 post-commit 钩子所为                              |
+|      即时修复      | worktree `fix/rag-sync-hardening` 上完成 4 笔提交：`39c0c4b` 钩子修复、`2be8934` AGENTS.md 红线、`251f7af` workflow 注释、`c689eab` provider- 钥匙断言 |
+|      合并交付      |                                 rebase 到 origin/dev（零交集）→ ff-merge 进 dev（`a6794a1..c689eab`）→ 推 `origin/dev`                                 |
+|      钩子生效      |                               主工作区 `npx simple-git-hooks` 重新生成，`.git/hooks/post-commit` 写入新逻辑并 grep 验证                                |
+|        清理        |                                          删除 worktree 与本地分支 `fix/rag-sync-hardening`，终验主工作区干净                                           |
 
 ### 4.2 证据链（可复核）
 

@@ -10,7 +10,7 @@ useAxios 是 vueuse 集成里面的函数，在本项目内做了二次封装了
 
 ::: tip 已有先例
 
-本页文档是从一个具体的项目内摘抄过来的，[点此阅读](https://01s-10wms-frontend-docs.ruancat6312.top/composables/use-request/)具体项目内的用法。
+本页文档是从一个具体的项目内摘抄过来的，[点此阅读](https://01s-10wms-frontend-docs.ruancat6312.top/composables/use-request/) 具体项目内的用法。
 
 :::
 

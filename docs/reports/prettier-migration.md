@@ -65,6 +65,6 @@ prettier --experimental-cli --write '**/*.{js,jsx,ts,tsx,mts,json,css,scss,md,ym
 ## 4. 验证与风险提示：
 
 - 迁移后运行一次 pnpm format 覆盖全仓。
-- `@prettier/plugin-oxc` 历史上对个别 TS 语法有崩溃记录`（Cannot read properties of undefined (reading 'value')）`。如遇问题，先记录触发文件/语法，可临时回退到官方 parser 再定位。
+- `@prettier/plugin-oxc` 历史上对个别 TS 语法有崩溃记录 `（Cannot read properties of undefined (reading 'value')）`。如遇问题，先记录触发文件/语法，可临时回退到官方 parser 再定位。
 
 请严格按上述版本与配置修改，完成后总结修改的文件与命令执行情况。

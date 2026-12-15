@@ -60,7 +60,7 @@ vitest@4.1.0 ← skill-router-mcp → @cloudflare/vitest-pool-workers@0.21.2（�
 ## 5. workspace 术语清理
 
 - 脚本：无残留（`vitest.workspace.ts` 已删，package.json scripts 无 workspace 引用）。
-- 根 vitest.config.ts 注释中的"等价迁移自 vitest.workspace.ts"为迁移说明，保留。
+- 根 vitest.config.ts 注释中的"等价迁移自 vitest.workspace.ts" 为迁移说明，保留。
 - CHANGELOG / docs/ 历史报告中的 workspace 字样属历史记录，不改写。
 
 ## 6. 回滚边界

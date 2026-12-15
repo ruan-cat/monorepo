@@ -45,7 +45,7 @@ interface GetDomainsParamsWithAlias {
 
 ### 配置文件与运行命令
 
-1. 请你阅读 `configs-package\commitlint-config\package.json` 的测试命令。并在`本包`内编写相同的测试命令。
+1. 请你阅读 `configs-package\commitlint-config\package.json` 的测试命令。并在 `本包` 内编写相同的测试命令。
 2. 在本包模仿照抄 `configs-package\commitlint-config\vitest.config.ts` 文件即可。
 
 ## 依赖项管理

@@ -95,7 +95,7 @@ Given page 1 resolves source A and source ref later advances to B, When page 2 u
 
 ## 3. ADDED — Snapshot Consistency
 
-The Stage 2 resource Tools MUST preserve the一期 exact-SHA model:
+The Stage 2 resource Tools MUST preserve the 一期 exact-SHA model:
 
 ```text
 discovery @ A
@@ -105,7 +105,7 @@ discovery @ A
 
 A mutable source ref moving after discovery MUST NOT change pinned reads.
 
-Malformed source pin continues using一期 `SOURCE_COMMIT_INVALID`。
+Malformed source pin continues using 一期 `SOURCE_COMMIT_INVALID`。
 
 ---
 

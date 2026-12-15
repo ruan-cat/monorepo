@@ -238,7 +238,7 @@ adapters/voidzero/
 ```css
 /**
  * VoidZero 主题适配器样式
- * 
+ *
  * 设计原则：
  * 1. 所有样式以 html.theme-voidzero 为前缀，确保只在 VoidZero 主题激活时生效
  * 2. 提供完整的 CSS 变量定义，确保设计令牌可用

@@ -23,7 +23,7 @@
 ## 约束与风险
 
 - 本 change 在 `exp/vite8-vitest4-upgrade` 分支执行，每 CP 单独提交保留回滚边界。
-- "修复基线问题"与"升级 Vite/Vitest"保持 checkpoint 分离，否则无法判断回归来源。
+- "修复基线问题"与"升级 Vite/Vitest" 保持 checkpoint 分离，否则无法判断回归来源。
 - 不通过根目录依赖提升、宽泛 alias、无说明 override 或自动全仓构建掩盖包契约问题。
 - CP-02 处置 rmmv 测试时禁止凭测试凭空恢复已删除 API；公开 API 变化必须暂停审核。
 

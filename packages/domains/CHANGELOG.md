@@ -275,13 +275,13 @@
 
 ### Minor Changes
 
-- 新增[vitepress-preset.ruancat6312.top](https://vitepress-preset.ruancat6312.top)域名。
+- 新增 [vitepress-preset.ruancat6312.top](https://vitepress-preset.ruancat6312.top) 域名。
 
 ## 0.3.0
 
 ### Minor Changes
 
-- 新增[dm.ruan-cat.com](https://dm.ruan-cat.com)域名。
+- 新增 [dm.ruan-cat.com](https://dm.ruan-cat.com) 域名。
 
 ## 0.2.0
 

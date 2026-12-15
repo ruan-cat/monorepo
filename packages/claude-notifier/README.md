@@ -157,7 +157,7 @@ npx @ruan-cat/claude-notifier --help
 - **SessionEnd**: 删除任务，不做通知，确保会话结束时清理任务
 - **Stop/SubagentStop**: ⚠️ **自动跳过**（v0.9.0+），不执行任何逻辑（避免 stdin 竞争问题）
 - **其他事件**: 检查任务，到达时间点时自动通知（默认：6, 10, 18, 25, 45 分钟）
-- 通知文本精确显示"X 分 Y 秒"，标题显示阶段（如"长任务提醒：6 分钟阶段"）
+- 通知文本精确显示 "X 分 Y 秒"，标题显示阶段（如"长任务提醒：6 分钟阶段"）
 - 详细的日志记录和性能监控（日志文件：`%TEMP%\claude-notifier-debug\`）
 
 **环境变量支持（v0.9.0+）**：
@@ -283,7 +283,7 @@ npx @ruan-cat/claude-notifier check-and-notify --intervals "6,10,15,20,30"
 - ✅ 智能事件处理（SessionStart/UserPromptSubmit/SessionEnd）
 - ✅ **环境变量优先支持**（v0.9.0+）：优先读取环境变量，fallback 到 stdin
 - ✅ **自动跳过 Stop 事件**（v0.9.0+）：检测到 Stop/SubagentStop 时立即返回，避免 stdin 竞争
-- ✅ 精确时间差计算（显示"X 分 Y 秒"）
+- ✅ 精确时间差计算（显示 "X 分 Y 秒"）
 - ✅ 自动清理超过 8 小时的任务
 - ✅ 防重复通知（10 秒内不重复）
 - ✅ 详细的日志记录和性能监控

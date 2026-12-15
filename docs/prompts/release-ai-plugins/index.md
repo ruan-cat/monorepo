@@ -22,7 +22,7 @@
 
 `Running PostToolUse hooks… (1/2 done)`
 
-## 03 检查无头模式下 gemini 的输入数据，和输出结果，并排查为什么 gemini 每次总结时，总结文本都只有五个字`任务已完成`
+## 03 检查无头模式下 gemini 的输入数据，和输出结果，并排查为什么 gemini 每次总结时，总结文本都只有五个字 `任务已完成`
 
 阅读：
 
@@ -224,7 +224,7 @@ Error: Unknown hook decision type: proceed. Valid types are: approve, block
 3. 通过直接运行 `tsx transcript-reader.ts` 的方式来运行 typescript 脚本文件。
 4. 如果本机不存在 tsx 这个全局 node 包，请你直接放弃该方案，就当做是读取文件失败。并且将不存在全局 tsx 包的情况，写入到日志文件内，供未来复盘排查。
 
-## 09 修复 claude code 钩子无法阅读有效的上下文日志的故障，每次阅读的都是固定的`任务处理完成`文本
+## 09 修复 claude code 钩子无法阅读有效的上下文日志的故障，每次阅读的都是固定的 `任务处理完成` 文本
 
 请你阅读：
 
@@ -299,7 +299,7 @@ Plugin Loading Errors:
 
 请适当的阅读 https://code.claude.com/docs/en/hooks.md 文档，阅读清楚关于 `Notification` 钩子的写法。
 
-我希望在每次 claude code 向我提出`交互式的询问`时，都打开提示框，提示我需要给 claude code 做出回复。
+我希望在每次 claude code 向我提出 `交互式的询问` 时，都打开提示框，提示我需要给 claude code 做出回复。
 
 ## 14 处理大量的 node 和 npx 进程
 
@@ -385,8 +385,8 @@ Stop hook 呢？
 4. 也使用方案 3，使用环境变量传递 cwd。
 5. 为 check-and-notify.ts 做出修改，避免该脚本在 Stop 相关的钩子内执行逻辑了。因为我未来不会在 Stop 钩子内执行 `claude-notifier check-and-notify` 逻辑。
 6. 以后在 Stop 钩子会有来两个钩子，一个是 `task-complete-notifier.sh` ，且只有这个 `task-complete-notifier.sh` 会读取唯一的 stdin 流，避免冲突。另外一个钩子时单纯的，独立的 `claude-notifier task-complete --message \"非gemini总结：任务完成\"` 命令。这个命令不会竞争读取 stdin 流。
-7. 请你务必更改`task-complete-notifier.sh`的逻辑，实现任务删除逻辑，因为 `check-and-notify.ts` 未来不会继续在 Stop 相关钩子内执行，也不会竞争读取 stdin 流了。
-8. 请你适当的更改 `@ruan-cat/claude-notifier` 包的逻辑，确保`@ruan-cat/claude-notifier` 对外暴露出一个直接能用的 typescript 代码，实现任务删除。确保可以在 `task-complete-notifier.sh` 直接以 tsx 的方式调用 typescript 脚本，实现任务删除功能，避免被重复通知。不要在 `task-complete-notifier.sh` 内以 cjs 的方式调用函数。
+7. 请你务必更改 `task-complete-notifier.sh` 的逻辑，实现任务删除逻辑，因为 `check-and-notify.ts` 未来不会继续在 Stop 相关钩子内执行，也不会竞争读取 stdin 流了。
+8. 请你适当的更改 `@ruan-cat/claude-notifier` 包的逻辑，确保 `@ruan-cat/claude-notifier` 对外暴露出一个直接能用的 typescript 代码，实现任务删除。确保可以在 `task-complete-notifier.sh` 直接以 tsx 的方式调用 typescript 脚本，实现任务删除功能，避免被重复通知。不要在 `task-complete-notifier.sh` 内以 cjs 的方式调用函数。
 
 ## 16 处理 claude code 插件故障
 
@@ -414,7 +414,7 @@ Stop hook 呢？
 ## 19 新增一个 claude code skill
 
 1. 完整阅读 `docs\reports\2025-12-08-openspec-quickstart.md` 文档。
-2. 将这份 `openspec-quickstart` 文档，变成一份 claude code 插件的 skill。我希望以后我在使用 claude code 时，触发到`openspec`关键词时，就能够主动使用这份 skills 提供的能力。
+2. 将这份 `openspec-quickstart` 文档，变成一份 claude code 插件的 skill。我希望以后我在使用 claude code 时，触发到 `openspec` 关键词时，就能够主动使用这份 skills 提供的能力。
 3. 为本次 claude code 插件商城的更改，变更插件商城的版本号，并编写更新日志。
 
 ### 19.01 skills 的格式不对
@@ -467,7 +467,7 @@ claude code 插件商城的发版标签应该为 minor 。
 
 1. 阅读 https://agentskills.io/specification#metadata-field 文档
 2. 给 claude-code-marketplace 目录内全部的 skills 文档，最顶部的 yaml 信息，增加 metadata.version 字段。默认版本为 1.0.0 版本。
-3. `.claude\skills\claude-code-marketplace`这款项目内的本地技能，也增加相同的 metadata.version 字段。默认版本为 1.0.0 版本。
+3. `.claude\skills\claude-code-marketplace` 这款项目内的本地技能，也增加相同的 metadata.version 字段。默认版本为 1.0.0 版本。
 4. 项目级别技能 `.claude\skills\claude-code-marketplace` ，在完成版本更新时，增加新的标准。同时更新 skills 技能文档提供的 metadata.version 字段。
 
 ## 23 重做 `claude-code-marketplace\common-tools\skills\openspec\SKILL.md` 技能
@@ -567,14 +567,14 @@ claude code 插件商城的发版标签应该为 minor 。
 2. 在 main 分支内，直接 push 到对应的远程仓库。不需要使用强制 push 的方式来完成提交。
 3. 最后，切换回当前分支。使用 git checkout 命令切换回当前分支。
 
-## 031 在 claude code 插件商城`claude-code-marketplace\common-tools`内，新建一款技能
+## 031 在 claude code 插件商城 `claude-code-marketplace\common-tools` 内，新建一款技能
 
 我需要你新建一款 skills 技能，名为 `use-other-model` 技能。这个技能主要是教会当前的 claude code，或者是当前正在运行的主代理：
 
 1. 指导其主代理如何在本地，根据用户提供的 claude code 环境变量信息，驱动另一个在 claude code 内运行 AI 模型，并完成一些列任务。进而达到节省 token 的目的。
 2. 指导其主代理，如何在本地驱动除开 claude code 形式的模型，比如驱动 gemini cli 而不是 claude code，使用别的 AI cli 客户端，驱动别的模型，完成其他通用任务。
 
-典型的使用场景是：让使用 Anthropic 模型的 claude code 主代理回话，驱动 minimax2.5 模型，驱动一个独立的 claude code 回话+minimax2.5 模型，按照主代理指定的一揽子计划（或者是一揽子的提示词/长任务/复杂任务），完成多文件的，需要读取 skills 的 git commit 提交任务。
+典型的使用场景是：让使用 Anthropic 模型的 claude code 主代理回话，驱动 minimax2.5 模型，驱动一个独立的 claude code 回话 +minimax2.5 模型，按照主代理指定的一揽子计划（或者是一揽子的提示词/长任务/复杂任务），完成多文件的，需要读取 skills 的 git commit 提交任务。
 
 该技能的核心目的是为了将**简单的**，**重复的**任务，**委托**交给其他费用**廉价的** AI 大模型来完成。避免占用主代理的上下文窗口，避免消耗主代理模型的 token。
 
@@ -709,7 +709,7 @@ git commit -m "feat: integrate Neon DB with Drizzle ORM in Nitro API" \
 		"**/.vitepress/cache/**": true,
 		"**/.nuxt/**": true
 	},
-	/** 
+	/**
 		排除文件或文件夹的文件系统监视（watcher）。vscode 默认会监视文件系统的变化，
 		但对于大型项目，监视过多文件可能会导致性能问题。
 	*/

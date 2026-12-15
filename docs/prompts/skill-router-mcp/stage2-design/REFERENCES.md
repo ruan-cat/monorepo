@@ -50,7 +50,6 @@
 - MCP App tool/action 变更不会自动进入已批准 snapshot，需要 Refresh / 更新；
 - 因此二期新增 Tool 后必须把 ChatGPT tool refresh 作为部署步骤。
 
-
 ## GitHub REST — Git Trees / Contents
 
 - Git Trees API  

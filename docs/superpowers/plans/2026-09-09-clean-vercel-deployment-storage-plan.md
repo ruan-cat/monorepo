@@ -876,6 +876,6 @@ git commit -m "✅ test(clean-vercel-deployment-storage): 静态契约测试与�
 
 ## 自检记录
 
-- Spec 覆盖：架构分层（T1/T2）、token 解析链（T2）、**token 权限预检 judgePreflight(T1 纯函数 + T2 scan 前置 + execute 门控）**、四子命令（T2）、SKILL.md+references(T3)、双测试（T1/T4）、README/CHANGELOG(T4)、发布联动边界（全局约束+T5）——无缺口。
+- Spec 覆盖：架构分层（T1/T2）、token 解析链（T2）、**token 权限预检 judgePreflight(T1 纯函数 + T2 scan 前置 + execute 门控）**、四子命令（T2）、SKILL.md+references(T3)、双测试（T1/T4）、README/CHANGELOG(T4)、发布联动边界（全局约束 +T5）——无缺口。
 - 类型一致性：`DeploymentLike`/`PlanEntry`/`PlanSummary`/`PreflightInput`/`PreflightResult`/`mergePages`/`buildPlan`/`summarize`/`judgePreflight`/`resolveToken`/`createClient` 在 T1/T2/T4 间签名一致。
 - 无占位符：所有步骤含完整代码或精确事实清单。

@@ -43,7 +43,7 @@ order: 8000
 - https://vitepress.dev/zh/guide/routing#root-and-source-directory
 - https://vitepress.dev/zh/guide/routing#source-directory
 
-项目根目录 (project root) 是从 vitepress 命令行提供的，而源目录 (source directory)又是相对于根目录 (project root) 配置的，并且源目录 (source directory)还是可以在 vitepress 内配置的，请你务必获取到正确的地址。
+项目根目录 (project root) 是从 vitepress 命令行提供的，而源目录 (source directory) 又是相对于根目录 (project root) 配置的，并且源目录 (source directory) 还是可以在 vitepress 内配置的，请你务必获取到正确的地址。
 
 我希望你可以用来自 vitepress 内部的函数，来实现读取 `源目录 (srcDir)` 。
 
@@ -134,15 +134,15 @@ Error:  command finished with error: command (/home/runner/work/monorepo/monorep
 2. 如果这个 `vitepress-plugin-llms` 包存在故障，请使用降低包版本的方式，实现问题解决。
 3. 生成问题报告，便于我复盘了解。
 
-## 05 实现基于特定文件入口的`多侧边栏`功能
+## 05 实现基于特定文件入口的 `多侧边栏` 功能
 
 现在的 `@ruan-cat/vitepress-preset-config` 内，其侧边栏是包括更新日志文件，和提示词文件的。如果包含 `docs\prompts\*` 或者是 `CHANGELOG.md` 文件时，其侧边栏会显示这两个内容。
 
-这不好看。也不美观。我希望 `@ruan-cat/vitepress-preset-config` 实现对`提示词`和`更新日志`的侧边栏隐藏。一律从顶部的入口进入即可。
+这不好看。也不美观。我希望 `@ruan-cat/vitepress-preset-config` 实现对 `提示词` 和 `更新日志` 的侧边栏隐藏。一律从顶部的入口进入即可。
 
 我希望实现的时多侧边栏技术的实现。比如项目存在 `CHANGELOG.md` 文件时，就从顶部导航栏内进入这个独立的侧边栏。
 
-当项目同时具有 `docs\prompts\*` 和 `CHANGELOG.md` 目录时，此时的 vitepress 项目应该具有 3 个侧边栏，分别是`业务侧边栏`、`提示词侧边栏`、和`更新日志侧边栏`。
+当项目同时具有 `docs\prompts\*` 和 `CHANGELOG.md` 目录时，此时的 vitepress 项目应该具有 3 个侧边栏，分别是 `业务侧边栏`、`提示词侧边栏`、和 `更新日志侧边栏`。
 
 ### 你的参考框架知识
 
