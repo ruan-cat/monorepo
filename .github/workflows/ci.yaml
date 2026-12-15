@@ -1,11 +1,5 @@
 name: CI
 
-env:
-  # https://turborepo.com/docs/crafting-your-repository/constructing-ci#enabling-remote-caching
-  # https://vercel.com/docs/monorepos/remote-caching#use-remote-caching-from-external-ci/cd
-  TURBO_TOKEN: ${{ secrets.vercel_token }}
-  TURBO_TEAM: "ruancat-projects"
-
 on:
   push:
     branches:
@@ -19,11 +13,38 @@ on:
       - "pnpm-workspace.yaml"
       - ".github/workflows/ci.yaml"
       - ".github/workflows/skill-router-mcp.yml"
+      - ".github/workflows/cloud-pr-prettier.yml"
+      - ".github/actions/setup-monorepo/**"
+      - "configs-package/commitlint-config/**"
+      - "packages/utils/**"
+      - "packages/release-toolkit/**"
+      - "commitlint.config.cjs"
+      - "simple-git-hooks.mjs"
+      - "lint-staged.config.js"
+      - "package.json"
+      - "vitest.config.ts"
+      - "tests/vitest.config.ts"
+      - "tests/fixtures/skill-commit-headers.json"
+      - "tests/git-commit/**"
+      - "tests/init-prettier-git-hooks/**"
+      - "tests/release-ai-plugins/use-other-model-package.test.ts"
+      - "ai-plugins/common-tools/skills/git-commit/**"
+      - "ai-plugins/common-tools/skills/init-prettier-git-hooks/**"
+      - "ai-plugins/common-tools/skills/use-other-model/**"
+      - "ai-plugins/skill-registry.json"
+      - "ai-plugins/docs/skills-catalog.md"
+      - "ai-plugins/*/skills/*/SKILL.md"
+      - ".agents/skills/*/SKILL.md"
 
 jobs:
   tester:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    env:
+      # https://turborepo.com/docs/crafting-your-repository/constructing-ci#enabling-remote-caching
+      # https://vercel.com/docs/monorepos/remote-caching#use-remote-caching-from-external-ci/cd
+      TURBO_TOKEN: ${{ secrets.vercel_token }}
+      TURBO_TEAM: "ruancat-projects"
     steps:
       - name: 检出分支
         uses: actions/checkout@v6
@@ -57,11 +78,85 @@ jobs:
         # 必须显式指定 reporter：根配置默认只生成 HTML 报告，失败详情不会出现在 Actions 日志里。
         run: pnpm exec vitest run --reporter=default --reporter=github-actions
 
+      - &commit-history-tests
+        name: 验证根 Vitest 未收录的 Git 检查和日志消费
+        run: |
+          node --test tests/git-commit/inspect.test.mjs
+          pnpm --dir packages/release-toolkit exec vitest run src/tests/changelog-parsing.test.ts
+          pnpm --filter @ruan-cat/release-toolkit run test
+
       - name: 验证utils发布入口
         run: pnpm --filter @ruan-cat/utils test:entrypoints
 
+  pr-paths:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      router: ${{ steps.paths.outputs.router }}
+      scopes: ${{ steps.paths.outputs.scopes }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 按 PR 改动分别选择路由和提交范围检查
+        id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --no-renames --name-only -z "$BASE...$HEAD_SHA" > "$RUNNER_TEMP/pr-files"
+          router=false
+          scopes=false
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              pnpm-lock.yaml|pnpm-workspace.yaml|.github/workflows/ci.yaml) router=true; scopes=true ;;
+              packages/skill-router-mcp/*|.github/workflows/skill-router-mcp.yml) router=true ;;
+              .github/workflows/cloud-pr-prettier.yml|.github/actions/setup-monorepo/*|\
+              configs-package/commitlint-config/*|packages/utils/*|packages/release-toolkit/*|\
+              commitlint.config.cjs|simple-git-hooks.mjs|lint-staged.config.js|package.json|vitest.config.ts|\
+              tests/vitest.config.ts|tests/fixtures/skill-commit-headers.json|tests/git-commit/*|\
+              tests/init-prettier-git-hooks/*|tests/release-ai-plugins/use-other-model-package.test.ts|\
+              ai-plugins/common-tools/skills/git-commit/*|ai-plugins/common-tools/skills/init-prettier-git-hooks/*|\
+              ai-plugins/common-tools/skills/use-other-model/*|ai-plugins/skill-registry.json|\
+              ai-plugins/docs/skills-catalog.md|ai-plugins/*/skills/*/SKILL.md|.agents/skills/*/SKILL.md) scopes=true ;;
+            esac
+          done < "$RUNNER_TEMP/pr-files"
+          echo "router=$router" >> "$GITHUB_OUTPUT"
+          echo "scopes=$scopes" >> "$GITHUB_OUTPUT"
+
+  skill-commit-scopes:
+    needs: pr-paths
+    if: needs.pr-paths.outputs.scopes == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-monorepo
+        with:
+          with-vercel: "false"
+          install-flags: "--frozen-lockfile --ignore-scripts"
+      - name: 依次构建工具库、提交校验和日志消费入口
+        run: |
+          pnpm --filter @ruan-cat/utils run build
+          pnpm --filter @ruan-cat/commitlint-config run build
+          pnpm --filter @ruan-cat/release-toolkit run build
+      - name: 验证范围查询、钩子和委托封包
+        run: |
+          pnpm --filter @ruan-cat/commitlint-config run test
+          pnpm exec vitest run --reporter=default --reporter=github-actions tests/init-prettier-git-hooks tests/release-ai-plugins/use-other-model-package.test.ts
+      - *commit-history-tests
+
   skill-router-mcp:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: pr-paths
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.pr-paths.outputs.router == 'true') }}
     uses: ./.github/workflows/skill-router-mcp.yml
     permissions:
       contents: read
