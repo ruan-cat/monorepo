@@ -31,6 +31,14 @@ const newFlowTexts = [
 const legacyImperatives = ["整节替换", "不进入多选", "每次执行都强制", "删除全部原有内容"] as const;
 
 describe("init-ai-md modes (static routing)", () => {
+	test("临时文件有指定位置、清理范围和失败回执", () => {
+		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
+		const section = engineering.split("### 临时文件")[1]?.split("\n### ")[0];
+		expect(section).toMatch(/系统临时目录.*独立子目录.*Git 忽略/);
+		expect(section).toMatch(/禁止直接放在磁盘根目录.*仓库根目录/);
+		expect(section).toMatch(/只清理本次创建.*确认无残留.*清理失败.*路径、用途和原因/);
+	});
+
 	test("公共规则承担技能维护路由，项目模式不扩展默认写入范围", () => {
 		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
 		const section = engineering.split("### Agent Skills 维护")[1]?.split("\n### ")[0];
