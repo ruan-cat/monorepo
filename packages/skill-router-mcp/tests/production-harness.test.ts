@@ -56,7 +56,8 @@ async function mcp(method: string, params: unknown, id = 1): Promise<Record<stri
 
 function unpack<T>(message: Record<string, unknown>): T | undefined {
 	const result = message.result as
-		{ structuredContent?: T; content?: Array<{ type: string; text: string }> } | undefined;
+		| { structuredContent?: T; content?: Array<{ type: string; text: string }> }
+		| undefined;
 	if (result?.structuredContent !== undefined) return result.structuredContent;
 	const text = result?.content?.find((part) => part.type === "text")?.text;
 	return text ? (JSON.parse(text) as T) : undefined;

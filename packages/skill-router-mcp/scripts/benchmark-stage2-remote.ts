@@ -16,7 +16,9 @@ const transport = new StreamableHTTPClientTransport(new URL("/mcp", endpoint));
 
 try {
 	await client.connect(transport);
-	const search = readToolValue(await client.callTool({ name: "search_skills", arguments: { query: "git-commit" } })) as Array<{
+	const search = readToolValue(
+		await client.callTool({ name: "search_skills", arguments: { query: "git-commit" } }),
+	) as Array<{
 		id?: string;
 		sourceCommitSha?: string;
 	}>;
@@ -82,7 +84,11 @@ async function assertPinnedLoad(client: Client, sourceCommitSha: string): Promis
 			arguments: { skillId: "git-commit", sourceCommitSha, path: "references/commit-types.ts" },
 		}),
 	) as { sourceCommitSha?: string; contentType?: string; content?: string };
-	if (value.sourceCommitSha !== sourceCommitSha || value.contentType !== "text" || !value.content?.includes("commitTypes")) {
+	if (
+		value.sourceCommitSha !== sourceCommitSha ||
+		value.contentType !== "text" ||
+		!value.content?.includes("commitTypes")
+	) {
 		throw new Error("load response is invalid");
 	}
 }

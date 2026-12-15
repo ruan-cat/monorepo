@@ -1,8 +1,5 @@
 import { safeError } from "../../runtime/errors.ts";
-import type {
-	ListSkillResourcesInput,
-	ListSkillResourcesOutput,
-} from "../../services/resource-resolver.ts";
+import type { ListSkillResourcesInput, ListSkillResourcesOutput } from "../../services/resource-resolver.ts";
 import type { SkillRouter } from "../../services/skill-router.ts";
 
 interface ResourceToolErrorResult {

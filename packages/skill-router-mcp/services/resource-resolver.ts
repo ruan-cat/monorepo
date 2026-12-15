@@ -187,7 +187,10 @@ export class ResourceResolver {
 			throw new SkillRouterError("RESOURCE_NOT_FOUND", "Resource does not exist in this Skill snapshot.");
 		}
 		if (entry.resourceType !== "file") {
-			throw new SkillRouterError("RESOURCE_TYPE_UNSUPPORTED", "This Git object type cannot be loaded as a Skill resource.");
+			throw new SkillRouterError(
+				"RESOURCE_TYPE_UNSUPPORTED",
+				"This Git object type cannot be loaded as a Skill resource.",
+			);
 		}
 		if (typeof entry.size !== "number") {
 			throw new SkillRouterError("SOURCE_READ_FAILED", "GitHub tree metadata did not include the resource size.");

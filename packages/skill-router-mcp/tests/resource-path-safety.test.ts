@@ -27,7 +27,9 @@ describe("Skill resource path isolation", () => {
 			`references/${nul}file.md`,
 		];
 		for (const value of invalid) {
-			expect(() => normalizeResourcePath(value)).toThrowError(expect.objectContaining({ code: "INVALID_RESOURCE_PATH" }));
+			expect(() => normalizeResourcePath(value)).toThrowError(
+				expect.objectContaining({ code: "INVALID_RESOURCE_PATH" }),
+			);
 		}
 	});
 });

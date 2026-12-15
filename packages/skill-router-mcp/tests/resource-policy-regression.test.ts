@@ -112,10 +112,9 @@ describe("Stage 2 resource policy regressions", () => {
 	test("rejects binary inline content above the hard cap without reading the blob", async () => {
 		const blobSha = "5".repeat(40);
 		let reads = 0;
-		const source = sourceFixture(
-			[file("assets/large.png", blobSha, RESOURCE_BINARY_MAX_BYTES + 1)],
-			{ [blobSha]: new Uint8Array() },
-		);
+		const source = sourceFixture([file("assets/large.png", blobSha, RESOURCE_BINARY_MAX_BYTES + 1)], {
+			[blobSha]: new Uint8Array(),
+		});
 		const original = source.readBlob.bind(source);
 		source.readBlob = async (sha: string) => {
 			reads += 1;

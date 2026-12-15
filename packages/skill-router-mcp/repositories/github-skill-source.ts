@@ -203,7 +203,10 @@ export class GitHubSkillSource {
 		return treeSha;
 	}
 
-	private async readGitTree(treeSha: string, recursive: boolean): Promise<{ entries: GitTreeEntry[]; truncated: boolean }> {
+	private async readGitTree(
+		treeSha: string,
+		recursive: boolean,
+	): Promise<{ entries: GitTreeEntry[]; truncated: boolean }> {
 		if (!isGitObjectSha(treeSha)) {
 			throw new SkillRouterError("SOURCE_READ_FAILED", "Git tree identifier is invalid.");
 		}

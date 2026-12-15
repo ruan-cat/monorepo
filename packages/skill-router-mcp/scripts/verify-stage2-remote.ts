@@ -27,7 +27,8 @@ if (!health.ok) throw new Error(`health failed: ${health.status}`);
 const healthBody = (await health.json()) as { ok?: boolean; version?: string; buildGitSha?: string };
 if (healthBody.ok !== true) throw new Error("health payload is not ok");
 if (healthBody.version !== packageJson.version) throw new Error(`health version mismatch: ${healthBody.version}`);
-if (!healthBody.buildGitSha || healthBody.buildGitSha === "__BUILD_GIT_SHA__") throw new Error("health build SHA is not injected");
+if (!healthBody.buildGitSha || healthBody.buildGitSha === "__BUILD_GIT_SHA__")
+	throw new Error("health build SHA is not injected");
 
 const client = new Client({ name: "skill-router-stage2-verify", version: "1.0.0" });
 const transport = new StreamableHTTPClientTransport(new URL("/mcp", endpoint));
@@ -50,8 +51,14 @@ try {
 
 	const gitCommit = await loadKnownSkill(client, "git-commit");
 	const gitReferences = await listReferences(client, gitCommit.id, gitCommit.sourceCommitSha);
-	if (!gitReferences.includes("references/commit-types.ts")) throw new Error("git-commit reference inventory is incomplete");
-	const commitTypes = await loadReference(client, gitCommit.id, gitCommit.sourceCommitSha, "references/commit-types.ts");
+	if (!gitReferences.includes("references/commit-types.ts"))
+		throw new Error("git-commit reference inventory is incomplete");
+	const commitTypes = await loadReference(
+		client,
+		gitCommit.id,
+		gitCommit.sourceCommitSha,
+		"references/commit-types.ts",
+	);
 	if (!commitTypes.includes("commitTypes")) throw new Error("git-commit commit-types content is invalid");
 
 	const prSkill = await loadKnownSkill(client, "pr-ruancat-repo");
@@ -73,7 +80,9 @@ try {
 		"references/commit-types.ts",
 	);
 	const resource = await client.readResource({ uri: resourceUri });
-	const text = resource.contents.find((item): item is typeof item & { text: string } => "text" in item && typeof item.text === "string")?.text;
+	const text = resource.contents.find(
+		(item): item is typeof item & { text: string } => "text" in item && typeof item.text === "string",
+	)?.text;
 	if (!text?.includes("commitTypes")) throw new Error("resources/read did not return git-commit reference content");
 
 	console.log(
@@ -97,7 +106,9 @@ try {
 }
 
 async function loadKnownSkill(client: Client, skillId: string) {
-	const search = readToolValue(await client.callTool({ name: "search_skills", arguments: { query: skillId } })) as Array<{
+	const search = readToolValue(
+		await client.callTool({ name: "search_skills", arguments: { query: skillId } }),
+	) as Array<{
 		id?: string;
 		skillId?: string;
 		sourceCommitSha?: string;
@@ -121,14 +132,21 @@ async function listReferences(client: Client, skillId: string, sourceCommitSha: 
 		}),
 	) as { sourceCommitSha?: string; resources?: Array<{ path?: string }> };
 	if (value.sourceCommitSha !== sourceCommitSha) throw new Error(`resource list snapshot mismatch for ${skillId}`);
-	return (value.resources ?? []).map((resource) => resource.path).filter((path): path is string => typeof path === "string");
+	return (value.resources ?? [])
+		.map((resource) => resource.path)
+		.filter((path): path is string => typeof path === "string");
 }
 
 async function loadReference(client: Client, skillId: string, sourceCommitSha: string, path: string): Promise<string> {
 	const value = readToolValue(
 		await client.callTool({ name: "load_skill_resource", arguments: { skillId, sourceCommitSha, path } }),
 	) as { sourceCommitSha?: string; path?: string; contentType?: string; content?: string };
-	if (value.sourceCommitSha !== sourceCommitSha || value.path !== path || value.contentType !== "text" || typeof value.content !== "string") {
+	if (
+		value.sourceCommitSha !== sourceCommitSha ||
+		value.path !== path ||
+		value.contentType !== "text" ||
+		typeof value.content !== "string"
+	) {
 		throw new Error(`resource load failed for ${skillId}:${path}`);
 	}
 	return value.content;
