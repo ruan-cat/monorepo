@@ -1,0 +1,104 @@
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, relative, resolve, sep } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = resolve(import.meta.dirname, "../..");
+const read = (file: string) => readFileSync(resolve(root, file), "utf8");
+const home = "README.md";
+const overview = "ai-plugins/docs/README.md";
+const install = "ai-plugins/docs/use-vercel-skills-install.md";
+const catalog = "ai-plugins/docs/skills-catalog.md";
+const instructions = "ai-plugins/docs/ai-instructions.md";
+const development = "ai-plugins/docs/skills-development.md";
+const fullText = "docs/global-ai-instructions.md";
+const maintenance = "docs/agent-maintenance.md";
+const preferences = "ai-plugins/common-tools/skills/install-skills/references/personal-install-preferences.md";
+const markets = [".claude-plugin/README.md", ".cursor-plugin/README.md", ".agents/plugins/README.md"];
+const registry: { skills: { entry: string }[]; roots: string[] } = JSON.parse(read("ai-plugins/skill-registry.json"));
+
+// 只跟踪 Markdown 实际渲染的本地链接。标题锚点另由 Lychee 核对。
+const markdown = createRequire(import.meta.url)("markdown-it")();
+function localLinks(file: string, source = read(file)) {
+	const links: string[] = [];
+	for (const block of markdown.parse(source, {})) {
+		for (const token of block.children ?? []) {
+			if (token.type !== "link_open") continue;
+			const href: string = token.attrGet("href");
+			if (/^(?:[a-z]+:|#)/i.test(href)) continue;
+			const target = resolve(root, dirname(file), decodeURIComponent(href.split("#")[0]));
+			if (!existsSync(target)) throw new Error(`${file} -> ${href}`);
+			links.push(relative(root, target).split(sep).join("/"));
+		}
+	}
+	return links;
+}
+
+describe("技能文档导航", () => {
+	it.each([home, overview])("%s 直接链接目录、全文、维护说明、旧安装页和三平台", (file) => {
+		const links = localLinks(file);
+		expect(links).toEqual(expect.arrayContaining([catalog, fullText, instructions, development, install, ...markets]));
+		expect(links).toContain(file === home ? overview : maintenance);
+		for (const path of registry.roots) expect(links).toContain(`${dirname(path)}/README.md`);
+	});
+
+	it("保留发布脚本校验的正式路径及旧安装页的双向导航", () => {
+		for (const file of [home, overview, install]) {
+			expect(read(file)).toContain("ai-plugins/");
+			expect(read(file)).not.toContain("claude-code-marketplace/");
+		}
+		expect(localLinks(install)).toEqual(expect.arrayContaining([overview, catalog, ...markets]));
+		expect(localLinks(maintenance)).toEqual(expect.arrayContaining([catalog, fullText, instructions, development]));
+	});
+
+	it("指令与开发页能到达正式源、操作入口、评测与中央巡检", () => {
+		const tools = "ai-plugins/common-tools/skills";
+		expect(localLinks(instructions)).toEqual(
+			expect.arrayContaining([
+				fullText,
+				`${tools}/init-ai-md/instructions`,
+				`${tools}/init-ai-md/distribution.json`,
+				`${tools}/init-ai-md/references/magpie.md`,
+				`${tools}/install-skills/SKILL.md`,
+			]),
+		);
+		expect(localLinks(development)).toEqual(
+			expect.arrayContaining([
+				maintenance,
+				`${tools}/ruancat-skill-creator/SKILL.md`,
+				`${tools}/ruancat-skill-creator/references/evaluation.md`,
+				`${tools}/release-ai-plugins/SKILL.md`,
+				"packages/skill-check/README.md",
+			]),
+		);
+	});
+
+	it("公开组安装示例限定在正式目录，个人默认值只链接到安装技能的偏好", () => {
+		const page = read(install);
+		expect(localLinks(install).filter((target) => target.endsWith("/personal-install-preferences.md"))).toEqual([
+			preferences,
+		]);
+		expect(page).not.toContain("/tree/dev/ai-plugins/");
+		const sources = registry.roots.map((path) => `https://github.com/ruan-cat/monorepo/tree/main/${path}`);
+		const commands = [...page.matchAll(/^(?:npx )?skills add (\S+).*$/gm)];
+		expect(new Set(commands.map((match) => match[1]))).toEqual(new Set(sources));
+		for (const url of sources) {
+			expect(page).toContain(`skills add ${url} --list`);
+			expect(page).toContain(`skills add ${url} --skill '*'`);
+		}
+		expect(commands.some(([command]) => /--skill [a-z0-9-]+\b/.test(command))).toBe(true);
+		expect(page).toMatch(/^.*skills remove [a-z0-9-]+\b/gm);
+	});
+
+	it("每个正式条目都有且仅有一个真实源码链接，包括低频技能", () => {
+		const entries = localLinks(catalog).filter((path) => path.endsWith("/SKILL.md"));
+		expect(entries.sort()).toEqual(registry.skills.map((skill) => skill.entry).sort());
+	});
+
+	it("能发现旧入口的失效链接，代码块里的同名链接不能冒充导航", () => {
+		const page = read(overview);
+		const broken = page.replace("./use-vercel-skills-install.md", "./missing-install-page.md");
+		expect(() => localLinks(overview, broken)).toThrow("missing-install-page.md");
+		expect(localLinks(overview, "```md\n[安装](./use-vercel-skills-install.md)\n```")).toEqual([]);
+	});
+});
