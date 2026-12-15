@@ -1,0 +1,24 @@
+{
+	"custom": "本项目的示例配置须保留，变更前核对稳定基线。",
+	"flat": {
+		".agents/skills/record-bug-fix-memory/SKILL.md": "# 旧入口\n\n本项目的示例配置须保留，变更前核对稳定基线。\n\n## 案例索引\n\n- `2001-01-02-beta.md` — 复核 `beta` 样例报告。\n- `2001-01-01-alpha.md` — 保留空行和行尾。\n",
+		".agents/skills/record-bug-fix-memory/2001-01-01-alpha.md": "# 合成样例甲\r\n\r\n示例值为零。\r\n",
+		".agents/skills/record-bug-fix-memory/2001-01-02-beta.md": "# 合成样例乙\n\n[合成报告](../../../../docs/reports/sample.md) 保留同一行文字。\n",
+		"docs/reports/sample.md": "# 演练使用的合成报告\n"
+	},
+	"nested": {
+		".agents/skills/fix-bug/record-bug-fix-memory/SKILL.md": "# 嵌套同名入口\n\n## 案例索引\n\n- `2001-01-01-alpha.md` — 嵌套项目独有摘要。\n",
+		".agents/skills/fix-bug/record-bug-fix-memory/2001-01-01-alpha.md": "# 嵌套版独有内容\n"
+	},
+	"partial": {
+		"docs/incidents/2001-01-01-alpha.md": "# 合成样例甲\r\n\r\n示例值为零。\r\n"
+	},
+	"conflict": {
+		"docs/incidents/2001-01-02-beta.md": "# 同名的独立记录，不可覆盖\n"
+	},
+	"expected": {
+		"docs/incidents/README.md": "# 事故索引\n\n本项目的示例配置须保留，变更前核对稳定基线。\n\n- [甲](./2001-01-01-alpha.md) — 保留空行和行尾。\n- [乙](./2001-01-02-beta.md) — 复核 `beta` 样例报告。\n",
+		"docs/incidents/2001-01-01-alpha.md": "# 合成样例甲\r\n\r\n示例值为零。\r\n",
+		"docs/incidents/2001-01-02-beta.md": "# 合成样例乙\n\n[合成报告](../reports/sample.md) 保留同一行文字。\n"
+	}
+}
