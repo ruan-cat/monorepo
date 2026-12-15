@@ -242,10 +242,19 @@ $NewSkillList = @($NewSkill | Where-Object { $_ } | ForEach-Object { $_ -split '
 
 function Get-ModifiedSkillNames {
     $names = @()
-    $isGit = (& git -C $Root rev-parse --is-inside-work-tree 2>$null)
-    if ($isGit -ne "true") { return $names }
-    $tracked = @(& git -C $Root diff HEAD --name-only -- ai-plugins/common-tools/skills ai-plugins/dev-skills/skills ai-plugins/low-frequency-skill/skills 2>$null)
-    $untracked = @(& git -C $Root ls-files --others --exclude-standard -- ai-plugins/common-tools/skills ai-plugins/dev-skills/skills ai-plugins/low-frequency-skill/skills 2>$null)
+    # Windows PowerShell 5.1 会把 Git 的换行符警告当作 NativeCommandError，技能发现只凭 Git 退出码判断成败。
+    $previousEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $isGit = (& git -C $Root rev-parse --is-inside-work-tree 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $isGit -ne "true") { return $names }
+        $tracked = @(& git -C $Root diff HEAD --name-only -- @SkillTrees)
+        if ($LASTEXITCODE -ne 0) { Fail "git diff HEAD --name-only 失败（退出码 $LASTEXITCODE），无法发现已跟踪的技能改动" }
+        $untracked = @(& git -C $Root ls-files --others --exclude-standard -- @SkillTrees)
+        if ($LASTEXITCODE -ne 0) { Fail "git ls-files --others 失败（退出码 $LASTEXITCODE），无法发现未跟踪的技能改动" }
+    } finally {
+        $ErrorActionPreference = $previousEap
+    }
     foreach ($line in ($tracked + $untracked)) {
         if ($line -match '^ai-plugins/(common-tools|dev-skills|low-frequency-skill)/skills/([^/]+)/') {
             $name = $Matches[2]
