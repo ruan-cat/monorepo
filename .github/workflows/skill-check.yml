@@ -1,0 +1,88 @@
+name: 中央技能巡检
+on:
+  schedule:
+    - cron: "17 3 * * 1,3,5"
+      timezone: Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 已发现的本人公开仓库短名，留空巡检全部
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: central-skill-check
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.repository == 'ruan-cat/monorepo' && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      TRUSTED_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-monorepo
+        with:
+          with-vercel: "false"
+          install-flags: --frozen-lockfile
+      - name: 构建并验证检查器和 Creator 副本
+        id: verified
+        run: |
+          pnpm --filter @ruan-cat/skill-check run build
+          pnpm --filter @ruan-cat/skill-check run typecheck
+          pnpm --filter @ruan-cat/skill-check run creator:check
+          pnpm --filter @ruan-cat/skill-check run test
+      - name: 仅信任本仓默认分支上同一工作流的巡检记录
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/skill-check.yml/runs" -f branch="$TRUSTED_BRANCH" -f status=completed -f per_page=30 | jq -r '.workflow_runs[] | select((.event == "schedule" or .event == "workflow_dispatch") and .head_repository.full_name == env.GITHUB_REPOSITORY and .head_branch == env.TRUSTED_BRANCH) | .id')
+          for id in $runs; do
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[] | select(.name == "skill-check-public" and .expired == false and .size_in_bytes < 16777216) | .id' | head -1)
+            if [[ "$artifact" =~ ^[0-9]+$ ]]; then
+              echo "run=$id" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+      - uses: actions/download-artifact@v5
+        if: steps.previous.outputs.run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run }}
+          name: skill-check-public
+          path: ${{ runner.temp }}/previous
+      - name: 可信公开仓抽测
+        id: public
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUBLIC_REPO: ${{ inputs.repository }}
+          MAGPIE_API_KEY: ${{ secrets.MAGPIE_API_KEY }}
+          SKILL_CHECK_MODEL: ${{ vars.SKILL_CHECK_MODEL }}
+          SKILL_CHECK_FALLBACK_MODEL: ${{ vars.SKILL_CHECK_FALLBACK_MODEL }}
+          SKILL_CHECK_FALLBACK_MODEL_2: ${{ vars.SKILL_CHECK_FALLBACK_MODEL_2 }}
+          SKILL_CHECK_JUDGE_MODEL: ${{ vars.SKILL_CHECK_JUDGE_MODEL }}
+        run: node --import tsx packages/skill-check/src/central.ts public
+      - name: 保存已复核公开检查点
+        if: always() && steps.verified.outcome == 'success' && steps.public.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-check-public
+          path: ${{ runner.temp }}/skill-check.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: 私有名单仅做静态检查
+        if: always() && !cancelled() && steps.verified.outcome == 'success' && inputs.repository == ''
+        env:
+          PRIVATE_ALLOWLIST: ${{ secrets.PRIVATE_ALLOWLIST }}
+          PRIVATE_READ_TOKEN: ${{ secrets.PRIVATE_READ_TOKEN }}
+        run: node --import tsx packages/skill-check/src/central.ts private
