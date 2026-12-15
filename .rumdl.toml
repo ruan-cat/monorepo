@@ -15,6 +15,7 @@ exclude = [
 	"**/.vitest-reporter-html/**",
 	"**/.cache/**",
 	"**/.temp/**",
+	"docs/global-ai-instructions.md",
 	"docs/prompts/skill-router-mcp/stage2-design/current-state-audit.md",
 ]
 force-exclude = true
