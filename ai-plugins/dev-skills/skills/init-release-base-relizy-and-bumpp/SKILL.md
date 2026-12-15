@@ -4,24 +4,31 @@ description: >-
   Use when 需要为 pnpm monorepo 从零接入 relizy + bumpp 组合发版方案，或处理
   init relizy、init bumpp、接入发版、monorepo 发版初始化、relizy + bumpp、
   relizy.config、bump.config、changelog.config、独立版本、GitHub Release 自动化。
+  也用于单应用或私有站点的轻量发版接入。仅部署或只讨论版本时跳过。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
   version: "3.1.0"
 ---
 
-# Init Release Base — Relizy + Bumpp Monorepo 发版配置落地技能
+# Init Release Base — 单应用与 Monorepo 发版配置
 
-本技能是**执行型**工作流：为 pnpm monorepo 一次性接入 **relizy（子包）+ bumpp（根包）** 的组合发版方案，从仓库体检、配置落盘、依赖对齐、故障预检，到 dry-run 验证与文档同步，覆盖完整接入链路。
+先核对仓库根、实际发布单元、分支、标签、已有脚本和工作流。只读请求交付判断后停止。冲突或发布范围不清时先确认，重复接入只补缺项。接入与预演不授权提交、打标签、推送、创建 Release、部署或发包。
+
+- 只管理一个私有应用或站点的版本，即使位于 pnpm workspace，也只走 [轻量模式](references/site-release.md)。版本与 CHANGELOG 在应用目录，保留 `private: true`，使用 Bumpp + Changelogen 和标签触发的 GitHub Release。无需 relizy，不发 npm 包。验证后停止。
+- 需要子包独立版本、根包联发，或已有 relizy 链路需要补齐或排障时，走下方完整模式。保留原有发布工具，未经确认不迁移。
 
 ## 可以直接这样说
 
+- 「只给 web 里的私有文档站接入版本记录。保留现有部署，先预演首版，不打标签。」
 - 「给这个 pnpm monorepo 接入 relizy + bumpp，子包各走自己的版本线。配好后在本地做 dry-run，先不发版。」
 - 「这里已经接过 relizy，帮我补齐根包的 bumpp 和 GitHub Release 工作流。保留现有 scripts 和工作流的自定义步骤，遇到冲突先说明。」
 - 「Windows 上预演 release 报 grep 找不到，帮我只读排查 runner 和基线 tag，给出诊断和下一步。」
 - 「只校验新子包的 package.json、tsup 和 tsconfig」交给 `package-linter`。
 
 ## 接入导航
+
+以下章节仅适用于完整模式。单应用的脚本、验证和停止条件见 [轻量模式](references/site-release.md)。
 
 1. 按 [侦察模板](templates/workspace-discovery.md) 核对根目录、工作区包和 tags，再按 [纳管清单](templates/package-eligibility.md) 确认范围。只读请求交付观察结果和待确认项即停止。
 2. 按 [标准六阶段流程](#标准六阶段流程) 完成确认及 [遗留工具预检](references/dependency-conflict-precheck.md)。命中 [阻断条件](#显式阻断条件不得跳过) 时先保留现场，说明冲突和需确认的选择，再继续安装或写入。
@@ -128,7 +135,7 @@ pnpm add -D bumpp changelogen changelogithub relizy @ruan-cat/commitlint-config 
 - 不默认执行 `npm publish`、不默认开启 provider release。
 - 不把本技能写成某个私有或固定仓库的专用脚本。
 - 在 **`private` 策略未确认、兼容策略未决** 时，不盲目落盘。
-- **禁止**在目标仓库内新建本地 runner 脚本。
+- **禁止**在目标仓库内新建本地 relizy runner 脚本。
 - 不将 `selective` 与「各包独立版本线」混为一谈。
 
 ## 标准六阶段流程
