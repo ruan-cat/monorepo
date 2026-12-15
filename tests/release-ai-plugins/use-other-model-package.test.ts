@@ -1,6 +1,16 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	realpathSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -61,12 +71,12 @@ describe("实际委托封包与 git-commit 的只读核对", () => {
 		if (fixture) rmSync(fixture, { recursive: true, force: true });
 	});
 
-	function inspect(packet: unknown, number = "1", extra: string[] = []) {
+	function inspect(packet: unknown, number = "1", extra: string[] = [], target = root) {
 		const file = join(fixture, "plan.json");
 		writeFileSync(file, JSON.stringify(packet));
 		const result = spawnSync(
 			process.execPath,
-			[join(fixture, "inspect.mjs"), "--target", root, "--plan", file, "--group", number, ...extra],
+			[join(fixture, "inspect.mjs"), "--target", target, "--plan", file, "--group", number, ...extra],
 			{ cwd: root, env, encoding: "utf8", windowsHide: true, timeout: 10_000 },
 		);
 		expect(result.error).toBeUndefined();
@@ -134,6 +144,16 @@ describe("实际委托封包与 git-commit 的只读核对", () => {
 	test("绝对路径必须属于当前 Git 根", () => {
 		expect(inspect({ ...plan, allowedPaths: [join(fixture, "outside")] }).status).toBe(2);
 		expect(inspect({ ...plan, groups: [{ ...groups[0], files: [join(fixture, "outside")] }] }).status).toBe(2);
+	});
+
+	test("Git 展开根目录别名后仍能核对绝对路径，子目录不能冒充仓库根", () => {
+		const alias = join(fixture, "repo-alias");
+		symlinkSync(root, alias, "junction");
+		const mixed = { ...plan, scope: [join(alias, allowedPaths[0])] };
+		const result = inspect(mixed, "1", [], alias);
+		expect(result.status, result.stderr).toBe(0);
+		const subdir = join(root, "tests");
+		expect(inspect({ ...plan, scope: [join(subdir, allowedPaths[0])] }, "1", [], subdir).status).toBe(2);
 	});
 
 	test("计划不能扩大外层权限或静默覆盖另一套计划", () => {
