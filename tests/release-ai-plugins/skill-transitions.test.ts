@@ -276,12 +276,23 @@ describe("release skill transitions", () => {
 		"TRANSITION-06 stops after %s fails without a second bump",
 		(fault) => {
 			const root = fixture(fault);
+			for (const [key, value] of [
+				["core.autocrlf", "true"],
+				["core.safecrlf", "warn"],
+			]) {
+				const config = run("git", ["config", "--local", key, value], root);
+				expect(config.status, config.stderr).toBe(0);
+			}
 			const source = join(root, "ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md");
 			const changed = readFileSync(source, "utf8").replace("description: fixture", "description: changed");
 			text(
 				source,
 				fault === "catalog" ? changed.replace("metadata:", "metadata:\n  dependencies: [invalid]") : changed,
 			);
+			const diff = run("git", ["diff", "HEAD", "--name-only", "--", "ai-plugins/common-tools/skills"], root);
+			expect(diff.status, diff.stderr).toBe(0);
+			expect(diff.stdout).toContain("ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md");
+			expect(diff.stderr).toContain("CRLF");
 			const result = run(
 				psExe,
 				[
@@ -304,7 +315,7 @@ describe("release skill transitions", () => {
 			);
 			const output = result.stdout + result.stderr;
 			expect(result.status, output).not.toBe(0);
-			expect(readFileSync(source, "utf8")).toContain('version: "1.0.1"');
+			expect(readFileSync(source, "utf8"), output).toContain('version: "1.0.1"');
 			expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(
 				fault === "--apply" ? ["--apply"] : ["--apply", "--check"],
 			);
@@ -314,4 +325,31 @@ describe("release skill transitions", () => {
 			expect(output).not.toContain("release-ai-plugins.ps1 -Apply");
 		},
 	);
+
+	powershellTest("TRANSITION-07 reports a Git diff failure before writing any release files", () => {
+		const root = fixture();
+		text(join(root, ".git/index"), "invalid Git index\n");
+		const before = snapshot(root);
+		const result = run(
+			psExe,
+			[
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				script,
+				"-RepositoryRoot",
+				root,
+				"-Version",
+				"14.0.0",
+				"-Apply",
+			],
+			root,
+		);
+		const output = result.stdout + result.stderr;
+		expect(result.status, output).toBe(1);
+		expect(output).toContain("git diff HEAD --name-only");
+		expect(result.stderr).toContain("index file");
+		expect(snapshot(root)).toEqual(before);
+	});
 });
