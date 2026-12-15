@@ -190,6 +190,42 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(skill).toMatch(/\.gitattributes[\s\S]*\.editorconfig[\s\S]*endOfLine/);
 	});
 
+	test("两种格式化器共用默认仅启用 pre-commit 的模板，普通和增强命令只能选一条", async () => {
+		const hooks = (
+			await import("../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs")
+		).default;
+		expect(hooks).toEqual({ "pre-commit": "pnpm exec lint-staged" });
+		const examples = [...simpleGitHooksTemplate.matchAll(/^\s*\/\/\s*"commit-msg":\s*'([^']+)',/gm)];
+		expect(examples.map((match) => match[1])).toEqual([
+			'pnpm exec commitlint --edit "${1}"',
+			'pnpm exec commitlint --edit "${1}" --strict',
+		]);
+		expect(simpleGitHooksTemplate).toMatch(/二选一|仅选一条/);
+		expect(simpleGitHooksTemplate).not.toMatch(/scope-enum|ai-plugins\/|skill-registry\.json/);
+	});
+
+	test("按配置、已安装 CLI 和项目策略分流，迁移格式化器保留原有校验和管理权", () => {
+		const hooks = skill.split("### lint-staged 与 Hooks")[1].split("### 修复其他仓库")[0];
+		expect(hooks).toMatch(/有效.*commitlint.*配置[\s\S]*已安装.*CLI[\s\S]*项目策略/);
+		expect(hooks).toMatch(/无有效配置.*不新增.*commit-msg/);
+		expect(hooks).toMatch(/普通项目.*不.*--strict/);
+		expect(hooks).toMatch(/增强.*GIT_INDEX_FILE/);
+		expect(hooks).toMatch(/Husky.*lefthook.*core\.hooksPath.*停止/);
+		expect(hooks).toMatch(/init-prettier:keep.*原样保留/);
+		expect(hooks).toMatch(/密钥扫描.*lychee/);
+		expect(hooks).toMatch(/已有.*commit-msg.*保留/);
+		const oxfmt = readFileSync(resolve(referencesRoot, "oxfmt.md"), "utf8");
+		expect(oxfmt).toContain("../SKILL.md#lint-staged-与-hooks");
+		expect(oxfmt).toMatch(/Oxfmt.*rumdl.*不.*commit-msg/);
+	});
+
+	test("已定制的 PR 自动格式化保留暂存范围查询和机器人防重", () => {
+		for (const source of [skill, readFileSync(resolve(referencesRoot, "pr-workflow.md"), "utf8")]) {
+			expect(source).not.toMatch(/无条件复制/);
+			expect(source).toMatch(/保留.*暂存.*范围.*防重/);
+		}
+	});
+
 	test("云端格式化不在每次推送时写回", () => {
 		const workflow = readFileSync(resolve(templateRoot, "cloud-pr-prettier.yml"), "utf8");
 
