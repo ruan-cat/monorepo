@@ -8,6 +8,7 @@ import {
 	readFileSync,
 	readdirSync,
 	realpathSync,
+	renameSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -108,7 +109,7 @@ describe("Creator 独立检查器", () => {
 	it("生成副本与重建字节相同并保留 shebang 和依赖许可证，缺件或漂移均可检出", () => {
 		expect(creatorBundleStatus(distributed, build.creator)).toBe("current");
 		expect(build.creator.startsWith("#!/usr/bin/env node\n")).toBe(true);
-		for (const license of ["@ruan-cat/skill-check", "yaml@", "fdir@", "tinyglobby@", "picomatch@"]) {
+		for (const license of ["@ruan-cat/skill-check", "yaml@", "fdir@", "tinyglobby@", "picomatch@", "acorn@"]) {
 			expect(build.creator).toContain(` * ${license}`);
 		}
 		const copy = join(temporary, "missing.mjs");
@@ -139,6 +140,59 @@ describe("Creator 独立检查器", () => {
 			expect(snapshot(directory)).toEqual(before);
 		}
 		expect(existsSync(join(temporary, "node_modules"))).toBe(false);
+	});
+
+	it("独立检查器和包入口对未改调用方的断链与修复给出相同证据", { timeout: 20_000 }, async () => {
+		const directory = join(temporary, "dependencies");
+		const { skill } = businessFixture(directory);
+		const provider = join(dirname(skill), "support");
+		const script = join(skill, "scripts/start.mjs");
+		const target = "../../support/scripts/api.mjs";
+		mkdirSync(dirname(script));
+		mkdirSync(join(provider, "scripts"), { recursive: true });
+		writeFileSync(
+			join(skill, "SKILL.md"),
+			header(name, "1.0.0").replace("metadata:", "metadata:\n  dependencies: support"),
+		);
+		writeFileSync(script, `import "${target}";`);
+		writeFileSync(join(provider, "SKILL.md"), header("support", "1.0.0"));
+		writeFileSync(join(provider, "scripts/api.mjs"), 'throw new Error("禁止执行快照内容");');
+		const git = (...args: string[]) =>
+			execFileSync("git", ["-c", "core.hooksPath=.git/no-hooks", ...args], {
+				cwd: directory,
+				env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))),
+				stdio: "pipe",
+			});
+		git("init", "--template=", "-q");
+		git("add", "--", ".agents/skills");
+		git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--no-gpg-sign", "-qm", "fixture");
+		renameSync(join(provider, "scripts/api.mjs"), join(provider, "scripts/new.mjs"));
+
+		for (const expected of [1, 0]) {
+			if (!expected) writeFileSync(script, `import "${target.replace("api.mjs", "new.mjs")}";`);
+			const report = await checkSkills({ root: directory });
+			expect(report).toMatchObject({
+				exitCode: expected,
+				behavior: "not_run",
+				impacts: [{ path: `.agents/skills/${name}` }],
+			});
+			const errors = report.findings.filter(({ severity }) => severity === "error");
+			expect(errors).toMatchObject(expected ? [{ code: "missing-module", line: 1, target }] : []);
+			for (const file of ["package-cli.mjs", "creator-cli.mjs"]) {
+				const entry = join(temporary, file);
+				const result = runCli(entry, temporary, [directory, "--json"]);
+				expect(result.status, result.stderr).toBe(expected);
+				expect(JSON.parse(result.stdout)).toEqual(JSON.parse(JSON.stringify(report)));
+				if (expected) {
+					const text = runCli(entry, temporary, [directory]);
+					expect(text.status).toBe(1);
+					expect(text.stdout).toContain(`复核调用接口 ".agents/skills/${name}"`);
+					expect(text.stdout).toContain(
+						`missing-module ".agents/skills/${name}/scripts/start.mjs:1" module "${target}"`,
+					);
+				}
+			}
+		}
 	});
 
 	it.skipIf(!hasPython)("有效题替代仍可和旧 Python 门禁的重复查询规则区分", async () => {

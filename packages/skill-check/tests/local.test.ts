@@ -4,8 +4,9 @@ import { mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { discover, readWorktree, type Snapshot } from "../src/discover.ts";
+import { discover, readWorktree, registryPath, skillFiles, type Snapshot } from "../src/discover.ts";
 import { compare, readBaseline } from "../src/history.ts";
+import { checkSnapshot } from "../src/index.ts";
 import { validate } from "../src/validate.ts";
 
 const workspaces: string[] = [];
@@ -110,6 +111,94 @@ test("discovers source roots, untracked skills and lock evidence without followi
 	expect(result.findings.find((item) => item.path === plugin)).toBeUndefined();
 	expect(files.get(`${canonical}/linked-assets`)).toBeNull();
 	expect([...files.keys()].some((path) => path.endsWith("hidden.txt") || path.includes("/nested/.git"))).toBe(false);
+});
+
+test("整仓只读当前和基线各自的 Registry，删除提供方后旧登记不能补全当前依赖", { timeout: 15_000 }, async () => {
+	const root = await workspace();
+	const skills = "ai-plugins/common-tools/skills";
+	const caller = `${skills}/sample`;
+	const provider = `${skills}/provider`;
+	const registry = (...names: string[]) =>
+		JSON.stringify({
+			schemaVersion: "1",
+			roots: [skills],
+			skills: names.map((name) => ({ name, entry: `${skills}/${name}/SKILL.md` })),
+		});
+	git(root, "init", "-q");
+	await set(root, `${caller}/SKILL.md`, entry.replace("metadata:", "metadata:\n  dependencies: provider"));
+	await set(root, `${provider}/SKILL.md`, entry.replace("sample", "provider"));
+	await set(root, registryPath, registry("sample", "provider"));
+	git(root, "add", ".");
+	git(
+		root,
+		"-c",
+		"user.name=Test",
+		"-c",
+		"user.email=test@example.invalid",
+		"-c",
+		"core.hooksPath=.git/no-hooks",
+		"commit",
+		"-qm",
+		"baseline",
+	);
+	const { files: old } = await readBaseline(root, "HEAD");
+	expect(old?.get(registryPath)?.toString()).toBe(registry("sample", "provider"));
+	expect(checkSnapshot(await readWorktree(root), old).exitCode).toBe(0);
+	await rm(join(root, provider, "SKILL.md"));
+	await set(root, registryPath, registry("sample"));
+	const current = await readWorktree(root);
+	expect(current.get(registryPath)?.toString()).toBe(registry("sample"));
+	expect(skillFiles(current, ".").has(registryPath)).toBe(false);
+	const report = checkSnapshot(current, old, undefined, undefined, true);
+	expect(report.exitCode).toBe(1);
+	expect(report.findings).toContainEqual(expect.objectContaining({ code: "missing-dependency", severity: "error" }));
+	expect(report.skills).toContainEqual(expect.objectContaining({ path: caller, changes: [], skipped: false }));
+
+	await set(root, "private/SKILL.md", "must not be read via the registry");
+	const escape = registry("sample").replace(`${caller}/SKILL.md`, `${skills}/../../../private/SKILL.md`);
+	for (const invalid of ["{", escape, registry()]) {
+		await set(root, registryPath, invalid);
+		const files = await readWorktree(root);
+		expect([...files.keys()].sort()).toEqual([`${caller}/SKILL.md`, registryPath]);
+		const broken = checkSnapshot(files, old, undefined, undefined, true);
+		expect(broken.exitCode).toBe(2);
+		expect(broken.findings).toContainEqual(
+			expect.objectContaining({ code: "invalid-registry", severity: "incomplete" }),
+		);
+		expect(checkSnapshot(current, files).findings).toContainEqual(
+			expect.objectContaining({ code: "baseline-invalid-registry", severity: "incomplete" }),
+		);
+	}
+	const single = await readWorktree(root, caller);
+	const base = await readBaseline(root, "HEAD", caller);
+	expect([...single.keys()]).toEqual([`${caller}/SKILL.md`]);
+	expect([...base.files!.keys()]).toEqual([...single.keys()]);
+	expect(checkSnapshot(single, base.files, caller).exitCode).toBe(0);
+	await rm(join(root, registryPath));
+	const ordinary = await readWorktree(root);
+	const deleted = checkSnapshot(ordinary, old);
+	expect(deleted.findings).toContainEqual(expect.objectContaining({ code: "registry-missing", severity: "review" }));
+	expect(checkSnapshot(ordinary)).toMatchObject({
+		exitCode: 0,
+		findings: expect.arrayContaining([expect.objectContaining({ code: "unverified-dependency", severity: "review" })]),
+	});
+});
+
+test("Registry 不跟随父目录或文件链接，独立单款不读取清单", async () => {
+	const root = await workspace();
+	const outside = await workspace();
+	await set(outside, "skill-registry.json", "outside");
+	await symlink(outside, join(root, "ai-plugins"), "junction");
+	expect((await readWorktree(root)).has(registryPath)).toBe(false);
+	const standalone = await workspace();
+	await set(standalone, "SKILL.md", entry);
+	await set(standalone, registryPath, "not a skill asset");
+	expect((await readWorktree(standalone, ".")).has(registryPath)).toBe(false);
+	await rm(join(standalone, registryPath));
+	await symlink(outside, join(standalone, registryPath), "junction");
+	const linked = await readWorktree(standalone);
+	expect(linked.get(registryPath)).toBeNull();
+	expect(checkSnapshot(linked).exitCode).toBe(2);
 });
 
 test("parses YAML and current question shapes, keeping version guidance advisory", () => {

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { inspectPublic, inspectPrivate } from "../src/central";
-import { checkSkills } from "../src/index";
+import { registryPath } from "../src/discover";
+import { checkSkills, version } from "../src/index";
 import { createMagpieRunner } from "../src/magpie";
 import { ModelBudget } from "../src/budget";
 
@@ -138,6 +139,60 @@ it.each(["policy", "version", "unchanged"])("补测不能因 %s 丢题或把当�
 	expect(result.assessments.some((a) => a.actions?.includes("write_file/blocked"))).toBe(true);
 	expect(result.assessments.every((a) => !a.comparison)).toBe(true);
 });
+it("规则升级重扫一次，随后仅 Registry 损坏也会失效并保留有效基线", async () => {
+	const { options, request } = setup();
+	const skills = "ai-plugins/common-tools/skills";
+	const entry = `${skills}/sample/SKILL.md`;
+	const registry = JSON.stringify({ schemaVersion: "1", roots: [skills], skills: [{ name: "sample", entry }] });
+	const original = new Map([
+		[entry, fixture.get(root + "/SKILL.md")!],
+		[registryPath, Buffer.from(registry)],
+	]);
+	options.api.snapshot.mockResolvedValue(original);
+	const previous = await inspectPublic({ ...options, rules: "0.1.0" });
+	const upgrade = await inspectPublic({ ...options, prior: previous.checkpoint });
+	expect(upgrade.stats).toMatchObject({ checked: 1, skipped: 0, errors: 0, incomplete: 0, pending: 0 });
+	const baseline = upgrade.checkpoint.entries[0].baseline;
+	expect(baseline).toMatchObject({ sha: "a".repeat(40), tree: "b".repeat(64), rules: version });
+	options.api.snapshot.mockClear();
+	const unchanged = await inspectPublic({ ...options, prior: upgrade.checkpoint });
+	expect(unchanged.stats.skipped).toBe(1);
+	expect(options.api.snapshot).not.toHaveBeenCalled();
+
+	const damaged = new Map(original).set(registryPath, Buffer.from("{private-registry-content"));
+	options.api.head = async () => ({ branch: "dev", sha: "c".repeat(40) });
+	options.api.treeKey = async () => "d".repeat(64);
+	options.api.snapshot.mockResolvedValueOnce(damaged);
+	const failed = await inspectPublic({ ...options, prior: unchanged.checkpoint });
+	expect(options.api.snapshot.mock.calls).toEqual([
+		[repo, "c".repeat(40)],
+		[repo, "a".repeat(40)],
+	]);
+	expect(failed.stats).toMatchObject({ checked: 1, skipped: 0, incomplete: 1 });
+	expect(failed.checkpoint.entries[0].baseline).toEqual(baseline);
+	expect(failed.signals[0].issues).toContain("invalid-registry");
+	expect(JSON.stringify(failed)).not.toMatch(/private-registry-content|ai-plugins|SKILL\.md/);
+	expect(request).not.toHaveBeenCalled();
+});
+
+it("普通仓无 Registry 仍按原范围读取，私有仓遇损坏清单也只返回计数", async () => {
+	const { options, request } = setup();
+	const { api } = options;
+	const plain = await inspectPublic(options);
+	expect(plain.stats).toMatchObject({ checked: 1, incomplete: 0, errors: 0 });
+	expect(api.snapshot.mock.calls).toEqual([[repo, "a".repeat(40)]]);
+	const scoped = { ...repo, private: true };
+	api.repo.mockResolvedValue(scoped);
+	api.snapshot.mockClear().mockResolvedValue(new Map(fixture).set(registryPath, Buffer.from("{private-only")));
+	const list = vi.spyOn(api, "list");
+	const stats = await inspectPrivate(api, owner, { sample: null });
+	expect(stats).toMatchObject({ checked: 1, incomplete: 1, policySkipped: 1 });
+	expect(api.snapshot.mock.calls).toEqual([[scoped, "a".repeat(40)]]);
+	expect(list).not.toHaveBeenCalled();
+	expect(request).not.toHaveBeenCalled();
+	expect(JSON.stringify([stats, plain.checkpoint])).not.toMatch(/sample|private-only|ai-plugins|calendar/);
+});
+
 it("相邻技能描述变更不清空待测样本", async () => {
 	const { options, runner } = setup();
 	const first = await inspectPublic(options);

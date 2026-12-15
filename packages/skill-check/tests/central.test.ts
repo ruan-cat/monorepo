@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { inspectPrivate, inspectPublic } from "../src/central";
 import {
 	baselineFor,
 	mergeCheckpoint,
@@ -6,7 +7,10 @@ import {
 	parseCheckpoint,
 	type CheckpointEntry,
 } from "../src/checkpoint";
+import { registryPath } from "../src/discover";
 import { Github, GithubListError, type Repo } from "../src/github";
+import { checkSnapshot, version } from "../src/index";
+import { digest } from "../src/sampling";
 
 const api = "https://api.github.com";
 const repoRoute = "/repos/owner/example";
@@ -71,6 +75,59 @@ function mockApi(routes: Record<string, () => Response>, token?: string, private
 		return respond();
 	};
 	return { calls, github: new Github(token, fetcher, { privateRepositories }) };
+}
+
+function dependencyApi(hidden = false) {
+	const skills = "ai-plugins/common-tools/skills";
+	const caller = "---\nname: caller\ndescription: Private fixture\nmetadata:\n  dependencies: provider\n---\nRead.";
+	const provider = "---\nname: provider\ndescription: Supply a helper\n---\nHelp.";
+	const registry = (...names: string[]) =>
+		JSON.stringify({
+			schemaVersion: "1",
+			roots: [skills],
+			skills: names.map((name) => ({ name, entry: `${skills}/${name}/SKILL.md` })),
+		});
+	const before = registry("caller", "provider");
+	const after = registry("caller");
+	const routes: Record<string, () => Response> = {
+		"/users/owner/repos?type=owner&per_page=100&page=1": () => json([row(1, "example", "owner", hidden)]),
+		[repoRoute]: () => json(row(1, "example", "owner", hidden)),
+		[`${repoRoute}/git/ref/heads/dev`]: () => ref("dev", sha(2)),
+		[`${repoRoute}/compare/${sha(1)}...${sha(2)}?per_page=1`]: () =>
+			json({ status: "ahead", merge_base_commit: { sha: sha(1) } }),
+		[`${repoRoute}/git/trees/${sha(31)}`]: () => tree(31, [directory("skills", 41)]),
+		[`${repoRoute}/git/trees/${sha(32)}`]: () => tree(32, [directory("skills", 42)]),
+		[`${repoRoute}/git/trees/${sha(41)}?recursive=1`]: () =>
+			tree(41, [
+				directory("caller", 61),
+				file("caller/SKILL.md", 71, caller.length),
+				directory("provider", 62),
+				file("provider/SKILL.md", 72, provider.length),
+			]),
+		[`${repoRoute}/git/trees/${sha(42)}?recursive=1`]: () =>
+			tree(42, [directory("caller", 61), file("caller/SKILL.md", 71, caller.length)]),
+		[`${repoRoute}/git/blobs/${sha(51)}`]: () => blob(51, before),
+		[`${repoRoute}/git/blobs/${sha(52)}`]: () => blob(52, after),
+		[`${repoRoute}/git/blobs/${sha(71)}`]: () => blob(71, caller),
+		[`${repoRoute}/git/blobs/${sha(72)}`]: () => blob(72, provider),
+	};
+	for (const id of [1, 2, 3]) {
+		routes[`${repoRoute}/git/commits/${sha(id)}`] = () => json({ sha: sha(id), tree: { sha: sha(10 + id) } });
+		routes[`${repoRoute}/git/trees/${sha(10 + id)}`] = () => tree(10 + id, [directory("ai-plugins", 20 + id)]);
+		routes[`${repoRoute}/git/trees/${sha(20 + id)}`] = () =>
+			tree(20 + id, [
+				directory("common-tools", id === 1 ? 31 : 32),
+				file("skill-registry.json", id === 2 ? 52 : 51, id === 2 ? after.length : before.length),
+				file("other.json", 90, 1),
+			]);
+	}
+	return {
+		...mockApi(routes, hidden ? "synthetic-private-token" : undefined, hidden ? ["owner/example"] : undefined),
+		before,
+		after,
+		skills,
+		caller,
+	};
 }
 
 describe("GitHub 中央巡检范围", () => {
@@ -233,6 +290,101 @@ describe("GitHub 中央巡检范围", () => {
 		expect(lockChanged).not.toBe(original);
 		expect(await github.treeKey(publicRepo, sha(4))).not.toBe(lockChanged);
 		expect(calls.some((path) => path.includes("/git/blobs/") || path.includes("recursive="))).toBe(false);
+	});
+
+	it("仅 Registry 变化使树键失效，固定提交读取对应清单并复核未修改的调用方", async () => {
+		const { github, calls, before, after, skills, caller } = dependencyApi();
+		const key = await github.treeKey(publicRepo, sha(2));
+		expect(await github.treeKey(publicRepo, sha(3))).not.toBe(key);
+		expect(calls.some((path) => path.includes("/git/blobs/") || path.includes("recursive="))).toBe(false);
+		const old = await github.snapshot(publicRepo, sha(1));
+		const current = await github.snapshot(publicRepo, sha(2));
+		expect(old.get(registryPath)?.toString()).toBe(before);
+		const local = new Map([
+			[registryPath, Buffer.from(after)],
+			[`${skills}/caller/SKILL.md`, Buffer.from(caller)],
+		]);
+		expect(current).toEqual(local);
+		const report = checkSnapshot(current, old, undefined, undefined, true);
+		expect(report.exitCode).toBe(1);
+		expect(report.skills).toContainEqual(
+			expect.objectContaining({ path: `${skills}/caller`, skipped: false, changes: [] }),
+		);
+		expect(report.findings).toContainEqual(expect.objectContaining({ code: "missing-dependency" }));
+		expect(checkSnapshot(await github.snapshot(publicRepo, sha(3)), old).exitCode).toBe(2);
+	});
+
+	it("相同提交升级规则仍检查依赖，私有巡检只返回计数", async () => {
+		const { github } = dependencyApi();
+		const source = { repository: "owner/central", workflow: "check.yml", branch: "main" };
+		const baseline = { sha: sha(2), tree: await github.treeKey(publicRepo, sha(2)), rules: "0.1.0" };
+		const model = { pending: [], completed: [], month: "2026-12", cursor: digest("policy") };
+		const prior = { schemaVersion: 1, source, entries: [{ id: 1, branch: "dev", issues: [], baseline, model }] };
+		const result = await inspectPublic({
+			api: github,
+			owner: "owner",
+			source,
+			month: model.month,
+			policy: "policy",
+			prior,
+		});
+		expect(version).not.toBe(baseline.rules);
+		expect(result.stats).toMatchObject({ checked: 1, errors: 1, skipped: 0 });
+		expect(result.checkpoint.entries[0].baseline).toEqual(baseline);
+		expect(result.signals[0].issues).toContain("missing-dependency");
+		expect(JSON.stringify(result)).not.toMatch(/ai-plugins|Private fixture|caller|provider/);
+		const scoped = dependencyApi(true);
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		try {
+			const stats = await inspectPrivate(scoped.github, "owner", { example: sha(1) });
+			expect(stats).toMatchObject({ checked: 1, errors: 1, incomplete: 0, policySkipped: 1 });
+			expect(Object.values(stats).every((value) => typeof value === "number")).toBe(true);
+			expect(scoped.calls.every((path) => path.startsWith(repoRoute))).toBe(true);
+			expect(log).not.toHaveBeenCalled();
+		} finally {
+			log.mockRestore();
+		}
+	});
+
+	it.each([
+		{ label: "单文件", size: 2 * 1024 * 1024 + 1, count: 0, assetSize: 0 },
+		{ label: "总文件数", size: 1, count: 5000, assetSize: 0 },
+		{ label: "总字节数", size: 1, count: 16, assetSize: 2 * 1024 * 1024 },
+	])("Registry 占用快照的$label预算，超限前不请求 blob", async ({ size, count, assetSize }) => {
+		const { github, calls } = mockApi({
+			[repoRoute]: () => json(row(1, "example")),
+			[`${repoRoute}/git/commits/${sha(1)}`]: () => json({ sha: sha(1), tree: { sha: sha(11) } }),
+			[`${repoRoute}/git/trees/${sha(11)}`]: () => tree(11, [directory("ai-plugins", 21)]),
+			[`${repoRoute}/git/trees/${sha(21)}`]: () =>
+				tree(21, [file("skill-registry.json", 50, size), directory("common-tools", 22)]),
+			[`${repoRoute}/git/trees/${sha(22)}`]: () => tree(22, [directory("skills", 23)]),
+			[`${repoRoute}/git/trees/${sha(23)}?recursive=1`]: () =>
+				tree(
+					23,
+					Array.from({ length: count }, (_, i) => file(`asset-${i}`, i + 100, assetSize)),
+				),
+		});
+		await expect(github.snapshot(publicRepo, sha(1))).rejects.toMatchObject({ code: "GITHUB_SNAPSHOT_LIMIT" });
+		expect(calls.some((path) => path.includes("/git/blobs/"))).toBe(false);
+	});
+
+	it("Registry 链接或目录只留占位，树截断或 blob 丢失不能降级为无清单", async () => {
+		let item: unknown = file("skill-registry.json", 51, 1, "120000");
+		let truncated = false;
+		const { github, calls } = mockApi({
+			[repoRoute]: () => json(row(1, "example")),
+			[`${repoRoute}/git/commits/${sha(1)}`]: () => json({ sha: sha(1), tree: { sha: sha(11) } }),
+			[`${repoRoute}/git/trees/${sha(11)}`]: () => tree(11, [directory("ai-plugins", 21)]),
+			[`${repoRoute}/git/trees/${sha(21)}`]: () => tree(21, [item], truncated),
+		});
+		expect((await github.snapshot(publicRepo, sha(1))).get(registryPath)).toBeNull();
+		item = directory("skill-registry.json", 51);
+		expect((await github.snapshot(publicRepo, sha(1))).get(registryPath)).toBeNull();
+		expect(calls.some((path) => path.includes(sha(51)))).toBe(false);
+		item = file("skill-registry.json", 51, 1);
+		await expect(github.snapshot(publicRepo, sha(1))).rejects.toMatchObject({ code: "GITHUB_REQUEST_FAILED" });
+		truncated = true;
+		await expect(github.snapshot(publicRepo, sha(1))).rejects.toMatchObject({ code: "GITHUB_TREE_TRUNCATED" });
 	});
 
 	it("固定提交读取受控根与附件，递归目录截断时逐层补取，保留链接占位", async () => {
