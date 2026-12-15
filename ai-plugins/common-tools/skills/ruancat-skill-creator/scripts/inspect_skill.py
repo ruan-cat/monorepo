@@ -1,4 +1,4 @@
-"""只读检查源码候选和内置评测格式。Python 3.10+，不访问网络。"""
+"""只读检查源码候选、技能版本和内置评测格式。Python 3.10+，不访问网络。"""
 import argparse
 import json
 import os
@@ -32,12 +32,16 @@ def candidates(root):
     return sorted(owners), unresolved or len(owners) != 1
 
 
-def description(path):
-    """只对照仓库惯用的顶层 description 原文，不重新序列化 YAML。"""
+def frontmatter(path):
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
         raise ValueError("缺少完整的 YAML 头部")
-    header = lines[1:lines.index("---", 1)]
+    return lines[1:lines.index("---", 1)]
+
+
+def description(path):
+    """只对照仓库惯用的顶层 description 原文，不重新序列化 YAML。"""
+    header = frontmatter(path)
     starts = [i for i, line in enumerate(header) if line.startswith("description:")]
     if len(starts) != 1:
         raise ValueError("需要唯一顶层 description，其他 YAML 写法请人工核对")
@@ -46,6 +50,56 @@ def description(path):
     while stop < len(header) and (not header[stop] or header[stop][0].isspace()):
         stop += 1
     return header[start:stop]
+
+
+def version_advisory(path):
+    """检查常见的 YAML 块映射，复杂结构留给目标项目的解析器。"""
+    review = "无法确认 metadata.version，请用目标项目的 YAML 解析器复核。"
+    missing = "缺少 metadata.version，自有技能建议声明版本。"
+    try:
+        if not path.is_file():
+            return None
+        lines = [line for line in frontmatter(path) if line.strip() and not line.lstrip().startswith("#")]
+    except (OSError, ValueError):
+        return review
+    if not lines:
+        return missing
+
+    key = re.compile(r"(?P<quote>['\"]?)(?P<name>[\w.-]+)(?P=quote) *:(?= |$) *(?P<value>.*)")
+    starts = [i for i, line in enumerate(lines) if not line[0].isspace()]
+    top = [key.fullmatch(lines[i]) for i in starts]
+    if not starts or starts[0] != 0 or any(field is None for field in top):
+        return review
+    metadata = [i for i, field in enumerate(top) if field["name"] == "metadata"]
+    if not metadata:
+        return missing
+    if len(metadata) != 1:
+        return review
+    i = metadata[0]
+    value = top[i]["value"].strip()
+    if value and not value.startswith("#"):
+        return review
+    starts.append(len(lines))
+    children = lines[starts[i] + 1:starts[i + 1]]
+    if not children:
+        return missing
+    indent = min(len(line) - len(line.lstrip(" ")) for line in children)
+    direct = [(i, key.fullmatch(line[indent:])) for i, line in enumerate(children) if line[indent:indent + 1] != " "]
+    if any(field is None for _, field in direct):
+        return review
+    versions = [(i, field["value"].strip()) for i, field in direct if field["name"] == "version"]
+    if not versions:
+        return missing
+    if len(versions) != 1:
+        return review
+    i, value = versions[0]
+    if i + 1 < len(children) and children[i + 1][indent:indent + 1] == " ":
+        return review
+    if re.fullmatch(r"(['\"]?)[0-9]+(?:\.[0-9]+){2}\1(?:[ \t]+#.*)?", value):
+        return None
+    if value.startswith(("&", "*", "!", "|", ">", "[", "{")) or "\\" in value:
+        return review
+    return 'metadata.version 建议使用三段数字字符串，例如 "1.0.0"。'
 
 
 def check_triggers(root):
@@ -134,11 +188,15 @@ if __name__ == "__main__":
     except (OSError, subprocess.SubprocessError):
         owners, ambiguous = [], True
     report = {"repositoryCandidates": owners, "ambiguous": ambiguous}
+    skill_file = root / "SKILL.md"
+    advisory = version_advisory(skill_file)
+    if advisory:
+        report["versionAdvisory"] = advisory
     try:
         if args.baseline:
-            if args.baseline.resolve() == (root / "SKILL.md").resolve():
+            if args.baseline.resolve() == skill_file.resolve():
                 raise ValueError("基线必须是独立的改造前原件")
-            report["descriptionUnchanged"] = description(args.baseline) == description(root / "SKILL.md")
+            report["descriptionUnchanged"] = description(args.baseline) == description(skill_file)
             if not report["descriptionUnchanged"]:
                 raise ValueError("description 原文变化，请核对触发范围")
         if args.require_evals or args.eval_baseline:
