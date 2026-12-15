@@ -14,7 +14,7 @@
 	{
 		"id": "pilot-03-git",
 		"relativePath": "instructions/common/03-git.md",
-		"sha256": "a3a26f60ece11ba88d8d71eb4e2b48cf29454987afbeae84290602dc0988109d",
+		"sha256": "3ce7ddf29ca6a693abaac2ab7ad18b2153ed798a3d651367f4bd7f1cd33df397",
 		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
 	},
 	{
