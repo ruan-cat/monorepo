@@ -1,0 +1,154 @@
+[
+	{
+		"header": "🔧 config(init-ai-md)!: 调整指令格式",
+		"type": "config",
+		"scope": "init-ai-md",
+		"subject": "调整指令格式",
+		"breaking": true,
+		"allowed": true
+	},
+	{
+		"header": "config(init-ai-md)!: 调整指令格式",
+		"type": "config",
+		"scope": "init-ai-md",
+		"subject": "调整指令格式",
+		"breaking": true,
+		"allowed": true
+	},
+	{
+		"header": "🐞 fix(git-commit): 保留摘要中的 !: 和冒号: #23",
+		"type": "fix",
+		"scope": "git-commit",
+		"subject": "保留摘要中的 !: 和冒号: #23",
+		"breaking": false,
+		"allowed": true
+	},
+	{
+		"header": "feat(git-commit,use-other-model): 统一委托字段",
+		"type": "feat",
+		"scope": "git-commit,use-other-model",
+		"subject": "统一委托字段",
+		"breaking": false,
+		"allowed": true
+	},
+	{
+		"header": "🤔 save-file(git-commit,use-other-model)!: 保存新版示例",
+		"type": "save-file",
+		"scope": "git-commit,use-other-model",
+		"subject": "保存新版示例",
+		"breaking": true,
+		"allowed": true
+	},
+	{
+		"header": "save-file: 保存草稿",
+		"type": "save-file",
+		"scope": null,
+		"subject": "保存草稿",
+		"breaking": false,
+		"allowed": true
+	},
+	{
+		"header": "✨ feat!: 调整默认接口",
+		"type": "feat",
+		"scope": null,
+		"subject": "调整默认接口",
+		"breaking": true,
+		"allowed": true
+	},
+	{
+		"header": "📢 publish(ai-plugins): 发布插件",
+		"type": "publish",
+		"scope": "ai-plugins",
+		"subject": "发布插件",
+		"breaking": false,
+		"allowed": true
+	},
+	{
+		"header": "📢 publish: release package(s)",
+		"type": "publish",
+		"scope": null,
+		"subject": "release package(s)",
+		"breaking": false,
+		"allowed": true
+	},
+	{
+		"header": "🐞 fix(git-comimt): 更正检查",
+		"type": "fix",
+		"scope": "git-comimt",
+		"subject": "更正检查",
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "fix(git-comimt): 更正检查",
+		"type": "fix",
+		"scope": "git-comimt",
+		"subject": "更正检查",
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "🐞 fix(git-commit,git-comimt)!: 更正检查",
+		"type": "fix",
+		"scope": "git-commit,git-comimt",
+		"subject": "更正检查",
+		"breaking": true,
+		"allowed": false
+	},
+	{
+		"header": "📢 publish(ai-plguins): 发布插件",
+		"type": "publish",
+		"scope": "ai-plguins",
+		"subject": "发布插件",
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "badtype: 误写",
+		"type": "badtype",
+		"scope": null,
+		"subject": "误写",
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "🧪 test(): 空范围",
+		"type": null,
+		"scope": null,
+		"subject": null,
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "fix(git-commit,): 缺少第二个范围",
+		"type": null,
+		"scope": null,
+		"subject": null,
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "🐞 fix(git-commit):",
+		"type": null,
+		"scope": null,
+		"subject": null,
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "(git-commit): 缺少类型",
+		"type": null,
+		"scope": null,
+		"subject": null,
+		"breaking": false,
+		"allowed": false
+	},
+	{
+		"header": "garbage",
+		"type": null,
+		"scope": null,
+		"subject": null,
+		"breaking": false,
+		"allowed": false
+	}
+]
