@@ -159,7 +159,7 @@ a:hover {
 	animation: animover 0.2s linear;
 }
 @keyframes animover {
-	0.00% {
+	0% {
 		opacity: 0;
 	}
 	100% {
@@ -167,7 +167,7 @@ a:hover {
 	}
 }
 @-webkit-keyframes animover {
-	0.00% {
+	0% {
 		opacity: 0;
 	}
 	100% {
