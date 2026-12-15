@@ -30,13 +30,13 @@ Windows 进程清理由 `scripts/agent-team-node-cleanup.ps1` 承担。git workt
 
 ## 入口与停止点
 
-- 「这次 Windows agent team 跑完后还有几个 Node 进程占 CPU，先帮我查归属，只看结果。」按[工作流程](#工作流程)先定位资源来源，再运行 PowerShell dry-run，逐行复核后回报证据和阻断项。只读请求到此结束。若来源是编辑器、索引器或 Defender，转到相应配置排查。
+- 「这次 Windows agent team 跑完后还有几个 Node 进程占 CPU，先帮我查归属，只看结果。」按 [工作流程](#工作流程) 先定位资源来源，再运行 PowerShell dry-run，逐行复核后回报证据和阻断项。只读请求到此结束。若来源是编辑器、索引器或 Defender，转到相应配置排查。
 - 「这个 WorkBuddy 预热池可能是上一轮留下的，先确认它是不是当前会话的。」仍从同一 dry-run 入口开始，检查 `ListenerObservation` 和 `WorkBuddyGrouping`。监听器观察未知、有监听、子树含保护角色或归属未证实则停在审计。满足所有门禁且获准清理后，用唯一选择器并分别确认非当前会话和空闲，拓扑推断池只用精确根 PID。
-- 「预览这个仓库登记的 worktree，看看哪些能清理，先别删。」走 [git worktree 清洁](#git-worktree-清洁)并回报每棵的决定和阻断项。获准批量清理时只处理主检出直接同级的合规布局，包括符合命名的 detached `-pr-base`。内部目录每次点名一个，主检出和调用者所在检出保留。单棵阻断或删除失败时留下该棵，其他选中的检出仍各自过门禁。
+- 「预览这个仓库登记的 worktree，看看哪些能清理，先别删。」走 [git worktree 清洁](#git-worktree-清洁) 并回报每棵的决定和阻断项。获准批量清理时只处理主检出直接同级的合规布局，包括符合命名的 detached `-pr-base`。内部目录每次点名一个，主检出和调用者所在检出保留。单棵阻断或删除失败时留下该棵，其他选中的检出仍各自过门禁。
 
 同时问到多个目标时，分别列出每个进程、WorkBuddy 池和工作树的归属证据、处置决定及阻断原因。未能确认归属的目标保留并明确报告。
 
-Windows 进程处置按诊断 → dry-run → 复核 → 获准后按原流程收窄并 Apply → 重新采样的顺序执行。预演后发现同一 PID 的名称或创建时间变化，保留新实例并回到审计。执行一次性 Node CLI 卡死恢复前先完整读取[受限恢复流程](references/stuck-one-shot-recovery.md)，无法同时证明精确命令、持续 CPU 自旋和无监听时停在审计。
+Windows 进程处置按诊断 → dry-run → 复核 → 获准后按原流程收窄并 Apply → 重新采样的顺序执行。预演后发现同一 PID 的名称或创建时间变化，保留新实例并回到审计。执行一次性 Node CLI 卡死恢复前先完整读取 [受限恢复流程](references/stuck-one-shot-recovery.md)，无法同时证明精确命令、持续 CPU 自旋和无监听时停在审计。
 
 ## 安全规则
 

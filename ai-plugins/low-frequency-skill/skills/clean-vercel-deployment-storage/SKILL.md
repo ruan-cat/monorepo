@@ -38,8 +38,8 @@ metadata:
 
 - 删除是破坏性操作。无 dry-run 清单与用户确认，不得调用任何 `execute`，包括带 `--limit` 的试删。恢复条件见 [30 天恢复期](./references/rest-api-playbook.md#删除后的恢复期)，执行前按无法恢复处理。
 - 禁止大规模并发 spawn `vercel` CLI 执行删除——会把本地凭据打挂；脚本走 fetch 直连 REST API。
-- 项目一律不删，只删部署。[平台保留例外](./references/rest-api-playbook.md#平台保留例外retention-到期也不删的情形)适用于 Retention 到期清理。手动 DELETE 的计划不会筛出 alias、活跃环境部署等保护项；确认前用只读工具核对这些对象，有冲突就停下核定候选范围。
-- 遇到 CLI 确认提示或 `No existing credentials found`，按[CLI 通道说明](./references/tool-landscape.md#cli-通道的两个坑)排查；确认参数不能代替用户授权。脚本凭据优先级为显式 `--token`、CLI 本地凭据、`VERCEL_TOKEN`。身份不一致时停止并使用授权凭据重新预检。报告和对话不记录 token、认证头或原始凭据配置。
+- 项目一律不删，只删部署。[平台保留例外](./references/rest-api-playbook.md#平台保留例外retention-到期也不删的情形) 适用于 Retention 到期清理。手动 DELETE 的计划不会筛出 alias、活跃环境部署等保护项；确认前用只读工具核对这些对象，有冲突就停下核定候选范围。
+- 遇到 CLI 确认提示或 `No existing credentials found`，按 [CLI 通道说明](./references/tool-landscape.md#cli-通道的两个坑) 排查；确认参数不能代替用户授权。脚本凭据优先级为显式 `--token`、CLI 本地凭据、`VERCEL_TOKEN`。身份不一致时停止并使用授权凭据重新预检。报告和对话不记录 token、认证头或原始凭据配置。
 
 ## 深入阅读（按需加载）
 

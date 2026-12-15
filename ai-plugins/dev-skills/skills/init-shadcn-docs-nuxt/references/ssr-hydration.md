@@ -44,7 +44,7 @@ import(entrySrc + "?v=diag").catch((e) => console.error("真实错误:", e));
 
 ### 2.3 第三步：定位导入链（CDP initiator）
 
-知道"dayjs 崩了"不够，必须知道**谁导入了它**，否则会修错依赖：
+知道 "dayjs 崩了"不够，必须知道**谁导入了它**，否则会修错依赖：
 
 ```js
 // playwright-core connectOverCDP 直连，监听
@@ -139,7 +139,7 @@ return isMounted ? (_openBlock(), _createBlock(_component_AiChat)) : ...
 
 ## 7. SSR/水合验收清单（完成门）
 
-- [ ] `__vue_app__` 判定已水合（不是"console 没错"）
+- [ ] `__vue_app__` 判定已水合（不是 "console 没错"）
 - [ ] 桌面视口截图：header logo + 标题 + 导航完整，无破图
 - [ ] 至少一个交互闭环（输入 → 触发 → 结果渲染）
 - [ ] 页面断言 `<title>` / 正文内容（防 catch-all 200 假象）

@@ -49,7 +49,7 @@ merged = {
 - `typescript.tsserver.watchOptions` → 必须补齐 `useFsEvents` 与 `dynamicPriority`
 - `typescript.tsdk` → 默认使用 `node_modules/typescript/lib`
 - `typescript.tsserver.maxTsServerMemory` → 缺失或低于 `4096` 时补齐，高风险项目可升到 `8192`
-- `explorer.fileNesting.patterns` → 仅替换已知旧模板，保留自定义值，见[文件嵌套迁移](workspace.md#文件嵌套迁移)。
+- `explorer.fileNesting.patterns` → 仅替换已知旧模板，保留自定义值，见 [文件嵌套迁移](workspace.md#文件嵌套迁移)。
 
 ### 可选插件配置合并
 

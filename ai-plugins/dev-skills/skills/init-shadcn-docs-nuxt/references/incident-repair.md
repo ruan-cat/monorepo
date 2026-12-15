@@ -275,7 +275,7 @@ pnpm exec nuxi build --logLevel=verbose
 3. **Nuxt 4 迁移**：该校验维度天然免疫，但 **content runtime 的「构建全绿 + Content API 全空集合」阻断独立存在**（与 unstorage 校验无关、机理未归因）——Nuxt 4 迁移 ≠ 解脱，升级后必须对 Content query 做**响应体内容断言**（HTTP 200 不足为证）。
 4. 验收纪律：`[unstorage] Invalid key` 是**硬红**（build exit 1）；但同一依赖态在 Nuxt 4 是**假绿**（build 全绿 + 数据全空）——两个世代的表现形态完全不同，跨世代诊断必须先确认 renderer 世代。
 
-`构建全绿 + 内容库为空`的独立机理已于同日定案为 F50（buildDir 错位）——见下文事故 D。
+`构建全绿 + 内容库为空` 的独立机理已于同日定案为 F50（buildDir 错位）——见下文事故 D。
 
 ## 事故 D：Nuxt 4 buildDir 改写 × content v2 预热目录错位 ⇒ 快照读空 ⇒ 生产内容库为空（2026-10-31 R52 代码级定案，F50）
 

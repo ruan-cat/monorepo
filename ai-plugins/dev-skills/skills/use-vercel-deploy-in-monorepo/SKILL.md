@@ -31,8 +31,8 @@ metadata:
 ## 按当前任务进入
 
 - 初次接入或正式交付，从 [P0 阶段门禁](#p0-阶段门禁) 开始，每个 Project 单独核验，再用 [首次 Git E2E checklist](#首次-git-e2e-checklist) 收口。
-- 只核对本地构建，先确认仓库 Node 基线，再进入[构建、产物与框架路由](#构建产物与框架路由)。如需本地 link，先核对写入授权，并在绑定后完成双 ID 校验。
-- 诊断部署日志，先读 [Git 主链与本地辅助链](#git-主链与本地辅助链)；排查设置或共享变量，从[写入与能力路由](#写入与能力路由)进入对应参考。
+- 只核对本地构建，先确认仓库 Node 基线，再进入 [构建、产物与框架路由](#构建产物与框架路由)。如需本地 link，先核对写入授权，并在绑定后完成双 ID 校验。
+- 诊断部署日志，先读 [Git 主链与本地辅助链](#git-主链与本地辅助链)；排查设置或共享变量，从 [写入与能力路由](#写入与能力路由) 进入对应参考。
 
 只读任务交付当前证据与待核实项后停止。缺少目标身份、写入授权或必要的回读证据时，暂停受影响的阶段，并记录目标、已核实证据和待完成的门禁。Git 连接或生产分支需 Dashboard 操作时，保留阻塞状态，直到完成回读。多项目逐一列出 Project、部署来源、SHA、URL 和验收结论，缺证据的字段标为待核实。只有本地构建、CLI upload 或 Prebuilt 证据时，该项目的 Git E2E 保持未完成。
 
@@ -48,14 +48,14 @@ metadata:
 
 1. 侦察目标仓库、生产分支、目标团队/Project、Root Directory、Git 连接和当前部署来源。
 2. 明确 Git Integration 为正式主链；确认本地 Prebuilt 只作辅助。
-3. 为每个目标 Project 分别建立或核实 Git repository connection 与 Production Branch。新 Project 从 Dashboard 导入 Git 仓库；既有 Project 在 Settings 中连接/更换仓库并设置 Production Branch。公共文档没有稳定写 API 时必须停在 Dashboard 人工 gate，完成回读前标记阻塞；完整路径与证据见[Git 部署与诊断](references/vercel-git-deployment-and-diagnostics.md#git-integration-连接与生产分支门禁)。
+3. 为每个目标 Project 分别建立或核实 Git repository connection 与 Production Branch。新 Project 从 Dashboard 导入 Git 仓库；既有 Project 在 Settings 中连接/更换仓库并设置 Production Branch。公共文档没有稳定写 API 时必须停在 Dashboard 人工 gate，完成回读前标记阻塞；完整路径与证据见 [Git 部署与诊断](references/vercel-git-deployment-and-diagnostics.md#git-integration-连接与生产分支门禁)。
 4. 决定 Node 22.x 或 24.x，并写下依据与远端当前值。
-5. 如需本地人工操作，完成 CLI 单槽 link 与 `projectId`/`orgId` 双 ID gate（见[CLI 与远端读取](references/vercel-cli-remote-inspection.md)）。
-6. 读取、比较并最小化更新 Project Settings（见[Settings 写回](references/vercel-project-settings-writeback.md)）。Root Directory 不在默认 PATCH allowlist；修改它需要用户单独授权并重新评估命令和产物。
-7. 分别审计 Production、Preview、Development 的项目变量与 Shared Environment Variables；仅按[共享变量](references/vercel-shared-environment-variables.md)完成真实的团队变量链接。
+5. 如需本地人工操作，完成 CLI 单槽 link 与 `projectId`/`orgId` 双 ID gate（见 [CLI 与远端读取](references/vercel-cli-remote-inspection.md)）。
+6. 读取、比较并最小化更新 Project Settings（见 [Settings 写回](references/vercel-project-settings-writeback.md)）。Root Directory 不在默认 PATCH allowlist；修改它需要用户单独授权并重新评估命令和产物。
+7. 分别审计 Production、Preview、Development 的项目变量与 Shared Environment Variables；仅按 [共享变量](references/vercel-shared-environment-variables.md) 完成真实的团队变量链接。
 8. 在本地运行构建并检查 `.vercel/output`，但不将其等同于 Git 主链成功。
-9. 获得推送授权后，以可识别 commit SHA 触发 Git 部署，并完成[Git E2E](references/vercel-git-deployment-and-diagnostics.md)。
-10. 更新目标项目 README 与已存在的 AI 记忆（见[项目部署文档](references/project-deployment-documentation.md)）。
+9. 获得推送授权后，以可识别 commit SHA 触发 Git 部署，并完成 [Git E2E](references/vercel-git-deployment-and-diagnostics.md)。
+10. 更新目标项目 README 与已存在的 AI 记忆（见 [项目部署文档](references/project-deployment-documentation.md)）。
 
 ## P1 交付质量门禁
 
@@ -68,7 +68,7 @@ metadata:
 
 Git 主链的证据顺序为：推送 commit → Vercel 克隆/checkout 仓库 → Install → Build → Output → READY → 目标 URL 冒烟。日志中的 `Cloning` 或等价 Git checkout，加上匹配的 commit SHA，才可证明 Git 主链；`Downloading deployment files` 只可证明文件上传或 Prebuilt 路径。
 
-本地 Prebuilt 只可验证本地 build 与 `.vercel/output`，或帮助区分本地代码问题与云端 Git 环境问题。本地 READY 不能关闭任何 Git E2E 项。完整分诊和 E2E 见[Git 部署与诊断](references/vercel-git-deployment-and-diagnostics.md)。
+本地 Prebuilt 只可验证本地 build 与 `.vercel/output`，或帮助区分本地代码问题与云端 Git 环境问题。本地 READY 不能关闭任何 Git E2E 项。完整分诊和 E2E 见 [Git 部署与诊断](references/vercel-git-deployment-and-diagnostics.md)。
 
 ## 写入与能力路由
 
@@ -76,12 +76,12 @@ Git 主链的证据顺序为：推送 commit → Vercel 克隆/checkout 仓库 �
 
 - CLI 用于 link、project inspect、部署和日志；先探测 `vercel api --help`，再决定是否可调用 API。
 - `vercel api` 或直接 REST API 用于 Settings、Shared Variable 等没有 CLI 专用写命令的场景；REST token 只读 `VERCEL_TOKEN` 环境变量。
-- MCP 仅辅助项目、部署和日志读取；它不是 Settings 或 Shared Variable 写入的替代，尤其不得声称 MCP 能 Link Shared Variable。能力边界见[MCP 操作](references/vercel-mcp-operations.md)。
+- MCP 仅辅助项目、部署和日志读取；它不是 Settings 或 Shared Variable 写入的替代，尤其不得声称 MCP 能 Link Shared Variable。能力边界见 [MCP 操作](references/vercel-mcp-operations.md)。
 - 上述自动写入路径均不可用时，给出 Dashboard 操作位置并标记为阻塞，不能虚构配置已写入。
 
 ## 构建、产物与框架路由
 
-按[monorepo 部署模式](references/monorepo-deployment-patterns.md)先选择模式 A（根 `.vercel/output`）或模式 B（子包直接产物），并保持 Root Directory、Build Command、Install Command 与 Output Directory 同一口径。
+按 [monorepo 部署模式](references/monorepo-deployment-patterns.md) 先选择模式 A（根 `.vercel/output`）或模式 B（子包直接产物），并保持 Root Directory、Build Command、Install Command 与 Output Directory 同一口径。
 
 按实际框架使用可复制模板，并同时选择对应 Turbo 任务模板：
 
@@ -121,7 +121,7 @@ Nitro 的服务端源码不在默认位置时，先读取 `nitro.config.*`，核
 
 ## README 与 AI 记忆收口
 
-部署事实必须写回目标项目 README，并等价更新已存在的 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`。三份 AI 记忆均缺失时转交 `init-ai-md`，不创建项目专属部署 skill。字段和安全边界见[项目部署文档](references/project-deployment-documentation.md)。
+部署事实必须写回目标项目 README，并等价更新已存在的 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`。三份 AI 记忆均缺失时转交 `init-ai-md`，不创建项目专属部署 skill。字段和安全边界见 [项目部署文档](references/project-deployment-documentation.md)。
 
 ## 首次 Git E2E checklist
 

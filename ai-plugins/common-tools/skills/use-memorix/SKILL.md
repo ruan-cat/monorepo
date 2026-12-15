@@ -28,11 +28,11 @@ metadata:
 ## 常见请求
 
 - 「恢复上次关于构建缓存的工作，我想接着查。」在当前 Git 根前台运行 `memorix context --cwd "<当前工作区绝对路径>" "<当前任务原句>" --refresh never --brief-json`，核对退出码及 `task`、`brief`、`receipt`。需要追查某条记忆时再搜索。请求恢复本身只需读取。
-- 「查一下之前的 `cacheKey` 决策，当前项目找不到就看看其他仓库。」按[读取路径](references/memory-operations.md#读取路径)，先核对项目绑定，再在当前根执行 `memorix search --cwd "<当前工作区绝对路径>" --query "cacheKey" --json`。零命中或只有 fuzzy 时，用原 query、原 `--cwd` 加 `--quality thorough` 重查。本仓 thorough 仍无有效命中时不能直接说找不到：按读取路径的清单档逐仓查其余存在的根（每仓先默认、空或纯 fuzzy 再 thorough）；全空再换一个专名或文件名，从当前根开始按同一顺序复查。命中后带该记录所在根执行 `memorix memory detail --cwd "<命中所在工作区绝对路径>" --id <编号>`，结论标注来源仓库。
-- 「把这个结论更新进项目记忆，先给我看写入摘要。」按[写入路径](references/memory-operations.md#写入路径)核对当前项目 id 与 Git 根，准备实体、类型、标题、正文摘要、影响范围及主题键。等用户确认后，在同一路径用 `memory store`，随后 detail 回读并执行下文的检索收尾。存储与开启会话各自授权。
+- 「查一下之前的 `cacheKey` 决策，当前项目找不到就看看其他仓库。」按 [读取路径](references/memory-operations.md#读取路径)，先核对项目绑定，再在当前根执行 `memorix search --cwd "<当前工作区绝对路径>" --query "cacheKey" --json`。零命中或只有 fuzzy 时，用原 query、原 `--cwd` 加 `--quality thorough` 重查。本仓 thorough 仍无有效命中时不能直接说找不到：按读取路径的清单档逐仓查其余存在的根（每仓先默认、空或纯 fuzzy 再 thorough）；全空再换一个专名或文件名，从当前根开始按同一顺序复查。命中后带该记录所在根执行 `memorix memory detail --cwd "<命中所在工作区绝对路径>" --id <编号>`，结论标注来源仓库。
+- 「把这个结论更新进项目记忆，先给我看写入摘要。」按 [写入路径](references/memory-operations.md#写入路径) 核对当前项目 id 与 Git 根，准备实体、类型、标题、正文摘要、影响范围及主题键。等用户确认后，在同一路径用 `memory store`，随后 detail 回读并执行下文的检索收尾。存储与开启会话各自授权。
 - 「只看这几条旧记忆能不能归档。」走 [retention](references/retention-and-archive.md) 给出候选依据和缺失证据。进入实际归档前还需候选硬门、快照或预演、最终确认。
 
-其他请求走下表。命令行参数与项目绑定要求见[运行时事实来源优先级](#运行时事实来源优先级)和[全局安全门](#全局安全门读自动写确认)。
+其他请求走下表。命令行参数与项目绑定要求见 [运行时事实来源优先级](#运行时事实来源优先级) 和 [全局安全门](#全局安全门读自动写确认)。
 
 ## 触发路由
 

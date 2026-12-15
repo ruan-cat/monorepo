@@ -41,7 +41,7 @@
 - 自定义环境分支 alias 目标
 - 活跃分支的最新 preview
 
-以上为 Retention 规则，不能据此推断手动删除会被拦截。按[执行流程](../SKILL.md#执行流程严格按序)独立核对最新 production、最新 READY production、实际线上指向和用户批准的范围。
+以上为 Retention 规则，不能据此推断手动删除会被拦截。按 [执行流程](../SKILL.md#执行流程严格按序) 独立核对最新 production、最新 READY production、实际线上指向和用户批准的范围。
 
 ## 删除后的恢复期
 

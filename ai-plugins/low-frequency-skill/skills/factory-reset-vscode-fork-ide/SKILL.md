@@ -27,7 +27,7 @@ metadata:
 2. **不要猜数据目录**：`~/.xxx/extensions` 这种目录可能属于**另一个同门产品**（共享或历史遗留）。唯一权威来源是 `<安装目录>/resources/app/product.json` 的 `dataFolderName` 字段。
 3. **内置导入扩展必须 `--force`**：报 `marked as a Built-in extension` 不是失败，加 `--force` 重来。
 4. **卸载后必扫残留**：CLI 卸载会留下空壳文件夹、`.GUID` 临时目录和 `.obsolete` 标记，物理目录要手动清。
-5. **依赖会阻塞卸载**：报 `Cannot uninstall 'X'. 'Y' extension depends on this` 时，先卸依赖方 `Y`（若 `Y` 是内置"not installed"，等 IDE 进程退出后重试 `X` 通常即通）；报 `is not installed` 说明该项已在别处清掉，跳过即可，不算失败。
+5. **依赖会阻塞卸载**：报 `Cannot uninstall 'X'. 'Y' extension depends on this` 时，先卸依赖方 `Y`（若 `Y` 是内置 "not installed"，等 IDE 进程退出后重试 `X` 通常即通）；报 `is not installed` 说明该项已在别处清掉，跳过即可，不算失败。
 6. **IDE 进程必须先退出**：运行中的实例退出时会写回 `extensions.json` 和用户配置，覆盖清理结果。动手前 `tasklist | grep -i <IDE名>`，有进程先让用户关闭。
 7. **`extensions.json` 计数为 0 才算完**：文件夹删了但注册表没清 = 没清干净。
 8. **绝不动相邻产品目录**：只动目标 fork 自己的 `~/<数据目录名>`（且只碰其 `extensions` 子目录）和 `%APPDATA%\<AppName>\User`，同前缀的其他目录是别的产品的家（`.qoder` / `.qoder-cn` / `.qoderwork` 分属不同产品，归属以各自 product.json 为准）。

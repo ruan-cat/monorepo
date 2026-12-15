@@ -144,7 +144,7 @@ TRAE Work CN 的 MCP 配置与其他 agent 不同，存在两个独立的配置�
 写入规则：
 
 - 全局配置写入 `User/mcp.json`，保留既有 entries，只新增或更新目标 server。
-- 项目级配置需用户在 TRAE 设置中开启"启用项目级 MCP"开关后才生效。
+- 项目级配置需用户在 TRAE 设置中开启"启用项目级 MCP" 开关后才生效。
 - `~/.trae-cn/mcps/` 是缓存目录，TRAE 每次启动会根据 `User/mcp.json` 重新生成工具描述符；修改此目录不会改变 MCP 配置，重启后会被覆盖。
 - 写入或修改 `User/mcp.json` 后，**必须重启 TRAE** 才能生效。
 - HTTP 类型的 server 首次连接时，TRAE 可能弹出信任审批，需用户在应用内手动确认。

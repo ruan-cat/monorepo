@@ -31,7 +31,7 @@ metadata:
 
 ## 任务写法
 
-`tasks.md` 使用简体中文。单文件条目、试点和检查示例见[任务编写指南](references/tasks-writing-guide.md)。
+`tasks.md` 使用简体中文。单文件条目、试点和检查示例见 [任务编写指南](references/tasks-writing-guide.md)。
 
 1. 每条任务写成 `- [ ] [操作类型] 路径 - 具体改动`。
 2. 任务总数达到 5 时，先列 1–3 条可代表主要改法且能单独验证的试点任务。入口文件和全局配置留在主体任务。
@@ -44,4 +44,4 @@ metadata:
 
 ## 参考
 
-项目配置、schema 优先级及归档前后 lifecycle 的差异见[项目配置与自定义 Schema](references/configuration.md)。
+项目配置、schema 优先级及归档前后 lifecycle 的差异见 [项目配置与自定义 Schema](references/configuration.md)。

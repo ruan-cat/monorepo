@@ -67,7 +67,7 @@ grep -rl 'from "h3"' node_modules/.pnpm/@nuxt+*/node_modules/@nuxt/*/dist \
 
 ### 2.3 盲区三：lockfile 不可见
 
-部分仓库将 `pnpm-lock.yaml` 加入 `.gitignore`（SmallAliceWeb 即如此），`git status` **永远不会显示它**。据"lockfile 无变更"推断依赖状态是错误方法；必须直接读文件内容或重跑 install 验证。
+部分仓库将 `pnpm-lock.yaml` 加入 `.gitignore`（SmallAliceWeb 即如此），`git status` **永远不会显示它**。据 "lockfile 无变更"推断依赖状态是错误方法；必须直接读文件内容或重跑 install 验证。
 
 ---
 
@@ -202,7 +202,7 @@ node -e "const s=require('sharp'); console.log(s.versions.sharp)"  # 能加载 =
 
 ### 6.3 铁律：禁用 `traceInclude: ["sharp"]`（2026-09-05 Vercel 生产实机证伪）
 
-**任何平台都不要配置 `externals.traceInclude: ["sharp"]`。** 曾经的"非 win32 补 traceInclude"建议已被生产构建证伪（Vercel linux 构建硬失败）：
+**任何平台都不要配置 `externals.traceInclude: ["sharp"]`。** 曾经的"非 win32 补 traceInclude" 建议已被生产构建证伪（Vercel linux 构建硬失败）：
 
 ```text
 Error: File /vercel/path0/packages/<pkg>/sharp does not exist.

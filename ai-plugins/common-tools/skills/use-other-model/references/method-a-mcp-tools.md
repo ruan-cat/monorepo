@@ -24,8 +24,8 @@
 
 **可用工具**:
 
-- `mcp__MiniMax__web_search`:网络搜索
-- `mcp__MiniMax__understand_image`:图像分析
+- `mcp__MiniMax__web_search`: 网络搜索
+- `mcp__MiniMax__understand_image`: 图像分析
 
 **使用示例**:
 
@@ -41,7 +41,7 @@
 
 **可用工具**:
 
-- `mcp__gemini__gemini`:执行 Gemini CLI 任务
+- `mcp__gemini__gemini`: 执行 Gemini CLI 任务
 
 **使用示例**:
 

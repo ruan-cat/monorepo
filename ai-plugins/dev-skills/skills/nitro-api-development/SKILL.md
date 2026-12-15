@@ -17,17 +17,17 @@ metadata:
 
 ## 从这里开始
 
-1. 按下文[上游技能](#上游技能-critical)读取索引与本次用到的 reference。读取目标项目的 `package.json`、相关配置和一个同类接口，确认 Nitro 版本、路由目录和现有验证命令。
+1. 按下文 [上游技能](#上游技能-critical) 读取索引与本次用到的 reference。读取目标项目的 `package.json`、相关配置和一个同类接口，确认 Nitro 版本、路由目录和现有验证命令。
 2. 按请求选择入口。只读咨询或排障时，读取对应资料和实际配置，交付依据与结论，到此停止。
 
-   | 请求                                          | 执行入口                                                                                                                                                                                   |
-   | :-------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | 在现有项目新增或修订接口                      | 先读[路由目录与路径映射](references/directory-structure.md)，结合实际 `serverDir` 和路由前缀决定文件位置。然后按[接口编写规范](#5-接口编写规范-critical)实现。                             |
-   | 初始化 Nitro 或修改集成配置                   | 从[配置分流](#101-最短执行路径-critical)开始。明确要求接入已有 Vite 项目时，读取其配置并按 10.2 至 10.4 核对。只凭依赖无法判定用途时，停在 10.2。                                          |
-   | 涉及 Drizzle、Mock 迁移或 Cloudflare 环境变量 | 读取[数据库连接规范](#9-多平台数据库连接)及对应的[迁移指南](references/mock-to-database-migration.md)或[平台资料](references/cloudflare-env-database.md)，仅在接口需要持久化时接入数据库。 |
-   | 修改部署配置、实现 favicon、排查 404          | 从[部署片段](#105-cloudflare-部署配置片段)、[favicon 规范](references/favicon.md)或[常见陷阱](references/common-pitfalls.md)进入，核对目标项目的实际行为。                                 |
+   | 请求                                          | 执行入口                                                                                                                                                                                        |
+   | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | 在现有项目新增或修订接口                      | 先读 [路由目录与路径映射](references/directory-structure.md)，结合实际 `serverDir` 和路由前缀决定文件位置。然后按 [接口编写规范](#5-接口编写规范-critical) 实现。                               |
+   | 初始化 Nitro 或修改集成配置                   | 从 [配置分流](#101-最短执行路径-critical) 开始。明确要求接入已有 Vite 项目时，读取其配置并按 10.2 至 10.4 核对。只凭依赖无法判定用途时，停在 10.2。                                             |
+   | 涉及 Drizzle、Mock 迁移或 Cloudflare 环境变量 | 读取 [数据库连接规范](#9-多平台数据库连接) 及对应的 [迁移指南](references/mock-to-database-migration.md) 或 [平台资料](references/cloudflare-env-database.md)，仅在接口需要持久化时接入数据库。 |
+   | 修改部署配置、实现 favicon、排查 404          | 从 [部署片段](#105-cloudflare-部署配置片段)、[favicon 规范](references/favicon.md) 或 [常见陷阱](references/common-pitfalls.md) 进入，核对目标项目的实际行为。                                  |
 
-3. 编写接口时复用项目的响应类型，缺失时使用 [types.ts](templates/types.ts)。从 `nitro/h3` 导入 `defineHandler`，JSON 请求体使用同一入口的 `await readBody(event)` 并按[参数处理](references/request-params-handling.md)验证。简单 GET 也要把业务放在 `try-catch` 内，每条响应分支使用显式类型注解。若接口约定了 HTTP 状态，分别验证实际 HTTP 状态和 JSON 中的 `code`。
+3. 编写接口时复用项目的响应类型，缺失时使用 [types.ts](templates/types.ts)。从 `nitro/h3` 导入 `defineHandler`，JSON 请求体使用同一入口的 `await readBody(event)` 并按 [参数处理](references/request-params-handling.md) 验证。简单 GET 也要把业务放在 `try-catch` 内，每条响应分支使用显式类型注解。若接口约定了 HTTP 状态，分别验证实际 HTTP 状态和 JSON 中的 `code`。
 4. 按所选分支完成核对。接口先用项目已有的类型检查或测试命令验证，再在可用的本地服务上请求实际路径和方法。涉及输入时验证正常和无效输入。配置改动按第 10 节核对，需要构建验收时使用项目已有的本地构建入口。命令失败时先看错误原文，缺少依赖或服务时报告受阻项。交付改动文件、验证结果和实际读取的 raw URL。
 
 从路由文件计算类型导入路径。没有显式别名时，`server/routes/*.ts` 引用 `server/types/index.ts` 可用 `import type { ApiResponse } from "../types"`，不能直接写裸模块名 `server/types`。类型导入可能被打包器移除，构建和请求通过仍须独立检查类型。

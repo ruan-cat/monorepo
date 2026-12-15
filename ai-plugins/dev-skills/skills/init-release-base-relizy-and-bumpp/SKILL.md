@@ -23,10 +23,10 @@ metadata:
 
 ## 接入导航
 
-1. 按[侦察模板](templates/workspace-discovery.md)核对根目录、工作区包和 tags，再按[纳管清单](templates/package-eligibility.md)确认范围。只读请求交付观察结果和待确认项即停止。
-2. 按[标准六阶段流程](#标准六阶段流程)完成确认及[遗留工具预检](references/dependency-conflict-precheck.md)。命中[阻断条件](#显式阻断条件不得跳过)时先保留现场，说明冲突和需确认的选择，再继续安装或写入。
-3. 对照[落盘模板](templates/config-writer.md)与[脚本模板](templates/package-scripts.md)。首次接入补缺失文件和键，路径 glob 只覆盖已核实的包目录。已接入时逐项比对，仅补缺失项或合并已授权的差异。保留已有项目名、包范围、自定义脚本和工作流步骤；同名项有语义冲突时先确认。再次执行且配置已满足约定时，直接验证并报告无变更。
-4. 串行入口由根 `release` 脚本编排，子包用 `@ruan-cat/utils` 的 `relizy-runner`，根包用 `bumpp`，两步都不推送，最后才由 `git:push` 统一推送。禁止自建 runner。用[验证命令基线](#验证命令基线根目录执行)检查两条入口，再按[文档同步模板](templates/docs-sync.md)给出文件变更、已验证项和阻断项。
+1. 按 [侦察模板](templates/workspace-discovery.md) 核对根目录、工作区包和 tags，再按 [纳管清单](templates/package-eligibility.md) 确认范围。只读请求交付观察结果和待确认项即停止。
+2. 按 [标准六阶段流程](#标准六阶段流程) 完成确认及 [遗留工具预检](references/dependency-conflict-precheck.md)。命中 [阻断条件](#显式阻断条件不得跳过) 时先保留现场，说明冲突和需确认的选择，再继续安装或写入。
+3. 对照 [落盘模板](templates/config-writer.md) 与 [脚本模板](templates/package-scripts.md)。首次接入补缺失文件和键，路径 glob 只覆盖已核实的包目录。已接入时逐项比对，仅补缺失项或合并已授权的差异。保留已有项目名、包范围、自定义脚本和工作流步骤；同名项有语义冲突时先确认。再次执行且配置已满足约定时，直接验证并报告无变更。
+4. 串行入口由根 `release` 脚本编排，子包用 `@ruan-cat/utils` 的 `relizy-runner`，根包用 `bumpp`，两步都不推送，最后才由 `git:push` 统一推送。禁止自建 runner。用 [验证命令基线](#验证命令基线根目录执行) 检查两条入口，再按 [文档同步模板](templates/docs-sync.md) 给出文件变更、已验证项和阻断项。
 
 ## 设计理念
 

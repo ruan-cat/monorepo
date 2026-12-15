@@ -44,6 +44,6 @@ $headers = @{ Authorization = "Bearer $env:VERCEL_TOKEN"; 'Content-Type' = 'appl
 
 ## 远端读取后的行动
 
-- Project Settings 的 GET、差异和写后回读：见[Settings 写回](vercel-project-settings-writeback.md)。
-- Shared Environment Variables 的识别与真实链接：见[共享环境变量](vercel-shared-environment-variables.md)。
-- Git/Prebuilt 部署来源、日志与 E2E：见[Git 部署与诊断](vercel-git-deployment-and-diagnostics.md)。
+- Project Settings 的 GET、差异和写后回读：见 [Settings 写回](vercel-project-settings-writeback.md)。
+- Shared Environment Variables 的识别与真实链接：见 [共享环境变量](vercel-shared-environment-variables.md)。
+- Git/Prebuilt 部署来源、日志与 E2E：见 [Git 部署与诊断](vercel-git-deployment-and-diagnostics.md)。

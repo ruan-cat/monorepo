@@ -12,11 +12,11 @@ metadata:
 
 ## 先确定操作范围
 
-1. **只问写法**：读[命令映射](references/command-mapping.md)，返回对应命令。需要执行时，先核对用户指定的项目、包和脚本。
+1. **只问写法**：读 [命令映射](references/command-mapping.md)，返回对应命令。需要执行时，先核对用户指定的项目、包和脚本。
 2. **普通项目或 workspace 操作**：先读目标包的 `package.json` 与 workspace 清单，按 [Workspace Rules](#workspace-rules) 选择工作目录或过滤范围。执行用户要求的命令，核对退出码，按操作查目标脚本结果、清单或锁文件差异。普通项目操作到这里结束。
-3. **项目安装、构建或 CI 报错**：保留原命令、工作目录、退出码和错误原文，按 [Decision Path](#decision-path) 缩小问题范围。遇到 pnpm 12 的构建审批、依赖完整性或配置迁移问题，查[迁移说明](references/pnpm12-migration.md)。
-4. **全局包、全局审批或全局依赖树**：明确有全局目标后，按[执行约束](#low-model-execution-contract)及专项手册处理。用户要求查询或诊断时，止于相关证据和结论。
-5. **pnpm 本体、Corepack 或 shim**：先定位活动路径与运行目录。自身升级或 PATH 竞争读 [self-update 手册](references/self-update-and-path-governance.md)，Corepack 或 Node 切换读 [Corepack 手册](references/corepack-eol-and-shim.md)，第三方命令启动失败、全局清单为空或同一命令随目录变化读[布局迁移手册](references/layout-migration-fallout.md)。
+3. **项目安装、构建或 CI 报错**：保留原命令、工作目录、退出码和错误原文，按 [Decision Path](#decision-path) 缩小问题范围。遇到 pnpm 12 的构建审批、依赖完整性或配置迁移问题，查 [迁移说明](references/pnpm12-migration.md)。
+4. **全局包、全局审批或全局依赖树**：明确有全局目标后，按 [执行约束](#low-model-execution-contract) 及专项手册处理。用户要求查询或诊断时，止于相关证据和结论。
+5. **pnpm 本体、Corepack 或 shim**：先定位活动路径与运行目录。自身升级或 PATH 竞争读 [self-update 手册](references/self-update-and-path-governance.md)，Corepack 或 Node 切换读 [Corepack 手册](references/corepack-eol-and-shim.md)，第三方命令启动失败、全局清单为空或同一命令随目录变化读 [布局迁移手册](references/layout-migration-fallout.md)。
 
 依赖更新、脚本执行和项目配置修改的授权只覆盖所请求的项目和包。进入全局写入流程前，核对用户授权的目标及动作。
 

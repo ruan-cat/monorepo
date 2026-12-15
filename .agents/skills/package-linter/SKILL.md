@@ -437,7 +437,7 @@ export default defineConfig({
 
 ### 配置模式选择
 
-**创建新包时？** → 使用"ESM 单入口"模板
+**创建新包时？** → 使用 "ESM 单入口"模板
 
 **需要 CJS 兼容？** → 设置 `format: ["esm", "cjs"]`
 

@@ -250,12 +250,12 @@ export default defineConfig({
 
 ## 7. Nitro v3 内部机制速查
 
-|             机制              |               源码位置               |                           说明                            |
+| 机制 | 源码位置 | 说明 |
 | :---------------------------: | :----------------------------------: | :-------------------------------------------------------: | --- | ----------------------- |
-| `req.runtime.cloudflare` 挂载 |  `_module-handler.ts: augmentReq()`  | 每次 fetch 请求时将 `env` 绑定到 `req.runtime.cloudflare` |
-|   `globalThis.__env__` 注入   |     `_module-handler.ts` L22-38      |    同时写入 `globalThis.__env__`，供 unenv Proxy 使用     |
-|      `process.env` Proxy      | `unenv/runtime/node/process/env.mjs` | 拦截 `process.env.X` 读取，实时查找 `globalThis.__env__`  |
-|   `useRuntimeConfig()` 缓存   | `runtime/internal/runtime-config.ts` |                             `                             |     | =` 永久缓存首次计算结果 |
+| `req.runtime.cloudflare` 挂载 | `_module-handler.ts: augmentReq()` | 每次 fetch 请求时将 `env` 绑定到 `req.runtime.cloudflare` |
+| `globalThis.__env__` 注入 | `_module-handler.ts` L22-38 | 同时写入 `globalThis.__env__`，供 unenv Proxy 使用 |
+| `process.env` Proxy | `unenv/runtime/node/process/env.mjs` | 拦截 `process.env.X` 读取，实时查找 `globalThis.__env__` |
+| `useRuntimeConfig()` 缓存 | `runtime/internal/runtime-config.ts` | `                             |     | =` 永久缓存首次计算结果 |
 
 ---
 

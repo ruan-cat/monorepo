@@ -27,7 +27,7 @@ metadata:
 
 ### 什么时候用，怎么说
 
-- 「这是刚开的云 Linux 沙箱，帮我初始化 Agent 工具链，用默认模板。」按[快速执行流程](#本技能的快速执行流程)完成安装与逐项验证，回报各项结果。
+- 「这是刚开的云 Linux 沙箱，帮我初始化 Agent 工具链，用默认模板。」按 [快速执行流程](#本技能的快速执行流程) 完成安装与逐项验证，回报各项结果。
 - 「这个云任务的 GitHub MCP 连不上，先只检查连接器和工具可用性，给我失败证据。」先发现当前会话的连接器和工具，再按下方优先级做范围内的只读验证，交付结果后停止。
 - 「沿用现在的云环境，用现有主 PR 记录这项任务和本轮自测进度。」直接进入 [GitHub PR 云任务规则](#基于-github-pr-的云任务要求和注意事项)，按规则核对项目上下文、工具、PR 正文与阶段回执。
 
@@ -72,7 +72,7 @@ metadata:
    - 降级处理： 如果你确实没有这个连接器，你就编写满足 `Conventional Commits` 惯例的 title。
    - 这个 title 的默认 message 是**纯中文**的。除非我专门要求你写纯英文的 message，否则你的 pr 稿 title 默认都是纯中文的。
 6. pr 稿本体发挥**长任务进度工件**的职责：
-   - 你在基于 pr 的云任务处理上，肯定是会出现意外中断的，为了便于你记录你复杂任务的规范，记忆，和进度。你应该模仿 superpower 技能的方式，在 pr 稿主体新建 spec、plan、memory、progress 这四个章节，把你的`任务规范`，`任务计划`、`执行时记忆`、`任务进度`都充分的写到 pr 主体内，充分利用 pr 本身的能力完成存储。
+   - 你在基于 pr 的云任务处理上，肯定是会出现意外中断的，为了便于你记录你复杂任务的规范，记忆，和进度。你应该模仿 superpower 技能的方式，在 pr 稿主体新建 spec、plan、memory、progress 这四个章节，把你的 `任务规范`，`任务计划`、`执行时记忆`、`任务进度` 都充分的写到 pr 主体内，充分利用 pr 本身的能力完成存储。
 7. superpower 技能的 github url 地址： 在云端执行任务时，你应该主动使用以下的 skills 技能作为你的上下文。
    - 全部技能： https://github.com/obra/superpowers/tree/main/skills
    - brainstorming： https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md

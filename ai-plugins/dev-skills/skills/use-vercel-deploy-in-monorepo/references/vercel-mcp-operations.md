@@ -8,8 +8,8 @@ Vercel MCP 是项目、部署和日志的辅助读取通道，不是配置写入
 
 ## 明确禁止的能力推断
 
-- MCP 的 list/get 项目返回不能证明 Settings 已写入；Settings 更新仍按[Settings 写回](vercel-project-settings-writeback.md)走 CLI API 或直接 REST 的 GET → compare → PATCH → GET → inspect。
-- MCP 当前公开工具清单没有 Shared Environment Variable 的查询、增量 link、写后回读能力。**MCP 不得被描述为能 Link Shared Variable。** 该操作只可在运行时验证存在专用写工具且能回读时新增路径；否则走[共享环境变量](vercel-shared-environment-variables.md)的 REST 流程或停止等待具备权限的操作者。
+- MCP 的 list/get 项目返回不能证明 Settings 已写入；Settings 更新仍按 [Settings 写回](vercel-project-settings-writeback.md) 走 CLI API 或直接 REST 的 GET → compare → PATCH → GET → inspect。
+- MCP 当前公开工具清单没有 Shared Environment Variable 的查询、增量 link、写后回读能力。**MCP 不得被描述为能 Link Shared Variable。** 该操作只可在运行时验证存在专用写工具且能回读时新增路径；否则走 [共享环境变量](vercel-shared-environment-variables.md) 的 REST 流程或停止等待具备权限的操作者。
 - MCP 触发本地/Prebuilt 部署只属于辅助链，READY 不等于 Vercel Git Integration 已验收。
 
 ## 建议顺序

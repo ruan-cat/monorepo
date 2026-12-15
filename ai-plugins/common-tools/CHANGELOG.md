@@ -3,7 +3,7 @@
 `common-tools` Claude Code 插件的所有重要变更都将记录在此文件中。
 
 本文档格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
-项目遵循[语义化版本规范](https://semver.org/lang/zh-CN/)。
+项目遵循 [语义化版本规范](https://semver.org/lang/zh-CN/)。
 
 ## [Unreleased]
 
@@ -1275,7 +1275,7 @@
 - 新增**脚本自动化模式**：AI 生成自包含 `batch-pr.ts` 脚本，用户本地执行替代 AI 逐仓库调用，节省约 80–90% token 消耗。
 - 新增**阶段 2β 范围探索**：扫描仓库文件结构、计数、识别特殊模式，产出 `scopeAnalysis` JSON。
 - 新增**阶段 2γ 设计规格生成**：产出 `spec.md` 完整设计文档，含替换策略、风险表、验收清单。
-- 新增**inline 转换引擎**：`pr-transform.json` 定义搜索替换规则（glob + regex），脚本内建自实现 glob 匹配器，零外部依赖。
+- 新增 **inline 转换引擎**：`pr-transform.json` 定义搜索替换规则（glob + regex），脚本内建自实现 glob 匹配器，零外部依赖。
 - 新增 **per-repo 差异化**：`commit-message--<safe>.txt` / `pr-body--<safe>.md` / `changes/<safe>/` 覆盖统一文件。
 - 新增 `--workdir` CLI 参数，默认 `process.cwd()`，工作目录 `batch-pr-<date>/` 强制规范。
 - 新增阶段 3c 工作目录清理步骤。
@@ -1718,7 +1718,7 @@
   **新增防错规则**：
   - 在工作流步骤 8 中增加了明确警告：若在对照表中找不到对应的已验证 GitHub 账号，**必须跳过，禁止编造或猜测账号**。
   - 在对照表说明中补充了验证方式（GitHub API）和禁止猜测的原则。
-  - 对照表新增"GitHub 账号"列，方便在 github.com 上直接核验账号的真实性。
+  - 对照表新增 "GitHub 账号"列，方便在 github.com 上直接核验账号的真实性。
 
 ## [2.9.4] - 2026-03-07
 
@@ -1896,7 +1896,7 @@
     1. 判断任务规模的决策表（@文件引用/简单任务 → 直接行动；多包架构 → 先侦察）
     2. 禁止行为清单：禁止对简单任务连续执行超过 3 次 `git log`、禁止扫描整个目录等
     3. 用户纠偏信号识别与响应机制（"太复杂了"、"不要反复查询"等）
-    4. 简单任务的标准执行路径示例（以"写 changeset"任务为例，3 步完成）
+    4. 简单任务的标准执行路径示例（以"写 changeset" 任务为例，3 步完成）
   - **变更原因**：AI 在处理明确范围的简单任务时，容易陷入过度侦察模式，浪费大量 token 和时间。本模板旨在从根源上约束该行为
   - **效果**：项目内的 AI 在处理简单任务时能够快速识别任务规模，优先利用用户提供的上下文，避免不必要的大范围查询
 
@@ -2346,7 +2346,7 @@ ENABLE_GEMINI_SUMMARY="${GEMINI_SUMMARY_ENABLED:-false}"
 ### Changed
 
 - **版本升级操作规范增强**: 更新 `ai-plugins` 项目级别技能文档
-  - 新增"Skills 文档的 metadata.version 字段"章节，明确需要更新的 skills 文档列表
+  - 新增 "Skills 文档的 metadata.version 字段"章节，明确需要更新的 skills 文档列表
   - 更新"升级流程步骤"，增加同步更新 skills 文档版本号的要求
   - 更新"验证一致性"步骤，增加 skills 文档版本号一致性检查
   - 更新示例，展示完整的版本升级流程
