@@ -51,6 +51,18 @@ function setup() {
 	const runner = createMagpieRunner({ config: { model: "demo", apiKey: "fake" }, fetch: request });
 	return { options: { owner, source, api, month: "2026-12", policy: "v1" }, runner, request };
 }
+it("停用仓库不读取详情、不保留旧检查点，也不阻断其他仓库", async () => {
+	const { options } = setup();
+	const first = await inspectPublic(options);
+	const other = { ...repo, id: 124, name: "active" };
+	options.api.list = async () => [{ ...repo, disabled: true }, other];
+	options.api.repo.mockClear().mockResolvedValue(other);
+	const result = await inspectPublic({ ...options, only: other.name, prior: first.checkpoint });
+	expect(options.api.repo.mock.calls).toEqual([[owner, other.name]]);
+	expect(result.stats).toMatchObject({ disabled: 1, checked: 1, incomplete: 0 });
+	expect(result.checkpoint.entries.map((e) => e.id)).toEqual([other.id]);
+});
+
 it("保留欠测，未到轮换时跳过已完成项目，月度轮换可执行", async () => {
 	const { options, runner, request } = setup();
 	const first = await inspectPublic(options);

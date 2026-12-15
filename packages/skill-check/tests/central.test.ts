@@ -74,6 +74,16 @@ function mockApi(routes: Record<string, () => Response>, token?: string, private
 }
 
 describe("GitHub 中央巡检范围", () => {
+	it("保留公开仓库的停用标记，便于调度时排除", async () => {
+		const { github } = mockApi({
+			"/users/owner/repos?type=owner&per_page=100&page=1": () =>
+				json([{ ...row(1, "disabled-repo"), disabled: true }, row(2, "active-repo")]),
+		});
+		const [disabled, active] = await github.list("owner");
+		expect(disabled.disabled).toBe(true);
+		expect(active.disabled).toBeFalsy();
+	});
+
 	it("按所有者分页并跨页去重，排除仅参与的仓库和私有仓库", async () => {
 		const { github, calls } = mockApi({
 			"/users/owner/repos?type=owner&per_page=100&page=1": () =>
