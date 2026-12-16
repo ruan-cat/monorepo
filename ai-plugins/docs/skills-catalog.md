@@ -115,9 +115,9 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when initializing or rebuilding any component-library/project documentation site based on \`shadcn-docs-nuxt\`, or troubleshooting its Nuxt Content/H3, \`nuxt-og-image\` Nuxt-generation drift, prerender, SSR externalization, module-compatibility, MDC syntax, or Windows build issues; also for Nuxt 3 → 4 generation upgrades and deployment-channel adjudication. 适用于初始化或重构任意组件库/项目的 \`shadcn-docs-nuxt\` 文档站，快速建立可运行、可构建、可维护的 Nuxt 文档底座，或排查配置复杂化、 模块兼容、Nuxt Content/H3 版本漂移、prerender、SSR externalization、MDC 语法错误、 Windows 构建假卡死等故障；也适用于 Nuxt 3 → 4 世代升级与部署通道裁决。触发词包括“搭建组件库文档”“接入 shadcn-docs-nuxt”“重做 Nuxt 文档站”、 “迁移文档模板”“Nuxt 4 升级”以及 Content cache/search API 500、\`contents: \[\]\`、\`ERR\_INVALID\_URL\`、\`sendError\` 导出缺失、 \`entities/decode\`、\`FUNCTION\_INVOCATION\_FAILED\`、\`\[unstorage\] Invalid key\`、Vercel \`READY\` 但请求失败、\`rolldown@nightly\` 解析失败、 \`@vueuse/core\`、\`registerMessageResolver\`、\`prerender:routes\`、\`ERR\_MODULE\_NOT\_FOUND\`、\`UNLOADABLE\_DEPENDENCY\`、 \`stream did not contain valid UTF-8\`、\`/\_ipx\` logo 404、prebuilt workflow 过度设计、Cloudflare Worker、\`NITRO\_PRESET\`、\`custom\_domain\` 等错误信号与场景。
 
-- [`nitro-api-development`](../dev-skills/skills/nitro-api-development/SKILL.md) · 版本 `1.2.0` · 必要依赖 `https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md`
+- [`nitro-api-development`](../dev-skills/skills/nitro-api-development/SKILL.md) · 版本 `1.3.0` · 必要依赖 `https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md`
 
-  用途 使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、 为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM 进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、 咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。
+  用途 使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、 为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM 进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、 咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。 也用于诊断 Nuxt / Nitro 预渲染慢、SSG 缺页、Nuxt Content 重复查询、 SSR 侧栏复用和 prerender workers 多线程构建，评估预计算及静态产物一致性。
 
 - [`use-agent-browser`](../dev-skills/skills/use-agent-browser/SKILL.md) · 版本 `1.7.2` · 必要依赖 无
 

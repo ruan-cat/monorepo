@@ -170,8 +170,8 @@
       "id": "nitro-api-development",
       "plugin": "dev-skills",
       "name": "nitro-api-development",
-      "description": "使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、 为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM 进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、 咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。",
-      "version": "1.2.0",
+      "description": "使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、 为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM 进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、 咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。 也用于诊断 Nuxt / Nitro 预渲染慢、SSG 缺页、Nuxt Content 重复查询、 SSR 侧栏复用和 prerender workers 多线程构建，评估预计算及静态产物一致性。",
+      "version": "1.3.0",
       "entry": "ai-plugins/dev-skills/skills/nitro-api-development/SKILL.md"
     },
     {

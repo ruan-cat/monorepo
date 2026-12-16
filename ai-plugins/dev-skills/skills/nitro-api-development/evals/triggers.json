@@ -40,6 +40,36 @@
 			"id": "cloudflare-dns",
 			"query": "帮我检查 Cloudflare 域名的 MX 和 TXT 配置，确认邮箱路由是否正常。",
 			"should_trigger": false
+		},
+		{
+			"id": "nuxt-prerender",
+			"query": "Nuxt Content 全站预渲染越来越慢，帮我找重复的导航计算。",
+			"should_trigger": true
+		},
+		{
+			"id": "nitro-workers-en",
+			"query": "Can Nitro prerender workers speed up CPU-bound SSR without losing payload routes?",
+			"should_trigger": true
+		},
+		{
+			"id": "ssg-coverage",
+			"query": "Docus 关闭 Nitro 爬链后变快却丢了历史页面，怎么核对？",
+			"should_trigger": true
+		},
+		{
+			"id": "plain-ssg",
+			"query": "只优化 Astro 的静态页面生成，无 Nitro 或 Nuxt。",
+			"should_trigger": false
+		},
+		{
+			"id": "training",
+			"query": "给模型预训练准备一批 Markdown 语料，先按篇幅分组。",
+			"should_trigger": false
+		},
+		{
+			"id": "vite-bundle",
+			"query": "纯 Vite SPA 的 CSS 打包很慢，只查 CSS 插件。",
+			"should_trigger": false
 		}
 	]
 }

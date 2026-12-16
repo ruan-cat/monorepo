@@ -5,19 +5,22 @@ description: >-
   为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM
   进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、
   咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。
+  也用于诊断 Nuxt / Nitro 预渲染慢、SSG 缺页、Nuxt Content 重复查询、
+  SSR 侧栏复用和 prerender workers 多线程构建，评估预计算及静态产物一致性。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.2.0"
+  version: "1.3.0"
   dependencies: "https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md"
 ---
 
-# Nitro v3 接口开发技能规范
+# Nitro v3 接口开发与 Nuxt / Nitro 预渲染优化
 
 本技能用于指导使用 Nitro v3 框架编写服务端接口，包括项目初始化、配置、接口编写规范、数据库交互和多平台部署等完整流程。
 
 ## 从这里开始
 
-1. 按下文 [上游技能](#上游技能-critical) 读取索引与本次用到的 reference。读取目标项目的 `package.json`、相关配置和一个同类接口，确认 Nitro 版本、路由目录和现有验证命令。
+1. 按下文 [上游技能](#上游技能-critical) 读取索引和相关 reference。核对目标项目的 `package.json`、锁文件、实际入口、配置与验证命令。开发接口时再读一个同类接口，确认路由目录。
+   **Nuxt / Nitro 构建期预渲染**先走下方专项入口，到该分支结束即停。普通 API、OpenAPI 的 `production: "prerender"` 配置和线上请求延迟走原有流程。
 2. 按请求选择入口。只读咨询或排障时，读取对应资料和实际配置，交付依据与结论，到此停止。
 
    | 请求                                          | 执行入口                                                                                                                                                                                        |
@@ -34,7 +37,16 @@ metadata:
 
 写完逐个检查实际文件。只要处理器内部使用了 `event`（即使仅在 catch 中使用），就写 `defineHandler((event) => …)` 或对应的 async 形式，不能依赖全局同名对象。请求体优先用 `const body: unknown = await readBody(event)`，先排除空值、非对象和数组，再收窄字段类型；不要把可能为 `undefined` 的结果直接赋给必填类型。交付文件时写纯源码，不能把 diff 的 `+` 前缀写入文件。
 
+### 预渲染专项入口
+
+1. 先读 [分阶段诊断](references/prerender-performance.md)。区分 Nuxt 内嵌的 `nitropack` v2、Nitro v3 与应用层代码，按实际安装版本核查行为。下方 v3 接口模板、数据库规范与第 10 节初始化分流仅适用于接口开发。请求只读时给出证据、下一步实验和未验证项，不改文件、不启动构建。
+2. 逐页工作重复时读 [索引、邻接表、侧栏及资源前置](references/prerender-precomputation.md)。CPU 仍是瓶颈或用户询问多线程时读 [原生能力与构建期适配](references/prerender-workers.md)。明确版本、开关、适用条件和退出方案，按授权实施最小改动。
+3. 实施前先按 [基线与验收](references/prerender-validation.md) 留下原始产物。遵守目标项目和用户对构建主机的限制，禁用本地重负载时只在获准的独立资源上执行。交付阶段耗时、路径和语义差异、回退方法及实际读取的上游 URL。缺少基线或执行条件时标明验证缺口。
+
 ### 可以这样提需求
+
+- 「Nuxt Content 站点打包十秒，Nitro 预渲染五分钟，先看日志，别跑构建。」交付分阶段判断和最小对照实验。
+- 「想给文档站加渲染线程，帮我确认版本，验证历史别名、侧栏高亮和 payload。」交付兼容性判断与获准执行的对照结果。
 
 - 「在现有 Nitro v3 服务加一个 `GET /ready`，沿用现有响应结构，跑本地验证。」交付路由和实际响应证据。
 - 「给已有 Vite 应用接入 Nitro，保留现有插件，在本地验证服务端路由能访问。」交付集成配置和验证结果。
