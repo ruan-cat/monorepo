@@ -5,7 +5,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.3.0"
+  version: "1.4.0"
   dependencies: "https://github.com/oil-oil/oil-skill-creator"
 ---
 
