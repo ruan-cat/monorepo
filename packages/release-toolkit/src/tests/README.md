@@ -5,9 +5,21 @@
 ## 测试文件
 
 - `emoji-commit-parsing.test.ts` - emoji 提交消息解析功能的测试
-- `run-tests.ts` - 测试运行器，执行所有测试
+- `run-tests.ts` - 运行上述 Emoji 解析测试
+- [changelog-parsing.test.ts](./changelog-parsing.test.ts) - Vitest 用临时 Git 仓库验证单条提交、历史范围和分组日志，覆盖技能原名、破坏性变更、共同作者与提交链接
 
 ## 运行测试
+
+### 技能提交和变更日志
+
+在 monorepo 根目录执行以下命令。第一条验证提交范围，第二条验证生成的日志。要复核 [技能提交示例](../../USAGE_EXAMPLE.md#从技能提交生成日志)，请运行第二条。
+
+```bash
+pnpm exec vitest run --root configs-package/commitlint-config src/tests/skill-scopes.test.ts
+pnpm exec vitest run --root packages/release-toolkit
+```
+
+以下包内命令只运行 Emoji 解析测试。
 
 ### 开发环境（直接运行 TypeScript）
 
@@ -43,7 +55,7 @@ node dist/tests/run-tests.js
 5. **Breaking changes**: `🔥 feat!: remove deprecated API`
 6. **Pull Request 引用**: `✨ feat(auth): add OAuth support (#123)`
 
-### 测试用例统计
+### Emoji 解析用例统计
 
 - **Emoji parsing**: 7 个测试用例
 - **Invalid messages**: 3 个测试用例
@@ -55,7 +67,7 @@ node dist/tests/run-tests.js
 
 ## 添加新测试
 
-要添加新的测试功能：
+变更日志的回归用例在 `changelog-parsing.test.ts` 中使用 Vitest 编写。给原有 Emoji 测试添加用例时按以下步骤操作。
 
 1. 在相应的 `.test.ts` 文件中添加测试函数
 2. 在 `runAllTests()` 函数中调用新的测试
@@ -64,6 +76,6 @@ node dist/tests/run-tests.js
 
 ## 注意事项
 
-- 测试文件使用自定义的简单断言函数，不依赖外部测试框架
+- Emoji 测试使用自定义断言函数，变更日志测试使用 Vitest。
 - 所有测试输出都会在控制台显示，便于调试
 - 测试失败会返回非零退出码，适合 CI/CD 集成

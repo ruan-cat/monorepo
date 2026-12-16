@@ -19,10 +19,10 @@
 
 ## 技术架构
 
-本工具包包含三个核心模块：
+本工具包包含三个核心模块。下图列出源码布局，使用时按快速开始中的公开入口导入。
 
 ```plain
-@ruan-cat/release-toolkit/
+@ruan-cat/release-toolkit/src/
 ├── plugins/changelog-with-changelogen    # changesets 自定义插件
 ├── scripts/sync-github-release           # GitHub Release 同步脚本
 └── configs/changelogen.config            # changelogen 配置
@@ -120,8 +120,8 @@ yarn add -D @ruan-cat/release-toolkit @changesets/cli
 在项目根目录创建 `.config/changelogen.config.ts`：
 
 ```typescript
-import config from "@ruan-cat/release-toolkit/configs/changelogen.config";
-export default config;
+import { changelogConfig } from "@ruan-cat/release-toolkit";
+export default changelogConfig;
 ```
 
 ### 3. 更新 GitHub Actions 工作流
@@ -156,7 +156,7 @@ export default config;
 
 ```typescript
 #!/usr/bin/env tsx
-import { runSync } from "@ruan-cat/release-toolkit/scripts/sync-github-release";
+import { runSync } from "@ruan-cat/release-toolkit";
 
 runSync().catch((error) => {
 	console.error("Sync failed:", error);
@@ -174,7 +174,7 @@ runSync().catch((error) => {
 ✨ feat(auth): 新增OAuth2.0登录功能
 🐞 fix(api): 修复用户数据获取错误
 📃 docs: 更新API文档和使用示例
-🔧 build: 升级依赖包版本
+🔨 build: 调整构建入口
 ```
 
 ### 纯 Conventional Commits
@@ -205,7 +205,7 @@ build: 升级依赖包版本
 ### 之后 (增强版)
 
 ```markdown
-- 🔧 **build**: 增加发包配置避免部署信息打包。减少体积。 ([b5b8d38](https://github.com/...))
+- 🔨 **build**: 增加发包配置避免部署信息打包。减少体积。 ([b5b8d38](https://github.com/...))
 - ✨ **feat**(auth): 新增 OAuth2.0 登录支持 ([a1b2c3d](https://github.com/...))
 - 📃 **docs**: 更新 API 文档和使用示例 ([e4f5g6h](https://github.com/...))
 ```
@@ -232,8 +232,10 @@ GitHub Release 同步类：
 ```typescript
 import { GitHubReleaseSync } from "@ruan-cat/release-toolkit";
 
+const token = process.env.GITHUB_TOKEN;
+if (!token) throw new Error("缺少 GITHUB_TOKEN");
 const sync = new GitHubReleaseSync({
-	token: "ghp_xxxx",
+	token,
 	repository: "owner/repo",
 });
 
@@ -243,24 +245,19 @@ await sync.syncFromChangesets([{ name: "@my/package", version: "1.0.0" }]);
 ### 配置工具
 
 ```typescript
-import { extractCommitTypes, createEmojiTypeMap, getSupportedTypes } from "@ruan-cat/release-toolkit";
+import { changelogConfig } from "@ruan-cat/release-toolkit";
 
-// 获取所有提交类型
-const types = extractCommitTypes();
-console.log(types);
-// [{ emoji: '✨', type: 'feat', description: '新增功能' }, ...]
-
-// 创建 emoji 映射
-const emojiMap = createEmojiTypeMap();
-console.log(emojiMap.get("✨"));
-// { emoji: '✨', type: 'feat', description: '新增功能' }
+console.log(changelogConfig.types);
+console.log(changelogConfig.scopeMap);
 ```
 
 ## 集成说明
 
 ### 与 @ruan-cat/commitlint-config 集成
 
-本工具包自动读取 `@ruan-cat/commitlint-config` 中定义的提交类型和 emoji 映射，确保提交规范与变更日志生成的一致性。
+提交前，项目可在 `commitlint.config.cjs` 启用 [skillScopes](https://github.com/ruan-cat/monorepo/blob/main/configs-package/commitlint-config/README.md#按项目启用技能范围)，按暂存文件校验技能名。生成日志时，本包复用提交头解析规则、类型和 emoji 映射，直接读取 Git 历史，无需再配置 `skillScopes`。
+
+例如 `🐞 fix(git-commit): 说明 call(arg)!: 新语义` 会保留 `git-commit` 和完整摘要。摘要里的 `!:` 不会触发破坏性变更标记。标题中的 `fix(git-commit)!:` 或正文独立的 `BREAKING CHANGE:` 尾注会生成 `**BREAKING**`。参见 [可运行示例](https://github.com/ruan-cat/monorepo/blob/main/packages/release-toolkit/USAGE_EXAMPLE.md#从技能提交生成日志)。
 
 ### monorepo 支持
 
@@ -297,12 +294,8 @@ pnpm prebuild
 
 - [changesets](https://github.com/changesets/changesets) - 版本管理和发布工具
 - [changelogen](https://github.com/unjs/changelogen) - 变更日志生成器
-- [@ruan-cat/commitlint-config](../commitlint-config) - 提交信息规范配置
+- [@ruan-cat/commitlint-config](https://www.npmjs.com/package/@ruan-cat/commitlint-config) - 提交信息规范配置
 
-## 警告 该项目目前完全不能用
+## 验证范围
 
-原本是期望给 .changeset\config.json 的 changelog 项配置一个日志生成功能，但是现在发现，所依赖的 changelogen 本身是不支持 monorepo 的，不如等待 changelogen 自身支持 monorepo，这样我就不需要封装该包了。
-
-目前该包是用 claude code 自动生成的，效果完全不行，完全不能满足要求的。
-
-暂且放弃，不再继续跟进。
+仓内测试覆盖从真实 Git 历史生成单条、范围和分组日志。接入 monorepo 时还需核对各包的版本范围和发布结果。本仓的 Changesets 工作流当前使用 `@svitejs/changesets-changelog-github-compact`，上面的插件接入和 GitHub Release 同步是可选示例。

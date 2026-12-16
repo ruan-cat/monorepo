@@ -70,6 +70,24 @@ const hybridChangelog = await generateHybridChangelog(
 );
 ```
 
+## 从技能提交生成日志
+
+项目若启用 [skillScopes](../../configs-package/commitlint-config/README.md#按项目启用技能范围)，Commitlint 在提交时检查技能名。下面的示例只读取已提交的历史，不查询当前暂存区。安装本包后，在至少有两个提交的 Git 仓库根目录将示例保存为 `example.mjs`，将 `repo` 换成实际的 GitHub 仓库名，运行 `node example.mjs`。
+
+```js
+import { generateChangelogFromGitHistory } from "@ruan-cat/release-toolkit/plugins/changelog-with-changelogen";
+
+console.log(await generateChangelogFromGitHistory("HEAD~1", "HEAD", {
+	repo: "ruan-cat/monorepo",
+	groupByType: false,
+	includeAuthors: true,
+}));
+```
+
+若最后一条提交是 `🔧 config(init-ai-md)!: 调整 call(arg): 接口`，日志应包含 `**config**(init-ai-md): **BREAKING**: 调整 call(arg): 接口` 和提交链接。`includeAuthors` 会将作者与可识别的 `Co-authored-by` 共同作者列入贡献者。将 `groupByType` 改为 `true` 可按类型分组。
+
+范围使用 Git 的 `from...to` 对称差。分支已经分叉时会包含双方各自独有的提交。只看当前分支的新增提交时，将共同祖先作为起点。
+
 ## 生成的变更日志格式
 
 ### 按类型分组的格式
@@ -84,9 +102,9 @@ const hybridChangelog = await generateHybridChangelog(
 
 - 🐞 **fix**(auth): 修复登录验证问题 ([ghi9012](https://github.com/org/repo/commit/ghi9012))
 
-### 🐎 性能优化
+### 🎈 性能优化
 
-- 🐎 **perf**(database): 优化数据库查询性能 ([jkl3456](https://github.com/org/repo/commit/jkl3456))
+- 🎈 **perf**(database): 优化数据库查询性能 ([jkl3456](https://github.com/org/repo/commit/jkl3456))
 
 ### Contributors
 
@@ -99,16 +117,16 @@ const hybridChangelog = await generateHybridChangelog(
 ```markdown
 - ✨ **feat**(ui): 添加新的用户界面组件 ([abc1234](https://github.com/org/repo/commit/abc1234))
 - 🐞 **fix**(auth): 修复登录验证问题 ([def5678](https://github.com/org/repo/commit/def5678))
-- 🐎 **perf**(database): 优化数据库查询性能 ([ghi9012](https://github.com/org/repo/commit/ghi9012))
+- 🎈 **perf**(database): 优化数据库查询性能 ([ghi9012](https://github.com/org/repo/commit/ghi9012))
 ```
 
 ## 支持的 commit 格式
 
 插件支持多种 commit 格式：
 
-1. **Emoji + Conventional**: `🔧 build(scope): 构建系统更新`
+1. **Emoji + Conventional**: `🔨 build(scope): 构建系统更新`
 2. **纯 Conventional**: `build(scope): 构建系统更新`
-3. **仅 Emoji**: `🔧 构建系统更新`
+3. **仅 Emoji**: `🔨 构建系统更新`
 4. **纯文本**: `构建系统更新` (会标记为 "other" 类型)
 
 ## 配置选项
