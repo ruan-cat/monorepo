@@ -1,5 +1,11 @@
 # @ruan-cat/commitlint-config 更新日志
 
+## 5.2.1
+
+### Patch Changes
+
+- 1. 修复启用 `skillScopes` 后，单包项目仅配置 pnpm 构建审批或依赖覆盖时无法查询范围、选择交互候选或校验提交的问题。无需再补写 `packages: []`。 ([`f443ac6`](https://github.com/ruan-cat/monorepo/commit/f443ac648043c5d9ec1ab116b7cdd88315dca7d8))
+
 ## 5.2.0
 
 ### Minor Changes
