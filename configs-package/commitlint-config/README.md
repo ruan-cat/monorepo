@@ -14,6 +14,7 @@
 - 🚀 **一键初始化**：提供 CLI 命令，快速初始化项目的 `commitlint` 配置
 - 📦 **自动识别包**：根据 `pnpm-workspace.yaml` 自动识别 monorepo 项目内的全部包。如果根目录不存在 `pnpm-workspace.yaml` 文件，则不会扫描整个工作区。
 - 🎯 **自定义提交域**：用户可以自定义提交域，满足不同项目需求
+- [按项目启用技能范围](#按项目启用技能范围) 后，可在提交前查询建议值，并按暂存文件校验技能原名。
 
 ### 自动识别包功能
 
@@ -77,7 +78,7 @@ yarn add -D @ruan-cat/commitlint-config commitizen cz-git
 
 ## 侧重点
 
-本包的侧重点，在于面向 `commitizen` 和 `cz-git` 提供交互式配置，未来会逐步增加针对 `commitlint` 的配置。
+本包为 Commitizen 和 cz-git 提供交互候选，为 Commitlint 提供提交校验。自 5.1.0 起，启用 `skillScopes` 的项目还可以通过 `scopes --json` 让脚本和 Agent 查询同一套范围规则。
 
 ## 快速初始化
 
@@ -206,6 +207,14 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 ```
 
 交互候选、校验与只读查询共用包名、公共范围、`userScopes`、已登记技能、局部根下的直接子技能和聚合值。同名只列一次。仅修改 `alpha`、其测试或一并更新登记表与关联文件时，标题须含 `alpha`，例如 `test(alpha): 补充空输入用例`。不可拆分的多技能变更可用逗号列出原名，统一维护可用 `skills`。`publish(plugins)` 需要插件发布清单或发布记录作为依据。
+
+#### 从路径到提交标题
+
+例如只修改 `plugins/example/skills/alpha/SKILL.md` 和 `tests/alpha/example.test.ts`，两者都归属 `alpha`。即使 `skills` 出现在合法值中，`🐞 fix(skills): 修复空输入` 也会被拒绝。改用 `🐞 fix(alpha): 修复空输入`。不必为每个新技能手写一个 `userScopes` 条目。
+
+1. `root` 指定项目根。分发技能由 `registry` 和 `distributedRoots` 对照确认，`localRoots` 读取直接子目录中的技能声明，`testRoots` 将同名测试目录归给技能。
+2. `relatedFiles` 标记随技能一起维护的文件，例如生成的目录页。`aggregates` 给批量维护和插件发布分别命名。普通包名和手写的 `userScopes` 仍可用。
+3. 安装了 simple-git-hooks 的项目可在现有配置中设置 `"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict'`，按项目流程重新安装钩子。Git 将提交信息文件路径传给钩子，Commitlint 读取标题并按实际暂存内容校验。`--strict` 让警告也返回非零退出码。只对一段标题文本做无暂存测试，无法验证文件归属。
 
 ### 只读查询范围
 
