@@ -65,6 +65,16 @@
 			"id": "zh-renamed-skill-hot-install-negative",
 			"query": "只列出当前装了哪些插件，不做技能维护。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-downstream-compression",
+			"query": "评审这个技能压缩后生成的下游指令会不会漏掉旧版验收要求。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-downstream-compression-negative",
+			"query": "只缩短这篇技术博客，保留原有结论。",
+			"should_trigger": false
 		}
 	]
 }
