@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@giegie/components",
 	"private": true,
 	"version": "0.0.1",

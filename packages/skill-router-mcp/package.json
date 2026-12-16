@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@ruan-cat/skill-router-mcp",
 	"version": "0.2.0",
 	"private": true,

@@ -95,7 +95,7 @@ jobs:
       - name: 安装 Node
         uses: actions/setup-node@v6
         with:
-          node-version: "22.14.0"
+          node-version: "24.24.0"
 
       # 通过兼容入口同时覆盖旧 CLI 接缝；实际文本解析和 JSON 生成全部发生在 .mjs 中。
       - name: 校验 Skill Registry 未过期
@@ -131,7 +131,7 @@ jobs:
       - name: 初始化 monorepo 环境
         uses: ./.github/actions/setup-monorepo
         with:
-          node-version: "22.14.0"
+          node-version: "24.24.0"
           with-vercel: "false"
           install-flags: "--frozen-lockfile --ignore-scripts"
 
@@ -159,7 +159,7 @@ jobs:
       - name: 初始化 monorepo 环境
         uses: ./.github/actions/setup-monorepo
         with:
-          node-version: "22.14.0"
+          node-version: "24.24.0"
           with-vercel: "false"
           install-flags: "--frozen-lockfile --ignore-scripts"
 

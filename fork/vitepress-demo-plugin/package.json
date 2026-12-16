@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@ruan-cat/vitepress-demo-plugin",
 	"version": "0.3.0",
 	"description": "阮喵喵自己照抄别人vitepress-demo-plugin的插件，纯粹自用。",

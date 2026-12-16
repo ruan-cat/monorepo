@@ -1,6 +1,6 @@
 # 阮喵喵 monorepo
 
-本仓使用 pnpm workspace 和 Turbo。Node.js 要求 `>=22.14.0`，pnpm 版本以根 [package.json](package.json) 的 `packageManager` 为准。
+本仓使用 pnpm workspace 和 Turbo。Node.js 要求 `>=24.24.0`，pnpm 版本以根 [package.json](package.json) 的 `packageManager` 为准。
 
 - [packages](packages/) 放发布包，[configs-package](configs-package/) 放共享配置，[vite-plugins](vite-plugins/) 放 Vite 插件，[demos](demos/) 放示例。工作区边界以 [pnpm-workspace.yaml](pnpm-workspace.yaml) 为准。内部依赖用 `workspace:^`，新包及包配置按 [package-linter](.agents/skills/package-linter/SKILL.md)。
 - `.claude/agents/` 只在仓库根。子包脚本需要定位根目录时，使用 [@ruan-cat/utils/monorepo](packages/utils/src/monorepo/index.ts) 的 `findMonorepoRoot()`。代码中使用 `tinyglobby`。

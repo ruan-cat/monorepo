@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "jtly-generators",
 	"version": "1.0.0",
 	"private": true,

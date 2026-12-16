@@ -1,6 +1,6 @@
 # @ruan-cat/skill-check
 
-这是 monorepo 内部的私有工作区包，使用 Node.js 22.14+ 只读检查技能和题集。`private: true` 防止 npm 发布。保留版本号用于识别检查规则与生成物，不为此包创建发包 Changeset 或配置 npm OIDC。
+这是 monorepo 内部的私有工作区包，使用 Node.js 24.24.0+ 只读检查技能和题集。`private: true` 防止 npm 发布。保留版本号用于识别检查规则与生成物，不为此包创建发包 Changeset 或配置 npm OIDC。
 
 ## 两个使用入口
 

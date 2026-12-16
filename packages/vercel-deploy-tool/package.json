@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@ruan-cat/vercel-deploy-tool",
 	"version": "2.2.0",
 	"description": "阮喵喵自用的vercel部署工具，用于实现复杂项目的部署。",

@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@ruan-cat/cf-build-notifier",
 	"private": true,
 	"version": "0.1.0",

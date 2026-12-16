@@ -2,7 +2,7 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ruan-cat/monorepo)
 
-阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。Node.js 要求 `>=22.14.0`，包管理器是 `pnpm@12.4.1`。
+阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。Node.js 要求 `>=24.24.0`，包管理器是 `pnpm@12.4.1`。
 
 主要的包和其他包之间，谁依赖谁：
 

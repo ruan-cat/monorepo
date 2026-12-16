@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@ruan-cat-learn/lccl-app",
 	"private": true,
 	"description": "学习制作组件库 learn-create-compoents-lib 相对根目录 测试应用",

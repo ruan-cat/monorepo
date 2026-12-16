@@ -1,4 +1,7 @@
 {
+	"engines": {
+		"node": ">=24.24.0"
+	},
 	"name": "@ruan-cat/vitepress-preset-config",
 	"version": "3.2.4",
 	"description": "用于给大多数的vitepress项目提供一个预设的配置文件。",
