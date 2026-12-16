@@ -34,6 +34,12 @@
 
 ## 构建边界与 Git 钩子
 
+本仓的 [Commitlint 配置](../commitlint.config.cjs) 显式启用 [skillScopes](../configs-package/commitlint-config/README.md#按项目启用技能范围)。例如单改 `.agents/skills/package-linter/SKILL.md` 时用 `📃 docs(package-linter): 补充配置示例`。批量技能维护的聚合名为 `skills`，插件发版为 `ai-plugins`。提交前按 [只读查询步骤](../configs-package/commitlint-config/README.md#只读查询范围) 复核实际暂存文件。
+
+Git 依次运行三个钩子。`pre-commit` 用根目录 `lint-staged.config.js` 处理暂存文件。`commit-msg` 调用 Commitlint 严格校验提交信息，警告也会阻止提交。`post-commit` 在提交成功后处理换行差异。修改范围规则看 Commitlint 配置，修改执行命令才需要更新钩子。
+
+[云端 PR 格式化](../.github/workflows/cloud-pr-prettier.yml) 同样从 `scopes --staged` 的技能和测试匹配结果选择标题范围。调整规则后，按 [两组测试入口](../packages/release-toolkit/src/tests/README.md#技能提交和变更日志) 分别核对提交校验和日志输出。
+
 - Turbo 的 `build` 依赖 `^build`，输出限定在任务自身的 `dist/**`、`.output/**`，禁止可覆盖依赖目录的宽匹配 `**/dist/**`。文档产物为 `.vitepress/dist/` 或 `.vuepress/dist/`。构建错误核对首个报错、SHA、任务命令和文件存在性。
 - 发布包自行声明构建用 CLI 与保留的外部运行时导入，验收使用当前 SHA 的完整构建和最终发布入口。不要依赖根 hoist 或某个 `node_modules` 物理路径。
 - [ai-plugins/tsconfig.json](../ai-plugins/tsconfig.json) 的 `noCheck` 面向技能模板，`pnpm typecheck:ai-plugins` 只证明配置可解析。真实维护脚本如需类型检查，放独立目录或独立 tsconfig，声明依赖并开启语义检查。
