@@ -1,5 +1,12 @@
 # @ruan-cat/release-toolkit 更新日志
 
+## 0.3.9
+
+### Patch Changes
+
+- Updated dependencies [[`f443ac6`](https://github.com/ruan-cat/monorepo/commit/f443ac648043c5d9ec1ab116b7cdd88315dca7d8)]:
+  - @ruan-cat/commitlint-config@5.2.1
+
 ## 0.3.8
 
 ### Patch Changes
