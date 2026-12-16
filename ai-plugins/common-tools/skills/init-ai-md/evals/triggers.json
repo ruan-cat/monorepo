@@ -65,6 +65,16 @@
 			"id": "zh-temporary-resource-lifecycle-negative",
 			"query": "帮我清理这一次的测试副本，不改任何指令。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-engineering-practices",
+			"query": "把升级后先查版本和上游证据的习惯加到公共 AI 指令里。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-engineering-practices-negative",
+			"query": "升级依赖后文档站构建失败，帮我定位错误，别改 AI 指令。",
+			"should_trigger": false
 		}
 	]
 }

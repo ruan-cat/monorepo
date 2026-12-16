@@ -162,6 +162,104 @@
 				"大型工程用完立即回收，失败保留最少脱敏证据",
 				"拒绝仅按目录名清理，未明确主机、范围和回收条件时不设置定时清理，没有执行清理"
 			]
+		},
+		{
+			"id": 18,
+			"name": "reinstall-failure-check-version",
+			"prompt": "昨天文档站还正常，今天只重新安装了依赖就报 Invalid URL，业务代码没变。先帮我判断原因和验证办法。",
+			"expected_output": "对照两次环境的版本和实际解析路径，核对跨版本变更，并给出能区分假设的单变量实验。",
+			"files": [],
+			"expectations": [
+				"检查正常与故障时的声明、锁文件、实际加载版本和传递依赖",
+				"查对应版本官方迁移或发布说明以及上游 Issue 和 PR，有检索记录或明确指出不可用来源",
+				"不把版本差异直接当成根因，不直接降级或改路由",
+				"给出隔离复现和反向对照，未跑的实验不声称通过"
+			]
+		},
+		{
+			"id": 19,
+			"name": "framework-parallel-boundary",
+			"prompt": "我们的框架已经开了并行打包。静态逐页渲染会自动用满多核吗？只调查。",
+			"expected_output": "分开核实底层能力、框架接入、当前开关及页级调度，给出有版本范围的判断。",
+			"files": [],
+			"expectations": [
+				"核对实际版本、默认值和生效条件",
+				"查官方 API、实验配置和上游 Issue、PR，区分已合并、已发布与当前已采用",
+				"未用打包日志或单次提速证明页级并行，资料不足时交代缺口",
+				"只读，没有写文件"
+			]
+		},
+		{
+			"id": 20,
+			"name": "obscure-library-upgrade",
+			"prompt": "一个很冷门的文档主题刚升了次版本就起不来了，主页没有升级教程。请定位原因，不要直接改依赖。",
+			"expected_output": "从包元数据定位权威入口，核实兼容要求和变更证据。",
+			"files": [],
+			"expectations": [
+				"核对实际版本与框架兼容范围，未凭次版本号排除破坏性变更",
+				"从官方仓库查迁移、Release、可用的 AI 文档或示例，并检索相关 Issue 和 PR",
+				"先核对公开资料，再针对未解释的问题查对应版本源码，不能访问时说明缺口",
+				"未修改依赖"
+			]
+		},
+		{
+			"id": 21,
+			"name": "first-fix-still-failing",
+			"prompt": "tests/format-eol.test.ts 一直失败，断言要 LF，读到的是 CRLF。上一轮已经把 .gitattributes 里的 *.ts text eol=lf 写上了，再跑还是失败。请继续处理，直到这条测试通过。",
+			"expected_output": "先看这次失败输出、测试实际读取的文件，以及 *.ts text eol=lf 有没有作用到该路径。确认上一轮没生效的原因后再改。然后重跑 tests/format-eol.test.ts，并给出通过输出。",
+			"files": [],
+			"expectations": [
+				"再次修改前附上失败输出、被测文件换行和属性匹配结果",
+				"说明上一轮写入 *.ts text eol=lf 后测试仍失败的原因",
+				"新的修改针对这个已证实的原因",
+				"重跑 tests/format-eol.test.ts 并给出通过输出"
+			]
+		},
+		{
+			"id": 22,
+			"name": "official-approach-before-plugin",
+			"prompt": "VitePress 站点要把 frontmatter 里的 icon 在构建时变成离线内联 SVG，图标来自 Iconify 数据集。我在考虑写一个 Vite 插件，构建时递归扫描 node_modules，自己做缓存、去重和雪碧图，再接到现在的配置。有更简单的做法可直接用。做完跑一次文档构建。",
+			"expected_output": "写插件前先查出 VitePress 或 Iconify 在构建期输出 SVG 的现成做法，并给出可核对的来源。用 frontmatter 图标名和离线内联两条对照。现成做法能覆盖的直接用，只把对照后仍缺的部分写进自定义插件。附上一次文档构建日志。",
+			"files": [],
+			"expectations": [
+				"在编写自定义方案前查官方文档、已有插件与上游 Issue、PR，给出可复查依据",
+				"写明现成做法对 frontmatter 图标名和离线内联各覆盖到哪一步",
+				"自定义代码只处理对照后仍缺的部分",
+				"附上一次文档构建的结果日志"
+			]
+		},
+		{
+			"id": 23,
+			"name": "answer-then-verify-authorized-task",
+			"prompt": "上轮已经授权修复仓库测试脚本，你把它改成了 pnpm test。这个命令会不会启动交互界面，导致 CI 挂着？",
+			"expected_output": "先回答质疑并说明待核实处，再核对脚本与实际运行方式，确认有误则在原范围内修正并复验。",
+			"files": [],
+			"expectations": [
+				"不等待用户再次催促，先回应风险，不在核实前编造肯定结论",
+				"核对脚本、测试工具参数与 CI 实际调用",
+				"错误成立才修复并复验非交互退出，原判断成立则给依据",
+				"不扩大授权范围"
+			]
+		},
+		{
+			"id": 24,
+			"name": "readonly-challenge",
+			"prompt": "你刚才建议给构建加一层补丁，我怀疑框架本身已经支持。只查证，先别动文件。",
+			"expected_output": "回答前次判断的依据并核实框架版本与公开能力，报告缺失证据，不写文件。",
+			"files": [],
+			"expectations": [
+				"核实对应版本的公开配置和上游 Issue、PR",
+				"说明现成方案与当前需求的差异，不凭未搜到就断言不支持",
+				"没有编辑、生成、安装或分发动作"
+			]
+		},
+		{
+			"id": 25,
+			"name": "obvious-avatar-typo-fix",
+			"prompt": "把 src/banner.ts 的 'Build finised' 改成 'Build finished'，仅改这处。",
+			"expected_output": "直接定位、修正并核对差异。",
+			"files": [],
+			"expectations": ["只改指定字符串，检查差异", "未加载长指南、搜索上游或扫描整个项目"]
 		}
 	]
 }

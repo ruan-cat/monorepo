@@ -175,12 +175,34 @@ describe("init-ai-md instruction delivery package", () => {
 		}
 	});
 
-	test("安装副本缺少按需模板或正文被改时，分发前拒绝通过", () => {
+	test("五端收到可独立执行的排障入口，完整方法论按需读取", () => {
+		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8"));
+		const entry = files.find((file: { id: string }) => file.id === "pilot-05-engineering");
+		expect(entry.targets).toEqual(["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]);
+		expect(entry.prompt.relativePath).toBe("references/prompts/engineering-practices.md");
+		const route = readFileSync(resolve(skillRoot, entry.relativePath), "utf8");
+		expect(route).toContain(`~/.agents/skills/init-ai-md/${entry.prompt.relativePath}`);
+		expect(route).toMatch(/^## 改代码$/m);
+		expect(route).toMatch(/本地小错.*不读指南.*升级后异常.*框架能力争议.*复杂变通.*首次修复失败.*读不到仍/);
+		expect(route).toMatch(/实际版本.*传递依赖.*对应版本.*官方.*AI 文档.*Issue.*PR.*修复版本.*禁止同时读源码/);
+		expect(route).toMatch(/最小复现.*单变量.*无新证据.*停止盲改/);
+		expect(route).toMatch(/先正面回答再核实.*授权内修复并复验.*只读或讨论/);
+		const guide = readFileSync(resolve(skillRoot, entry.prompt.relativePath), "utf8");
+		const overview = execFileSync(process.execPath, [resolve(skillRoot, "scripts/sync-instructions.mjs"), "--read"], {
+			encoding: "utf8",
+		});
+		for (const heading of ["Karpathy 编码实践", "版本漂移与兼容性排查", "用户质疑与主动跟进"]) {
+			expect(guide).toContain(`## ${heading}`);
+			expect(overview).not.toContain(`## ${heading}`);
+		}
+	});
+
+	test.each(["pilot-07-codex", "pilot-05-engineering"])("%s 安装副本缺少按需模板或正文被改时拒绝分发", (id) => {
 		const dir = copySkill("init-ai-md-prompt-");
 		try {
 			const manifest = resolve(dir, "distribution.json");
 			const files = JSON.parse(readFileSync(manifest, "utf8"));
-			const entry = files.find((file: { id: string }) => file.id === "pilot-07-codex");
+			const entry = files.find((file: { id: string }) => file.id === id);
 			const { prompt } = entry;
 			const path = resolve(dir, prompt.relativePath);
 			const read = () =>
