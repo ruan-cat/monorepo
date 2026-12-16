@@ -11,7 +11,7 @@
 - 安装 `pnpm install`，构建 `pnpm build`，文档构建 `pnpm build:docs`，完整构建 `pnpm ci`。
 - `pnpm test` 启动 Vitest UI（端口 4000），`pnpm format` 格式化仓库。包内 Vitest 用例放该包的 `tests/` 或 `src/tests/`，命名 `*.test.ts`。
 - `pnpm automd` 更新文档，`pnpm automd:all` 处理包。提交信息由 Commitlint 校验，`pnpm commit` 提供交互入口。
-- npm 包通过 [Changesets 发布工作流](.github/workflows/release.yml) 从 `main` 开发布 PR。PR 只用 rebase 合并，合并后由工作流发布。发包、主分支推送和部署须在本轮获相应授权。详见 [维护细则](docs/agent-maintenance.md#npm-包发版)。
+- npm 包发版必须按 [八步流程](docs/agent-maintenance.md#npm-包发版) 执行。[Changesets 工作流](.github/workflows/release.yml) 从 `main` 开发布 PR，仅用 rebase 合并。发布后核验 npm 产物与标签、同步并停在 `dev`、删除本次远端临时分支。推送、合并、发包、删分支和部署须有本轮对应授权，未完成项明确列出。
 
 ## 仓内约束和入口
 

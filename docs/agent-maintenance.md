@@ -17,11 +17,20 @@
 
 ## npm 包发版
 
-1. 生成更新日志或发版日志时，先确定包及 major、minor 或 patch。用 `pnpm changeset:add --empty` 创建 `.changeset/YYYY-MM-DD-英文短横线名.md`，YAML 记录包与等级，正文用有序列表，不加标题。major 写明破坏性变更。
-2. 获得对应发布授权后提交并推送变更集，用 `pnpm git:dev-2-main` 推进 `main`。[release.yml](../.github/workflows/release.yml) 只在推送 `main` 时执行，与 npm 可信发布配置绑定。
-3. 有未消费变更集时，`changesets/action` 使用 `pnpm run version` 创建 `changeset-release/main` PR，标题和提交说明均为 `📢 publish: release package(s)`。等待检查通过，仅用 `gh pr merge --rebase` 合并。
-4. 随后的主分支运行通过 `pnpm release` 执行构建及发布。配置见 [.changeset/config.json](../.changeset/config.json)，公开包默认使用 `beta` tag。此工作流到 Changesets 为止，不派发后续部署或同步 GitHub Release。
-5. 用 `pnpm git:fetch` 获取远端更新，`pnpm git:main-2-dev` 同步并停在 `dev`。清理远端时仅处理本次的 `changeset-release/main`。
+1. **编写 Changeset**。生成更新日志或发版日志即写变更集。确认涉及的包，未指定 major、minor 或 patch 时用问题框确认等级。执行 `pnpm changeset:add --empty`，将新文件改名为 `.changeset/YYYY-MM-DD-英文短横线名.md`。YAML 每包一行，如 `"@ruan-cat/utils": patch`。正文只用有序列表，不加标题。major 写清破坏性变更与迁移方式，minor、patch 各写简短列表。
+2. **分类提交并推送 dev**。按 `git-commit` 核对本次代码和变更集，检查暂存差异、待推送提交及授权，推送后比对本地和远端 dev 的 SHA。
+3. **推进 main**。先 `pnpm git:fetch`，确认本地 main 与 origin/main 一致、main 是 dev 的祖先且新增历史无合并提交。在干净的 dev 上执行 `pnpm git:dev-2-main`（会切到 main 并使用 `--follow-tags`，有未授权标签时改用 `git -c push.followTags=false push origin dev:main`）。分叉时先处理 rebase 和冲突，不强推。用 `git ls-remote origin refs/heads/main refs/heads/dev` 确认两端指向同一发布提交。
+4. **监听发布 PR**。[release.yml](../.github/workflows/release.yml) 仅由 main 推送触发。用 `gh run list --workflow release.yml --commit <SHA>` 定位运行，`gh run watch <运行号> --exit-status` 等待成功。有未消费变更集时，`changesets/action` 用 `pnpm run version` 创建或更新 `changeset-release/main` → `main`，标题和提交说明均为 `📢 publish: release package(s)`。核对 PR 来源、目标、版本及日志差异，记录 `headRefOid`。用 `gh pr checks <PR号> --watch` 等待适用检查通过。若显示 `no checks reported`，核实确无适用或必需检查，记录人工核对结果。检查失败、仍在排队或查询异常时不合并。
+5. **仅用 rebase 合并**。执行 `gh pr merge <PR号> --rebase --match-head-commit <已审核的headRefOid>`。若头提交变化，回到第 4 步。确认 PR 已合并，以远端 main 的合并结果为准，按第 4 步监听该提交的新运行，确认 `pnpm release`（`pnpm build && changeset publish`）实际发布了预期包。逐包按下文验收。
+6. **取回远端更新**。执行 `pnpm git:fetch`（`git fetch -p`），确认 origin/main 包含本次合并提交，检查此后有无其他推送。
+7. **同步并停在 dev**。确认工作区干净且无人并行操作后，执行 `pnpm git:main-2-dev`。该命令重新获取远端 main，只将本地 dev 快进到 origin/main，不推进本地 main，不推送。若有已跟踪文件改动或 dev 有独立提交，命令会停止。用 `git status -sb` 和 `git log --left-right --oneline dev...origin/main` 排查，不自动 stash、重写历史或强推。完整发版收尾另在授权范围内将本地 main 快进到 origin/main，确认 origin/dev 可快进后执行 `git push --no-follow-tags origin dev:dev`，核对本地和远端 main、dev 四个 SHA 一致，最终停在 dev。
+8. **删除本次远端临时分支**。确认 PR 已合并、分支未被新 PR 复用且仍指向第 4 步记录的 SHA，执行 `git push --no-follow-tags --force-with-lease=refs/heads/changeset-release/main:<已审核的headRefOid> origin :refs/heads/changeset-release/main`。用 `git ls-remote --heads origin refs/heads/changeset-release/main` 确认查询成功且无输出。已自动删除则只验收，分支已复用或 SHA 变化时禁止删除并说明。缺少删除授权时列为待办，不能宣称已收尾。
+
+### npm 标签与验收
+
+[Changesets 配置](../.changeset/config.json) 的 `access: public` 决定公开访问。普通发布包不固定 `publishConfig.tag`。新包按本仓惯例先在本机用 `npm publish --access public` 首发正式版，再为该包配置可信发布。后续 Changesets 正式发布使用 `latest`。预发布或维护旧版本时由当次发布流程显式指定目标标签。
+
+用 `npm view <包名>@<版本> version dist.integrity dist.tarball --registry=https://registry.npmjs.org` 核对精确版本和产物，再用 `npm view <包名> dist-tags --json --registry=https://registry.npmjs.org` 核对目标标签。短暂 404 先重查，标签不符先排查，勿直接重复发布。此工作流不派发后续部署或同步 GitHub Release。
 
 ## 构建边界与 Git 钩子
 
