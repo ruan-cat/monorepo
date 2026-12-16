@@ -9,7 +9,7 @@ import { type PnpmWorkspace } from "@ruan-cat/utils";
 // 注意 整个 commitlint-config 包都是使用 cjs 的语法，所以需要使用 node-cjs 的语法
 import { printList, isMonorepoProject } from "@ruan-cat/utils/node-cjs";
 
-import { createPackagescopes } from "./utils.ts";
+import { createPackagescopes, readWorkspacePatterns } from "./utils.ts";
 import { commonScopes } from "./common-scopes.ts";
 
 import { execFileSync, execSync } from "node:child_process";
@@ -337,9 +337,8 @@ export function readScopeSnapshot(options: ResolvedSkillScopeOptions, input: Sco
 			globSync(patterns, { cwd: root, followSymbolicLinks: false, ignore: ["**/node_modules/**"] });
 		if (fs.existsSync(join(root, "pnpm-workspace.yaml"))) {
 			read("pnpm-workspace.yaml");
-			const yaml = load(documents.get("pnpm-workspace.yaml")!) as PnpmWorkspace;
-			if (!Array.isArray(yaml?.packages)) throw new Error("pnpm-workspace.yaml 缺少 packages");
-			const patterns = yaml.packages.map((pattern) => relativeScopePath(pattern) + "/package.json");
+			const packages = readWorkspacePatterns(documents.get("pnpm-workspace.yaml")!);
+			const patterns = packages.map((pattern) => relativeScopePath(pattern) + "/package.json");
 			for (const file of glob(patterns)) read(relativeScopePath(file));
 		}
 		for (const file of glob(roots.map((dir) => dir + "/*/SKILL.md"))) {

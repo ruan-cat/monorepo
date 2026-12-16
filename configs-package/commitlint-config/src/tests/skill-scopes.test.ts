@@ -131,6 +131,27 @@ it("包、用户、公共和技能同值去重，交互、枚举和查询一致�
 	expect(Reflect.has(legacy, Symbol.for("@ruan-cat/commitlint-config/queryScopes"))).toBe(false);
 });
 
+it("只有 pnpm 设置或显式空包列表时保留本地技能，工作树和索引各自校验 packages", { timeout: 15000 }, () => {
+	const path = "pnpm-workspace.yaml";
+	const current = getUserConfig({ skillScopes: { root, localRoots: [local] } });
+	for (const yaml of ["overrides: { demo: 1.0.0 }", "packages: []"]) {
+		write(path, yaml);
+		git("add", path);
+		for (const input of [{}, { staged: true }]) {
+			const result = query(input, current);
+			expect(result.sources.local).toEqual(["local"]);
+			expect(result.sources.alpha).toBeUndefined();
+		}
+	}
+	for (const yaml of ["packages: null", "packages: 'packages/*'", "packages: ['packages/*', 1]", "packages: ["]) {
+		write(path, yaml);
+		expect(() => query({}, current)).toThrow();
+		git("add", path);
+		write(path, "allowBuilds: {}");
+		expect(() => query({ staged: true }, current)).toThrow();
+	}
+});
+
 it("局部配置支持多个根和嵌套项目，逐份配置独立应用默认值和显式空数组", () => {
 	write("tools/skills/custom/SKILL.md", declaration("custom"));
 	write("apps/app/.agents/skills/app-skill/SKILL.md", declaration("app-skill"));

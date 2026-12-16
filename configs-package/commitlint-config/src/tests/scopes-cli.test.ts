@@ -196,10 +196,12 @@ it("true 简写无登记表时，显式查询、暂存查询、cz-git 候选和�
 	expect(listed.allowed).toEqual(expect.arrayContaining(["alpha", "skills", "plugins"]));
 	expect(listed.sources).toMatchObject({ alpha: ["local"] });
 	expect(listed.allowed).not.toContain("beta");
+	write("pnpm-workspace.yaml", "allowBuilds: { esbuild: true }\noverrides: { demo: 1.0.0 }\n");
+	expect(scopes()).toEqual(listed);
 	const git = (...args: string[]) =>
 		execFileSync("git", ["-c", "core.hooksPath=.disabled-hooks", ...args], { cwd, env });
 	git("init", "--quiet", "--template=");
-	git("add", "--", entry);
+	git("add", "--", entry, "pnpm-workspace.yaml");
 	git(
 		"-c",
 		"user.name=fixture",

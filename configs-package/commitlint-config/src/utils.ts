@@ -282,15 +282,27 @@ export function getScopes() {
 	);
 }
 
+/** 单包项目也可以只用 pnpm-workspace.yaml 配置构建审批或依赖覆盖。 */
+export function readWorkspacePatterns(yaml: string): string[] {
+	const workspace = load(yaml);
+	if (!workspace || typeof workspace !== "object" || Array.isArray(workspace)) {
+		throw new Error("pnpm-workspace.yaml 必须是配置对象");
+	}
+	if (!("packages" in workspace)) return [];
+	const patterns = workspace.packages;
+	if (!Array.isArray(patterns) || !patterns.every((pattern) => typeof pattern === "string")) {
+		throw new Error("pnpm-workspace.yaml 的 packages 必须是字符串数组");
+	}
+	return patterns;
+}
+
 /** 增强模式从同一份工作树或索引快照提取包名及目录。 */
 export function readWorkspaceScopes(documents: Map<string, string>) {
 	const packages = new Map<string, ScopesTypeItem>();
 	const yaml = documents.get("pnpm-workspace.yaml");
 	if (yaml === undefined) return packages;
-	const patterns = (load(yaml) as PnpmWorkspace)?.packages;
-	if (!Array.isArray(patterns) || !patterns.every((pattern) => typeof pattern === "string")) {
-		throw new Error("pnpm-workspace.yaml 缺少有效的 packages 数组");
-	}
+	const patterns = readWorkspacePatterns(yaml);
+	if (!patterns.length) return packages;
 	for (const [file, text] of documents) {
 		if (!file.endsWith("/package.json")) continue;
 		const dir = file.slice(0, -"/package.json".length);
