@@ -179,7 +179,41 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 
 ### 按项目启用技能范围
 
-只有在 `getUserConfig` 中配置 `skillScopes` 才会开启增强校验。默认导出和 `init` 模板保留原有行为。请在项目根的 `commitlint.config.cjs` 中保留已有自定义项，按项目实际目录加入以下配置。
+普通单包项目可以在根目录的 `commitlint.config.cjs` 中启用项目内的技能范围。已有配置时，把 `skillScopes` 加到现有 `getUserConfig(...)` 的参数里，保留 `userScopes` 等自定义项。默认导出和 `init` 模板继续使用旧规则。
+
+#### 普通单包项目
+
+如果技能位于 `.agents/skills/`，使用 `true` 即可。
+
+```cjs
+module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
+	skillScopes: true,
+});
+```
+
+从项目根运行命令。默认本地技能根是 `['.agents/skills']`，测试根是 `['tests']`，分发根是 `[]`。批量技能维护用 `skills`，插件发布用 `plugins`。纯本地项目可以直接采用这组默认值，无需创建登记表。
+
+例如建立 `.agents/skills/alpha/SKILL.md`，在 YAML 头声明 `name: alpha`。技能名必须与目录名相同，只允许小写字母、数字及分隔各段的单个短横线，例如 `alpha-2`。范围由每个已配置根下直接子目录中的 `SKILL.md` 提供。`.agents/skills/alpha/templates/example/SKILL.md` 不会注册另一个技能。`tests/alpha/example.test.ts` 归属 `alpha`，`tests/alpha.test.ts` 不属于同名测试目录。修改已识别技能的附件或同名测试时，也使用技能原名。
+
+#### 多个本地技能根
+
+只需指定多个 `localRoots` 也可以启用。例如 `localRoots: [".agents/skills", "tools/skills"]`。以下示例再加入子项目里的技能目录，测试根和聚合值仍用默认值。
+
+```cjs
+module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
+	skillScopes: {
+		localRoots: [".agents/skills", "tools/skills", "apps/app/.agents/skills"],
+	},
+});
+```
+
+例如 `apps/app/.agents/skills/app-skill/SKILL.md` 对应 `app-skill`，默认测试目录为 `tests/app-skill/`。如需同时识别子项目中的测试，可设 `testRoots: ["tests", "apps/app/tests"]`。`localRoots` 和 `testRoots` 各自覆盖对应的默认值，设为 `[]` 可分别关闭本地技能发现或测试目录归属。`root` 默认为当前工作目录，可用 `root: __dirname` 显式定位项目根。暂存查询和校验要求它与 Git 根一致，其余路径均相对于该根。用户目录里的全局技能不会自动参与识别。
+
+TypeScript 可以直接将简写传给 `getUserConfig`，也可以用 `satisfies GetUserConfigParams` 检查单独声明的参数对象，例如 `const options = { skillScopes: true } satisfies GetUserConfigParams`。`SkillScopeOptions` 仍用于标注完整对象。
+
+#### 分发技能与完整配置
+
+配置非空的 `distributedRoots` 时，必须提供 `registry`。如果显式提供了 `registry`，即使分发根为 `[]` 也会校验登记表。完整配置仍可使用，并可分别指定批量技能维护和插件发布的聚合名称。
 
 ```cjs
 module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
@@ -206,15 +240,15 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 }
 ```
 
-交互候选、校验与只读查询共用包名、公共范围、`userScopes`、已登记技能、局部根下的直接子技能和聚合值。同名只列一次。仅修改 `alpha`、其测试或一并更新登记表与关联文件时，标题须含 `alpha`，例如 `test(alpha): 补充空输入用例`。不可拆分的多技能变更可用逗号列出原名，统一维护可用 `skills`。`publish(plugins)` 需要插件发布清单或发布记录作为依据。
+交互候选、校验与只读查询共用包名、公共范围、`userScopes`、已登记技能、本地技能和聚合值。同名只列一次。仅修改 `alpha`、其测试或一并更新登记表与关联文件时，标题须含 `alpha`，例如 `test(alpha): 补充空输入用例`。不可拆分的多技能变更可用逗号列出原名，统一维护可用 `skills`。`publish(plugins)` 需要插件发布清单或发布记录作为依据。
 
-#### 从路径到提交标题
+#### 从 5.1.0 迁移或退回旧规则
 
-例如只修改 `plugins/example/skills/alpha/SKILL.md` 和 `tests/alpha/example.test.ts`，两者都归属 `alpha`。即使 `skills` 出现在合法值中，`🐞 fix(skills): 修复空输入` 也会被拒绝。改用 `🐞 fix(alpha): 修复空输入`。不必为每个新技能手写一个 `userScopes` 条目。
+5.1.0 的增强模式要求完整配置和登记表。纯本地项目可以继续使用完整对象，设置 `distributedRoots: []`，并让登记表包含 `{"schemaVersion":"1","roots":[],"skills":[]}`。`true` 和仅配置 `localRoots` 的写法需要支持简写的构建，在 5.1.0 上查询会报 `非法项目路径：undefined`。
 
-1. `root` 指定项目根。分发技能由 `registry` 和 `distributedRoots` 对照确认，`localRoots` 读取直接子目录中的技能声明，`testRoots` 将同名测试目录归给技能。
-2. `relatedFiles` 标记随技能一起维护的文件，例如生成的目录页。`aggregates` 给批量维护和插件发布分别命名。普通包名和手写的 `userScopes` 仍可用。
-3. 安装了 simple-git-hooks 的项目可在现有配置中设置 `"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict'`，按项目流程重新安装钩子。Git 将提交信息文件路径传给钩子，Commitlint 读取标题并按实际暂存内容校验。`--strict` 让警告也返回非零退出码。只对一段标题文本做无暂存测试，无法验证文件归属。
+换用支持简写的构建后，先确认 `distributedRoots` 为 `[]`，并且登记表内容为空。目录与默认值相同的项目可把完整对象改为 `true`。保留仍在使用的自定义 `root`、`localRoots`、`testRoots`、`relatedFiles` 或 `aggregates`，去掉 `registry` 和采用默认值的字段。确认脚本和其他工具均未引用登记表后，再移除该文件。使用下方命令核对合法值及实际暂存文件的归属。需要退回 5.1.0 时，恢复完整对象和空登记表。
+
+要关闭增强模式，可移除 `skillScopes` 并停用对应的查询调用。支持简写的构建也接受 `skillScopes: false`。保留现有的 Commitlint、cz-git 和钩子配置即可。若旧版帮助未列出 `scopes`，可继续使用该版本原有的提交规则。
 
 ### 只读查询范围
 
@@ -243,7 +277,18 @@ pnpm exec commitlint-config scopes --json --config ./commitlint.config.cjs --sta
 
 成功时 stdout 只输出一份 `schemaVersion: 1` 的 JSON。`allowed` 是合法值，`sources` 记录每个值的来源。`recommended` 给出建议，`matchedFiles` 给出路径、匹配依据与范围。先复核 `unmatchedFiles`、`ambiguous` 和 `diagnostics`，再决定如何分组和拟定标题。例如，新增技能尚未登记时，请核对入口声明与登记表。
 
-命令失败会以非零状态退出，原因写入 stderr。先修复配置、JSON、路径、登记表或 Git 索引冲突，再按原输入复查。旧版帮助明确没有 `scopes` 时沿用项目原规则。需要回退增强校验时，移除新增的 `skillScopes` 和对应查询调用，保留既有配置与钩子，无需重新初始化。
+命令失败会以非零状态退出，原因写入 stderr。工作树查询出现 `ENOENT` 时，核对 `registry` 路径和文件是否存在。暂存查询出现 `当前快照缺少 Registry` 时，用 `git ls-files --stage -- registry.json` 检查当前索引是否含该文件，并用 `git show :registry.json` 核对该快照的内容。若登记表是本次新增或更新的文件，核对后将它和相应技能一并暂存。出现 `Registry.roots 与配置的分发根不一致` 时，按正在查询的快照检查 `roots` 与 `distributedRoots`。修复后用相同参数复查。
+
+#### 用真实暂存区验证钩子
+
+以普通单包的 `alpha` 示例为例，暂存 `.agents/skills/alpha/SKILL.md` 和 `tests/alpha/example.test.ts`，然后运行 `--staged` 查询。`recommended` 应为 `["alpha"]`，`matchedFiles` 应给出技能和测试两条归属。使用项目已有的 cz-git 入口时，默认推荐 `alpha`。先用下面两条命令检查现有暂存区与标题是否一致。
+
+```bash
+echo 'test(alpha): 补充空输入用例' | pnpm exec commitlint --strict
+echo 'test(skills): 补充空输入用例' | pnpm exec commitlint --strict
+```
+
+第一条应通过。第二条应返回非零状态并提示标题范围必须包含 `alpha`。安装了 simple-git-hooks 的项目可在现有配置中设置 `"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict'`，再按项目流程安装或更新钩子。项目下一次提交时，Git 会把提交信息文件路径交给钩子，Commitlint 会按同一份索引校验标题。
 
 ## 类似功能的依赖包
 
@@ -269,7 +314,7 @@ import { cloneDeep } from "lodash";
 import { convertCommitTypesToCzGitFormat, getScopes, getTypes, type ScopesTypeItem } from "./utils.ts";
 import { getDefaultScope } from "./get-default-scope.ts";
 import { createHeaderParserPreset } from "./header.ts";
-import { analyzeSkillScopes, type ScopeQueryInput, type SkillScopeOptions } from "./skill-scopes.ts";
+import { analyzeSkillScopes, type ResolvedSkillScopeOptions, type ScopeQueryInput } from "./skill-scopes.ts";
 
 /**
  * @description
@@ -380,7 +425,7 @@ export function createLegacyConfig(): UserConfig {
 
 export const config = createLegacyConfig();
 
-export function createSkillConfig(options: SkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
+export function createSkillConfig(options: ResolvedSkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
 	// commitlint 和 cz-git 都会读取多个字段，单次加载绑定同一份索引快照。
 	let cached: ReturnType<typeof analyzeSkillScopes> | undefined;
 	const current = () => (cached ??= analyzeSkillScopes(options, user, { staged: true }));
