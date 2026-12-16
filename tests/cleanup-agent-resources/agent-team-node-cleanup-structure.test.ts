@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(testDir, "../..");
-const skillRoot = resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-team-node-processes");
+const skillRoot = resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-resources");
 const scriptsRoot = resolve(skillRoot, "scripts");
 const entryPath = resolve(scriptsRoot, "agent-team-node-cleanup.ps1");
 const libRoot = resolve(scriptsRoot, "lib");
@@ -207,7 +207,7 @@ function existingPowerShellPaths() {
 	return [entryPath, ...expectedLibFiles.map((file) => resolve(libRoot, file))].filter(existsSync);
 }
 
-describe("cleanup-agent-team-node-processes modular structure", () => {
+describe("cleanup-agent-resources modular structure", () => {
 	// 文件集合与体积门禁控制模块化改造的边界，避免职责再次回流到入口或生成未批准的私有模块。
 	test("keeps the entrypoint and exact private module set within the approved file size gates", () => {
 		const actualLibFiles = existsSync(libRoot)

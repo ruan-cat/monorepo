@@ -124,7 +124,7 @@ CI 保留兼容入口 `-Check` 的独立校验，再运行目录 CLI `--check`�
 - `pull_request` 与 `push: dev` 均监听 Skill roots、Registry、目录、导航文档、`.ps1` wrapper、`.mjs` generator 和 workflow 自身。
 - `permissions: contents: read`。
 - Ubuntu 与 Windows 都执行同一 Node generator，验证 OS 不影响 canonical output。
-- Node 版本固定为根 `package.json` 的最低 `engines.node` 版本；当前为 `22.14.0`。
+- Node 版本固定为根 `package.json` 的最低 `engines.node` 版本；当前为 `24.24.0`。
 - 两项生成物检查只使用 Node 内置模块，无需安装项目依赖。导航测试随两个 Windows transition 作业运行。
 - 兼容入口继续以 PowerShell `-Check` 调用，确保 release 主脚本现有接缝也被覆盖。
 - 不包含 `-Apply` / `--apply`、`git commit` 或 `git push`。

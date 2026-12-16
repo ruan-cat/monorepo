@@ -82,6 +82,7 @@ jobs:
         name: 验证根 Vitest 未收录的 Git 检查和日志消费
         run: |
           node --test tests/git-commit/inspect.test.mjs
+          node --test --test-concurrency=1 tests/cleanup-agent-resources/temp-resources.test.mjs
           pnpm --dir packages/release-toolkit exec vitest run src/tests/changelog-parsing.test.ts
           pnpm --filter @ruan-cat/release-toolkit run test
 

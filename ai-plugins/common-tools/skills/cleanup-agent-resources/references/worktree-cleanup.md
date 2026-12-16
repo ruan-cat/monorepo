@@ -19,18 +19,18 @@
 
 ## 每条 worktree
 
-| 字段                      | 含义                                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `layout`                  | `main`、`sibling-branch`、`sibling-pr-base`、`internal`、`other`。                                         |
-| `selected`                | 这次会不会进入删除门禁。                                                                                   |
-| `keepReason`              | `main`、`current`、`needs-path`、`layout`。选中时为 `null`。                                               |
-| `decision`                | `keep`、`would-remove`、`blocked`、`removed`、`failed`、`removed-branch-failed`。                          |
-| `blockers`                | `locked`、`dirty`、`status-error`、`process-observation-unknown`、`protected`、`listener`、`live-parent`。 |
-| `stopPids`                | 计划停止或已经停止的孤儿 PID。                                                                             |
-| `directoryRemoved`        | 目录已经用 `git worktree remove` 删掉。                                                                    |
-| `branchAction`            | `none`、`delete-local`、`rename`、`skipped`、`failed`。                                                    |
-| `branchFrom` / `branchTo` | 本地分支原名和 `leftover/<原名>-<短sha>`。                                                                 |
-| `error`                   | git 或停止进程的失败原文。留下目录且没有出错时为 `null`。                                                  |
+| 字段                      | 含义                                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout`                  | `main`、`sibling-branch`、`sibling-pr-base`、`internal`、`other`。                                                                               |
+| `selected`                | 这次会不会进入删除门禁。                                                                                                                         |
+| `keepReason`              | `main`、`current`、`needs-path`、`layout`。选中时为 `null`。                                                                                     |
+| `decision`                | `keep`、`would-remove`、`blocked`、`removed`、`failed`、`removed-branch-failed`。                                                                |
+| `blockers`                | `locked`、`dirty`、`ignored-data`（非依赖目录的忽略项）、`status-error`、`process-observation-unknown`、`protected`、`listener`、`live-parent`。 |
+| `stopPids`                | 计划停止或已经停止的孤儿 PID。                                                                                                                   |
+| `directoryRemoved`        | 目录已经用 `git worktree remove` 删掉。                                                                                                          |
+| `branchAction`            | `none`、`delete-local`、`rename`、`skipped`、`failed`。                                                                                          |
+| `branchFrom` / `branchTo` | 本地分支原名和 `leftover/<原名>-<短sha>`。                                                                                                       |
+| `error`                   | git 或停止进程的失败原文。留下目录且没有出错时为 `null`。                                                                                        |
 
 ## 谁会被选中
 

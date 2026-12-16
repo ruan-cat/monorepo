@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 import { resolve } from "node:path";
 
-const cleanupProjectName = "cleanup-agent-team-node-processes";
+const cleanupProjectName = "cleanup-agent-resources";
 const cleanupProjectSelected = process.argv.some(
 	(arg, index) =>
 		arg === `--project=${cleanupProjectName}` ||
@@ -40,7 +40,7 @@ export default defineConfig({
 			"configs-package/taze-config/vitest.config.ts",
 			"tests/vitest.config.ts",
 			"tests/useIconEffect/vitest.config.ts",
-			"tests/cleanup-agent-team-node-processes/vitest.config.ts",
+			"tests/cleanup-agent-resources/vitest.config.ts",
 		],
 		// 放弃在测试用例中使用别名 这些配置都无效
 		// alias: {

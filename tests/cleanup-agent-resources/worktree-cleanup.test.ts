@@ -6,12 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 
-import { loadProcessSnapshot } from "../../ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/process-snapshot.mjs";
+import { loadProcessSnapshot } from "../../ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/process-snapshot.mjs";
 import {
 	parseArgs,
 	runGit,
 	runWorktreeCleanup,
-} from "../../ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/worktree-cleanup.mjs";
+} from "../../ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/worktree-cleanup.mjs";
 import {
 	classifyLayout,
 	decideBranchAction,
@@ -19,14 +19,14 @@ import {
 	normalizePath,
 	parseWorktreePorcelain,
 	partitionOccupants,
-} from "../../ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/worktree-plan.mjs";
+} from "../../ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/worktree-plan.mjs";
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, "../..");
-const skillPath = path.resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/SKILL.md");
+const skillPath = path.resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-resources/SKILL.md");
 const cliPath = path.resolve(
 	repoRoot,
-	"ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/worktree-cleanup.mjs",
+	"ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/worktree-cleanup.mjs",
 );
 
 interface Snapshot {
@@ -305,6 +305,26 @@ describe("worktree cleanup", () => {
 		}
 	});
 
+	test("keeps ignored credentials even when Git reports a clean tree", async () => {
+		const repo = initMain();
+		const wt = path.join(repo.parent, "monorepo-feature");
+		try {
+			git(repo.main, ["worktree", "add", "-b", "feature", wt, "HEAD"]);
+			writeFileSync(path.join(repo.main, ".git", "info", "exclude"), ".env\n");
+			writeFileSync(path.join(wt, ".env"), "sentinel");
+			const result = await runWorktreeCleanup({
+				repo: repo.main,
+				cwd: repo.main,
+				apply: true,
+				loadProcesses: async () => emptySnapshot(),
+				sleep: async () => {},
+			});
+			expect(JSON.stringify(result.report)).toContain("ignored-data");
+			expect(existsSync(path.join(wt, ".env"))).toBe(true);
+		} finally {
+			repo.cleanup();
+		}
+	});
 	test("removes an ignored-only sibling and renames the unpushed branch", async () => {
 		const repo = initMain();
 		const wt = path.join(repo.parent, "monorepo-feature");
@@ -611,7 +631,7 @@ describe("worktree cleanup", () => {
 		expect(skill).toContain("scripts/worktree-cleanup.mjs");
 		expect(skill).toContain("git worktree prune");
 		const registry = JSON.parse(readFileSync(path.join(repoRoot, "ai-plugins/skill-registry.json"), "utf8"));
-		const entry = registry.skills.find((item: { id: string }) => item.id === "cleanup-agent-team-node-processes");
+		const entry = registry.skills.find((item: { id: string }) => item.id === "cleanup-agent-resources");
 		expect(entry?.version).toMatch(/^\d+\.\d+\.\d+$/);
 		const header = skill.split(/^---\s*$/m)[1];
 		expect(header?.match(/^  version: "([^"]+)"\s*$/m)?.[1]).toBe(entry.version);

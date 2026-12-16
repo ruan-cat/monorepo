@@ -28,7 +28,7 @@ metadata:
 - agent-browser 是基于 Chrome/CDP 的浏览器自动化 CLI（同名 MCP 形态为 `agent_browser_*` 工具族），通过可访问性快照与 `@eN` 元素引用驱动页面操作。
 - 本技能规定执行纪律、失败分流与证据规范；命令细节以 CLI 自带内容为最终权威，动手前先运行 `agent-browser skills get core`（内容随安装版本下发，永不过期）。
 - 工具优先级：agent-browser 为浏览器验收一等工具；确实不可用时才降级到 Chrome DevTools 类 MCP，并在记录中保留失败路径。
-- 边界：不承担残留进程的批量清理（遵循 `cleanup-agent-team-node-processes` 技能，如已安装）；不承担视觉回归测试框架建设（无头像素对比方案在动画密集页面上已证伪）。
+- 边界：不承担残留进程的批量清理（遵循 `cleanup-agent-resources` 技能，如已安装）；不承担视觉回归测试框架建设（无头像素对比方案在动画密集页面上已证伪）。
 
 ## 什么时候用，怎么说
 
@@ -276,7 +276,7 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 - 任务结束执行 `agent-browser close`；结束前复查：调试端口、浏览器 PID、临时 profile 目录、临时截图。
 - 每个实例拉起一个独立 Chromium：**禁止循环批量启动**，避免在用户开发时段高频拉起 GUI 类进程。
 - 本机接管的 Chrome 实例必须登记 `--remote-debugging-port`、`user-data-dir`、PID 与关闭策略；只能关闭自己启动或获得授权的实例。
-- 疑似残留进程的审计与清理遵循 `cleanup-agent-team-node-processes` 技能（如已安装）；常驻 MCP 服务不是清理目标。
+- 疑似残留进程的审计与清理遵循 `cleanup-agent-resources` 技能（如已安装）；常驻 MCP 服务不是清理目标。
 
 归属判断依据与典型案例见 `references/cases-process-governance.md`。
 
@@ -340,4 +340,4 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 
 ## 相关文件
 
-本技能为纯文档技能，无附属脚本。参考层含 Linux 容器内的剪贴板与沙箱案例（`references/cases-linux-clipboard.md`）。参考层为 `references/` 目录（命令手册、传输层故障三岔口、验收模板、验收纪律、五组实战案例集、与 VLM 方案的边界 `midscene-boundary.md`），加载时机见「渐进式加载地图」。命令语法以 `agent-browser skills get core` 的输出为最终权威；残留进程治理见 `cleanup-agent-team-node-processes` 技能（如已安装）。
+本技能为纯文档技能，无附属脚本。参考层含 Linux 容器内的剪贴板与沙箱案例（`references/cases-linux-clipboard.md`）。参考层为 `references/` 目录（命令手册、传输层故障三岔口、验收模板、验收纪律、五组实战案例集、与 VLM 方案的边界 `midscene-boundary.md`），加载时机见「渐进式加载地图」。命令语法以 `agent-browser skills get core` 的输出为最终权威；残留进程治理见 `cleanup-agent-resources` 技能（如已安装）。

@@ -25,6 +25,16 @@
 			"id": "case-5",
 			"query": "此项目继续用 yarn，不迁移包管理器，帮我解释 yarn workspaces。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-windows-linked-modules",
+			"query": "Windows 上 pnpm 的 node_modules 是 Junction，重建前帮我检查风险。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-windows-linked-modules-negative",
+			"query": "解释 Windows 照片库的目录联接，不涉及包管理器。",
+			"should_trigger": false
 		}
 	]
 }

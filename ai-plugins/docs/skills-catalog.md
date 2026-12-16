@@ -17,9 +17,9 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 为文档站、前端站点或 monorepo 内多个站点补全或重做 favicon.svg。用户提到 favicon、浏览器标签页图标、Iconify、Lucide 风格、VitePress/VuePress 文档站、 public/favicon.svg、head link icon、图标太丑/一团浆糊/不要背景块时必须使用； 尤其适合批量为多个 VitePress 站点设计本地 SVG favicon，并显式配置 head。 也处理没有 HTML 页面的纯 Nitro v3 API 服务的 /favicon.ico 重定向和 /favicon.svg 静态资源。单独替换菜单或组件图标不触发。
 
-- [`cleanup-agent-team-node-processes`](../common-tools/skills/cleanup-agent-team-node-processes/SKILL.md) · 版本 `2.2.0` · 必要依赖 无
+- [`cleanup-agent-resources`](../common-tools/skills/cleanup-agent-resources/SKILL.md) · 版本 `2.2.0` · 必要依赖 无
 
-  用途 Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。 也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。
+  用途 Use when auditing agent-created temporary projects or reclaiming disposable builds on Windows or Linux. 用于 Agent 临时文件、构建副本和任务结束清理，旧名 cleanup-agent-team-node-processes。 Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。 也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。
 
 - [`do-long-task`](../common-tools/skills/do-long-task/SKILL.md) · 版本 `1.6.1` · 必要依赖 无
 
@@ -125,7 +125,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 - [`use-openspec`](../dev-skills/skills/use-openspec/SKILL.md) · 版本 `1.6.0` · 必要依赖 无
 
-  用途 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、 文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。
+  用途 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。
 
 - [`use-vercel-deploy-in-monorepo`](../dev-skills/skills/use-vercel-deploy-in-monorepo/SKILL.md) · 版本 `2.3.0` · 必要依赖 无
 

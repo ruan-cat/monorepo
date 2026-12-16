@@ -55,6 +55,16 @@
 			"id": "case-11",
 			"query": "导出失败的原因已经查明，修复也复验通过了。只把这次事故写成案例，补到索引。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-temporary-resource-lifecycle",
+			"query": "请在全局 AI 指令源中补充测试副本的回收时机。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-temporary-resource-lifecycle-negative",
+			"query": "帮我清理这一次的测试副本，不改任何指令。",
+			"should_trigger": false
 		}
 	]
 }

@@ -71,6 +71,8 @@ node scripts/skill-check.mjs <目录> [--base <commit>] [--json]
 
 例如「我要接入一个新客户端」找 `install-skills`，「我要改所有项目的沟通规则」找 `init-ai-md`，「已安装，只预览技能目录链接」找 `sync-local-global-agents-skills`。先核对目标项目确实提供这些入口，其他项目按自己的分工写。
 
+技能改名还要按 [改名后的触发与安装检查](references/evaluation.md#改名后的触发与安装检查) 核实旧名请求、实际加载来源和新旧副本冲突。源码检查通过时仍需单列真实模型与安装验证结果。
+
 ## 设计和交付
 
 - 逐步判断由程序还是模型承担，按 [四种分工与试点反例](references/decisions.md) 选择。先复用已有命令，只有重复且可验证的部分才写脚本。

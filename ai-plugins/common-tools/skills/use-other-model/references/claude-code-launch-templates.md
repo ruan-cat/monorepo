@@ -338,7 +338,7 @@ PowerShell 的 `>` 重定向可能把 JSON 写成 UTF-16。解析前先看 BOM�
 
 - Windows 用 `Start-Process -WindowStyle Hidden -PassThru`，结束时 `taskkill /PID <pid> /T`。不带 `Hidden` 时，无控制台宿主会为每个 `claude.exe` 弹出一扇空黑窗。
 - Linux 用独立进程组启动，结束时只向该进程组发终止信号。
-- 杀完再采样这个 PID，还在就写入 execution log。不得扩大成全机清理，禁止按 `node.exe`、`claude.exe` 或 `claude` 的名字扫全机；`cleanup-agent-team-node-processes` 只作为用户事后点名的审计工具，不接进默认收尾。
+- 杀完再采样这个 PID，还在就写入 execution log。不得扩大成全机清理，禁止按 `node.exe`、`claude.exe` 或 `claude` 的名字扫全机；`cleanup-agent-resources` 只作为用户事后点名的审计工具，不接进默认收尾。
 
 ## 无人值守系统提示模板
 

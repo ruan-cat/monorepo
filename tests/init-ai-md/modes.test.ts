@@ -37,6 +37,10 @@ describe("init-ai-md modes (static routing)", () => {
 		expect(section).toMatch(/系统临时目录.*独立子目录.*Git 忽略/);
 		expect(section).toMatch(/禁止直接放在磁盘根目录.*仓库根目录/);
 		expect(section).toMatch(/只清理本次创建.*确认无残留.*清理失败.*路径、用途和原因/);
+		expect(section).toMatch(/独占目录.*创建时.*失败和取消.*回收/);
+		expect(section).toMatch(/1 万项或 500 MiB.*大型工程副本用完立即回收/);
+		expect(section).toMatch(/最少脱敏证据.*年龄、路径或名称.*cleanup-agent-resources/);
+		expect(section).toContain("未经用户明确限定主机、范围和回收条件，不设置定时清理。");
 	});
 
 	test("公共规则承担技能维护路由，项目模式不扩展默认写入范围", () => {

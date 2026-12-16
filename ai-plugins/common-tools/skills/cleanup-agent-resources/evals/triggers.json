@@ -1,5 +1,5 @@
 {
-	"skill_name": "cleanup-agent-team-node-processes",
+	"skill_name": "cleanup-agent-resources",
 	"cases": [
 		{
 			"id": "windows-stale",
@@ -34,6 +34,26 @@
 		{
 			"id": "create-worktree",
 			"query": "为这次开发新建一个隔离 worktree。",
+			"should_trigger": false
+		},
+		{
+			"id": "old-id",
+			"query": "cleanup-agent-team-node-processes 先看本轮的 Node 残留，不要杀。",
+			"should_trigger": true
+		},
+		{
+			"id": "scratch",
+			"query": "在 Linux 盘点 Agent 临时项目副本，别删除。",
+			"should_trigger": true
+		},
+		{
+			"id": "scope",
+			"query": "让这轮 Windows 临时构建结束就回收自己的测试目录。",
+			"should_trigger": true
+		},
+		{
+			"id": "system",
+			"query": "清空整机下载目录与回收站。",
 			"should_trigger": false
 		}
 	]

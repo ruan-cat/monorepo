@@ -55,6 +55,16 @@
 			"id": "case-11",
 			"query": "只把这两款技能的版本号从 1.2.2 改成 1.2.3，其余照旧。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-renamed-skill-hot-install",
+			"query": "技能改名后老用户问法频繁漏触发，请评审回归方案。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-renamed-skill-hot-install-negative",
+			"query": "只列出当前装了哪些插件，不做技能维护。",
+			"should_trigger": false
 		}
 	]
 }

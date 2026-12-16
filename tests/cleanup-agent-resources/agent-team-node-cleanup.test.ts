@@ -8,14 +8,14 @@ import { describe, expect, test } from "vitest";
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(testDir, "../..");
-const skillPath = resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/SKILL.md");
+const skillPath = resolve(repoRoot, "ai-plugins/common-tools/skills/cleanup-agent-resources/SKILL.md");
 const scriptPath = resolve(
 	repoRoot,
-	"ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/agent-team-node-cleanup.ps1",
+	"ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/agent-team-node-cleanup.ps1",
 );
 const cleanupExecutionPath = resolve(
 	repoRoot,
-	"ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/lib/cleanup-execution.ps1",
+	"ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/lib/cleanup-execution.ps1",
 );
 const snapshotPath = resolve(testDir, "fixtures/workbuddy-process-snapshots.json");
 const powershellTest = process.platform === "win32" ? test : test.skip;
@@ -76,7 +76,7 @@ function withTemporaryLedger(args: string[], fixturePath = snapshotPath) {
 	return { outputPath, result };
 }
 
-describe("cleanup-agent-team-node-processes WorkBuddy hardening", () => {
+describe("cleanup-agent-resources WorkBuddy hardening", () => {
 	// 先锁定分发入口与默认 dry-run 契约，防止文档可发现性或无副作用审计能力在重构中退化。
 	test("keeps a discoverable bilingual description and distributable relative script entry", () => {
 		const skill = readFileSync(skillPath, "utf8");
@@ -86,9 +86,7 @@ describe("cleanup-agent-team-node-processes WorkBuddy hardening", () => {
 		expect(description).toContain("WorkBuddy prewarm pools");
 		expect(description).toContain("当 Windows 或 PowerShell");
 		expect(description.length).toBeGreaterThan(400);
-		expect(skill).not.toMatch(
-			/[A-Za-z]:\\|ai-plugins\/common-tools\/skills\/cleanup-agent-team-node-processes\/scripts/,
-		);
+		expect(skill).not.toMatch(/[A-Za-z]:\\|ai-plugins\/common-tools\/skills\/cleanup-agent-resources\/scripts/);
 		expect(existsSync(scriptPath)).toBe(true);
 	});
 
@@ -192,7 +190,7 @@ describe("cleanup-agent-team-node-processes WorkBuddy hardening", () => {
 					...process.env,
 					CLEANUP_PROCESS_OBSERVATION_PATH: resolve(
 						repoRoot,
-						"ai-plugins/common-tools/skills/cleanup-agent-team-node-processes/scripts/lib/process-observation.ps1",
+						"ai-plugins/common-tools/skills/cleanup-agent-resources/scripts/lib/process-observation.ps1",
 					),
 					CLEANUP_EXECUTION_PATH: cleanupExecutionPath,
 				},

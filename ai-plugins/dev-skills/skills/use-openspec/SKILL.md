@@ -3,7 +3,7 @@ name: use-openspec
 description: >-
   本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由
   （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、
-  文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。
+  变更拆分与命名、文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。
   不要用它替代官方路由去创建 proposal、执行 apply 或归档。
 user-invocable: true
 metadata:
@@ -28,6 +28,12 @@ metadata:
 `.claude/skills` 或 `.agent/skills` 若只是指向 `.agents/skills` 的链接，不另算一份。链接指向仓库之外时，不顺着链接删除。
 
 不修改 `~/.agents/skills`。官方路由 `openspec` 留在全局，本技能不占用这个名字。
+
+## 变更拆分与命名
+
+新建前按交付目标判断。一个目标能在同一套验收条件下完成，就用一个 change，命名为 `YY-MMDD-语义名`，例如 `26-1216-export-csv`。简单流程有 4–20 步，或同类操作重复 4–300 次，都可在同一份 `tasks.md` 中分批执行。步数和试点批次都不决定变更数。
+
+复杂工作包含相互关联、可分别验收的阶段时，按依赖顺序拆分。从 `01` 起连续编号，同组沿用首个变更的创建日期，跨日也不变。例如 2026 年 12 月 16 日先建 `01-26-1216-define-export-schema`，次日再建 `02-26-1216-implement-csv-export`。语义名用小写英文短横线分词，说明交付内容。沿用已有 change 的原名。
 
 ## 任务写法
 

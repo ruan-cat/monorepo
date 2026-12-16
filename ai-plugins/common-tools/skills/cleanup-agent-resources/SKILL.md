@@ -1,6 +1,7 @@
 ---
-name: cleanup-agent-team-node-processes
+name: cleanup-agent-resources
 description: |-
+  Use when auditing agent-created temporary projects or reclaiming disposable builds on Windows or Linux. 用于 Agent 临时文件、构建副本和任务结束清理，旧名 cleanup-agent-team-node-processes。
   Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes.
   当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。
   也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。
@@ -10,9 +11,15 @@ metadata:
 user-invocable: true
 ---
 
-# 清理 Agent Team 残留进程
+# 清理 Agent 临时资源、进程和工作树
 
-## 概述
+## 先选资源
+
+- 「这次测试工程用完自动清掉」或「只盘点以前的临时依赖」先读 [临时资源](references/temporary-resources.md)。新任务用 `scripts/temp-resources.mjs run --disposable --` 包住可信的前台命令，已有路径只用 `audit`。只读请求到此结束。
+- 「以前的 cleanup-agent-team-node-processes，查一下这个 WorkBuddy 池」继续使用下方 Windows 进程入口。Git 检出只走 [worktree 门禁](#git-worktree-清洁)。多种资源分别复核。
+- 旧名保留自然语言触发。显式路径、斜杠命令及安装清单请更新为 `cleanup-agent-resources`，不要同时加载旧副本。
+
+## 进程概述
 
 在 Windows / PowerShell 环境中，高强度调用 agent team 后，如果怀疑残留了可归属当前 run 的 `node.exe`、`npx.exe`、Windows 命令处理程序 / 包装器（如 `cmd.exe`、`powershell.exe`、`pwsh.exe`、`conhost.exe`）、agent browser 浏览器进程（如 `chrome.exe` / `msedge.exe` / `chromium.exe`）或 agent browser CLI 进程，请在安装后的 skill 目录内使用本技能。
 
@@ -22,11 +29,11 @@ user-invocable: true
 
 WorkBuddy 会通过 daemon 启动 prewarm 池，池内再启动命令包装器、Node MCP 服务和原生 agent-browser worker。进程数量多只能触发审计，不能证明泄漏或空闲；本技能按单次不可变进程快照分组。命令行不可见时，脚本只在 daemon→sidecar→MCP server→非 WorkBuddy 子树结构完整且存在同级池分支时输出 `topology-inferred` 中置信度审计对象，不生成虚构的 pool ID。高置信度显式池可用唯一 pool ID 或 PID；中置信度拓扑池只能用精确根 PID。两者都必须在监听器观察成功、子树无保护角色，并由操作者分别确认该池不是当前会话和已经空闲后，才生成停止计划。
 
-本技能用于 agent team 运行后的事后清理，不用于日常进程管理。
+本节用于 agent team 运行后的事后清理，不用于日常进程管理。
 
 Windows 进程清理由 `scripts/agent-team-node-cleanup.ps1` 承担。git worktree 清理由 `scripts/worktree-cleanup.mjs` 承担，Linux 云任务和本机 Windows 用同一份脚本、同一套门禁。worktree 脚本不调用 PowerShell 清理入口，也不改 `use-cloud-task` 里“这一次自己创建的检出”的删除步骤。
 
-第一判断不是“有没有目标进程名”，而是资源消耗是否确实来自当前 agent run 的残留进程。若高 CPU、磁盘或内存来自 `Code.exe`、`rg.exe`、`tsserver.js`、文件 watcher、AI 索引器、Windows Defender、构建产物或缓存目录，应转为 VSCode 排除规则、搜索索引、文件监听、TypeScript Server、Defender 排除项或缓存治理，不执行清理。
+第一判断不是“有没有目标进程名”，而是资源消耗是否确实来自当前 agent run 的残留进程。若高 CPU、磁盘或内存来自 `Code.exe`、`rg.exe`、`tsserver.js`、文件 watcher、AI 索引器、Windows Defender、构建产物或缓存目录，应转为 VSCode 排除规则、搜索索引、文件监听、TypeScript Server、Defender 排除项或缓存治理；临时工程走上方只读审计，不执行进程清理。
 
 ## 入口与停止点
 
@@ -206,7 +213,7 @@ node scripts/worktree-cleanup.mjs --repo "<主检出>" --worktree "<主检出>/.
 每一棵单独过门禁，一棵失败或被阻断不影响下一棵：
 
 - 不是主检出，也不是调用者当前所在的 worktree。
-- `git status --porcelain` 没有已跟踪改动，也没有未忽略的未跟踪文件。被忽略的 `node_modules` 不挡删除。
+- `git status --porcelain` 没有已跟踪改动，也没有未忽略的未跟踪文件。仅被忽略的 `node_modules` 目录可放行，其他忽略项（例如 `.env`）一律保留。
 - `git worktree list` 显示 `locked` 时不删。
 - 进程快照失败时不删。cwd 读不到的进程不当成占用，也不据此杀进程。
 - cwd 确实在这一棵里时：保护角色（IDE、编辑器、用户终端、语言服务、MCP、gateway）不杀；有监听端口的不杀；父进程还活着的不杀。这三种都会让这一棵留下。
@@ -217,6 +224,8 @@ node scripts/worktree-cleanup.mjs --repo "<主检出>" --worktree "<主检出>/.
 禁止参数是 `--force` 和 `--prune`。脚本发现这两个参数会直接退出，不会去列 worktree。
 
 ## 完成条件
+
+- 文件任务核对返回码、实际目录及保留原因。以下检查只适用于对应的进程或工作树任务。
 
 - 目标 PID 已停止，且 `Verification.RemainingCandidatePids` 为空；未停止的 PID 已逐个说明阻断原因。
 - dry-run、清理和恢复流程均未在当前工作区、仓库或 skill 目录生成 `agent-process-ledger*.json`、报告或其他产物。

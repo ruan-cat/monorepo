@@ -86,7 +86,7 @@ class InspectSkillTests(unittest.TestCase):
                      "use-memorix", "do-long-task", "install-mcp", "add-favicon",
                      "use-other-model", "release-ai-plugins", "rebase2main",
                      "use-cloud-harness", "use-cloud-task",
-                     "cleanup-agent-team-node-processes", "init-linux-cloud-agent-env",
+                     "cleanup-agent-resources", "init-linux-cloud-agent-env",
                      "use-mermaid", "record-bug-fix-memory"),
             dev: ("use-agent-browser", "use-openspec", "nitro-api-development",
                   "init-release-base-relizy-and-bumpp", "init-shadcn-docs-nuxt",

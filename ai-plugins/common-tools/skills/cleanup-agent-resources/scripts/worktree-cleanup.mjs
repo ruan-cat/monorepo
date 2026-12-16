@@ -253,9 +253,20 @@ export async function runWorktreeCleanup(options = {}) {
 		let occupied = [];
 		if (selection.selected) {
 			if (worktree.locked) blockers.push("locked");
-			const status = await execGit(worktree.path, ["status", "--porcelain"]);
+			const status = await execGit(worktree.path, [
+				"status",
+				"--porcelain",
+				"-z",
+				"--untracked-files=normal",
+				"--ignored=matching",
+			]);
 			if (status.code !== 0) blockers.push("status-error");
-			else if (status.stdout.trim() !== "") blockers.push("dirty");
+			else {
+				const entries = status.stdout.split("\0").filter(Boolean);
+				if (entries.some((row) => !row.startsWith("!! "))) blockers.push("dirty");
+				if (entries.some((row) => row.startsWith("!! ") && !/(^|\/)node_modules\/$/.test(row.slice(3))))
+					blockers.push("ignored-data");
+			}
 			if (snapshot.observation !== "known") blockers.push("process-observation-unknown");
 			else {
 				const part = partitionOccupants({

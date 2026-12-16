@@ -29,6 +29,16 @@
 			"query": "Archive the completed OpenSpec change through the official workflow.",
 			"should_trigger": false
 		},
-		{ "id": "zh-plain-checklist", "query": "把项目周会纪要整理成待办清单。", "should_trigger": false }
+		{ "id": "zh-plain-checklist", "query": "把项目周会纪要整理成待办清单。", "should_trigger": false },
+		{
+			"id": "zh-ordered-change-names",
+			"query": "这组 OpenSpec 变更跨了两天，按仓库约定怎么拆分编号？",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-ordered-change-names-negative",
+			"query": "按日期帮我给两个产品截图重命名。",
+			"should_trigger": false
+		}
 	]
 }

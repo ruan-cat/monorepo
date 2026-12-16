@@ -145,7 +145,7 @@ pnpm config list --location global
 
 4. 选择恢复策略：
    - global 场景：备份全局依赖树元数据，重建 global 区。
-   - project 场景：优先删除并重建当前项目的 `node_modules`，不要改全局配置绕过。
+   - project 场景：按下方 Safety Rules 核对路径和授权后重建当前项目的 `node_modules`，不要改全局配置绕过。
    - 配置污染场景：移除不合理的全局 `virtual-store-dir`，必要时在项目级写相对路径并说明原因。
 
 > global 场景的完整恢复手册（备份 → 重建 → 无 TTY 临时 CI=true 放行 → 复查）逐字下沉至 [`references/virtual-store-recovery.md`](references/virtual-store-recovery.md)；执行恢复前先读取。
@@ -265,6 +265,8 @@ virtual-store-dir=.pnpm
 - 不要同时使用 npm 全局安装、Corepack、pnpm self-update 管理同一个 pnpm 本体。
 - Windows 下优先使用 `where.exe` 检查真实命令解析，避免 PowerShell alias 或 shim 混淆。
 - 删除 `node_modules` 或全局依赖树前，先确认路径是 `<project-root>\node_modules` 或 `pnpm root -g` 返回的全局 `node_modules`，不要对模糊变量做递归删除。
+- Windows 上先用 `Get-Item -Force -LiteralPath <路径>` 核对目标和父目录的 `Attributes`、`LinkType`、`Target`。遇到目录联接（Junction）或符号链接时，区分链接本身与实际目标，禁止递归进入链接清理。只获准移除链接时保留目标。遇到不明重解析点或无法保证工具不跟随链接时停止。
+- pnpm 可能用硬链接（hardlink）、写时复制或普通复制导入文件。硬链接共享文件内容，原地改写可能影响其他路径，删除单个目录项会保留其他硬链接。不要据此推断整个依赖树都共享或可以清空 store。清理后复查外部目标和共享 store。
 - 无 TTY 环境下如需跳过交互，只对单次 `pnpm i -g` 临时设置 `CI=true`，不要长期污染 shell 环境。
 
 ## Verification Checklist

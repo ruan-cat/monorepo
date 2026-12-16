@@ -1,6 +1,6 @@
 # 案例集：进程、会话与残留治理
 
-> use-agent-browser 技能参考层。案例均来自真实项目实战复盘（已脱敏）。共同主题：**agent-browser 及其拉起的浏览器是真实消耗资源的进程，归属判断与清理边界必须基于证据**。命令语法以 `agent-browser skills get core` 为最终权威。疑似残留进程的审计与清理遵循 `cleanup-agent-team-node-processes` 技能（如已安装）；本文件只沉淀判断依据。
+> use-agent-browser 技能参考层。案例均来自真实项目实战复盘（已脱敏）。共同主题：**agent-browser 及其拉起的浏览器是真实消耗资源的进程，归属判断与清理边界必须基于证据**。命令语法以 `agent-browser skills get core` 为最终权威。疑似残留进程的审计与清理遵循 `cleanup-agent-resources` 技能（如已安装）；本文件只沉淀判断依据。
 
 ## 案例 1：agent-browser 进程拓扑与 prewarm 池
 
@@ -36,7 +36,7 @@
 - **关键误导点**：按进程名批量清理；把「数量多的 node 进程」一锅端。
 - **有效修复**：清理范围只限本次 run 可证明拥有的进程；MCP gateway、记忆服务、监控、队列、SSE、RAG 等长期服务列入排除规则；高风险停止先人工确认。
 - **验证方式**：清理后长期服务仍存活，目标 PID 已停止且重采样确认。
-- **后续约束**：具体门禁、归属证据要求与 WorkBuddy 池的双确认规则，见 `cleanup-agent-team-node-processes` 技能；本技能只负责「验收后收口自己的会话」。
+- **后续约束**：具体门禁、归属证据要求与 WorkBuddy 池的双确认规则，见 `cleanup-agent-resources` 技能；本技能只负责「验收后收口自己的会话」。
 
 ## 案例 5：无头会话后的归属误判
 
