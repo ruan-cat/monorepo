@@ -3,7 +3,7 @@ import { cloneDeep } from "lodash";
 import { convertCommitTypesToCzGitFormat, getScopes, getTypes, type ScopesTypeItem } from "./utils.ts";
 import { getDefaultScope } from "./get-default-scope.ts";
 import { createHeaderParserPreset } from "./header.ts";
-import { analyzeSkillScopes, type ScopeQueryInput, type SkillScopeOptions } from "./skill-scopes.ts";
+import { analyzeSkillScopes, type ResolvedSkillScopeOptions, type ScopeQueryInput } from "./skill-scopes.ts";
 
 /**
  * @description
@@ -114,7 +114,7 @@ export function createLegacyConfig(): UserConfig {
 
 export const config = createLegacyConfig();
 
-export function createSkillConfig(options: SkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
+export function createSkillConfig(options: ResolvedSkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
 	// commitlint 和 cz-git 都会读取多个字段，单次加载绑定同一份索引快照。
 	let cached: ReturnType<typeof analyzeSkillScopes> | undefined;
 	const current = () => (cached ??= analyzeSkillScopes(options, user, { staged: true }));

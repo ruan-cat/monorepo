@@ -88,7 +88,7 @@ export type GetUserConfigParams = {
 	/** 用户提供的范围配置 */
 	userScopes?: UserScopesItem[];
 	/** 显式启用技能原名范围、暂存推荐和严格提交标题校验。 */
-	skillScopes?: SkillScopeOptions;
+	skillScopes?: boolean | Partial<SkillScopeOptions>;
 	config?: {
 		/**
 		 * 是否打印范围？
@@ -112,7 +112,17 @@ export function getUserConfig(params: GetUserConfigParams = {}) {
 			if (isScopesItemWithDesc(item)) return ScopesItemWithDesc_To_ScopesTypeItem(item);
 			throw new Error("userScopes 的类型不正确，请检查配置。");
 		});
-		return createSkillConfig(params.skillScopes, user);
+		const options = params.skillScopes === true ? {} : params.skillScopes;
+		return createSkillConfig(
+			{
+				...options,
+				distributedRoots: options.distributedRoots ?? [],
+				localRoots: options.localRoots ?? [".agents/skills"],
+				testRoots: options.testRoots ?? ["tests"],
+				aggregates: options.aggregates ?? { skills: "skills", plugins: "plugins" },
+			},
+			user,
+		);
 	}
 	const {
 		userScopes = defScopes,

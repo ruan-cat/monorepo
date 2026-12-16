@@ -17,6 +17,8 @@ export interface SkillScopeOptions {
 	aggregates: { skills: string; plugins: string };
 }
 
+export type ResolvedSkillScopeOptions = Omit<SkillScopeOptions, "registry"> & { registry?: string };
+
 export interface ScopeQueryInput {
 	files?: string[];
 	staged?: boolean;
@@ -38,14 +40,14 @@ export interface ScopeQueryResult {
 	sources: Record<string, string[]>;
 }
 
-function readRegistry(options: SkillScopeOptions, text: string | undefined) {
-	if (text === undefined) throw new Error(`当前快照缺少 Registry：${options.registry}`);
+function readRegistry(path: string, distributedRoots: string[], text: string | undefined) {
+	if (text === undefined) throw new Error(`当前快照缺少 Registry：${path}`);
 	const registry = JSON.parse(text);
 	if (registry?.schemaVersion !== "1" || !Array.isArray(registry.skills) || !Array.isArray(registry.roots)) {
 		throw new Error("Registry 需要 schemaVersion 1、roots 和 skills");
 	}
 	const roots = new Set(registry.roots.map(relativeScopePath));
-	if (roots.size !== options.distributedRoots.length || options.distributedRoots.some((dir) => !roots.has(dir))) {
+	if (roots.size !== distributedRoots.length || distributedRoots.some((dir) => !roots.has(dir))) {
 		throw new Error("Registry.roots 与配置的分发根不一致");
 	}
 	const registered = new Map<string, string>();
@@ -133,21 +135,33 @@ function asChoice(value: string) {
 }
 
 /** 一次分析同时产出交互选项、可序列化证据以及本地 commitlint 规则使用的归属。 */
-export function analyzeSkillScopes(options: SkillScopeOptions, user: ScopesTypeItem[], input: ScopeQueryInput = {}) {
+export function analyzeSkillScopes(
+	options: ResolvedSkillScopeOptions,
+	user: ScopesTypeItem[],
+	input: ScopeQueryInput = {},
+) {
 	options = {
 		...options,
-		registry: relativeScopePath(options.registry),
+		registry: options.registry === undefined ? undefined : relativeScopePath(options.registry),
 		distributedRoots: options.distributedRoots.map(relativeScopePath),
 		localRoots: options.localRoots.map(relativeScopePath),
 		testRoots: options.testRoots.map(relativeScopePath),
 	};
+	const { registry, distributedRoots } = options;
+	if (registry === undefined && distributedRoots.length) {
+		throw new Error("配置 distributedRoots 时必须指定 Registry 路径（registry）");
+	}
 	const { skills, plugins } = options.aggregates;
 	if (!skills || !plugins || skills === plugins) throw new Error("技能与插件聚合范围必须分别配置");
 	const snapshot = readScopeSnapshot(options, input);
 	const { documents, previous } = snapshot;
 	const files = input.files ? pairExplicitEntries(snapshot) : snapshot.files;
-	const related = new Set([options.registry, ...(options.relatedFiles ?? []).map(relativeScopePath)]);
-	const registered = readRegistry(options, documents.get(options.registry));
+	const related = new Set((options.relatedFiles ?? []).map(relativeScopePath));
+	if (registry !== undefined) related.add(registry);
+	const registered =
+		registry === undefined
+			? new Map<string, string>()
+			: readRegistry(registry, distributedRoots, documents.get(registry));
 	const packages = readWorkspaceScopes(documents);
 	const diagnostics: string[] = [];
 	const directories = new Map<string, string>();

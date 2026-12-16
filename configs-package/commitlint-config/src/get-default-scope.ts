@@ -13,7 +13,7 @@ import { createPackagescopes } from "./utils.ts";
 import { commonScopes } from "./common-scopes.ts";
 
 import { execFileSync, execSync } from "node:child_process";
-import type { ScopeQueryInput, SkillScopeOptions } from "./skill-scopes.ts";
+import type { ResolvedSkillScopeOptions, ScopeQueryInput } from "./skill-scopes.ts";
 import consola from "consola";
 
 /**
@@ -290,7 +290,7 @@ function readBlobs(root: string, ids: Map<string, string>) {
 }
 
 /** 暂存分析只读当前索引。显式输入和只列候选都从工作树读取，不依赖默认索引。 */
-export function readScopeSnapshot(options: SkillScopeOptions, input: ScopeQueryInput) {
+export function readScopeSnapshot(options: ResolvedSkillScopeOptions, input: ScopeQueryInput) {
 	const root = fs.realpathSync(options.root ?? process.cwd());
 	const roots = [...options.distributedRoots, ...options.localRoots];
 	const isEntry = (path: string) =>
@@ -332,7 +332,7 @@ export function readScopeSnapshot(options: SkillScopeOptions, input: ScopeQueryI
 			}
 			documents.set(path, fs.readFileSync(absolute, "utf8"));
 		}
-		read(options.registry);
+		if (options.registry !== undefined) read(options.registry);
 		const glob = (patterns: string[]) =>
 			globSync(patterns, { cwd: root, followSymbolicLinks: false, ignore: ["**/node_modules/**"] });
 		if (fs.existsSync(join(root, "pnpm-workspace.yaml"))) {
