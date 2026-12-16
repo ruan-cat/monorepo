@@ -12,6 +12,6 @@
 sudo -u dshsvc bash -c 'cd /home/dshsvc/.dsh/profiles/web && HOME=/home/dshsvc dsh plugin --profile web add @ruan-cat/dsh-tool-set-session-title@0.1.0'
 ```
 
-然后重启 `deepseek-harness`。包发布在 npm 的 `beta` 标签上，版本写死，避免装到别的标签。
+然后重启 `deepseek-harness`。示例指定了精确版本，安装结果不随 npm 分发标签的变化而改变。
 
 宿主范围是 `dsh` `>=0.2.2-rc.5 <0.3.0`。

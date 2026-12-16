@@ -116,7 +116,6 @@ Task Progress:
 	"publishConfig": {
 		"access": "public",
 		"registry": "https://registry.npmjs.org/",
-		"tag": "beta",
 	},
 	"files": [
 		"!**/.vercel/**",
@@ -152,8 +151,10 @@ Task Progress:
 **publishConfig**：
 
 ```json
-{ "access": "public", "registry": "https://registry.npmjs.org/", "tag": "beta" }
+{ "access": "public", "registry": "https://registry.npmjs.org/" }
 ```
+
+创建或检查普通发布包时，不填写 `publishConfig.tag`。正式发布默认使用 `latest`，预发布或旧版本维护时由当次发布流程显式指定标签。
 
 **license**：`"MIT"`
 

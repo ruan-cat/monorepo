@@ -41,7 +41,7 @@ flowchart TB
 
 `skill-router-mcp`、`cf-build-notifier`、`dsh-tool-set-session-title`、`vite-plugin-ts-alias` 的 `package.json` 里没有指向这批包的 `workspace:` 依赖。箭头指向被依赖的包。`运行` 来自 `dependencies`，`开发` 来自 `devDependencies`。
 
-先 `pnpm install`，再 `pnpm build`。已发布的 npm 包使用 `beta` 标签，发版用 changeset。维护约定在 [AGENTS.md](./AGENTS.md)。
+先 `pnpm install`，再 `pnpm build`。npm 包通过 Changesets 发布，正式版默认使用 `latest` 标签。维护约定在 [AGENTS.md](./AGENTS.md)。
 
 ## 文档站
 

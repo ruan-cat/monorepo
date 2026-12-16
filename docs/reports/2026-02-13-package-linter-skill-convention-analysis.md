@@ -2,6 +2,8 @@
 
 # 2026-02-13 package-linter 技能与 Node 包开发主流规范对比分析
 
+> 2026-12-16 更新：第 3.4 节及后文有关固定 `beta` 标签的结论已过时。旧清单配置不能代表实际发布标签。现行 [package-linter](../../.agents/skills/package-linter/SKILL.md#统一字段值) 不再要求填写 `publishConfig.tag`，正式发布默认使用 `latest`，详见 [发布与验收](../agent-maintenance.md#npm-标签与验收)。
+
 本报告对 `.claude/skills/package-linter/SKILL.md` 所规定的包开发规范，与主流 Node.js 生态系统的最佳实践进行系统性对比分析。旨在识别本项目的特有约定、与主流规范的偏差点，以及潜在的改进方向。
 
 ---
