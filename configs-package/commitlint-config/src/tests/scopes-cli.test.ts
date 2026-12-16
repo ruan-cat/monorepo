@@ -9,6 +9,7 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +19,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const manifest = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8"));
 const cli = join(packageRoot, manifest.bin["@ruan-cat/commitlint-config"]);
+const commitlint = createRequire(import.meta.url).resolve("commitlint/cli.js");
 const config = "./commitlint.config.cjs";
 const query = ["scopes", "--json", "--config", config];
 const testPath = "tests/alpha/中文 路径.test.ts";
@@ -179,6 +181,84 @@ it.each(["{", "{}", "[null]", '[""]', '["../secret"]', '["/tmp/secret"]', '["C:/
 		fails(...query, "--files-from", "input.json");
 	},
 );
+
+it("true 简写无登记表时，显式查询、暂存查询、cz-git 候选和实际 Commitlint 一致", () => {
+	rmSync(join(cwd, "registry.json"));
+	write(
+		config,
+		`module.exports = require(${JSON.stringify(join(packageRoot, manifest.main))}).getUserConfig({ skillScopes: true });`,
+	);
+	const entry = ".agents/skills/alpha/SKILL.md";
+	write(entry, "---\nname: alpha\n---\n");
+	write(".agents/skills/alpha/templates/example/SKILL.md", "无效模板声明");
+	write("skills/alpha/SKILL.md", "分发根未启用，无效声明也不应读取");
+	const listed = scopes();
+	expect(listed.allowed).toEqual(expect.arrayContaining(["alpha", "skills", "plugins"]));
+	expect(listed.sources).toMatchObject({ alpha: ["local"] });
+	expect(listed.allowed).not.toContain("beta");
+	const git = (...args: string[]) =>
+		execFileSync("git", ["-c", "core.hooksPath=.disabled-hooks", ...args], { cwd, env });
+	git("init", "--quiet", "--template=");
+	git("add", "--", entry);
+	git(
+		"-c",
+		"user.name=fixture",
+		"-c",
+		"user.email=fixture@example.invalid",
+		"-c",
+		"commit.gpgSign=false",
+		"commit",
+		"-qm",
+		"fixture",
+	);
+	write(testPath, "test");
+	write("group.json", JSON.stringify([testPath]));
+	const explicit = scopes("--files-from", "group.json");
+	git("add", "--", testPath);
+	const staged = scopes("--staged");
+	expect(staged).toEqual(explicit);
+	expect(staged.recommended).toEqual(["alpha"]);
+	expect(staged.matchedFiles).toEqual([{ path: testPath, source: "test", scopes: ["alpha"] }]);
+	const promptCode = `
+		const { prompt } = require(${JSON.stringify(join(cwd, config))});
+		console.log(JSON.stringify([prompt.scopes.map(({ value }) => value), prompt.defaultScope]));
+	`;
+	const prompt = execFileSync(process.execPath, ["-e", promptCode], { cwd, env, encoding: "utf8" });
+	expect(JSON.parse(prompt)).toEqual([staged.allowed, "alpha"]);
+	const cases = [
+		["alpha", 0],
+		["skills", 3],
+	] as const;
+	for (const [scope, exitCode] of cases) {
+		write("message.txt", `test(${scope}): 补充测试\n`);
+		const lint = spawnSync(process.execPath, [commitlint, "--edit", "message.txt", "--strict"], {
+			cwd,
+			env,
+			encoding: "utf8",
+		});
+		expect(lint.status, lint.stdout + lint.stderr).toBe(exitCode);
+		if (exitCode) expect(lint.stdout).toContain("提交范围必须包含 alpha");
+	}
+}, 15000);
+
+it("显式空分发根仍验证登记表，工作树与暂存快照各自读取", () => {
+	write(
+		config,
+		`module.exports = require(${JSON.stringify(join(packageRoot, manifest.main))}).getUserConfig({
+			skillScopes: { registry: "registry.json", distributedRoots: [] },
+		});`,
+	);
+	rmSync(join(cwd, "registry.json"));
+	expect(fails(...query)).toContain("registry.json");
+	write("registry.json", '{"schemaVersion":"1","roots":[],"skills":[]}');
+	expect(scopes().diagnostics).toEqual([]);
+	execFileSync("git", ["init", "--quiet", "--template="], { cwd, env });
+	expect(fails(...query, "--staged")).toMatch(/当前快照缺少 Registry.*registry.json/);
+	execFileSync("git", ["add", "--", "registry.json"], { cwd, env });
+	write("registry.json", '{"schemaVersion":"1","roots":["skills"],"skills":[]}');
+	expect(fails(...query)).toContain("Registry.roots");
+	expect(scopes("--staged").matchedFiles).toEqual([{ path: "registry.json", source: "registry", scopes: [] }]);
+}, 10000);
 
 it("缺文件、Git 失败、损坏的登记表和未开启增强模式都不能冒充空结果", () => {
 	expect(fails(...query, "--files-from", "missing.json")).toContain("missing.json");

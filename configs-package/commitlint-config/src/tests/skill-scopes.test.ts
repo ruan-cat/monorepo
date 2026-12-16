@@ -131,6 +131,47 @@ it("包、用户、公共和技能同值去重，交互、枚举和查询一致�
 	expect(Reflect.has(legacy, Symbol.for("@ruan-cat/commitlint-config/queryScopes"))).toBe(false);
 });
 
+it("局部配置支持多个根和嵌套项目，逐份配置独立应用默认值和显式空数组", () => {
+	write("tools/skills/custom/SKILL.md", declaration("custom"));
+	write("apps/app/.agents/skills/app-skill/SKILL.md", declaration("app-skill"));
+	write("tools/skills/category/hidden/SKILL.md", "无效嵌套声明");
+	write(registry, "无效的未配置登记表");
+	const custom = getUserConfig({
+		skillScopes: { root, localRoots: [local, "tools/skills", "apps/app/.agents/skills"] },
+	});
+	const test = "tests/app-skill/example.test.ts";
+	expect(query({ files: [test] }, custom)).toMatchObject({
+		recommended: ["app-skill"],
+		sources: { local: ["local"], custom: ["local"], "app-skill": ["local"] },
+		diagnostics: [],
+	});
+	expect(query({}, custom).allowed).not.toContain("hidden");
+	const noTests = getUserConfig({
+		skillScopes: { root, localRoots: ["apps/app/.agents/skills"], testRoots: [] },
+	});
+	expect(query({ files: [test] }, noTests)).toMatchObject({ recommended: [], sources: { "app-skill": ["local"] } });
+	expect(query({}, noTests).allowed).not.toContain("local");
+	const noLocal = getUserConfig({ skillScopes: { root, localRoots: [] } });
+	expect(query({}, noLocal).allowed).not.toContain("local");
+	const defaults = query({}, getUserConfig({ skillScopes: { root } }));
+	expect(defaults.allowed).toContain("local");
+	expect(defaults.allowed).not.toContain("app-skill");
+	const legacy = getUserConfig({ skillScopes: false, config: { isPrintScopes: false } });
+	expect(legacy.rules!["scope-enum"]![0]).toBe(1);
+	expect(Reflect.has(legacy, Symbol.for("@ruan-cat/commitlint-config/queryScopes"))).toBe(false);
+});
+
+it("分发根要求登记表路径，显式非法路径在纯本地模式也会被拒绝", () => {
+	const distributedOnly = getUserConfig({ skillScopes: { root, distributedRoots: [distributed] } });
+	for (const input of [{}, { staged: true }]) {
+		expect(() => query(input, distributedOnly)).toThrow("必须指定 Registry 路径");
+	}
+	for (const registry of ["", "../registry.json"]) {
+		const localOnly = getUserConfig({ skillScopes: { root, registry } });
+		for (const input of [{}, { staged: true }]) expect(() => query(input, localOnly)).toThrow(/路径/);
+	}
+});
+
 it("显式文件处理 Windows 分隔符、精确测试归属、未匹配项与越界", () => {
 	const test = "tests/alpha/中文 名称.test.ts";
 	expect(query({ files: [test.replaceAll("/", "\\"), registry] })).toMatchObject({
