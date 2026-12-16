@@ -195,6 +195,8 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 
 例如建立 `.agents/skills/alpha/SKILL.md`，在 YAML 头声明 `name: alpha`。技能名必须与目录名相同，只允许小写字母、数字及分隔各段的单个短横线，例如 `alpha-2`。范围由每个已配置根下直接子目录中的 `SKILL.md` 提供。`.agents/skills/alpha/templates/example/SKILL.md` 不会注册另一个技能。`tests/alpha/example.test.ts` 归属 `alpha`，`tests/alpha.test.ts` 不属于同名测试目录。修改已识别技能的附件或同名测试时，也使用技能原名。
 
+从 5.2.1 起，单包项目的 `pnpm-workspace.yaml` 可以只写 `allowBuilds`、`overrides` 等设置。省略 `packages` 与写 `packages: []` 一样，都不会添加工作区包范围，技能范围照常生效。声明 `packages` 时必须使用字符串数组，`null`、单个字符串和损坏的 YAML 仍会报错。
+
 #### 多个本地技能根
 
 只需指定多个 `localRoots` 也可以启用。例如 `localRoots: [".agents/skills", "tools/skills"]`。以下示例再加入子项目里的技能目录，测试根和聚合值仍用默认值。
@@ -425,6 +427,7 @@ export function createLegacyConfig(): UserConfig {
 
 export const config = createLegacyConfig();
 
+/** 仅从 packages 列表提取工作区包范围，单包项目可省略该字段并继续使用技能范围。 */
 export function createSkillConfig(options: ResolvedSkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
 	// commitlint 和 cz-git 都会读取多个字段，单次加载绑定同一份索引快照。
 	let cached: ReturnType<typeof analyzeSkillScopes> | undefined;

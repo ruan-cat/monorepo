@@ -114,6 +114,7 @@ export function createLegacyConfig(): UserConfig {
 
 export const config = createLegacyConfig();
 
+/** 仅从 packages 列表提取工作区包范围，单包项目可省略该字段并继续使用技能范围。 */
 export function createSkillConfig(options: ResolvedSkillScopeOptions, user: ScopesTypeItem[]): UserConfig {
 	// commitlint 和 cz-git 都会读取多个字段，单次加载绑定同一份索引快照。
 	let cached: ReturnType<typeof analyzeSkillScopes> | undefined;
