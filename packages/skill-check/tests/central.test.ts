@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { inspectionStatus, inspectPrivate, inspectPublic } from "../src/central";
 import {
@@ -110,6 +111,41 @@ it.each(["ahead", "diverged"])("公开 Fork 必须由直接上游默认分支历
 	});
 	const repo = await github.repo("owner", "example");
 	expect(await github.inherited(repo, sha(1))).toBe(status === "ahead");
+});
+
+it.each(["public", "private", "tampered", "redirect", "normal"])("低配额公开文件读取 %s", async (mode) => {
+	const hidden = mode === "private";
+	const hash = createHash("sha1").update("blob 2\0{}").digest("hex");
+	const raw = `https://raw.githubusercontent.com/owner/example/${sha(1)}/skills-lock.json`;
+	const external: string[] = [];
+	let blobs = 0;
+	const fetcher: typeof fetch = async (input, init) => {
+		const url = new URL(String(input));
+		if (url.origin !== api) {
+			external.push(url.href);
+			expect(new Headers(init?.headers).has("authorization")).toBe(false);
+			expect(init?.redirect).toBe("manual");
+			if (url.href === raw) return new Response(mode === "tampered" ? "[]" : "{}");
+			return new Response(null, {
+				status: 302,
+				headers: { location: mode === "redirect" ? "https://other.example" : raw },
+			});
+		}
+		if (url.pathname === repoRoute)
+			return json(row(1, "example", "owner", hidden), {
+				headers: { "x-ratelimit-remaining": mode === "normal" ? "500" : "4" },
+			});
+		if (url.pathname.includes("/git/commits/")) return json({ sha: sha(1), tree: { sha: sha(2) } });
+		if (url.pathname.includes("/git/trees/")) return tree(2, [{ ...file("skills-lock.json", 3, 2), sha: hash }]);
+		blobs++;
+		return json({ sha: hash, size: 2, encoding: "base64", content: "e30=" });
+	};
+	const github = new Github("synthetic", fetcher, { privateRepositories: hidden ? ["owner/example"] : [] });
+	const files = await github.snapshot({ ...publicRepo, private: hidden }, sha(1));
+	expect(files.get("skills-lock.json")?.toString()).toBe("{}");
+	const ungh = `https://ungh.cc/repos/owner/example/files/${sha(1)}/skills-lock.json`;
+	expect(external).toEqual(hidden || mode === "normal" ? [] : mode === "redirect" ? [ungh] : [ungh, raw]);
+	expect(blobs).toBe(mode === "public" ? 0 : 1);
 });
 
 function dependencyApi(hidden = false) {

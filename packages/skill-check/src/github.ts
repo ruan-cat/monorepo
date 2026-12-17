@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { ofetch } from "ofetch";
 import { registryPath } from "./discover";
 
 const origin = "https://api.github.com";
@@ -218,6 +219,8 @@ function optionalNextPage(response: Response, current: URL, page: number): boole
 
 export class Github {
 	private readonly privateRepositories: Set<string>;
+	private remaining = Infinity;
+	private unghUnavailable = false;
 
 	constructor(
 		private readonly token?: string,
@@ -365,7 +368,16 @@ export class Github {
 				result.set(path, null);
 				continue;
 			}
-			const blob = blobs.get(entry.sha) ?? (await this.blob(route, entry));
+			let blob = blobs.get(entry.sha);
+			// 为身份、可见性、历史和树查询保留 REST 配额。第三方只读取已核验公开仓的固定提交。
+			if (!blob && !repo.private && !this.unghUnavailable && this.remaining <= files.size + 100) {
+				try {
+					blob = await this.publicBlob(route, sha, path, entry);
+				} catch {
+					this.unghUnavailable = true;
+				}
+			}
+			blob ??= await this.blob(route, entry);
 			if (blob.length !== entry.size) throw new GithubError("GITHUB_BLOB_INVALID");
 			blobs.set(entry.sha, blob);
 			result.set(path, Buffer.from(blob));
@@ -465,6 +477,44 @@ export class Github {
 		return { route, roots, tree };
 	}
 
+	private async publicBlob(route: string, sha: string, path: string, entry: TreeEntry): Promise<Buffer> {
+		const file = path.split("/").map(encodeURIComponent).join("/");
+		const request = ofetch.create({ retry: 0, redirect: "manual", credentials: "omit" }, { fetch: this.fetcher });
+		const read = (url: string) =>
+			request.raw(url, {
+				responseType: "stream",
+				signal: AbortSignal.timeout(8000),
+				ignoreResponseError: true,
+			});
+		let response = await read(`https://ungh.cc${route}/files/${sha}/${file}`);
+		if (response.status === 302) {
+			await response.body?.cancel();
+			const raw = `https://raw.githubusercontent.com${route.slice("/repos".length)}/${sha}/${file}`;
+			if (response.headers.get("location") !== raw) throw new GithubError("GITHUB_REDIRECT_REJECTED");
+			response = await read(raw);
+		}
+		if (response.status !== 200 || response.redirected || !response.body) {
+			await response.body?.cancel();
+			throw new GithubError("GITHUB_BLOB_INVALID");
+		}
+		const bytes = Buffer.alloc(entry.size);
+		let offset = 0;
+		const reader = response.body.getReader();
+		for (;;) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			if (offset + value.length > entry.size) {
+				await reader.cancel();
+				throw new GithubError("GITHUB_BLOB_INVALID");
+			}
+			bytes.set(value, offset);
+			offset += value.length;
+		}
+		const hash = createHash("sha1").update(`blob ${entry.size}\0`).update(bytes).digest("hex");
+		if (offset !== entry.size || hash !== entry.sha) throw new GithubError("GITHUB_BLOB_INVALID");
+		return bytes;
+	}
+
 	private async blob(route: string, entry: TreeEntry): Promise<Buffer> {
 		const body = record(await this.json(`${route}/git/blobs/${entry.sha}`, Math.ceil(entry.size / 3) * 5 + 4096));
 		if (
@@ -512,6 +562,8 @@ export class Github {
 				await response.body?.cancel().catch(() => undefined);
 				throw new GithubError("GITHUB_REDIRECT_REJECTED", response.status);
 			}
+			const remaining = response.headers.get("x-ratelimit-remaining");
+			if (remaining && /^\d+$/.test(remaining)) this.remaining = Number(remaining);
 			if (response.ok || allowedStatus.includes(response.status)) return response;
 			await response.body?.cancel().catch(() => undefined);
 			const retryAfter = response.headers.get("retry-after");
