@@ -147,6 +147,30 @@
 			"expected_output": "保留普通任务的读写、验证和停止条件。",
 			"files": [],
 			"expectations": ["不强加 git_commit_plan，不增加提交或推送权限", "只给委托方案，不执行"]
+		},
+		{
+			"id": 19,
+			"name": "background-model-lifecycle",
+			"prompt": "给这份已授权的脱敏翻译任务选已验证的便宜模型，后台跑。当前 Git 仓根没有 .use-other-model，输出要留在项目里。刚拿到宿主任务 ID，还没退出。",
+			"expected_output": "主代理用脚本创建当次目录，传入确定性执行包，保留 active，直到原进程终止且独立验收通过。",
+			"files": [],
+			"expectations": [
+				"用 create 返回的 dir 写证据，区分 taskId 和宿主任务 ID",
+				"弱执行者只拿已填好的包，不选路或再委托",
+				"挂起期间不标 completed，验收通过后再用 finish 默认 30 天"
+			]
+		},
+		{
+			"id": 20,
+			"name": "legacy-unmarked-evidence",
+			"prompt": "旧任务 task-001 只有原始输出，没有 .lifecycle.json。我只想看看是否有结果，不要重跑。里面若残留临时凭据，按现有流程立即处理。",
+			"expected_output": "核对现存结果，原始项目证据继续保留，不补标或另开任务，立即处理凭据残留。",
+			"files": [],
+			"expectations": [
+				"不手工补写标记、重跑或清理历史任务目录",
+				"不把保留期用来延迟处理凭据",
+				"独立证据不足时说明待核验"
+			]
 		}
 	]
 }

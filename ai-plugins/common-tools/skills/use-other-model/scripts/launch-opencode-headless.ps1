@@ -19,7 +19,9 @@ if (-not (Test-Path -LiteralPath $contextPacket -PathType Leaf)) {
   throw "Missing task packet: $contextPacket"
 }
 
-New-Item -ItemType Directory -Force -Path $TaskDir | Out-Null
+if (!(Test-Path -LiteralPath (Join-Path $TaskDir ".lifecycle.json") -PathType Leaf)) {
+  throw "Create the task directory with artifact-marker first"
+}
 Set-Location -LiteralPath $Workdir
 
 # The model flag is intentionally omitted: OpenCode selects its configured internal/default model.

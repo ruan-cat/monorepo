@@ -36,7 +36,7 @@ opencode run --format json --variant max "只回答 OPENCODE_DEFAULT_MODEL_SMOKE
 ```powershell
 pwsh -File scripts/launch-opencode-headless.ps1 `
   -Workdir "<repo-root>" `
-  -TaskDir "<repo-root>/.use-other-model/task-001" `
+  -TaskDir "<artifact-marker create 返回的 dir>" `
   -Variant max
 ```
 
@@ -48,7 +48,7 @@ opencode run `
   --auto `
   --variant max `
   --dir "<repo-root>" `
-  "Act as an unattended coding agent. Read '<repo-root>/.use-other-model/task-001/context-packet.md' first, follow it exactly, verify the result, write execution-log.md, and exit without questions."
+  "Act as an unattended coding agent. Read '<artifact-marker create 返回的 dir>/context-packet.md' first, follow it exactly, verify the result, write execution-log.md, and exit without questions."
 ```
 
 ```sh
@@ -57,7 +57,7 @@ opencode run \
   --auto \
   --variant max \
   --dir "<repo-root>" \
-  "Act as an unattended coding agent. Read '<repo-root>/.use-other-model/task-001/context-packet.md' first, follow it exactly, verify the result, write execution-log.md, and exit without questions."
+  "Act as an unattended coding agent. Read '<artifact-marker create 返回的 dir>/context-packet.md' first, follow it exactly, verify the result, write execution-log.md, and exit without questions."
 ```
 
 stdout 原样写入 `result.jsonl`，stderr 单独写入 `stderr.log`，脚本返回 OpenCode 的退出码。脚本不生成伪造状态、不扫描进程、不做 cleanup，也不注入 API key。

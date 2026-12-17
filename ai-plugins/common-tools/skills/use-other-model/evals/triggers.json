@@ -45,6 +45,16 @@
 			"id": "case-9",
 			"query": "帮我改页面标题。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-10",
+			"query": "让旗舰模型后台做一轮独立复核，把过程和原始输出留在这个 Git 项目，结束后我再验收。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-11",
+			"query": "禁止再委托。只读地列出这个项目此前保留的本地日志，不查模型、不创建任务。",
+			"should_trigger": false
 		}
 	]
 }

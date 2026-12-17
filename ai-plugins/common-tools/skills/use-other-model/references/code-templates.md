@@ -89,13 +89,13 @@ set -euo pipefail
 unset CLAUDECODE
 
 WORKDIR="/absolute/path/to/repo"
-TASK_DIR="$WORKDIR/.use-other-model/task-001"
+TASK_DIR="${TASK_DIR:?Set TASK_DIR to the dir returned by artifact-marker create}"
 CONTEXT_PACKET="$TASK_DIR/context-packet.md"
 SYSTEM_PROMPT_FILE="$TASK_DIR/unattended-system-prompt.txt"
 RESULT_JSON="$TASK_DIR/result.json"
 EXECUTION_LOG="$TASK_DIR/execution-log.md"
 
-mkdir -p "$TASK_DIR"
+[ -f "$TASK_DIR/.lifecycle.json" ] || { printf "%s\n" "Create the task directory with artifact-marker first" >&2; exit 1; }
 cd "$WORKDIR"
 
 export ANTHROPIC_AUTH_TOKEN="[用户提供的 API Key]"
@@ -122,13 +122,16 @@ $ErrorActionPreference = "Stop"
 Remove-Item Env:CLAUDECODE -ErrorAction SilentlyContinue
 
 $workdir = "<repo-root>"
-$taskDir = Join-Path $workdir ".use-other-model\task-001"
+if (!$env:TASK_DIR) { throw "Set TASK_DIR to the dir returned by artifact-marker create" }
+$taskDir = $env:TASK_DIR
 $contextPacket = Join-Path $taskDir "context-packet.md"
 $systemPromptFile = Join-Path $taskDir "unattended-system-prompt.txt"
 $resultJson = Join-Path $taskDir "result.json"
 $executionLog = Join-Path $taskDir "execution-log.md"
 
-New-Item -ItemType Directory -Force -Path $taskDir | Out-Null
+if (!(Test-Path -LiteralPath (Join-Path $taskDir ".lifecycle.json") -PathType Leaf)) {
+  throw "Create the task directory with artifact-marker first"
+}
 Set-Location $workdir
 
 $env:ANTHROPIC_AUTH_TOKEN = "[用户提供的 API Key]"

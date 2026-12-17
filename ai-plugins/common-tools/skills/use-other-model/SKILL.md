@@ -31,6 +31,8 @@ metadata:
 
 用户说“另开一个代理”“继续主线”或“技能迭代发布”时，直接按 [固定委托流程](references/quick-delegation.md) 的五步做。只有一个支线时读完该页即可，遇到指定工具再按需查对应路径。无需判断自己属于强模型还是弱模型。只要求执行原命令时直接执行，不增加委托。
 
+凡实际委托且需要写入项目级证据，主代理都按 [委托证据生命周期](references/artifact-lifecycle.md) 建目录和收尾，适用于所有模型和启动路径。低成本模型执行确定性任务时，主代理选定实际型号并填好弱执行包，执行者只收到包内指令。
+
 批量、分组和模型榜单查询走下方独立支线规则。用户明确指定的路径、授权边界和停止条件始终有效。
 
 ## 什么时候用，怎么说
@@ -217,8 +219,8 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 按顺序执行，不得跳过：
 
 1. **建立证据目录**
-   - 当前项目根目录使用 `.use-other-model/task-YYYYMMDD-<slug>/`。
-   - `.use-other-model/.gitignore` 内容必须为单独一行 `*`。
+   - 凡本技能产生项目级证据，主代理都从技能安装目录运行 `node scripts/artifact-marker.mjs create --project "<git-root>" --slug <slug>`，使用返回的 `dir`，并记录 `taskId`。
+   - 任务目录为 `<git-root>/.use-other-model/task-YYYYMMDD-<slug>-<随机小写十六进制>/`。`.use-other-model/.gitignore` 必须为单独一行 `*`；由脚本初始化和验证，见 [委托证据生命周期](references/artifact-lifecycle.md)。
    - context、prompt、原始输出、stderr、execution log 和派生摘要都放在该任务目录。
 
 2. **冻结角色与范围**
@@ -256,6 +258,8 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 8. **清理与收口**
    - 只清理秘密值和明确应删除的临时凭据；证据按任务策略保留。
    - cleanup 风险独立报告，不能被前面步骤的成功掩盖。
+   - 确认原进程终止、全部证据写入结束且主代理独立验收通过后，运行 `node scripts/artifact-marker.mjs finish --project "<git-root>" --task "<taskId>" --state completed`。默认从结束时保留 30 天，显式延长用 `--days 90`。
+   - 确认终止后，失败用 `--state failed`，明确要求保护证据用 `--state keep`，均无到期时间。仍在后台、状态未知或待验收时保持 `active`。旧任务无标记时保留原样。
 
 完整 preflight、prompt 合同、状态机和 verifier 规则见：
 

@@ -55,12 +55,12 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 CLAUDE_BIN=/usr/local/bin/claude
 
 WORKDIR="/absolute/path/to/repo"
-TASK_DIR="$WORKDIR/.use-other-model/task-001"
+TASK_DIR="${TASK_DIR:?Set TASK_DIR to the dir returned by artifact-marker create}"
 CONTEXT_PACKET="$TASK_DIR/context-packet.md"
 RESULT_JSON="$TASK_DIR/result.json"
 EXECUTION_LOG="$TASK_DIR/execution-log.md"
 
-mkdir -p "$TASK_DIR"
+[ -f "$TASK_DIR/.lifecycle.json" ] || { printf "%s\n" "Create the task directory with artifact-marker first" >&2; exit 1; }
 cd "$WORKDIR"
 
 # 密钥只来自本次 QQ 私聊读回，只注入当次进程：不落盘、不读 /etc/dsh-magpie.env
@@ -119,12 +119,12 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 CLAUDE_BIN=/usr/local/bin/claude
 
 WORKDIR="/absolute/path/to/repo"
-TASK_DIR="$WORKDIR/.use-other-model/task-001"
+TASK_DIR="${TASK_DIR:?Set TASK_DIR to the dir returned by artifact-marker create}"
 CONTEXT_PACKET="$TASK_DIR/context-packet.md"
 RESULT_JSON="$TASK_DIR/result.json"
 EXECUTION_LOG="$TASK_DIR/execution-log.md"
 
-mkdir -p "$TASK_DIR"
+[ -f "$TASK_DIR/.lifecycle.json" ] || { printf "%s\n" "Create the task directory with artifact-marker first" >&2; exit 1; }
 cd "$WORKDIR"
 
 ASK_TS="$(date +%s)"
@@ -188,14 +188,17 @@ $ErrorActionPreference = "Stop"
 Remove-Item Env:CLAUDECODE -ErrorAction SilentlyContinue
 
 $workdir = "<repo-root>"
-$taskDir = Join-Path $workdir ".use-other-model\task-001"
+if (!$env:TASK_DIR) { throw "Set TASK_DIR to the dir returned by artifact-marker create" }
+$taskDir = $env:TASK_DIR
 $contextPacket = Join-Path $taskDir "context-packet.md"
 $resultJson = Join-Path $taskDir "result.json"
 $executionLog = Join-Path $taskDir "execution-log.md"
 $stdoutTmp = Join-Path $taskDir "stdout.tmp"
 $stderrTmp = Join-Path $taskDir "stderr.tmp"
 
-New-Item -ItemType Directory -Force -Path $taskDir | Out-Null
+if (!(Test-Path -LiteralPath (Join-Path $taskDir ".lifecycle.json") -PathType Leaf)) {
+  throw "Create the task directory with artifact-marker first"
+}
 Set-Location $workdir
 
 if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }
@@ -260,14 +263,17 @@ $ErrorActionPreference = "Stop"
 Remove-Item Env:CLAUDECODE -ErrorAction SilentlyContinue
 
 $workdir = "<repo-root>"
-$taskDir = Join-Path $workdir ".use-other-model\task-001"
+if (!$env:TASK_DIR) { throw "Set TASK_DIR to the dir returned by artifact-marker create" }
+$taskDir = $env:TASK_DIR
 $contextPacket = Join-Path $taskDir "context-packet.md"
 $resultJson = Join-Path $taskDir "result.json"
 $executionLog = Join-Path $taskDir "execution-log.md"
 $stdoutTmp = Join-Path $taskDir "stdout.tmp"
 $stderrTmp = Join-Path $taskDir "stderr.tmp"
 
-New-Item -ItemType Directory -Force -Path $taskDir | Out-Null
+if (!(Test-Path -LiteralPath (Join-Path $taskDir ".lifecycle.json") -PathType Leaf)) {
+  throw "Create the task directory with artifact-marker first"
+}
 Set-Location $workdir
 
 if (-not $env:MAGPIE_KEY) { throw "未取得本次 Magpie key，停止" }

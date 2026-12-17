@@ -205,6 +205,7 @@ unset CLAUDECODE
 
 ### Step 2: 写任务封包
 
+写入项目前先按 [委托证据生命周期](artifact-lifecycle.md) 取得本次任务目录，模板使用返回的 `dir`。
 主代理必须先写完整的任务封包文件。
 
 封包内至少要写：
