@@ -16,6 +16,7 @@
 
 ### Skills （技能）
 
+- [cleanup-alibaba-protect](skills/cleanup-alibaba-protect/SKILL.md) 在 Windows 上检查、清理 AlibabaProtect 和 AliPaladin，管理 AliGuard 防复发与还原。
 - **init-playwright**: pnpm monorepo 初始化 Playwright 三件套，含 e2e/视觉测试骨架、MCP 配置、AI skills 生成与 AI 记忆更新，内置无头浏览器 CPU 过载事故复盘。
 - **clone-ruancat-repo**: 按固定清单克隆 GitHub 用户 ruan-cat 的常用仓库到约定目录名，支持浅克隆与多分支抓取。
 - **get-git-branch**: 诊断并修复 Git 仓库看不到所有远程分支的问题，将受限 fetch refspec 恢复为通配符模式。

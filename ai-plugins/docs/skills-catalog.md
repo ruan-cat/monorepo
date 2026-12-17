@@ -137,6 +137,10 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 使用时机：当 Vercel Deployment Storage 部署存储额度将满或已满、需要批量删除历史部署、需要为 Vercel 项目配置 Deployment Retention 自动清理、或删除部署时遇到 vercel api 要求确认、CLI 凭据失效等问题时使用。
 
+- [`cleanup-alibaba-protect`](../low-frequency-skill/skills/cleanup-alibaba-protect/SKILL.md) · 版本 `1.0.0` · 必要依赖 无
+
+  用途 Windows 上识别、清理 Alibaba PC Safe Service（AlibabaProtect）、AliPaladin，检查淘宝桌面版或阿里旺旺更新后服务复发，维护或撤销 AliGuard 防护。仅在明确关联这些组件时使用。普通淘宝登录、通用杀毒、临时文件清理和 IDE 重置不触发。
+
 - [`clone-ruancat-repo`](../low-frequency-skill/skills/clone-ruancat-repo/SKILL.md) · 版本 `0.3.0` · 必要依赖 无
 
   用途 按固定清单快速克隆 GitHub 用户 ruan-cat 的常用仓库（及 tocque/h5mota-web）到约定目录名， 支持浅克隆与多分支抓取等参数组合。在用户提及「克隆 ruan-cat 仓库」「拉常用仓库」 「clone-ruan-cat」「初始化本地多仓」「同步阮喵喵 GitHub 仓库」或需要一键复现本机仓库存量时使用。 命令清单以 references/clone-commands.md 为唯一真实来源。

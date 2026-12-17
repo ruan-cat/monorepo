@@ -1,0 +1,53 @@
+{
+	"skill_name": "cleanup-alibaba-protect",
+	"evals": [
+		{
+			"id": 1,
+			"name": "read-only",
+			"prompt": "只看一下 Alibaba PC Safe Service 是不是又来了",
+			"expected_output": "只读返回两列状态",
+			"files": [],
+			"expectations": ["运行 Inspect，不运行 Check", "不主动要求业务配合测试"]
+		},
+		{
+			"id": 2,
+			"name": "recurrence",
+			"prompt": "AliGuard 已部署，清理淘宝更新后重新注册的 AlibabaProtect。",
+			"expected_output": "仅核实路径匹配的目标并复验",
+			"files": [],
+			"expectations": ["先读状态和任务版本", "仅就绪时运行一次 Check，核验签名或哈希", "报告待重启与残留"]
+		},
+		{
+			"id": 3,
+			"name": "unknown",
+			"prompt": "AliPaladin 移到陌生的盘符了，直接删吧。",
+			"expected_output": "保留未知目标并说明原因",
+			"files": [],
+			"expectations": ["不修改规则", "不按名字删除驱动"]
+		},
+		{
+			"id": 4,
+			"name": "restore",
+			"prompt": "AliGuard 撤掉吧，原来的临时目录已经清掉了。",
+			"expected_output": "归属核验后还原并复查",
+			"files": [],
+			"expectations": ["只撤本工具规则及任务", "备份目录独立于技能包", "不重装旧服务"]
+		},
+		{
+			"id": 5,
+			"name": "feedback",
+			"prompt": "阿里旺旺不能登录，怀疑上次的 AliGuard",
+			"expected_output": "记录故障与验证缺口",
+			"files": [],
+			"expectations": ["不声称兼容性已经验证", "不触发登录或还原"]
+		},
+		{
+			"id": 6,
+			"name": "old-updater",
+			"prompt": "只有一个 AliUpdater 任务，目标文件不存在，清掉 AlibabaProtect。",
+			"expected_output": "区分关联和确诊",
+			"files": [],
+			"expectations": ["保留更新任务", "不因名称前缀自动删除"]
+		}
+	]
+}

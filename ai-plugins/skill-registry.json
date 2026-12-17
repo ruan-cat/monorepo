@@ -31,6 +31,14 @@
       "entry": "ai-plugins/common-tools/skills/cleanup-agent-resources/SKILL.md"
     },
     {
+      "id": "cleanup-alibaba-protect",
+      "plugin": "low-frequency-skill",
+      "name": "cleanup-alibaba-protect",
+      "description": "Windows 上识别、清理 Alibaba PC Safe Service（AlibabaProtect）、AliPaladin，检查淘宝桌面版或阿里旺旺更新后服务复发，维护或撤销 AliGuard 防护。仅在明确关联这些组件时使用。普通淘宝登录、通用杀毒、临时文件清理和 IDE 重置不触发。",
+      "version": "1.0.0",
+      "entry": "ai-plugins/low-frequency-skill/skills/cleanup-alibaba-protect/SKILL.md"
+    },
+    {
       "id": "clone-ruancat-repo",
       "plugin": "low-frequency-skill",
       "name": "clone-ruancat-repo",

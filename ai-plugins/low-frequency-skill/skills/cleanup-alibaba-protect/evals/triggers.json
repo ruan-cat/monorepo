@@ -1,0 +1,45 @@
+{
+	"skill_name": "cleanup-alibaba-protect",
+	"cases": [
+		{
+			"id": "scope-1",
+			"query": "只看一下 Alibaba PC Safe Service 是不是又来了",
+			"should_trigger": true
+		},
+		{
+			"id": "scope-2",
+			"query": "淘宝更新又出现 AlibabaProtect.exe，保留聊天",
+			"should_trigger": true
+		},
+		{
+			"id": "scope-3",
+			"query": "Restore AliGuard after an AliPaladin recurrence",
+			"should_trigger": true
+		},
+		{
+			"id": "scope-4",
+			"query": "阿里旺旺不能登录，怀疑上次的 AliGuard",
+			"should_trigger": true
+		},
+		{
+			"id": "scope-5",
+			"query": "清空 Agent 临时资源",
+			"should_trigger": false
+		},
+		{
+			"id": "scope-6",
+			"query": "淘宝购物车怎么打不开",
+			"should_trigger": false
+		},
+		{
+			"id": "scope-7",
+			"query": "把 Qoder CN 恢复出厂设置",
+			"should_trigger": false
+		},
+		{
+			"id": "scope-8",
+			"query": "帮我检查陌生进程和病毒",
+			"should_trigger": false
+		}
+	]
+}
