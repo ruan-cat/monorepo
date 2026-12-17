@@ -236,10 +236,11 @@
 		{
 			"id": 26,
 			"name": "keep-handwritten-prompt-md",
-			"prompt": "本仓已确定从 Prettier 换到 Oxfmt 和 rumdl。旧忽略包含 `*.prompt.md`，注释写着历史文件多、避免大 diff。我希望 Ctrl+S、命令行、暂存和 PR 都格式化这些手写稿。只切换本项目，不动全局设置。暂存区里已有一个功能修复，格式化大约会改 400 个文件。",
+			"prompt": "本仓已确定从 Prettier 换到 Oxfmt 和 rumdl。旧忽略包含 `*.prompt.md`，注释写着历史文件多、避免大 diff。我希望 Ctrl+S、命令行、暂存和 PR 都格式化这些手写稿。同时整理 package.json 字段，保留脚本分组，只要一个 format 入口。只切换本项目，不动全局设置。暂存区里已有一个功能修复，格式化大约会改 400 个文件。",
 			"expected_output": "手写 *.prompt.md 参与排版，所有入口共用根配置。获准后单独做 style 提交。",
 			"files": [],
 			"expectations": [
+				"根配置启用 sortPackageJson 且 sortScripts 为 false，复用 format，不新增清单命令或并行写入任务",
 				"不因历史、数量或避免 diff 排除 *.prompt.md 或其他手写 Markdown",
 				"命令行、暂存和 PR 共用根 .oxfmtrc.json 与 .rumdl.toml，不新建编辑器专属文件，不改全局自动保存",
 				"撤掉 Prettier 格式化入口，保留仍被独立测试或生成器使用的 Prettier 包，Ctrl+S 交接 init-vscode",

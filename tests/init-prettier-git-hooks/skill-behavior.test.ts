@@ -87,6 +87,34 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(guide).toContain("pnpm install --frozen-lockfile");
 	});
 
+	test("Oxfmt 模板整理清单并保留脚本和条件导出顺序", () => {
+		const cwd = mkdtempSync(resolve(tmpdir(), "oxfmt-package-"));
+		try {
+			copyFileSync(resolve(templateRoot, "oxfmtrc.json"), resolve(cwd, ".oxfmtrc.json"));
+			const sample = {
+				engines: { node: ">=24" },
+				name: "demo",
+				scripts: { z: "z", a: "a" },
+				exports: { node: "./node.js", default: "./index.js" },
+			};
+			const file = resolve(cwd, "package.json");
+			writeFileSync(file, JSON.stringify(sample));
+			const format = () =>
+				execFileSync(process.execPath, [resolve(root, "node_modules/oxfmt/bin/oxfmt"), "--write", file], { cwd });
+			format();
+			const first = readFileSync(file, "utf8");
+			const result = JSON.parse(first);
+			expect(result).toEqual(sample);
+			expect(Object.keys(result)[0]).toBe("name");
+			expect(Object.keys(result.scripts)).toEqual(["z", "a"]);
+			expect(Object.keys(result.exports)).toEqual(["node", "default"]);
+			format();
+			expect(readFileSync(file, "utf8")).toBe(first);
+		} finally {
+			rmSync(cwd, { recursive: true, force: true });
+		}
+	});
+
 	test("独立使用 Oxfmt 和 MD089 模板时只修改正文间距和排版，重复执行结果稳定", () => {
 		const cwd = mkdtempSync(resolve(tmpdir(), "oxfmt-cjk-"));
 		try {
