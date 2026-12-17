@@ -24,6 +24,12 @@
 
 每个目标 SHALL 优先保证人工保存一次即可排版并落盘。显式保存、命令行、暂存和 PR 共享根配置及项目开发依赖，不为编辑器另设排除策略。
 
+#### Scenario: 包清单字段自动排序
+
+- **WHEN** 目标项目采用 Oxfmt 默认模板，未忽略的 package.json 中 engines 位于 name 之前
+- **THEN** 保存、根 format 和暂存入口 SHALL 将 name 排在 engines 之前，保留 scripts 与条件导出的键顺序，不新增清单专用命令
+- **AND** 普通 JSON 的键顺序保持不变，重复格式化无新差异
+
 #### Scenario: 高频提示词显式保存
 
 - **WHEN** 用户在任意提示词卷（包括 `*.prompt.md`）、历史报告或其他手写 Markdown 中加入中英混排、标题冗余空格和连续空行并按一次 Ctrl+S

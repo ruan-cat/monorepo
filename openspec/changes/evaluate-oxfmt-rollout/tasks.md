@@ -54,7 +54,7 @@ flowchart TD
 
 - [ ] 3.1 [修改] `package.json` - 在根 devDependencies 声明 Oxfmt 和 rumdl，保留必要的非排版调用方，核对 format 顺序、已有检查及 prepare 副作用。
 - [ ] 3.2 [修改] `pnpm-lock.yaml` - 用该仓包管理器生成并验证冻结安装，确认无无关升级，核对两个 CLI 实际版本。
-- [ ] 3.3 [新增或合并] `.oxfmtrc.json` - 共用根配置，默认覆盖所有手写 Markdown，核对围栏、JSONC 注释与包清单顺序。
+- [ ] 3.3 [新增或合并] `.oxfmtrc.json` - 共用根配置，默认覆盖所有手写 Markdown，核对围栏与 JSONC 注释。默认使用 `"sortPackageJson": { "sortScripts": false }`，沿用唯一的 `format` 入口。用隔离样本验证 name 前移、scripts 与条件导出保序、普通 JSON 不重排及二次执行稳定。记录项目例外，存量按第 5 节处理。
 - [ ] 3.4 [新增或合并] `.rumdl.toml` - 用 MD089 补间距，和 Oxfmt 同范围。只为有明确技术依据的例外验证不改写。
 - [ ] 3.5 [核验] `prettier.config.mjs` - 迁移仍有效的规则，移除无调用方的旧配置、CLI 和插件，记录测试或生成器必须保留的依赖。
 - [ ] 3.6 [核验] `.prettierignore` - 不继承旧工具的整类文档排除。核对锁文件、构建输出及确有字节契约的例外，退役不再使用的文件。
