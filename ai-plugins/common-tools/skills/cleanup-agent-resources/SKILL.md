@@ -8,7 +8,7 @@ description: |-
   用于审计和清理 Git 项目内 .use-agent-browser 与 .use-other-model 中已到期的任务产物。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.1.0"
+  version: "3.1.1"
 user-invocable: true
 ---
 
