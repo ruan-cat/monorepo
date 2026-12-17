@@ -21,6 +21,14 @@
 - **nitro-api-development**：`metadata.version` `1.0.0` -> `1.1.0`。执行前读取 `antfu/skills` 的 nitro 索引；当前任务碰到几个主题，就各读一份对应 reference。处理器导入、`readBody`、`ApiResponse`、Drizzle/`useDb(event)`、OpenAPI 路径与 `compatibilityDate` 对象与上游冲突时，以本技能为准。索引或 reference 读不到时继续执行本技能已有规则，并写明打不开的 URL。
 - **init-shadcn-docs-nuxt**：`metadata.version` `1.9.5` -> `1.9.6`。宽屏贴左补上三句：不要为居中再加 `padding-inline`；只加 `margin-inline: auto` 不算布局变窄；这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`。
 
+## [19.0.0] - 2026-12-17
+
+### Changed
+
+- **use-agent-browser**：`metadata.version` `1.7.2` -> `1.8.0`。
+- 浏览器新增任务包装器，默认将产物存入项目内已忽略的任务目录，保留原生 CLI。OpenCode 启动时须将 artifact-marker.mjs create 返回的 dir 传给 -TaskDir。支持审计并按授权清理到期产物。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `19.0.0`。
+
 ## [18.3.0] - 2026-12-17
 
 ### Added

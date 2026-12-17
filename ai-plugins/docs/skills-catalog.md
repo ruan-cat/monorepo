@@ -17,7 +17,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 为文档站、前端站点或 monorepo 内多个站点补全或重做 favicon.svg。用户提到 favicon、浏览器标签页图标、Iconify、Lucide 风格、VitePress/VuePress 文档站、 public/favicon.svg、head link icon、图标太丑/一团浆糊/不要背景块时必须使用； 尤其适合批量为多个 VitePress 站点设计本地 SVG favicon，并显式配置 head。 也处理没有 HTML 页面的纯 Nitro v3 API 服务的 /favicon.ico 重定向和 /favicon.svg 静态资源。单独替换菜单或组件图标不触发。
 
-- [`cleanup-agent-resources`](../common-tools/skills/cleanup-agent-resources/SKILL.md) · 版本 `3.0.0` · 必要依赖 无
+- [`cleanup-agent-resources`](../common-tools/skills/cleanup-agent-resources/SKILL.md) · 版本 `3.1.0` · 必要依赖 无
 
   用途 Use when auditing agent-created temporary projects or reclaiming disposable builds on Windows or Linux. 用于 Agent 临时文件、构建副本和任务结束清理，旧名 cleanup-agent-team-node-processes。 Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。 也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。 用于审计和清理 Git 项目内 .use-agent-browser 与 .use-other-model 中已到期的任务产物。
 
@@ -93,7 +93,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 在聊天里按问题选 Mermaid 图种，把结构、顺序、调用、状态或时间画清楚。用户说看不懂、理清结构、流程图、时序图、状态图、mermaid， 或回答里出现多步顺序、分支、调用链、状态变化、多个模块的职责时，先判断该用哪种图，再输出一张可读的图，然后写细节。 Use when an explanation has ordered steps, branches, a call sequence, state changes, a schema, or a timeline, and when the user cannot follow the prose. 一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。
 
-- [`use-other-model`](../common-tools/skills/use-other-model/SKILL.md) · 版本 `1.2.1` · 必要依赖 无
+- [`use-other-model`](../common-tools/skills/use-other-model/SKILL.md) · 版本 `2.0.0` · 必要依赖 无
 
   用途 Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Claude Code session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。 从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。 用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。 用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。 单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。 方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。 On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
 
@@ -119,7 +119,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 使用 Nitro v3 框架和 H3 编写服务端 API 的技能。适用于初始化纯后端 Nitro 项目、 为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM 进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、 咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。 也用于诊断 Nuxt / Nitro 预渲染慢、SSG 缺页、Nuxt Content 重复查询、 SSR 侧栏复用和 prerender workers 多线程构建，评估预计算及静态产物一致性。
 
-- [`use-agent-browser`](../dev-skills/skills/use-agent-browser/SKILL.md) · 版本 `1.7.2` · 必要依赖 无
+- [`use-agent-browser`](../dev-skills/skills/use-agent-browser/SKILL.md) · 版本 `1.8.0` · 必要依赖 无
 
   用途 规范化使用 agent-browser（AI 浏览器自动化 CLI/MCP）完成页面打开、元素交互、截图取证与 Web 调试： 安装与 doctor 诊断、open/snapshot/@ref 工作流、等待与视口策略、Windows 启动失败降级链 （--no-sandbox、CDP 接管、headless 连接）、MCP 传输层故障三岔口分流（只读取证 → CLI 探活 → CDP 兜底）、 四层超时模型、并发会话与 namespace 隔离、浏览器复用与版本核查、截图证据规范与进程收口、 可视化默认（config headed 有头）、仿人指针 --input-mode human、highlight 元素高亮、 tab 聚合（--pin-tab 单窗口多 tab / session=窗口）、Linux 容器内的剪贴板验收（Xvfb）与沙箱/headed 判定。 当需要打开网页、浏览器自我验收、视觉验证、E2E 冒烟、前端页面调试、登录态操作、 想让 agent 的浏览器「可见、光标会动、元素高亮、标签聚合」， 或用户提到 agent-browser、agent browser、浏览器自动化、snapshot 截图取证、可视化有头浏览器， 或遇到 MCP 浏览器工具全线超时、agent-browser 连接失败时使用。 Use when driving the agent-browser CLI/MCP for browser acceptance, visual verification, headed/visible defaults, human-like pointer movement, tab aggregation, web debugging, Windows startup-failure fallbacks, or MCP transport-failure triage. Also use on Linux containers for clipboard verification (Xvfb), --no-sandbox config, and headed/DISPLAY checks.
 

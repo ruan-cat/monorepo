@@ -27,6 +27,15 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [19.0.0] - 2026-12-17
+
+### Changed
+
+- **use-other-model**：`metadata.version` `1.2.1` -> `2.0.0`。
+- **cleanup-agent-resources**：`metadata.version` `3.0.0` -> `3.1.0`。
+- 浏览器新增任务包装器，默认将产物存入项目内已忽略的任务目录，保留原生 CLI。OpenCode 启动时须将 artifact-marker.mjs create 返回的 dir 传给 -TaskDir。支持审计并按授权清理到期产物。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `19.0.0`。
+
 ## [18.3.0] - 2026-12-17
 
 ### Added
