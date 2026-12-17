@@ -17,6 +17,7 @@
 	},
 	"[markdown]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	"[skill]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+	"[prompt]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	"[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	"[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	"[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },

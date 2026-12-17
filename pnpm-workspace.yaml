@@ -20,6 +20,8 @@ allowBuilds:
 # pnpm 12 不再从 .npmrc 读取设置项，由本文件接管（registry 除外，仍在 .npmrc）
 linkWorkspacePackages: deep
 publicHoistPattern:
+  # 让 VS Code 的 rumdl 扩展直接发现根开发依赖对应的平台二进制。
+  - "@rumdl/cli-*"
   - "*vue*"
   - "@braintree/sanitize-url"
   - "cytoscape"
