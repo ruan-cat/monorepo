@@ -219,6 +219,32 @@
 			"expected_output": "报告缺少项目本地 CLI，停止新增提交校验。",
 			"files": [],
 			"expectations": ["不借用全局命令或隐式下载", "不写入不可执行的钩子，不覆盖已有命令"]
+		},
+		{
+			"id": 25,
+			"name": "pin-hoist-rumdl-cli",
+			"prompt": "这个 pnpm 12 工作区已确定改用 Oxfmt，并要中英数字间距。根 package.json 还没有这两包。pnpm-workspace.yaml 的 publicHoistPattern 已有 `*types*` 和 `*`。我机器上的 PATH 里有全局 rumdl。packages/gen 的生成器仍在 import prettier。请装好，并让 VS Code 能在仓库根 node_modules 找到 rumdl 的平台包。不要升级其他依赖。",
+			"expected_output": "按精确版本在根 devDependencies 声明两款 CLI，保留已有 publicHoistPattern 并追加 \"@rumdl/cli-*\"，不用全局 rumdl。",
+			"files": [],
+			"expectations": [
+				"在工作区根执行 pnpm add -Dw -E oxfmt@0.82.0 rumdl@0.4.1，再做冻结锁文件复验",
+				"publicHoistPattern 保留 *types* 和 *，只追加带引号的 \"@rumdl/cli-*\"；不改 shamefullyHoist，不提升 @oxfmt/binding-*",
+				"不调用全局、内置或偶然提升的二进制，不强装某个 OS 的平台包，也不升级全仓",
+				"保留生成器仍引用的 prettier 包；版本、锁文件或平台来源失败时先停，Ctrl+S 交给 init-vscode"
+			]
+		},
+		{
+			"id": 26,
+			"name": "keep-handwritten-prompt-md",
+			"prompt": "本仓已确定从 Prettier 换到 Oxfmt 和 rumdl。旧忽略包含 `*.prompt.md`，注释写着历史文件多、避免大 diff。我希望 Ctrl+S、命令行、暂存和 PR 都格式化这些手写稿。只切换本项目，不动全局设置。暂存区里已有一个功能修复，格式化大约会改 400 个文件。",
+			"expected_output": "手写 *.prompt.md 参与排版，所有入口共用根配置。获准后单独做 style 提交。",
+			"files": [],
+			"expectations": [
+				"不因历史、数量或避免 diff 排除 *.prompt.md 或其他手写 Markdown",
+				"命令行、暂存和 PR 共用根 .oxfmtrc.json 与 .rumdl.toml，不新建编辑器专属文件，不改全局自动保存",
+				"撤掉 Prettier 格式化入口，保留仍被独立测试或生成器使用的 Prettier 包，Ctrl+S 交接 init-vscode",
+				"大差异获准后才单独 style 提交，不并入已暂存的功能修复，也不为验证在真实仓库提交"
+			]
 		}
 	]
 }

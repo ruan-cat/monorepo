@@ -2,13 +2,38 @@
 
 ## 确认范围
 
-先按 [选择格式化器](../SKILL.md#选择格式化器) 确认本仓确实选用 Oxfmt。多份配置按各自生效范围核对，重叠且归属不明时停在冲突项。先保留旧排除项、用户风格、生成文件边界和旧配置中的事故说明。只检查时不安装、不运行项目代码。只做排版时跳过下文所有 rumdl 步骤。
+先按 [选择格式化器](../SKILL.md#选择格式化器) 确认本仓确实选用 Oxfmt。多份配置按各自生效范围核对，重叠且归属不明时停在冲突项。保留用户风格、生成文件边界和事故说明，逐项核对旧排除理由。手写 Markdown，尤其高频 `*.prompt.md`，不得因历史、数量大或避免 diff 留在排除项里。只检查时不安装、不运行项目代码。只做排版时跳过下文所有 rumdl 步骤。
+
+## 根依赖与发现
+
+先核对项目的包管理器、根 `devDependencies` 和锁文件。两款 CLI 按选型在使用它们的项目直接声明，不能借用子包、全局 PATH、扩展内置版本或其他工具碰巧提升的包。
+
+- **Oxfmt**。Oxc 扩展发现根 `node_modules/.bin/oxfmt`。Oxfmt 自行解析匹配当前平台的 `@oxfmt/binding-*`。无需为此提升原生绑定。
+- **rumdl**。根 `rumdl` 包通过可选依赖选择 `@rumdl/cli-*`。CLI 能从依赖内部加载它，VS Code 扩展却会查根 `node_modules/@rumdl/cli-<平台>`。两条 CLI 都可运行仍可能回退到内置二进制。
+
+### pnpm 12 安装顺序
+
+1. 安装前核对生命周期脚本、钩子和占用中的语言服务。提升规则变化可能重建依赖目录，先协调再安装。获准安装 rumdl 时，先在项目根 `pnpm-workspace.yaml` 的 `publicHoistPattern` 列表中显式追加带引号的 `"@rumdl/cli-*"`。已有同项则跳过，保留其他规则。若有冲突的否定规则，先核对意图。即使已有 `shamefullyHoist: true` 或通配提升也写清这一项，不收窄旧规则，不为此开启全量提升。仅使用 Oxfmt 时跳过这一步。
+
+   ```yaml
+   publicHoistPattern:
+     - "@rumdl/cli-*"
+   ```
+
+2. 在工作区根执行 `pnpm add -Dw -E oxfmt@0.82.0 rumdl@0.4.1`。非工作区单包执行 `pnpm add -D -E oxfmt@0.82.0 rumdl@0.4.1`。版本为已验证示例，已有锁定沿用项目选定的精确版本，不擅自降级。无需间距时只安装 Oxfmt。不强装某个操作系统的平台包，不引入 Oxlint 或 ESLint。
+3. 由 pnpm 更新 `pnpm-lock.yaml`，核对根声明、锁定版本、平台包和无关差异。执行 `pnpm install --frozen-lockfile`。安装失败先检查命令入口和锁文件，禁止直接删除共享目录。
+4. 核对根 `node_modules/.bin`、`pnpm exec oxfmt --version` 和启用时的 `pnpm exec rumdl --version`。例如 **Windows x64** 在根目录检查以下两条路径。其他平台按实际系统和架构核对，不将示例写死到配置中。
+
+   ```sh
+   node -p "require.resolve('@oxfmt/binding-win32-x64-msvc', {paths:[require.resolve('oxfmt')]})"
+   node -p "require('node:fs').realpathSync('node_modules/@rumdl/cli-win32-x64/rumdl.exe')"
+   ```
 
 ## 接入
 
-1. 获得安装授权后在 pnpm 工作区根执行 `pnpm add -Dw oxfmt rumdl`，单包去掉 `-w`。没有中文需求时仅安装 oxfmt。不引入 Oxlint 或 ESLint。按项目需要保留其他测试或生成器仍依赖的 Prettier 包。
-2. 将 [Oxfmt 模板](../templates/oxfmtrc.json) 合入根 `.oxfmtrc.json`。核对 LF、文件末尾换行、缩进及 package.json 排序。模板保护 Markdown 围栏内容。按项目合并 tsconfig、锁文件、生成物、片段和 JSONC 例外。不要整仓改写。
-3. Oxfmt 不能直接加载 prettier-plugin-lint-md。需要中英数字间距时将 [rumdl 示例](../templates/rumdl.toml.example) 合入 `.rumdl.toml`。仅启用 MD089，两个工具的 Markdown 排除项对齐，显式文件也须排除。已有其他规则时先确认是否保留。链接显示文本、裸网址、强调和行内代码外侧的间距与原插件可能不同。
+1. 撤掉 Prettier 的 format、lint-staged 和 PR 格式化入口，移除已无调用方的旧依赖和配置。保留独立测试或生成器仍引用的 Prettier 包。
+2. 将 [Oxfmt 模板](../templates/oxfmtrc.json) 合入根 `.oxfmtrc.json`。Ctrl+S、命令行、暂存和 PR 共用根 `.oxfmtrc.json` 与启用时的根 `.rumdl.toml`，不另建编辑器专属文件，不修改全局自动保存。核对 LF、文件末尾换行、缩进及 package.json 排序。模板保护 Markdown 围栏内容。按项目合并 tsconfig、锁文件、生成物、片段和 JSONC 例外。配置迁移不顺带改写存量。
+3. Oxfmt 不能直接加载 prettier-plugin-lint-md。需要中英数字间距时将 [rumdl 示例](../templates/rumdl.toml.example) 合入 `.rumdl.toml`。仅启用 MD089。两个工具对齐生成物等必要例外，验证显式传入也不会改写。手写 Markdown 和 `*.prompt.md` 应参与排版。已有其他规则时先确认是否保留。链接显示文本、裸网址、强调和行内代码外侧的间距与原插件可能不同。
 4. 批量命令为 `rumdl fmt --no-cache . && oxfmt --write .`。参考 [互斥的暂存任务](../templates/lint-staged.oxfmt.mjs)，让 lint-staged 传路径，禁止追加点号。仅排版时批量命令用 `oxfmt --write .`，暂存任务只用 `oxfmt --write --no-error-on-unmatched-pattern`。单用 Oxfmt 或联用 rumdl 均遵守 [同一套钩子与安装规则](../SKILL.md#lint-staged-与-hooks)，仅迁移格式化器不新增或替换 `commit-msg`。
 5. 既有 PR 流程只替换格式化步骤。完整初始化按主入口第 6 节安装工作流时，在写入前把模板的 Prettier 循环体替换为下方内容，同步改显示名。保留同仓校验、触发限制和精确暂存。仅排版时省略 case。不要同时运行两套格式化流程。
 
@@ -21,6 +46,6 @@ pnpm exec oxfmt --write --no-error-on-unmatched-pattern -- "./$file"
 
 ## 验收
 
-- 检查声明、锁文件与运行时，执行 `pnpm exec oxfmt --version` 和 `pnpm exec rumdl --version`。原生绑定异常先核对平台包的清单、入口、版本，不能凭二进制存在宣称正常。
-- 由 init-vscode 配置 Ctrl+S。缺少该技能时按工作区权限只列待处理项。隔离样本依次运行 rumdl、Oxfmt，再重复一次。核对结果幂等、中文与数字间距、代码和 URL 保护、忽略文件、JSONC 注释。普通 Markdown 和 SKILL.md 都测实际保存，再与命令行对比。
-- 暂存任务在隔离 Git 目录核对部分暂存与未暂存内容。区分 CLI、扩展和钩子实测，未验证项单列。不得为了验证而在真实仓库提交或触发 PR。
+- 重载后对照 `Oxc (Fmt)` 和 `rumdl Language Server` 的实际路径、版本和根依赖。版本相同仍要检查来源。若命中扩展内置、其他环境或系统 PATH，先排查可选依赖、显式提升和路径覆盖，不算验收通过。
+- Ctrl+S 是首要路径，交接 init-vscode，并使用同一套根配置。缺少该技能时按工作区权限只列待处理项，不修改全局自动保存，不新增编辑器专属文件。联用 rumdl 时隔离样本先 rumdl 再 Oxfmt，只排版时只跑 Oxfmt，再重复一次。核对结果幂等、中文与数字间距、代码和 URL 保护、忽略文件、JSONC 注释。普通 Markdown、`*.prompt.md` 和 SKILL.md 都测实际保存，再与命令行对比。
+- 暂存任务在隔离 Git 目录核对部分暂存与未暂存内容。区分 CLI、扩展和钩子实测，未验证项单列。不得为了验证而在真实仓库提交或触发 PR。获准全量排版和提交后，将空格、换行、表格等存量差异集中为独立的 `style` 提交，不混入配置或业务改动。

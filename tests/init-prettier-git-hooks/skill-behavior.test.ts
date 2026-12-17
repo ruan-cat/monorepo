@@ -1,5 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -66,12 +75,22 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		]);
 	});
 
+	test("pnpm 安装示例显式固定两款根开发依赖，只提升 rumdl 的平台包", () => {
+		const guide = readFileSync(resolve(referencesRoot, "oxfmt.md"), "utf8");
+		expect(guide).toMatch(/pnpm add -Dw -E oxfmt@\d+\.\d+\.\d+ rumdl@\d+\.\d+\.\d+/);
+		const hoist = guide.split("```yaml")[1].split("```")[0];
+		expect(hoist).toMatch(/publicHoistPattern:\s+- "@rumdl\/cli-\*"/);
+		expect(hoist).not.toMatch(/shamefullyHoist|@oxfmt\/binding/);
+		expect(guide).toContain("pnpm install --frozen-lockfile");
+	});
+
 	test("独立使用 Oxfmt 和 MD089 模板时只修改正文间距和排版，重复执行结果稳定", () => {
 		const cwd = mkdtempSync(resolve(tmpdir(), "oxfmt-cjk-"));
 		try {
 			copyFileSync(resolve(templateRoot, "oxfmtrc.json"), resolve(cwd, ".oxfmtrc.json"));
 			copyFileSync(resolve(templateRoot, "rumdl.toml.example"), resolve(cwd, ".rumdl.toml"));
-			const file = resolve(cwd, "SKILL.md");
+			mkdirSync(resolve(cwd, "prompt"));
+			const files = [resolve(cwd, "SKILL.md"), resolve(cwd, "prompt/05.prompt.md")];
 			const sample = [
 				"---",
 				"name: sample",
@@ -87,7 +106,7 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 				"```",
 				"",
 			].join("\n");
-			writeFileSync(file, sample);
+			for (const file of files) writeFileSync(file, sample);
 			for (let pass = 0; pass < 2; pass++) {
 				execFileSync(
 					process.execPath,
@@ -97,14 +116,16 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 						"--silent",
 						"--no-cache",
 						"--deny-config-warnings",
-						file,
+						...files,
 					],
 					{ cwd },
 				);
-				execFileSync(process.execPath, [resolve(root, "node_modules/oxfmt/bin/oxfmt"), "--write", file], { cwd });
-				expect(readFileSync(file, "utf8")).toBe(
-					sample.replace("##     标题", "## 标题").replace("中文Vue3测试第20篇", "中文 Vue3 测试第 20 篇"),
-				);
+				execFileSync(process.execPath, [resolve(root, "node_modules/oxfmt/bin/oxfmt"), "--write", ...files], { cwd });
+				for (const file of files) {
+					expect(readFileSync(file, "utf8")).toBe(
+						sample.replace("##     标题", "## 标题").replace("中文Vue3测试第20篇", "中文 Vue3 测试第 20 篇"),
+					);
+				}
 			}
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
