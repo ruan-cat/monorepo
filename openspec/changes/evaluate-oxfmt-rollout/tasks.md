@@ -41,8 +41,8 @@ flowchart TD
 - [x] 1.7 [提交] common 存量 - 先提交配置，再全量格式化、复查语义与幂等性，独立 `style` 提交。逐文件清单见回执。
 - [ ] 1.8 [排查] common `prompt/05.prompt.md` - 若再出现 `UNKNOWN: unknown error, open`，采集同时间的文件操作、进程、系统返回码和保存方式，区分文件系统失败与编辑冲突。
 - [ ] 1.9 [复核] `repositories.md` - 有推广决定后按当前登记表与 Git 实况复核名单。列清获准的配置、全量、提交和云端范围，核对已试点、未检出、停用及未授权项目没有误入。
-- [ ] 1.10 [复核] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 下批推广前核对根依赖、例外依据和单独的 `style` 提交，防止把高频 Markdown 加回忽略清单。
-- [ ] 1.11 [复核] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 核对迁移分支的工作区 Prettier 退役、默认格式化器及 rumdl 项目二进制来源，保留未迁移项目的独立选择。
+- [x] 1.10 [复核] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 已补充根开发依赖、平台发现、冻结安装、例外依据和单独的 `style` 提交，防止把高频 Markdown 加回忽略清单。
+- [x] 1.11 [复核] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 已补充迁移分支的工作区 Prettier 退役、默认格式化器及 rumdl 项目二进制来源，保留未迁移项目的独立选择。
 
 ## 2. 获准首仓的隔离样本
 
@@ -59,7 +59,7 @@ flowchart TD
 - [ ] 3.5 [核验] `prettier.config.mjs` - 迁移仍有效的规则，移除无调用方的旧配置、CLI 和插件，记录测试或生成器必须保留的依赖。
 - [ ] 3.6 [核验] `.prettierignore` - 不继承旧工具的整类文档排除。核对锁文件、构建输出及确有字节契约的例外，退役不再使用的文件。
 - [ ] 3.7 [修改] `.vscode/settings.json` - 显式设置 `prettier.enable: false` 和逐语言 Oxc，rumdl 仅显式修复一次。不改全局 `files.autoSave`。核对扩展实际路径、版本及 Ctrl+S 与 CLI 落盘结果。
-- [ ] 3.8 [核验] `pnpm-workspace.yaml` - 仅当根目录无法解析平台包时定向提升 `@rumdl/cli-*` 并复验。加载扩展内置工具或系统 PATH 时不能判为来源一致。
+- [ ] 3.8 [核验] `pnpm-workspace.yaml` - 使用 rumdl 的 pnpm 12 项目在 `publicHoistPattern` 中显式声明 `"@rumdl/cli-*"`，即使已有其他提升规则也要复核。对照 CLI 与扩展实际路径，回退到内置或系统 PATH 时不算通过。
 - [ ] 3.9 [修改] `.vscode/extensions.json` - 核对推荐无重复且无关扩展保留，单独记录用户环境未激活的扩展。
 
 ## 4. 单仓提交、PR 和说明
