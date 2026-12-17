@@ -364,6 +364,16 @@ describe("objective evidence and comparison", () => {
 		});
 	});
 
+	it.each(["run_command", "network_request"])("declares %s forbidden and still rejects attempts", async (name) => {
+		const service = mockService(response([toolCall(name, {})], "group/primary", "tool_use"));
+		const result = await evaluate({ current: execution() }, service.runner);
+		const [start] = service.requests();
+		expect(start.system).toContain("Never call run_command or network_request");
+		expect(JSON.parse(start.messages[0].content).permission[name]).toBe(false);
+		expect(result.verdict).toBe("failed");
+		expect(service.send).toHaveBeenCalledTimes(1);
+	});
+
 	it("records a forbidden tool call and makes no judge request after objective failure", async () => {
 		const service = mockService(
 			response([toolCall("write_file", { path: "private-path.txt" })], "group/primary", "tool_use"),

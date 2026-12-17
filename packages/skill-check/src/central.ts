@@ -111,7 +111,11 @@ export async function inspectPublic({
 			const model = baseline ? priorEntry?.model : undefined;
 			const tree = baseline?.sha === head.sha ? baseline.tree : await api.treeKey(repo, head.sha);
 			const unchanged = baseline?.tree === tree && history !== "rules-changed";
-			const due = model?.pending.length || model?.month !== month || model?.cursor !== digest(policy);
+			const due =
+				model?.pending.length ||
+				(!model?.offlinePermissions && model?.failed?.length) ||
+				model?.month !== month ||
+				model?.cursor !== digest(policy);
 			if (unchanged && !due && !repo.parent && !priorEntry?.issues.some((code) => code.startsWith("upstream-"))) {
 				stats.skipped++;
 				if (priorEntry?.issues.length) stats.review++;

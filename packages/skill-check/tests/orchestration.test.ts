@@ -179,6 +179,11 @@ it.each(["policy", "version", "unchanged"])("补测不能因 %s 丢题或把当�
 	});
 	expect(repeated.details[0]).toContain("未解决样本新增 0、移出 0");
 	expect(repeated.stats.unresolved).toBe(1);
+	const legacy = structuredClone(result.checkpoint);
+	delete legacy.entries[0].model!.offlinePermissions;
+	const retry = await inspectPublic({ ...options, policy: mode === "policy" ? "v2" : "v1", prior: legacy });
+	expect(retry.stats.unresolved).toBe(1);
+	expect(retry.checkpoint.entries[0].model?.pending).toEqual(legacy.entries[0].model!.failed);
 	expect(result.assessments.every((a) => !a.comparison)).toBe(true);
 });
 it("规则升级重扫一次，随后仅 Registry 损坏也会失效并保留有效基线", async () => {

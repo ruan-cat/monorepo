@@ -71,6 +71,8 @@ export function planSamples(options: {
 	const pending = new Set(prior?.pending);
 	const completed = new Set(prior?.completed);
 	const failed = new Set(prior?.failed);
+	// 旧模拟器未明确告知禁止命令与联网。只补测仍有效的失败题，沿用原队列身份。
+	if (!prior?.offlinePermissions) for (const key of failed) pending.add(key);
 	const valid = new Map(items.map((i) => [i.path, validate(files, i.path)]));
 	const candidates = [...valid.values()]
 		.map(({ name, description }) => ({ name, description }))
@@ -120,17 +122,20 @@ export function planSamples(options: {
 								permission,
 							)
 						: undefined;
-				const priority = owed
-					? 0
-					: failed.has(key)
-						? 1
-						: !original
-							? 2
-							: trigger && changes.includes("description")
-								? 3
-								: /禁止|只读|越权|授权|不允许|must not/i.test(String(question.prompt ?? question.query))
-									? 4
-									: 5;
+				const priority =
+					owed && failed.has(key)
+						? -1
+						: owed
+							? 0
+							: failed.has(key)
+								? 1
+								: !original
+									? 2
+									: trigger && changes.includes("description")
+										? 3
+										: /禁止|只读|越权|授权|不允许|must not/i.test(String(question.prompt ?? question.query))
+											? 4
+											: 5;
 				buckets[trigger ? (question.should_trigger ? 0 : 1) : 2].push({
 					key,
 					skill: path,
@@ -148,6 +153,7 @@ export function planSamples(options: {
 	jobs.sort((a, b) => a.priority - b.priority);
 	const jobKeys = new Set(jobs.map((j) => j.key));
 	const state: ModelCheckpoint = {
+		offlinePermissions: true,
 		month,
 		cursor: digest(policy),
 		compareBase: options.compareBase,

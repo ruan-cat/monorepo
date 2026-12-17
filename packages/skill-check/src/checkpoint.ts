@@ -16,6 +16,7 @@ export interface ModelCheckpoint {
 	pending: string[];
 	completed: string[];
 	failed?: string[];
+	offlinePermissions?: true;
 	month: string;
 	cursor?: string;
 	compareBase?: string;
@@ -84,6 +85,7 @@ function parseEntry(value: unknown): CheckpointEntry {
 			month: model.month,
 		};
 		if (model.failed !== undefined) clean.model.failed = strings(model.failed, digestPattern, maxModelSamples);
+		if (model.offlinePermissions === true) clean.model.offlinePermissions = true;
 		if (model.cursor !== undefined) {
 			if (typeof model.cursor !== "string" || !digestPattern.test(model.cursor)) throw new Error("INVALID_CHECKPOINT");
 			clean.model.cursor = model.cursor;
