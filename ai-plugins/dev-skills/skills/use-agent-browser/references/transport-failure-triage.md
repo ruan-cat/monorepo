@@ -55,12 +55,16 @@ agent-browser get url                   # 走 daemon 链路；报 os error 10061
 
 **第 3 步：CDP 直连兜底（CLI 链路也不可用时）。**
 
-```log
-:: 自起 headless Chrome：固定 CDP 端口 + 独立临时 profile，不碰 agent-browser 守护进程
-"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --remote-debugging-port=9223 --no-first-run --user-data-dir=%TEMP%\ab-cdp-profile about:blank
+仅在授权本次自起 Chrome 时，从技能根使用标记器创建专属任务，将返回的 `dir` 填入 `$taskDir`。先确认示例端口可用并记录进程归属。短路径 profile `p` 必须在该任务根下且尚未存在。
+
+```powershell
+$taskDir = "<本次标记器输出的 dir>"
+$profile = Join-Path $taskDir "p"
+if (Test-Path -LiteralPath $profile) { throw "本次 CDP profile 路径已存在" }
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --remote-debugging-port=9223 --no-first-run "--user-data-dir=$profile" about:blank
 ```
 
-用 Node 22 内置 WebSocket 直连 CDP（无需任何依赖）：`GET http://127.0.0.1:9223/json/list` 取 `webSocketDebuggerUrl`，`Runtime.evaluate` 求值、`Page.navigate` 导航、`Page.captureScreenshot` 截图。CLI 尚可用时也可直接 `agent-browser --cdp 9223 ...` 接管。用后按端口归属精确清理进程与 profile（见 `cases-process-governance.md`），勿批量杀。
+用 Node 22 内置 WebSocket 直连 CDP（无需任何依赖）：`GET http://127.0.0.1:9223/json/list` 取 `webSocketDebuggerUrl`，`Runtime.evaluate` 求值、`Page.navigate` 导航、`Page.captureScreenshot` 截图。CLI 尚可用时也可直接 `agent-browser --session <本次专属会话> --cdp 9223 ...` 接管。用后按端口归属精确清理进程与 profile（见 `cases-process-governance.md`），勿批量杀。
 
 **收口口径**：分流全程逐步记录命令与输出；本轮验收以实际走通的通道为准，并在工件中标注「MCP 通道不可用、以 X 证据为准」，让后续会话不再误入重试。
 

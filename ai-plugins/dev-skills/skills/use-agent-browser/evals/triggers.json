@@ -45,6 +45,16 @@
 			"id": "framework",
 			"query": "为这个项目设计长期维护的逐像素视觉回归框架，先只写架构方案。",
 			"should_trigger": false
+		},
+		{
+			"id": "project-browser-artifacts",
+			"query": "用 agent-browser 打开本地预览，点下载按钮并截张图，把浏览器临时文件和取证产物放到这个项目的任务目录。",
+			"should_trigger": true
+		},
+		{
+			"id": "existing-project-artifacts",
+			"query": "浏览器已经关闭了。只列出这个项目现有浏览器工件目录里的截图和下载，不要打开网页或清理历史目录。",
+			"should_trigger": false
 		}
 	]
 }

@@ -18,16 +18,35 @@ agent-browser skills get core       # 动手前必读；--full 附完整命令�
 
 ## 2. 标准工作流
 
+普通页面从 [普通任务命令](../SKILL.md#普通任务命令) 创建任务并使用包装器。下方原生 CLI 示例用于高级分流。每条命令均显式绑定本次会话。
+
+### 普通任务工件命令
+
+以下各行接在 `node scripts/browser-task.mjs --project <root> --task <taskId> --` 后。
+
+| 命令                                                           | 任务目录中的位置                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| `screenshot preview-home.png --full`                           | `screenshots/preview-home.png`                         |
+| `download @e3 report.pdf`                                      | `downloads/report.pdf`                                 |
+| `record start walkthrough.webm --cursor`，取证后 `record stop` | `recordings/walkthrough.webm`，要求 PATH 中已有 FFmpeg |
+| `trace start`，取证后 `trace stop dev-trace.json`              | `traces/dev-trace.json`                                |
+
+Windows 的普通 `download` 只点指定元素一次，沿用启动时设置的任务下载目录。包装器等待完成并核对本次新增的唯一完整文件，有需要时按指定名称保存。目标已存在、下载未确认或新增多个文件时报告失败并保留现场。普通任务统一使用 `download <选择器> <文件名>`，自行指定 `wait --download` 路径属于高级分流。
+
+每条命令运行结束后再执行下一条。截图和 trace stop 省略文件名时分别使用 `screenshot.png` 和 `trace.json`。重复采集时显式选择新文件名。关闭会话前停止录制或 trace，确认工件所在位置和实际结果；截图证据须查看。Windows 的短临时目录由任务独占，和截图、下载、录屏、trace 所在任务目录同级。Windows 预计原生 profile 路径超过 128 字符时，由包装器在独占短目录内创建并登记 `p/`。关闭成功且身份和内容复核通过后回收 `p/`。若收尾发现异常或残留，按输出保留现场并标记失败。
+
+高级场景如保存 HAR、PDF、性能 profile、自定义绝对输出路径、远程 provider 或复用用户的 Chrome，先按实际授权选对应原生 CLI/MCP 入口，显式指定方向、会话和任务工件绝对路径。危险的全局操作如 `close --all` 不属于任务收尾。
+
 ```log
-agent-browser open <URL>                # URL 原样使用，禁止改写
-agent-browser wait --load networkidle   # 导航后先等待
-agent-browser get title                 # 读标题确认真实加载，防 404/保护页
-agent-browser snapshot -i               # 交互快照，取 @eN 元素引用
-agent-browser click @e1                 # 或 fill @e2 "text"、select、press、scrollintoview
-agent-browser wait 1000                 # 固定等待用裸毫秒参数，不是 --time
-agent-browser screenshot <task-prefix>-<step>.png
-agent-browser eval "简单表达式"
-agent-browser close                     # 任务结束必须收口
+agent-browser --session <task> open <URL>                # URL 原样使用，禁止改写
+agent-browser --session <task> wait --load networkidle   # 导航后先等待
+agent-browser --session <task> get title                 # 读标题确认真实加载，防 404/保护页
+agent-browser --session <task> snapshot -i               # 交互快照，取 @eN 元素引用
+agent-browser --session <task> click @e1                 # 或 fill @e2 "text"、select、press、scrollintoview
+agent-browser --session <task> wait 1000                 # 固定等待用裸毫秒参数，不是 --time
+agent-browser --session <task> screenshot <绝对工件路径>
+agent-browser --session <task> eval "简单表达式"
+agent-browser --session <task> close                     # 任务结束必须收口
 ```
 
 要点：
@@ -169,7 +188,7 @@ agent-browser --session <name> console --clear
 | `click / fill / select / press @eN`     | 元素交互                                           |
 | `scrollintoview @eN`                    | 元素滚入视口（截图前必做）                         |
 | `set viewport <w> <h>`                  | 设置视口（带空格，不是 set-viewport）              |
-| `screenshot [name]`                     | 截图（默认落系统临时目录）                         |
+| `screenshot [name]`                     | 截图（普通任务写 `screenshots/`）                  |
 | `wait --load networkidle` / `wait 1000` | 条件等待 / 固定等待                                |
 | `get title / url / count / attr`        | 细粒度读取探针                                     |
 | `eval "expr"`                           | 页面内脚本（复杂脚本走 stdin/base64 入口）         |

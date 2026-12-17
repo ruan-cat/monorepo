@@ -42,10 +42,30 @@ metadata:
 以下入口用于单页面读取、视觉取证和用户指定的普通页面导航。开工前读完下方「不可跳过纪律」。完整产品验收再按 [验收纪律](references/acceptance-discipline.md) 跑能力探针和矩阵。
 
 1. 确认用户给定的原始 URL、需要观察的内容以及是否准许交互。只问用法时直接回答。只读时按需打开页面、读取快照或截图。遇到意外跳转、登录墙或与请求无关的外部页面，记录实际 URL 和可见状态后结束本次检查。
-2. 按纪律核对 `agent-browser skills get core`、版本和适用的自检要求。本地服务先对目标地址做 5 秒探活，失败时保留结果并报告阻塞。使用本次任务独有的 `--session`，每条会话命令都带上它。首条 `open` 带 `--input-mode human`，有头默认及可见性判断见下方「可视化与标签聚合」。
-3. 用「标准工作流」执行 `open`、等待、`get title` 和 `snapshot -i`。遇到 HMR 页面挂起，按同节的 dev server 探针确认页面状态。读取不可交互的正文时补普通 `snapshot`。只执行任务明确需要的点击或导航，页面变化后重取快照。每次导航后核对标题和实际 URL，再判断是否到达目标页面。
-4. 只在需要视觉结论或用户要求截图时取图。按用户指定的视口设置尺寸，将目标滚入视口，截图写入系统临时目录并打开查看。拿不到图就报告已取得的其他证据和视觉结论的验证状态。
-5. 观察达到请求范围后，`close` 本次新建的会话并复查释放情况。回报实际 URL、关键观察、截图路径（如有）以及未验证项。遇到启动错误或超时，分别跳到下方「启动失败分流」或「传输层故障三岔口」。若本次任务限制了可用浏览器、会话或权限，到该限制即停，记录已取得的证据。
+2. 按纪律核对 `agent-browser skills get core`、版本和适用的自检要求。本地服务先对目标地址做 5 秒探活，失败时保留结果并报告阻塞。从技能根用 `artifact-marker.mjs create` 创建任务，再用 `browser-task.mjs` 执行本次所有普通浏览器命令。包装器自动绑定独立会话、有头配置与 human 指针。
+3. 通过包装器执行 `open`、等待、`get title` 和 `snapshot -i`。遇到 HMR 页面挂起，按同节的 dev server 探针确认页面状态。读取不可交互的正文时补普通 `snapshot`。只执行任务明确需要的点击或导航，页面变化后重取快照。每次导航后核对标题和实际 URL，再判断是否到达目标页面。
+4. 只在需要视觉结论或用户要求截图时取图。按用户指定的视口设置尺寸，将目标滚入视口，截图写入本次任务的 `screenshots/` 并打开查看。拿不到图就报告已取得的其他证据和视觉结论的验证状态。
+5. 观察达到请求范围后，用同一包装器运行 `close` 并复查本次会话释放，再用 `artifact-marker.mjs finish` 登记任务结局。回报实际 URL、关键观察、截图路径（如有）以及未验证项。遇到启动错误或超时，分别跳到下方「启动失败分流」或「传输层故障三岔口」。若本次任务限制了可用浏览器、会话或权限，到该限制即停，记录已取得的证据。
+
+### 普通任务命令
+
+从技能目录执行。项目参数填写目标 Git 根绝对路径。首次创建产物根时，标记器会建立 `.use-agent-browser/.gitignore` 并写入单行 `*`。既有目录必须已满足该约定，缺失或不匹配时保留旧数据并报告。将创建命令输出 JSON 中的 `taskId` 原样填入后续命令。
+
+```text
+node scripts/artifact-marker.mjs create --project <root> --slug preview-check
+node scripts/browser-task.mjs --project <root> --task <taskId> -- open <URL>
+node scripts/browser-task.mjs --project <root> --task <taskId> -- get title
+node scripts/browser-task.mjs --project <root> --task <taskId> -- snapshot -i
+node scripts/browser-task.mjs --project <root> --task <taskId> -- screenshot preview-home.png
+node scripts/browser-task.mjs --project <root> --task <taskId> -- close
+node scripts/artifact-marker.mjs finish --project <root> --task <taskId> --state completed
+```
+
+同一任务逐条调用，CLI 标准输出和退出码直接返回。按目标需要选择截图、下载、录像或 trace。仅文件名作为输出参数，随后可接截图或录像选项。路径和命令见 [普通任务工件命令](references/command-cookbook.md#普通任务工件命令)。仅在用户或运行环境要求无头时，在每次调用的 `--` 前统一加 `--headless`，并在回执中记录可见性限制。
+
+普通任务使用项目内 `.use-agent-browser/<taskId>/`，包装器将 `TEMP`、`TMP`、`TMPDIR` 只应用于子进程。Linux 等平台指向该任务的 `runtime/tmp/`。Windows 使用同一工件根下专属的 `.tmp-<taskId 末尾 16 位十六进制>` 短目录，缩短 Chromium 缓存路径。短目录归属写入任务内 `runtime/windows-temp.json`。Chrome 默认使用上游创建和自动回收的临时 profile。Windows 预计原生 profile 绝对路径超过 128 字符时，改用本任务短目录中新建的 `p/` 并在 `runtime/windows-profile.json` 登记身份，以缩短 Chromium 内部缓存路径。daemon IPC 元数据及浏览器安装缓存沿用上游位置。普通任务使用独立配置，用户级配置、持久 profile、登录态、CDP、扩展及共享 daemon 走 [会话与登录态分流](references/command-cookbook.md#3-会话profile-与登录态)。外接浏览器无法由 CLI 改写外部进程的临时目录，显式保存工件并记录归属。
+
+Windows 在 `close` 成功后复核短目录身份。如使用 `p/`，包装器核对其创建身份，检查是否有链接或保护项，只回收本次自建且通过复核的 profile，再移除空短目录。发现归属异常、保护项或其他残留时保留现场并报告路径，以失败退出。任务完成并确认会话已释放后标 `completed`，默认保留 7 天。失败或收尾无法确认时标 `failed`，用户指定保留时标 `keep`。这些状态仅登记，不执行删除。已有无标记目录维持原状。
 
 ## 渐进式加载地图（references）
 
@@ -70,7 +90,7 @@ SKILL.md 只保留入口纪律；以下参考文件按需加载，全部位于�
 1. **先读 core，再动手。** 首次使用或升级后，先 `agent-browser skills get core`；任务超出普通网页（Electron 应用、Slack、探索性测试）时按需 `agent-browser skills get electron|slack|dogfood`。
 2. **URL 原样使用。** 用户给定的 URL 禁止自行去后缀、编码、改写或「优化」；精确 URL 失败后，记录 HTTP 状态与路由证据，再提出受证据约束的替代路径。
 3. **安装后先自检。** `agent-browser install`（Linux 追加 `--with-deps`）；`agent-browser doctor` 通过再进入验收；`agent-browser upgrade` 处理版本漂移。任务前 `agent-browser --version` 核查不低于 0.41.0——旧版本处于上游「守护进程静默挂起」行为段；升级后旧 daemon 可能仍在服役，先 `doctor` 再开新会话。
-4. **证据落临时目录。** 截图默认写入系统临时目录并带任务前缀与来源命名（dev / preview / production），不写入仓库；确需版本化证据时，经用户确认后复制进对应 evidence 目录并单独说明。
+4. **证据落临时目录。** 截图写入被 Git 忽略的任务目录并带步骤与来源命名（dev / preview / production）；确需版本化证据时，经用户确认后复制进对应 evidence 目录并单独说明。
 5. **同一方法失败 ≥2 次即换本质不同的方案**，按启动失败分流链推进，禁止原地反复重试。MCP 工具族全线 30s 超时属传输层故障，直接按「传输层故障三岔口」分流，禁止反复重试 MCP（每次白耗 30s）、禁止先杀 daemon。
 6. **并发会话一律隔离。** 默认 `default` 会话全机共享（CLI 自带 core 技能明言），多 agent / 多会话并发时必须用 `--session <name>` 或 `AGENT_BROWSER_NAMESPACE=<task>` 隔离，杜绝守护进程争用与页面互踩。
 7. **open 前先探活。** 对任何本地 dev server，先 `curl -s -m 5 http://127.0.0.1:PORT/` 确认首屏可快速返回再 `open`；冷启动页面用 `wait --load networkidle` 接管等待，不把首次 open 押在宿主 30s 窗口上。
@@ -78,6 +98,8 @@ SKILL.md 只保留入口纪律；以下参考文件按需加载，全部位于�
 9. **先探针，后矩阵。** 每个环境先做 ≤5 分钟能力探针（headed launch、前台 visibility、截图、network、close），通过后再进产品核心矩阵；整轮验收按「能力探针 → 产品核心矩阵 → 故障/资源补证 → 独立复核」四层推进，禁止把一次长跑当成整体验收。
 
 ## 标准工作流
+
+下方为高级分流的原生 CLI 示例。普通任务使用上方包装器，将命令部分传在 `--` 之后。
 
 ```log
 # 差异化约定：--input-mode 无 config/env 通道（每 session 首条命令必带；粘性未验证，重要交互命令可重复带，幂等无成本）；--session 非粘性，必须每条命令都带
@@ -89,7 +111,7 @@ agent-browser --session <task> get title                # 防 404：读标题确
 agent-browser --session <task> snapshot -i              # 交互快照，取 @eN 元素引用
 agent-browser --session <task> click @e1                # 或 fill @e2 "text"、select、press
 agent-browser --session <task> wait 1000                # 固定等待用裸毫秒参数，不是 --time
-agent-browser --session <task> screenshot <task-prefix>-<step>.png
+agent-browser --session <task> screenshot <绝对工件路径>
 agent-browser --session <task> eval "简单表达式"
 agent-browser --session <task> close                    # 任务结束必须收口
 ```
@@ -104,7 +126,7 @@ agent-browser --session <task> close                    # 任务结束必须收�
 
 ## 会话、profile 与登录态
 
-**开工绑定（一次性，减少逐行手写）**：新任务第一条命令前先绑定会话，此后同一 shell 内漏写 `--session` 也不会掉回全机共享的 `default`。
+**高级分流的原生 CLI 开工绑定**：新任务第一条命令前先绑定会话，此后同一 shell 内漏写 `--session` 也不会掉回全机共享的 `default`。
 
 ```log
 export AGENT_BROWSER_SESSION=<task>            # bash / Git Bash
@@ -122,7 +144,7 @@ $env:AGENT_BROWSER_SESSION = "<task>"          # PowerShell
 
 ## 可视化与标签聚合（默认有头 + 仿人指针 + tab 聚合）（2026-11-01 固化）
 
-**一次配置、永久有头（config 化）**：`~/.agent-browser/config.json` 写 `{"headed": true}`，此后所有会话默认可见窗口。优先级链（低 → 高）：user 级 `~/.agent-browser/config.json` < 项目级 `./agent-browser.json` < 环境变量 < CLI 旗标。**项目级 `./agent-browser.json` 只接受白名单键**（`headed` / `json` / `debug` / `userAgent` / `hideScrollbars` / `annotate` / `colorScheme` / `maxOutput` / `screenshotQuality` / `screenshotFormat` / `idleTimeout`）；`executablePath` / `args` / `plugins` 写进项目级会被**忽略并告警**，需要写全量键时写在 user 级、或用 `--config <path>` 显式加载（`--config` 指向缺失/非法文件会直接报错退出，实测 exit=1）。键名 camelCase；未知键静默忽略；可加 `"$schema": "https://agent-browser.dev/schema.json"` 获得 IDE 补全。等价环境变量 `AGENT_BROWSER_HEADED=1`；临时覆盖用 `--headed` / `--headed false`。Windows 上有头走**交互桌面**（headless 走私有桌面），且**有头会话豁免 daemon 空闲回收**，不会看着看着被回收。
+**默认有头**。普通任务由包装器写任务内 `{"headed": true}` 配置。高级原生 CLI 根据可见性要求显式使用 `--headed`。用户级配置须由用户单独授权调整。优先级链（低 → 高）：user 级 `~/.agent-browser/config.json` < 项目级 `./agent-browser.json` < 环境变量 < CLI 旗标。**项目级 `./agent-browser.json` 只接受白名单键**（`headed` / `json` / `debug` / `userAgent` / `hideScrollbars` / `annotate` / `colorScheme` / `maxOutput` / `screenshotQuality` / `screenshotFormat` / `idleTimeout`）；`executablePath` / `args` / `plugins` 写进项目级会被**忽略并告警**，需要写全量键时写在 user 级、或用 `--config <path>` 显式加载（`--config` 指向缺失/非法文件会直接报错退出，实测 exit=1）。键名 camelCase；未知键静默忽略；可加 `"$schema": "https://agent-browser.dev/schema.json"` 获得 IDE 补全。等价环境变量 `AGENT_BROWSER_HEADED=1`；临时覆盖用 `--headed` / `--headed false`。Windows 上有头走**交互桌面**（headless 走私有桌面），且**有头会话豁免 daemon 空闲回收**，不会看着看着被回收。
 
 **仿人指针 `--input-mode human`（无 config/env 通道；粘性未验证）**：
 
@@ -139,7 +161,7 @@ $env:AGENT_BROWSER_SESSION = "<task>"          # PowerShell
 | 档位                                 | 形态                                              | 命令 / 配置                                                                                                                | 隔离代价                                                       | 适用场景                                |
 | :----------------------------------- | :------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- | :-------------------------------------- |
 | **A 单窗口多 tab**（最接近分组体感） | 一台专用 Chrome 一个窗口，多 session 各钉一个 tab | 自起 Chrome（独立临时 profile + `--remote-debugging-port=9222`，登记 PID/端口负责清理）→ 每 session `--cdp 9222 --pin-tab` | cookies/storage **共享**，仅 tab 选择隔离                      | 多任务并发、希望一眼看到全部 agent 活动 |
-| **B 单任务单窗口**                   | 每 session 自带浏览器实例（默认行为）             | config `{"headed": true}` + `--session <task>`                                                                             | 无共享，隔离最干净                                             | 任务隔离优先、验收类任务                |
+| **B 单任务单窗口**                   | 每 session 自带浏览器实例（默认行为）             | `browser-task.mjs` 默认模式                                                                                                | 无共享，隔离最干净                                             | 任务隔离优先、验收类任务                |
 | **C 用户 Chrome 内混开**             | 接管用户日常浏览器                                | `--auto-connect` / `--cdp <用户端口>`                                                                                      | tab 混入用户窗口；须授权（见上文纪律：不得擅自拉起用户浏览器） | 必须复用用户登录态时                    |
 
 - 档位 A 硬性要求：**共享 Chrome 时每 session 首条命令就必须带 `--pin-tab`**（上游 #1530：否则各会话在共享活动 tab 上互踩）；可 `AGENT_BROWSER_PIN_TAB=1` 环境变量化，或写进 config.json（schema 含 `pinTab: boolean`）。
@@ -167,7 +189,7 @@ agent-browser --session <task> close
 - 代价：同窗口各 session 的 cookies / storage **共享**，只有 tab 选择隔离；需要登录态隔离的任务改走档位 B。
 - 收尾三件套是硬性要求不是可选项：PID、端口、`user-data-dir` 必须登记在案，只关自己启动的实例。
 
-**本机已落地状态（2026-11-02）**：`~/.agent-browser/config.json` 已写入 `{"$schema":"https://agent-browser.dev/schema.json","headed":true}`，新开会话默认有头，无需再传 `--headed`。
+**历史启动环境（2026-11-02）**：`~/.agent-browser/config.json` 已写入 `{"$schema":"https://agent-browser.dev/schema.json","headed":true}`，新开会话默认有头，无需再传 `--headed`。
 
 - **有头窗口存在性判据（可见与否另需桌面截图）**：主判据 = 窗口标题 + 进程列表 + 桌面截图，任一成立即认定「有头窗口存在」。`eval "document.visibilityState"` / `eval "document.hasFocus()"` **不可作为有头判据**——窗口存在但被遮挡 / 最小化 / 未聚焦时前者可能返回 `hidden`，后者只要用户切到别的应用就恒为 `false`（2026-11-02 本机已抓到反例：`MainWindowTitle` 有值，两读数分别为 `hidden` / `false`）。
 - **#1348 口径**：上述反例只能证明「存在带标题的 Chrome 顶层窗口」，**不能据此断言 #1348 未复现**——同机反例与 #1348 的表现是兼容的（窗口可能落在私有桌面，与「被遮挡 / 最小化」当前无法区分）。要闭合这个判断，需补桌面截图或 `IsWindowVisible` 级别的窗口可见性证据。
@@ -273,7 +295,7 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 
 ## 进程与残留治理
 
-- 任务结束执行 `agent-browser close`；结束前复查：调试端口、浏览器 PID、临时 profile 目录、临时截图。
+- 任务结束用本次包装器执行 `close`，高级原生 CLI 显式指定本次自建会话；结束前复查：调试端口、浏览器 PID、临时 profile 目录、临时截图。
 - 每个实例拉起一个独立 Chromium：**禁止循环批量启动**，避免在用户开发时段高频拉起 GUI 类进程。
 - 本机接管的 Chrome 实例必须登记 `--remote-debugging-port`、`user-data-dir`、PID 与关闭策略；只能关闭自己启动或获得授权的实例。
 - 疑似残留进程的审计与清理遵循 `cleanup-agent-resources` 技能（如已安装）；常驻 MCP 服务不是清理目标。
@@ -293,7 +315,7 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 | 动画大屏用 headless 跑像素对比              | 强制可见浏览器；先 smoke 再矩阵                                                                                                                                                                            |
 | 把 Vercel READY / 预览域名保护页当应用证据  | 生产域名 + 浏览器实操作为证据                                                                                                                                                                              |
 | 任务结束不 close、不复查端口                | close + 复查端口/PID/profile/临时截图                                                                                                                                                                      |
-| 截图直接写进仓库                            | 默认临时目录，版本化需用户确认                                                                                                                                                                             |
+| 截图直接写进仓库                            | 默认 Git 忽略的任务目录，版本化需用户确认                                                                                                                                                                  |
 | 把一个环境压进一次复合长跑                  | 按四层 checkpoint 分段，层间只保存结构化状态                                                                                                                                                               |
 | 控制面故障时另开 session 拼接               | 同 session 一次恢复，否则标记 `blocked`                                                                                                                                                                    |
 | 只用 axe 扫描就宣称无障碍通过               | 补语义树快照 + 真实键盘与焦点读数                                                                                                                                                                          |
@@ -333,7 +355,7 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 - 记录中区分了事实、推断与未验证项。
 - 可视化默认已固化：config `{"headed": true}` 已落（或命令显式 `--headed`），每 session 首条命令带 `--input-mode human`。
 - 已声明 tab 聚合档位（A 单窗口多 tab / B session=窗口 / C 用户 Chrome 混开），并记录对应隔离代价（A 档 cookies 共享、C 档需授权）。
-- 会话绑定已做（`AGENT_BROWSER_SESSION` env 或每条命令显式 `--session`），收工已复查 `~/.agent-browser/` 下本会话 `.pid` / `.port` 已释放。
+- 普通任务全程使用同一任务 ID，收工已复查本会话 IPC 和浏览器资源释放，再更新生命周期标记。高级原生 CLI 须显式绑定和复查本次会话。
 - 档位 A 已登记 Chrome 的 PID / 调试端口 / `user-data-dir`，并明确了 profile 目录与进程的清理责任。
 - Linux 上 `open` 成功即视为可用，未因 `doctor` 的 Launch test 失败而误判。
 - Linux 上验收剪贴板类功能时已确认有 `DISPLAY`（必要时自起 Xvfb），自起的 Xvfb 已按 PID 清理。
