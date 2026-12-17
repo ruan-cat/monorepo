@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.2.2"
+  version: "5.3.0"
 ---
 
 # 初始化 Prettier 或 Oxfmt 与 Git Hooks
