@@ -83,6 +83,9 @@ test(
 				process.platform === "win32"
 					? join(root, ".use-agent-browser", ".tmp-" + task.taskId.slice(-16))
 					: join(task.dir, "runtime", "tmp");
+			if (process.platform === "linux") {
+				assert.ok(existsSync(join(task.dir, "runtime", "linux-runtime.json")));
+			}
 			const longWindowsRoot =
 				process.platform === "win32" &&
 				join(browserTemp, "agent-browser-chrome-00000000-0000-0000-0000-000000000000").length > 128;
@@ -104,7 +107,11 @@ test(
 			await browser("close");
 			closed = true;
 			if (process.platform === "win32") assert.equal(existsSync(browserTemp), false);
-			else assert.equal(existsSync(join(browserTemp, profiles[0].name)), false);
+			else if (process.platform === "linux") {
+				assert.equal(existsSync(browserTemp), false);
+				assert.equal(existsSync(join(task.dir, "runtime", "linux-runtime.json")), false);
+				assert.equal(existsSync(join("/tmp", "uab-" + process.getuid() + "-" + task.taskId.slice(-16))), false);
+			} else assert.equal(existsSync(join(browserTemp, profiles[0].name)), false);
 			await runNode("artifact-marker.mjs", "finish", "--project", root, "--task", task.taskId, "--state", "completed");
 			complete = true;
 		} finally {

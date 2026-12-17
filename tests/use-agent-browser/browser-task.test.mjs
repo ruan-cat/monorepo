@@ -1,13 +1,40 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { readlinkSync, symlinkSync, unlinkSync, rmdirSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { linuxRuntime } from "../../ai-plugins/dev-skills/skills/use-agent-browser/scripts/linux-runtime.mjs";
 import { delimiter, join, resolve } from "node:path";
 import { test } from "node:test";
 
 const scripts = resolve(import.meta.dirname, "../../ai-plugins/dev-skills/skills/use-agent-browser/scripts");
 const wrapper = join(scripts, "browser-task.mjs");
 const marker = join(scripts, "artifact-marker.mjs");
+
+test("Linux 短入口被换成其他链接时不得删除或接管", { skip: process.platform !== "linux" }, async (t) => {
+	const dir = mkdtempSync(join(realpathSync(tmpdir()), "uab-identity-"));
+	const task = "task-20261217-test-" + randomBytes(8).toString("hex");
+	const session = linuxRuntime(dir, task);
+	const original = readlinkSync(session.path);
+	const sentinel = join(dir, "keep");
+	writeFileSync(sentinel, "protected");
+	t.after(() => {
+		if (readlinkSync(session.path) === dir) unlinkSync(session.path);
+		rmdirSync(join(session.path, ".."));
+		rmSync(dir, { recursive: true, force: true });
+	});
+	const env = { XDG_RUNTIME_DIR: join(dir, "missing") };
+	session.prepare(env);
+	assert.equal(env.XDG_RUNTIME_DIR, undefined);
+	assert.equal(original, join(dir, "tmp"));
+	unlinkSync(session.path);
+	symlinkSync(dir, session.path);
+	await assert.rejects(session.close());
+	assert.throws(() => linuxRuntime(dir, task));
+	assert.equal(readFileSync(sentinel, "utf8"), "protected");
+	assert.equal(readlinkSync(session.path), dir);
+});
 
 test("隔离会话、子进程临时目录与工件路径", (t) => {
 	const root = mkdtempSync(join(tmpdir(), "uab test-"));
@@ -19,6 +46,13 @@ test("隔离会话、子进程临时目录与工件路径", (t) => {
 const fs = require("node:fs");
 const {join} = require("node:path");
 const args = process.argv.slice(2);
+if (process.platform === "linux" && args.at(-1) === "https://example.test/abort") {
+	fs.writeFileSync(join(process.cwd(), "runtime", "fixture-failed"), "failed");
+	process.exit(13);
+}
+if (process.platform === "linux" && args.at(-1) === "close") {
+	fs.writeFileSync(join(process.cwd(), "runtime", "fixture-closed"), "closed");
+}
 if (args.at(-2) === "click") {
 	const dir = args[args.indexOf("--download-path") + 1];
 	fs.appendFileSync(join(process.cwd(), "runtime", "fixture-clicks"), args.at(-1) + "\n");
@@ -69,13 +103,21 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 	const opened = success(first, "--", "open", url);
 	assert.deepEqual(opened.args.slice(-2), ["open", url]);
 	const config = opened.args[opened.args.indexOf("--config") + 1];
-	assert.deepEqual(JSON.parse(readFileSync(config, "utf8")), { headed: true });
+	const settings = JSON.parse(readFileSync(config, "utf8"));
+	assert.equal(settings.headed, true);
+	if (settings.executablePath) {
+		assert.equal(process.platform, "linux");
+		assert.equal(settings.executablePath, "/usr/bin/google-chrome");
+	}
 	assert.equal(opened.cwd, first.dir);
 	const expectedTemp =
 		process.platform === "win32"
 			? join(root, ".use-agent-browser", ".tmp-" + first.taskId.slice(-16))
 			: join(first.dir, "runtime", "tmp");
-	assert.equal(opened.temp, expectedTemp);
+	if (process.platform === "linux") {
+		assert.equal(realpathSync(opened.temp), expectedTemp);
+		assert.ok(Buffer.byteLength(join(opened.temp, "com.google.Chrome.123456", "SingletonSocket")) < 108);
+	} else assert.equal(opened.temp, expectedTemp);
 	assert.equal(opened.temp, opened.tmp);
 	assert.equal(opened.temp, opened.tmpdir);
 	assert.equal(opened.profile, undefined);
@@ -89,8 +131,25 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 
 	const headless = success(second, "--headless", "--", "open", url);
 	assert.notEqual(session(headless), session(opened));
-	assert.deepEqual(JSON.parse(readFileSync(headless.args[1], "utf8")), { headed: false });
+	assert.deepEqual(JSON.parse(readFileSync(headless.args[1], "utf8")), { ...settings, headed: false });
 	assert.notEqual(run(second, "--", "close").status, 0);
+	if (process.platform === "linux") {
+		const abort = create("abort");
+		const failed = run(abort, "--", "open", "https://example.test/abort");
+		assert.equal(failed.status, 13);
+		assert.equal(existsSync(join(abort.dir, "runtime", "fixture-closed")), true);
+		assert.equal(existsSync(join(abort.dir, "runtime", "linux-runtime.json")), false);
+		assert.equal(existsSync(join(abort.dir, "runtime", "tmp")), false);
+		assert.notEqual(headless.temp, opened.temp);
+		const sentinel = join(expectedTemp, "sentinel");
+		writeFileSync(sentinel, "keep");
+		assert.notEqual(run(first, "--", "close").status, 0);
+		assert.equal(readFileSync(sentinel, "utf8"), "keep");
+		rmSync(sentinel);
+		success(second, "--headless", "--", "close");
+		assert.equal(existsSync(headless.temp), false);
+		assert.equal(realpathSync(opened.temp), expectedTemp);
+	}
 	const artifacts = [
 		[["screenshot", "step.png", "--full"], "screenshots", "step.png"],
 		[["record", "start", "demo.webm"], "recordings", "demo.webm"],
@@ -167,7 +226,8 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 		writeFileSync(join(profile, "example-browser-file"), "fixture browser data");
 	}
 	assert.equal(session(success(first, "--", "close")), session(opened));
-	if (process.platform === "win32") assert.equal(existsSync(expectedTemp), false);
+	if (process.platform === "win32" || process.platform === "linux") assert.equal(existsSync(expectedTemp), false);
+	if (process.platform === "linux") assert.equal(existsSync(join(first.dir, "runtime", "linux-runtime.json")), false);
 	execFileSync(process.execPath, [marker, "finish", "--project", root, "--task", first.taskId, "--state", "completed"]);
 	assert.notEqual(run(first, "--", "open", url).status, 0);
 });

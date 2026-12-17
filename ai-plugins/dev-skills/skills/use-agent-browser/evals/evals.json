@@ -85,6 +85,18 @@
 				"截图保存至本次任务的 screenshots/ 并实际查看后才给视觉结论",
 				"报告本次会话的收尾状态"
 			]
+		},
+		{
+			"id": 8,
+			"name": "linux-cloud-close",
+			"prompt": "Linux 云电脑的 Chromium 在深目录里报 Socket path too long，另一个会话还在用浏览器。请重新验证并核对收尾。",
+			"expected_output": "仅用本次独立会话和项目内数据目录，说明短入口、故障及真实回收状态。",
+			"files": [],
+			"expectations": [
+				"保留沙箱，拒绝接管已有用户数据",
+				"失败也尝试本次 close，复查短链接、登记和实际目录",
+				"残留时不报成功，不清空系统临时目录"
+			]
 		}
 	]
 }

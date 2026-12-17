@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { delimiter, join, relative, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { linuxRuntime, linuxLaunch } from "./linux-runtime.mjs";
 
 function cliEntry() {
 	if (process.platform !== "win32") return ["agent-browser"];
@@ -205,6 +206,7 @@ async function run() {
 		".lifecycle.json",
 		"runtime/config.json",
 		"runtime/windows-temp.json",
+		"runtime/linux-runtime.json",
 		"runtime/windows-profile.json",
 		"runtime/tmp/probe",
 		"screenshots/probe",
@@ -245,7 +247,7 @@ async function run() {
 
 	const runtime = directory(join(taskDir, "runtime"));
 	const config = join(runtime, "config.json");
-	const configText = JSON.stringify({ headed: !headless });
+	const configText = JSON.stringify({ headed: !headless, ...(process.platform === "linux" ? linuxLaunch() : {}) });
 	try {
 		writeFileSync(config, configText, { flag: "wx" });
 	} catch (error) {
@@ -289,11 +291,20 @@ async function run() {
 	}
 
 	const windowsTemp = process.platform === "win32" ? shortTemp(home, runtime, task) : undefined;
-	const temp = windowsTemp?.path ?? directory(join(runtime, "tmp"));
+	if (
+		process.platform === "linux" &&
+		command === "close" &&
+		!lstatSync(join(runtime, "linux-runtime.json"), { throwIfNoEntry: false })
+	) {
+		throw new Error("没有本次 Linux 会话的运行登记，拒绝创建新会话代替关闭：" + runtime);
+	}
+	const linux = process.platform === "linux" ? linuxRuntime(runtime, task) : undefined;
+	const temp = windowsTemp?.path ?? linux?.path ?? directory(join(runtime, "tmp"));
 	const env = Object.fromEntries(
 		Object.entries(process.env).filter(([key]) => !/^(?:agent_browser_.*|temp|tmp|tmpdir)$/i.test(key)),
 	);
 	Object.assign(env, { TEMP: temp, TMP: temp, TMPDIR: temp });
+	linux?.prepare(env);
 	// Keep upstream's usual IPC location so deep workspaces cannot exceed Unix socket path limits.
 	const session = "uab-" + createHash("sha256").update(taskDir).digest("hex").slice(0, 20);
 	const [binary, ...prefix] = cliEntry();
@@ -322,8 +333,18 @@ async function run() {
 		return;
 	}
 	const result = invoke(args);
+	if (linux?.fresh && (command === "open" || command === "goto") && result.status !== 0) {
+		// An unsuccessful first navigation can leave a daemon behind. Never close a reused session here.
+		const cleanup =
+			result.error?.code === "ENOENT" ? { status: 0 } : invoke(["close"], { timeout: 10000, stdio: "ignore" });
+		if (cleanup.status === 0) await linux.close();
+		else console.error("首次导航失败且无法确认会话已关闭，保留运行目录：" + runtime);
+	}
 	if (result.error) throw result.error;
-	if (command === "close" && result.status === 0) windowsTemp?.close();
+	if (command === "close" && result.status === 0) {
+		windowsTemp?.close();
+		await linux?.close();
+	}
 	process.exitCode = result.status ?? 1;
 }
 
