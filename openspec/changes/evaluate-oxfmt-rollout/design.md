@@ -8,7 +8,7 @@
 
 - 目标是用户显式保存一次就能得到与暂存和批量命令一致的结果，并能从提交历史独立撤回存量改写。
 - 不在观察期创建分支、安装、推送或修改候选仓。不新建统一迁移脚本，不假设所有项目共用一个钩子管理器，不以格式化为由删除业务检查、覆盖全局编辑器设置或批量归档项目。
-- 试点保留 Prettier。若工具不适合某仓，沿用该仓可工作的方案。精确锁定旧版插件仅为另行决定的备选方案，不进行全局退役。
+- 迁移完成后在工作区显式设置 `prettier.enable = false`。没有其他调用方时移除旧依赖与配置，仍需支持旧工具的测试或生成器独立保留。回退依据为迁移前的 Git 提交。
 
 ## Decisions
 
@@ -16,7 +16,7 @@
 
 1. 在新会话核对 [登记表](../../../ai-plugins/common-tools/skills/pr-ruancat-repo/references/target-repos.md) 和用户实际决定。区分迁移配置、存量全量改写、提交与推送、真实测试 PR、合并或发布。明确授权已有的事项不重复询问。没定的事项单独留待决定。
 2. 在每个目标根先核对本仓指令、目录、Git 根、远端身份、分支、HEAD、上游差异、暂存及未跟踪文件。只记脱敏仓库名。查根与子包清单、包管理器、锁文件、格式化脚本、保存配置、钩子和工作流实际调用。检查 `git config --get core.hooksPath` 和 `git rev-parse --git-path hooks`，区分分发模板、真实子包和动态 lint-staged 规则。
-3. 先用目标仓原方案保存普通 Markdown、长文、SKILL.md 和一份代表性源码的脱敏副本，保留输出作回退对照。临时副本放系统临时目录的任务专属子目录，独立安装，禁止联接共享 node_modules。结束核对归属、清理并复查，不在盘根散放文件。
+3. 先用目标仓原方案保存最常写的提示词长文（保留 `*.prompt.md` 后缀和相对路径）、普通 Markdown、SKILL.md 和一份代表性源码的脱敏副本，保留输出作回退对照。临时副本放系统临时目录的任务专属子目录，独立安装，禁止联接共享 node_modules。结束核对归属、清理并复查，不在盘根散放文件。
 4. 按单仓实际路径展开 [任务模板](tasks.md)，先定义保护范围与验收命令。若项目有自身 OpenSpec 变更，关联到逐仓回执。配置步骤和存量步骤分开验收，避免将大批换行与依赖调整混在同一提交。
 
 ### 2. 逐文件接入
@@ -25,11 +25,11 @@
 
 | 目标文件                                               | 新建或修改方式                                                                                                                                                                                                                    | 应验证的结果                                                                          |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `package.json`                                         | 保留原脚本的额外行为。pnpm workspace 根可用 `pnpm add -Dw oxfmt@^0.82.0 rumdl@^0.4.1`，单包去掉 `-w`。其他管理器用其本地等价操作。标准 `format` 为 `rumdl fmt --no-cache . && oxfmt --write .`                                    | 声明、锁文件、运行版本及平台二进制匹配。仅间距有需求时启用 rumdl                      |
+| `package.json`                                         | 保留原脚本的额外行为。pnpm workspace 根可用 `pnpm add -Dw oxfmt@^0.82.0 rumdl@^0.4.1`，单包去掉 `-w`。其他管理器用其本地等价操作。标准 `format` 为 `rumdl fmt --no-cache . && oxfmt --write .`                                    | 声明、锁文件、运行版本及平台二进制匹配。两款工具均声明为根开发依赖                    |
 | `pnpm-lock.yaml` 或实际锁文件                          | 使用对应包管理器生成，检查无关升级，锁文件加入排除                                                                                                                                                                                | `pnpm install --frozen-lockfile` 可复现。先确认 prepare 不会覆盖自定义钩子            |
 | `.oxfmtrc.json`                                        | 新建或合并已有有效配置，参考 [模板](../../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/oxfmtrc.json)。沿用原缩进、宽度、引号与 LF 约定，核对末尾换行，关闭 package.json 排序，对 Markdown 关闭内嵌语言排版 | 围栏和元数据保留，JSONC 注释不丢，检查 .editorconfig 是否导致全仓换行漂移             |
-| `.rumdl.toml`                                          | 参考 [模板](../../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/rumdl.toml.example)，仅启用 MD089，限定 md 和 markdown，启用 `force-exclude = true`。已有独立检查规则时先解决职责冲突                       | 与 Oxfmt 对齐 Markdown 排除，显式路径也不改原文                                       |
-| `.prettierignore`、`prettier.config.*`                 | 逐项迁移 ignore、overrides 和历史兼容约定，检查 JS/TS 插件、生成器和测试引用。保留回退入口，避免同语言双重执行                                                                                                                    | 记录保留、替换和未覆盖类型，原有真实调用方仍可运行                                    |
+| `.rumdl.toml`                                          | 参考 [模板](../../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/rumdl.toml.example)，仅启用 MD089，限定 md 和 markdown，启用 `force-exclude = true`。已有独立检查规则时先解决职责冲突                       | 与 Oxfmt 共用范围，提示词、报告和历史卷都要能排版                                     |
+| `.prettierignore`、`prettier.config.*`                 | 复核必要的例外及 overrides，检查 JS/TS 插件、生成器和测试引用。移除无调用方的旧配置，记录回退提交                                                                                                                                 | 记录保留、替换和未覆盖类型，原有真实调用方仍可运行                                    |
 | `.vscode/settings.json`                                | 按 JSONC 局部合并，保留注释及用户定制。按下节设置保存，并在 package.json 现有折叠列表追加两个新配置                                                                                                                               | 查用户层分语言覆盖、扩展启用和实际版本。保留已有 lychee.toml 折叠                     |
 | `.vscode/extensions.json`                              | 推荐 `oxc.oxc-vscode`、`rvben.rumdl`，核对遗留推荐的真实用途                                                                                                                                                                      | 不擅自全局安装、启停或卸载扩展                                                        |
 | `lint-staged.config.js` 或现有等价入口                 | 合并 [互斥任务模板](../../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/lint-staged.oxfmt.mjs)。Markdown 顺序执行 rumdl 与 Oxfmt，其他文件只跑 Oxfmt，保留按类型的既有检查                                  | 只接收 lint-staged 传入的路径，禁止追加点号。中文空格路径、部分暂存和模板误识别均要测 |
@@ -39,7 +39,9 @@
 
 ### 3. 保存、提交与云端
 
-- 工作区设 `editor.formatOnSave = true`、`editor.formatOnSaveMode = file`、`oxc.enable.oxfmt = true`、`oxc.enable.oxlint = false`。在 Markdown、skill 及仓库实际使用的 JS、TS、Vue、JSON、JSONC、YAML 等语言分别核对 `editor.defaultFormatter = oxc.oxc-vscode`。无关语言不接管。遵循两仓不新增 ESLint 的选择，现有项目强制检查按原约定保留。
+- **先保证 Ctrl+S。** 对所有人工维护的 Markdown 使用根 `.oxfmtrc.json` 和 `.rumdl.toml`，包括高频提示词、历史卷和报告。禁止专为编辑器另建配置。批量改动多就拆出纯排版提交。仅为构建产物、机器维护文件、不可解析输入或确有字节契约的文件记录具体例外。
+- **使用同一工具来源。** 检查根开发依赖、锁文件、实际 CLI 和扩展日志中的路径与版本。pnpm 隔离布局下，如果扩展无法识别平台包，在已有 `publicHoistPattern` 中追加 `"@rumdl/cli-*"`，不为此全量提升。若根已能发现平台包，直接复验。不得写死机器路径。重载后仍回退到扩展内置版本的仓库不能判为通过。
+- 保留全局 `files.autoSave`。工作区设 `prettier.enable = false`、`editor.formatOnSave = true`、`editor.formatOnSaveMode = file`、`oxc.enable.oxfmt = true`、`oxc.enable.oxlint = false`。在 Markdown、prompt、skill 及仓库实际使用的 JS、TS、Vue、JSON、JSONC、YAML 等语言分别核对 `editor.defaultFormatter = oxc.oxc-vscode`。无关语言不接管。遵循两仓不新增 ESLint 的选择，现有项目强制检查按原约定保留。
 - 目标工作区设 `rumdl.enable = true`、`rumdl.lint.run = onSave`、`rumdl.fixOnSave = false`，在 `editor.codeActionsOnSave` 合并 `source.fixAll.rumdl = explicit`。避免重复修复。沿用用户层默认关闭的决定，勿改其他项目。
 - 暂存先执行 `rumdl fmt --no-cache`，再用 `oxfmt --write --no-error-on-unmatched-pattern`。参考 [monorepo 暂存配置](../../../lint-staged.config.js) 及 [真实钩子](../../../simple-git-hooks.mjs)。common 的密钥扫描、Lychee、暂存格式化、提交后人格同步是该仓特例。
 - 参考 [PR 工作流](../../../.github/workflows/cloud-pr-prettier.yml) 和 [路径处理脚本](../../../.github/workflows/cloud-pr-prettier.mjs)。仅同仓草稿转待审或手动指定 PR，拒绝 fork，跳过机器人自身提交。检出 head 后冻结安装。按 base...head 的实际文件名安全传参，跳过删除、符号链接和排除项。只暂存精确路径，`git diff --cached --check` 通过且有差异才写回 head，禁止整仓暂存。
@@ -48,7 +50,7 @@
 
 ### 4. 切换前后验收
 
-1. 保存时主动引入连续空行、标题多空格和混排错误，检查 Oxc (Fmt) 与 rumdl 日志、实际二进制及落盘内容。零诊断不能代替排版证明。对照链接、裸网址、状态注释、表格、行内代码和围栏。普通 Markdown、SKILL.md、JSONC、项目主语言和受保护文件均要测。
+1. 保存时主动引入连续空行、标题多空格和混排错误，检查 Oxc (Fmt) 与 rumdl 日志、实际二进制及落盘内容。零诊断不能代替排版证明。对照链接、裸网址、状态注释、表格、行内代码和围栏。优先测实际高频提示词和历史卷，再测普通 Markdown、SKILL.md、JSONC、项目主语言和受保护文件均要测。
 2. 在系统临时目录的独立副本比较真实保存、CLI、批量与暂存结果。两次执行应稳定。长文仓按 1,000、3,000、5,000、10,000 行分别串行测首次和至少十次增量保存，记中位、最慢和超时，确认实际修复。按目标仓资源限制决定执行位置，禁止在 common 本机做整站构建或多线程压测。
 3. 用隔离 Git 仓测试中文空格路径、部分暂存、旧检查失败阻断、重复执行和未参与文件。现有 post-commit 有远端副作用时用无副作用样本，不触发真实同步。
 4. 云端未授权时只做本地模拟，明确标为云端待验。获准时用独立临时分支和合成样本，先草稿后待审，验证机器人只改预期文件。记录工作流、SHA 与差异，清理获准的测试 PR 和临时分支，不将测试样本合入业务分支。普通业务 PR 单独处理。
@@ -56,7 +58,7 @@
 
 ### 5. 单仓全量格式化
 
-此步骤需要目标仓的全量改写授权。若仅获准切换配置，停在上节。已切换的 common 可从本节开始，先重验当前配置。需通知其他会话时按授权协调，由归属方提交各自产物并确认暂停写入。未确认独占窗口则只做隔离验证。
+此步骤需要目标仓的全量改写授权。若仅获准切换配置，停在上节。需通知其他会话时按授权协调，由归属方提交各自产物并确认暂停写入。未确认独占窗口则只做隔离验证。
 
 ```powershell
 git rev-parse --show-toplevel HEAD
@@ -83,12 +85,12 @@ pnpm exec rumdl check --no-cache .
 pnpm exec oxfmt --check .
 ```
 
-- 无差异则记零变更，不创建空提交。有差异按文档、源码、配置分组，确认无意外新增、删除、重命名、锁文件、原文及生成物变化。抽查 Markdown 链接、锚点、编号、示例和表格。JS/TS 比较忽略位置的语法结构，JSON/YAML 比较解析值，复核注释与实际渲染。
+- 无差异则记零变更，不创建空提交。有差异按文档、源码、配置分组，确认无意外新增、删除、重命名、锁文件改写、内容丢失及越界写入。抽查 Markdown 链接、锚点、编号、示例和表格。JS/TS 比较忽略位置的语法结构，JSON/YAML 比较解析值，复核注释与实际渲染。
 - 运行该仓原有相关测试、类型、链接和构建检查，遵守运行位置限制。用副本重复执行确认没有新增差异。发现语义变化、并发写入或不稳定输出，停在该仓保留现场。
-- 通过后仅按审核过的路径分组提交纯格式差异，不混入依赖、业务修改或其他会话文件。确认工作区与索引、实际提交文件、上游领先范围及获准的 CI 结果。填写 [逐仓回执](repositories.md#逐仓回执模板)，解除协调并复查临时目录。
+- 先提交配置，再把该批全部已审核路径的空格、换行、缩进、表格等差异合成一个 `style` 提交。按提交 SHA 核对逐文件清单、索引和工作区，填写 [逐仓回执](repositories.md#逐仓回执模板)。涉及外部同步的提交后操作须单独核实。
 
 ## Risks / Trade-offs
 
-- **新旧间距不同**。MD089 无法逐字模拟原插件。用项目实例决定是否接受，要求逐字保留的文件在两个工具中同时排除并测显式传入路径。
+- **新旧间距不同**。允许间距和换行变化，复核语义、编号、链接、代码与元数据。不能用整类排除绕开验收。
 - **局部失败**。记录失败命令、脱敏输出、最后成功的提交和文件范围。区分工具切换与存量问题，能保留配置时只撤回经核实的纯格式提交。需完整回退时按依赖逆序撤回本仓专属改动，恢复旧入口、插件、锁文件和对应文档，复测保存、CLI、暂存及已有 PR 路径。禁止覆盖他人修改、硬重置或强推。
 - **大批量噪声**。单仓完成再扩批。历史资料按原用途保留，局部旧规则失效才同步更新，禁止为清零检索命中改写归档。
