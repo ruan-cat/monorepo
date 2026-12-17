@@ -5,6 +5,7 @@ description: |-
   Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes.
   当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。
   也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。
+  用于审计和清理 Git 项目内 .use-agent-browser 与 .use-other-model 中已到期的任务产物。
 metadata:
   author: github.com/ruan-cat/monorepo
   version: "3.0.0"
@@ -14,6 +15,8 @@ user-invocable: true
 # 清理 Agent 临时资源、进程和工作树
 
 ## 先选资源
+
+- 「只审计这个 Git 仓库里已到期的浏览器和外部模型任务产物」走 [项目内任务产物](references/project-artifacts.md)。先审计，只在用户授权复核过的计划后执行。
 
 - 「这次测试工程用完自动清掉」或「只盘点以前的临时依赖」先读 [临时资源](references/temporary-resources.md)。新任务用 `scripts/temp-resources.mjs run --disposable --` 包住可信的前台命令，已有路径只用 `audit`。只读请求到此结束。
 - 「以前的 cleanup-agent-team-node-processes，查一下这个 WorkBuddy 池」继续使用下方 Windows 进程入口。Git 检出只走 [worktree 门禁](#git-worktree-清洁)。多种资源分别复核。

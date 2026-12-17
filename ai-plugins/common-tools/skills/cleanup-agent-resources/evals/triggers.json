@@ -55,6 +55,16 @@
 			"id": "system",
 			"query": "清空整机下载目录与回收站。",
 			"should_trigger": false
+		},
+		{
+			"id": "expired-project-artifacts-audit",
+			"query": "只审计这个 Git 项目里 use-agent-browser 和 use-other-model 已到期的任务产物，先给计划。",
+			"should_trigger": true
+		},
+		{
+			"id": "new-project-artifacts",
+			"query": "在这个 Git 项目里用 use-agent-browser 保存新截图，再把新外部模型任务的输出留 90 天。",
+			"should_trigger": false
 		}
 	]
 }
