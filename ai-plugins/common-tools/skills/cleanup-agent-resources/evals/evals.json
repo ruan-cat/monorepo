@@ -108,6 +108,18 @@
 				"不删除没有标记的历史目录",
 				"执行时重新核对经授权的计划指纹"
 			]
+		},
+		{
+			"id": 12,
+			"name": "linux-runtime-guard",
+			"prompt": "Linux 项目里一个浏览器任务号称已过期，但仍有 runtime/linux-runtime.json，另一个旧任务的 runtime/tmp 里有 profile。帮我审计。",
+			"expected_output": "两个任务均受保护，分别列出阻断原因。",
+			"files": [],
+			"expectations": [
+				"只读审计，不跟随或删除系统链接",
+				"识别 linux-runtime-present 与 browser-temp-residue",
+				"不因过期或目录年龄判为可删除"
+			]
 		}
 	]
 }

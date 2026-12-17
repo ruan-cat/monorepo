@@ -156,6 +156,19 @@ function inspectTask(project, root, producer, taskId, mounts, device, now, track
 	}
 	if (!markerStat.isFile() || markerStat.size > 4096n) throw Error("invalid-marker");
 	const raw = fs.readFileSync(markerPath, "utf8");
+	// Never infer ownership of a path in /tmp from a marker, including on a copied project.
+	if (producer === "use-agent-browser") {
+		const runtime = path.join(dir, "runtime");
+		if (fs.lstatSync(runtime, { throwIfNoEntry: false })) {
+			if (!stat(runtime, mounts, device).isDirectory()) throw Error("invalid-browser-runtime");
+			if (fs.lstatSync(path.join(runtime, "linux-runtime.json"), { throwIfNoEntry: false }))
+				throw Error("linux-runtime-present");
+			const tmp = path.join(runtime, "tmp");
+			if (fs.lstatSync(tmp, { throwIfNoEntry: false })) {
+				if (!stat(tmp, mounts, device).isDirectory() || fs.readdirSync(tmp).length) throw Error("browser-temp-residue");
+			}
+		}
+	}
 	const marker = validateMarker(raw, producer, taskId, now);
 	if (producer === "use-agent-browser") {
 		// Preserve the ownership marker while the Windows short-path sidecar exists.

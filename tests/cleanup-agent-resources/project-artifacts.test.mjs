@@ -153,6 +153,30 @@ test("browser short-temp residue invalidates the plan and both directories are p
 	assert.ok(fs.existsSync(path.join(sidecar, "still-owned.txt")));
 });
 
+test("Linux 运行登记和旧版残留都会阻断到期任务，关闭后的空目录不阻断", (t) => {
+	const f = fixture(t, "use-agent-browser");
+	const task = f.task("linux", { expiresAt: "2020-01-09T00:00:00.000Z" });
+	const runtime = path.join(task.dir, "runtime");
+	const tmp = path.join(runtime, "tmp");
+	fs.mkdirSync(tmp, { recursive: true });
+	const marker = path.join(task.dir, ".lifecycle.json");
+	const raw = fs.readFileSync(marker);
+	fs.writeFileSync(marker, raw);
+	const { planId } = f.report("plan");
+	assert.ok(planId);
+	const claim = path.join(runtime, "linux-runtime.json");
+	fs.writeFileSync(claim, "{}");
+	assert.equal(f.report("audit").roots[0].candidates[0].blocker, "linux-runtime-present");
+	assert.equal(f.run("apply", "--plan", planId).status, 1);
+	assert.ok(fs.existsSync(claim));
+	fs.unlinkSync(claim);
+	const sentinel = path.join(tmp, "agent-browser-chrome-residue");
+	fs.writeFileSync(sentinel, "keep");
+	assert.equal(f.report("audit").roots[0].candidates[0].blocker, "browser-temp-residue");
+	assert.equal(f.report("plan").planId, null);
+	assert.equal(fs.readFileSync(sentinel, "utf8"), "keep");
+});
+
 test("another process referring to a task prevents deletion", async (t) => {
 	const f = fixture(t);
 	const expired = f.task("busy");
