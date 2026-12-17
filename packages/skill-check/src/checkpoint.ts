@@ -17,6 +17,7 @@ export interface ModelCheckpoint {
 	completed: string[];
 	failed?: string[];
 	offlinePermissions?: true;
+	heldTree?: string;
 	month: string;
 	cursor?: string;
 	compareBase?: string;
@@ -86,6 +87,7 @@ function parseEntry(value: unknown): CheckpointEntry {
 		};
 		if (model.failed !== undefined) clean.model.failed = strings(model.failed, digestPattern, maxModelSamples);
 		if (model.offlinePermissions === true) clean.model.offlinePermissions = true;
+		if (isGithubSha(model.heldTree)) clean.model.heldTree = model.heldTree;
 		if (model.cursor !== undefined) {
 			if (typeof model.cursor !== "string" || !digestPattern.test(model.cursor)) throw new Error("INVALID_CHECKPOINT");
 			clean.model.cursor = model.cursor;

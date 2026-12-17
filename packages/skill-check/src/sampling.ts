@@ -56,6 +56,8 @@ function sample(
 /** 队列只存摘要。每次按当前有效题重建材料，旧输入不可直接复用。 */
 export function planSamples(options: {
 	files: Snapshot;
+	removed?: string[];
+	heldTree?: string;
 	old?: Snapshot;
 	items: Item[];
 	permission: MaterialPermission;
@@ -73,6 +75,19 @@ export function planSamples(options: {
 	const failed = new Set(prior?.failed);
 	// 旧模拟器未明确告知禁止命令与联网。只补测仍有效的失败题，沿用原队列身份。
 	if (!prior?.offlinePermissions) for (const key of failed) pending.add(key);
+	// 只延续复测优先级。不推断改名关系，不复用旧结论或旧材料授权。
+	const retryQuestions = new Set<string>();
+	if (old && failed.size) {
+		for (const path of options.removed ?? []) {
+			const data = validate(old, path);
+			for (const question of data.evals) {
+				const priorSample = sample(old, path, data, question, false, [], permission);
+				if (!priorSample) continue;
+				const key = digest(JSON.stringify([policy, path, modelSampleDigest(priorSample)]));
+				if (failed.has(key)) retryQuestions.add(digest(JSON.stringify(priorSample.question)));
+			}
+		}
+	}
 	const valid = new Map(items.map((i) => [i.path, validate(files, i.path)]));
 	const candidates = [...valid.values()]
 		.map(({ name, description }) => ({ name, description }))
@@ -82,7 +97,8 @@ export function planSamples(options: {
 	for (const item of items) {
 		const { path, previous, changes } = item;
 		const data = valid.get(path)!;
-		const changed = changes.some((change) => change !== "version");
+		const changed =
+			(!options.heldTree || options.heldTree !== prior?.heldTree) && changes.some((change) => change !== "version");
 		const before = previous && old ? validate(old, previous) : undefined;
 		const buckets: SampleJob[][] = [[], [], []];
 		for (const trigger of [true, false]) {
@@ -97,6 +113,8 @@ export function planSamples(options: {
 				// 队列身份跟随目标题与技能。相邻候选变化不应丢掉尚未执行的题。
 				const key = digest(JSON.stringify([policy, path, modelSampleDigest({ ...current, candidates: [] })]));
 				active.add(key);
+				const repeat = !previous && !trigger && retryQuestions.has(digest(JSON.stringify(current.question)));
+				if (repeat) pending.add(key);
 				const owed = pending.has(key);
 				if (!owed && !rotate && !changed) continue;
 				if (
@@ -123,7 +141,7 @@ export function planSamples(options: {
 							)
 						: undefined;
 				const priority =
-					owed && failed.has(key)
+					owed && (failed.has(key) || repeat)
 						? -1
 						: owed
 							? 0
@@ -154,6 +172,7 @@ export function planSamples(options: {
 	const jobKeys = new Set(jobs.map((j) => j.key));
 	const state: ModelCheckpoint = {
 		offlinePermissions: true,
+		heldTree: options.heldTree,
 		month,
 		cursor: digest(policy),
 		compareBase: options.compareBase,

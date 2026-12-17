@@ -180,7 +180,8 @@ export async function inspectPublic({
 				stats.policySkipped += report.skills.length;
 				continue;
 			}
-			if (hold) continue;
+			// 删除待复核只冻结静态基线。不能让一项改名阻断整个仓库的模型队列。
+			if (report.exitCode !== 0) continue;
 			const unknownAll = report.findings.some((f) => excluded.has(f.code) && f.path === "skills-lock.json");
 			const items = report.skills.filter(
 				(s) => !unknownAll && !report.findings.some((f) => excluded.has(f.code) && f.path === s.path),
@@ -194,6 +195,10 @@ export async function inspectPublic({
 			const plan = planSamples({
 				files,
 				old: oldInput,
+				removed: report.findings.flatMap((finding) =>
+					finding.code === "skill-removal-ambiguous" && finding.path ? [finding.path] : [],
+				),
+				heldTree: hold ? tree : undefined,
 				items,
 				month,
 				policy,
@@ -214,6 +219,9 @@ export async function inspectPublic({
 			stats.policySkipped += plan.skipped;
 			stats.unselected += plan.unselected;
 			entry.model = plan.state;
+			// 点名补测旧失败时只消费优先题，其余任务保留在 pending。
+			if (only && !model?.offlinePermissions && plan.jobs.some((job) => job.priority < 0))
+				plan.jobs = plan.jobs.filter((job) => job.priority < 0);
 			if (plan.jobs.length) ready.push({ repo, plan });
 		} catch {
 			stats.incomplete++;

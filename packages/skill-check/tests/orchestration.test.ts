@@ -84,6 +84,26 @@ it("上游自带题集不外发，重复题号仍报错", async () => {
 	expect(second.stats.errors).toBe(1);
 	expect(request).not.toHaveBeenCalled();
 });
+it("移除待复核冻结静态基线，但同仓有效题继续抽测且不会每轮重复消费", async () => {
+	const { options, runner, request } = setup();
+	const original = new Map(fixture);
+	original.set(".agents/skills/obsolete/SKILL.md", Buffer.from("---\nname: obsolete\ndescription: old\n---\nOld."));
+	options.api.snapshot.mockResolvedValueOnce(original);
+	const first = await inspectPublic(options);
+	options.api.head = async () => ({ branch: "dev", sha: "c".repeat(40) });
+	options.api.treeKey = async () => "d".repeat(64);
+	options.api.snapshot.mockResolvedValueOnce(fixture).mockResolvedValueOnce(original);
+	const second = await inspectPublic({ ...options, runner, prior: first.checkpoint });
+	expect(second.signals[0].issues).toContain("skill-removed");
+	expect(second.checkpoint.entries[0].baseline).toEqual(first.checkpoint.entries[0].baseline);
+	expect(second.stats).toMatchObject({ passed: 2, pending: 0 });
+	request.mockClear();
+	options.api.snapshot.mockResolvedValueOnce(fixture).mockResolvedValueOnce(original);
+	const third = await inspectPublic({ ...options, runner, prior: second.checkpoint });
+	expect(third.stats.pending).toBe(0);
+	expect(request).not.toHaveBeenCalled();
+});
+
 it("停用仓库不读取详情、不保留旧检查点，也不阻断其他仓库", async () => {
 	const { options } = setup();
 	const first = await inspectPublic(options);
@@ -184,6 +204,26 @@ it.each(["policy", "version", "unchanged"])("补测不能因 %s 丢题或把当�
 	const retry = await inspectPublic({ ...options, policy: mode === "policy" ? "v2" : "v1", prior: legacy });
 	expect(retry.stats.unresolved).toBe(1);
 	expect(retry.checkpoint.entries[0].model?.pending).toEqual(legacy.entries[0].model!.failed);
+	if (mode === "unchanged") {
+		const renamed = new Map(
+			[...original].map(
+				([path, bytes]) =>
+					[
+						path.replace("/sample/", "/renamed/"),
+						Buffer.from(bytes.toString().replaceAll("sample", "renamed").replace("Read demo", "Review demo")),
+					] as const,
+			),
+		);
+		options.api.head = async () => ({ branch: "dev", sha: "c".repeat(40) });
+		options.api.treeKey = async () => "d".repeat(64);
+		options.api.snapshot.mockResolvedValueOnce(renamed).mockResolvedValueOnce(original);
+		fake.mockClear();
+		const targeted = await inspectPublic({ ...options, only: repo.name, runner: live, prior: legacy });
+		expect(targeted.signals[0].issues).toContain("skill-removal-ambiguous");
+		expect(targeted.stats).toMatchObject({ failed: 1, pending: 2, unresolved: 1 });
+		expect(fake).toHaveBeenCalledTimes(1);
+		expect(targeted.assessments[0].sample).not.toBe(legacy.entries[0].model!.failed![0]);
+	}
 	expect(result.assessments.every((a) => !a.comparison)).toBe(true);
 });
 it("规则升级重扫一次，随后仅 Registry 损坏也会失效并保留有效基线", async () => {
