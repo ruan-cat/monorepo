@@ -34,7 +34,7 @@ Prettier 和 Oxfmt 均受支持。先做第 1 节，按目标仓库独立判断�
 2. 核对 `scripts.format`、lint-staged、VS Code 分语言格式化器和 PR 工作流，再看各自加载的配置。按文件类型区分有意分工。同类文件的入口冲突且目标不明时，列出证据并询问，选择前不写入。仅有依赖或配置文件名不能证明启用。测试或生成器单独引用的工具要保留，不为它恢复格式化入口。
 3. 新项目未指定且没有现行方案时，先询问选择 Prettier、Oxfmt 或 Oxfmt + rumdl。答复前不装包、不写配置、不装钩子。只检查、只修与选型无关的问题时跳过询问。
 
-Prettier 沿用下文原流程。Oxfmt 按 [Oxfmt 与可选中文间距](references/oxfmt.md) 替换下文 Prettier 专属依赖、配置、命令和验证。先声明根开发依赖，pnpm 12 项目使用 rumdl 时按该页显式提升 `@rumdl/cli-*` 并核对扩展实际来源。LF、已有钩子保护、PR 安全边界和链接门禁仍适用。仅迁移不要额外安装工作流或门禁。
+Prettier 沿用下文原流程。Oxfmt 按 [Oxfmt 与可选中文间距](references/oxfmt.md) 替换下文 Prettier 专属依赖、配置、命令和验证。先声明根开发依赖，pnpm 12 项目使用 rumdl 时按该页显式提升 `@rumdl/cli-*` 并核对扩展实际来源。LF、已有钩子保护、PR 安全边界和链接门禁仍适用。仅迁移不要额外安装工作流或门禁。 两条分支在首次批量写入前，先在隔离副本跑真实格式化入口并重放消费方断言；失败则暂停受影响的写入。已获准且必要检查通过后才放行。细则见 [references/verification-playbook.md](references/verification-playbook.md) 的下游消费验收。
 
 - 「把本仓改成 Oxfmt，中文和数字之间还要空格。」先核对旧插件实际输出，再接入 rumdl 的 MD089，验证保存和提交。
 - 「把本仓从 Oxfmt 回退到 Prettier。」优先从原配置和版本记录恢复风格、排除项与 lint-md 契约，按第 3 至 5 节复验。同步切回批量命令、暂存任务、工作区保存和已有 PR 入口，保留自定义钩子。经授权只清理确认不再被引用的旧配置和依赖。
@@ -178,7 +178,7 @@ git diff --check
 git status --short
 ```
 
-两条 CLI 都必须证明同一中英文、数字混排 Markdown 样例确实发生 lint-md 规则变换。VSCode 验收必须确认扩展使用工作区 Prettier、`resolveConfig(真实文件路径).plugins` 含顶层字符串，且编辑器格式化同一样例产生相同结果。完整剧本见 [references/verification-playbook.md](references/verification-playbook.md)。
+两条 CLI 都必须证明同一中英文、数字混排 Markdown 样例确实发生 lint-md 规则变换。VSCode 验收必须确认扩展使用工作区 Prettier、`resolveConfig(真实文件路径).plugins` 含顶层字符串，且编辑器格式化同一样例产生相同结果。完整剧本见 [references/verification-playbook.md](references/verification-playbook.md)。 Prettier 与 Oxfmt 都在首次批量写入前按该剧本做下游消费验收：隔离副本跑真实入口并重放断言，失败暂停受影响写入；只读或未获准时只列出消费方和未验项。
 
 `pnpm exec lint-staged --debug` 不是只读检查：它会执行 lint-staged 任务，可能改写文件、暂存区并触发 stash 流程。只有用户授权后，才运行该命令、本技能安装脚本、真实提交验证或 `git add --renormalize .`；执行前后必须展示 `git status --short`、`git diff` 和 `git diff --cached`。
 

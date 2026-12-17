@@ -9,10 +9,13 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
 import { describe, expect, test } from "vitest";
+
+const MarkdownIt = createRequire(import.meta.url)("markdown-it");
 
 const root = resolve(import.meta.dirname, "../..");
 const skillRoot = resolve(root, "ai-plugins/common-tools/skills/init-prettier-git-hooks");
@@ -101,6 +104,8 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 				"",
 				"中文Vue3测试第20篇",
 				"",
+				"维护规则见[根目录 AGENTS.md](../AGENTS.md)",
+				"",
 				"```ts",
 				'const a="中文ABC文本"',
 				"```",
@@ -123,9 +128,52 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 				execFileSync(process.execPath, [resolve(root, "node_modules/oxfmt/bin/oxfmt"), "--write", ...files], { cwd });
 				for (const file of files) {
 					expect(readFileSync(file, "utf8")).toBe(
-						sample.replace("##     标题", "## 标题").replace("中文Vue3测试第20篇", "中文 Vue3 测试第 20 篇"),
+						sample
+							.replace("##     标题", "## 标题")
+							.replace("中文Vue3测试第20篇", "中文 Vue3 测试第 20 篇")
+							.replace("维护规则见[根目录 AGENTS.md](../AGENTS.md)", "维护规则见 [根目录 AGENTS.md](../AGENTS.md)"),
 					);
 				}
+			}
+			const consumeLinkedText = (markdown) => {
+				const tokens = new MarkdownIt().parse(markdown, {});
+				const inline = tokens.find(
+					(token) =>
+						token.type === "inline" && token.children && token.children.some((child) => child.type === "link_open"),
+				);
+				const children = inline.children;
+				const linkIndex = children.findIndex((child) => child.type === "link_open");
+				const before = children[linkIndex - 1];
+				const linkOpen = children[linkIndex];
+				const linkText = children[linkIndex + 1];
+				return {
+					textBefore: before && before.type === "text" ? before.content : "",
+					href: linkOpen.attrGet("href"),
+					linkText: linkText && linkText.type === "text" ? linkText.content : "",
+				};
+			};
+			const before = consumeLinkedText(sample);
+			expect(before.textBefore === "维护规则见").toBe(true);
+			expect(
+				before.textBefore.trim() === "维护规则见" &&
+					before.href === "../AGENTS.md" &&
+					before.linkText === "根目录 AGENTS.md",
+			).toBe(true);
+			expect(before.href).toBe("../AGENTS.md");
+			expect(before.linkText).toBe("根目录 AGENTS.md");
+			for (const file of files) {
+				const formatted = readFileSync(file, "utf8");
+				expect(formatted).toContain("维护规则见 [根目录 AGENTS.md](../AGENTS.md)");
+				expect(formatted).not.toContain("维护规则见[根目录 AGENTS.md](../AGENTS.md)");
+				const after = consumeLinkedText(formatted);
+				expect(after.textBefore === "维护规则见").toBe(false);
+				expect(
+					after.textBefore.trim() === "维护规则见" &&
+						after.href === "../AGENTS.md" &&
+						after.linkText === "根目录 AGENTS.md",
+				).toBe(true);
+				expect(after.href).toBe("../AGENTS.md");
+				expect(after.linkText).toBe("根目录 AGENTS.md");
 			}
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
