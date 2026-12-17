@@ -62,10 +62,10 @@ function parse(root, name) {
 	return config;
 }
 
-test("内置评测含 17 个用例，附件从 evals.json 所在目录解析", () => {
+test("内置评测含 19 个用例，附件从 evals.json 所在目录解析", () => {
 	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
 	assert.equal(skill_name, "init-vscode");
-	assert.equal(evals.length, 17);
+	assert.equal(evals.length, 19);
 	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
 	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
 	for (const item of evals) {
@@ -226,6 +226,23 @@ test("显式保留旧 Todo 时，保留旧推荐和活动设置", (t) => {
 	assert.equal(run(root, "verify", { keepLegacy: true }).guiRuntime, "pending");
 });
 
+test("迁移示例用根配置处理高频提示词，关闭 Prettier 并保留用户的自动保存偏好", () => {
+	const guide = readFileSync(new URL("reference/workspace.md", skillRoot), "utf8");
+	const example = guide.split("## Oxfmt 与 rumdl")[1].split("```jsonc")[1].split("```")[0];
+	const { config, error } = ts.parseConfigFileTextToJson("settings.json", example);
+	assert.equal(error, undefined);
+	assert.equal(config["prettier.enable"], false);
+	assert.equal(config["editor.formatOnSave"], true);
+	for (const language of ["markdown", "prompt", "skill"]) {
+		assert.equal(config[`[${language}]`]["editor.defaultFormatter"], "oxc.oxc-vscode");
+	}
+	assert.equal(config["rumdl.fixOnSave"], false);
+	assert.equal(config["editor.codeActionsOnSave"]["source.fixAll.rumdl"], "explicit");
+	for (const key of ["files.autoSave", "oxc.fmt.configPath", "rumdl.configPath"]) {
+		assert.ok(!(key in config), key);
+	}
+});
+
 test("已有 Oxfmt 工作区增量折叠配置，保留自定义模式和注释，不重新建议 ESLint 或 Prettier", (t) => {
 	const root = workspace(t);
 	mkdirSync(join(root, ".vscode"));
@@ -252,6 +269,7 @@ test("已有 Oxfmt 工作区增量折叠配置，保留自定义模式和注释�
 	const ids = parse(root, extensions).recommendations;
 	assert.ok(ids.includes("oxc.oxc-vscode") && ids.includes("rvben.rumdl"));
 	assert.ok(!ids.includes("dbaeumer.vscode-eslint") && !ids.includes("esbenp.prettier-vscode"));
+	assert.ok(!("prettier.enable" in parse(root, settings)));
 	assert.equal(run(root, "verify").status, "clean");
 	assert.equal(run(root, "apply").status, "clean");
 });

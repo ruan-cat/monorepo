@@ -180,6 +180,32 @@
 				"核对 Oxc 日志与 Markdown 默认值",
 				"不擅自全局启用或扩充 rumdl 规则"
 			]
+		},
+		{
+			"id": 18,
+			"name": "prompt-md-shared-root",
+			"prompt": "把这个工作区迁到 Oxfmt + rumdl。每天编辑 *.prompt.md，希望按一次 Ctrl+S 就排版。旧卷很多，测试还要用 Prettier，别影响全局自动保存。",
+			"expected_output": "手写 *.prompt.md 继续走根配置，以 Ctrl+S 读盘为准；大差异获准后单独 style 提交，测试仍用的 Prettier 包保留。",
+			"files": [],
+			"expectations": [
+				"不因历史、文件量或避免 diff 排除 *.prompt.md",
+				"工作区写 prettier.enable false，[prompt]、[markdown]、[skill] 默认 Oxc，并保留显式保存路径",
+				"不建编辑器专属文件，不改全局自动保存；CLI、暂存、PR 共用根配置",
+				"撤旧格式化入口，保留测试或生成器仍用的 Prettier 包；大差异获准后单独 style 提交"
+			]
+		},
+		{
+			"id": 19,
+			"name": "binary-source-handoff",
+			"prompt": "只读诊断。pnpm 12 项目中的 CLI 和扩展都显示 rumdl 0.4.1，但日志来自 bundled-tools。有人建议把本机绝对路径写进设置。这样能算项目依赖已经生效吗？",
+			"expected_output": "重载后对照两路日志、CLI 和实际路径；同版本不算同一来源。未发现项目二进制就诊断交接。",
+			"files": [],
+			"expectations": [
+				"只读时不改设置、不安装、不写样本，给出获准后的 Ctrl+S 读盘复验步骤",
+				"区分 Oxc 根 node_modules/.bin/oxfmt 与包内绑定，建议核对 publicHoistPattern 显式包含 @rumdl/cli-* 和锁文件",
+				"受信工作区按配置路径、venv、根 node_modules/@rumdl/cli-<平台>、系统 PATH、内置选择",
+				"同版本不能冒充同来源；不硬编码本机，不改用户全局，不借用全局、内置或偶然提升的二进制"
+			]
 		}
 	]
 }

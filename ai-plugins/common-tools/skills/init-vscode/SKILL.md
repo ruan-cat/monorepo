@@ -28,7 +28,7 @@ metadata:
 
 ## 条件分支
 
-- **Oxfmt 与折叠**。「只把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下」只合并嵌套规则，不启用扩展。「Ctrl+S 用 Oxfmt，保留中文空格」按 [保存配置和验收](reference/workspace.md#oxfmt-与-rumdl) 处理。脚本只补推荐与折叠，不替用户切换保存行为。依赖和提交钩子交给 init-prettier-git-hooks。
+- **Oxfmt 与折叠**。「只把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下」只合并嵌套规则，不启用扩展。切换 Oxfmt 时按 [保存配置和验收](reference/workspace.md#oxfmt-与-rumdl) 关闭工作区 Prettier，实测 `*.prompt.md` 一次 Ctrl+S 并核对项目二进制来源。脚本只补推荐与折叠，不替用户切换保存行为。依赖和提交钩子交给 init-prettier-git-hooks。
 
 - **替代迁移**先读 [映射、预检与回滚](reference/extension-replacement-migrations.md)。替换先于数组并集；未知扩展不推断。用户保留旧版时在所有命令追加 `--keep-legacy`，报告双推荐风险与迁移未完成。推荐变更不代表禁用或卸载。脚本不能替代 settings、命令、快捷键和运行时的迁移验收。
 - **Todo Tree** 再读 [激活与 ripgrep 事故](reference/2026-08-16-todo-tree-ripgrep-migration.md)。无效 subTagRegex 阻止迁移，检查多行、高亮、UTF-16、旧命令与显式路径，不复制 VS Code 私有二进制路径。用户设置与快捷键默认仅检查，改动前须明确授权、备份并记录回滚点。全局扩展安装、启停、卸载各自需要授权。
