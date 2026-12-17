@@ -37,11 +37,11 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户需要在云 linux 环境内初始化 AI agent 的基础环境时使用本技能：安装 Anthropic Python MCP cli 客户端， 按 templates/mcp.json 安装并验证 github、skill-router-mcp、vercel、Neon 四款 http 类型 MCP， 安装 gh cli 与 vercel cli，并落地基于 github pr 的云任务执行规范（连接器优先级、备份降级、 pr 稿进度工件与阶段收尾汇报）。只要用户提到初始化云 linux 环境、云端 agent 环境、云任务自测自检、 MCP 客户端安装、github MCP 连接失败、skill-router-mcp 等场景，都应该使用本技能。 Use when initializing an AI agent environment on a cloud Linux host: installing the Anthropic Python MCP CLI client, installing and verifying the four HTTP MCP servers (github, skill-router-mcp, vercel, Neon) from templates/mcp.json, installing the gh and vercel CLIs, and following GitHub-PR-based cloud task conventions such as connector priority, fallback ordering, PR-body progress artifacts and stage-close reporting.
 
-- [`init-prettier-git-hooks`](../common-tools/skills/init-prettier-git-hooks/SKILL.md) · 版本 `5.2.0` · 必要依赖 无
+- [`init-prettier-git-hooks`](../common-tools/skills/init-prettier-git-hooks/SKILL.md) · 版本 `5.2.1` · 必要依赖 无
 
   用途 Use when 初始化或纠偏 Node.js 项目的 Prettier、lint-staged、simple-git-hooks、LF 行尾配置，或需要在 GitHub PR 云端任务中安装 Node/pnpm 环境并安全格式化 PR 改动；适用于 prettier-plugin-lint-md 版本漂移、插件加载失败、git hooks、EOL、CRLF/LF 和幽灵修改问题， 也适用于修复任意目标仓库里已有的危险 post-commit。 支持迁移至 Oxfmt，配合 rumdl MD089 保留 Markdown 中英文与数字间距。
 
-- [`init-vscode`](../common-tools/skills/init-vscode/SKILL.md) · 版本 `3.1.0` · 必要依赖 无
+- [`init-vscode`](../common-tools/skills/init-vscode/SKILL.md) · 版本 `3.1.1` · 必要依赖 无
 
   用途 初始化或更新 VSCode 配置文件（.vscode/extensions.json 和 .vscode/settings.json）， 治理扩展推荐的生命周期与已知替代关系，并在 JSONC 安全迁移、工作区/用户级 scope、 preflight/postflight 和可回滚验收之间建立明确边界；同时把 \`files.eol\` 收敛为 \`\"\\n\"\`， 配合 \`.gitattributes\`、\`.editorconfig\`、Prettier 解决 Windows 上的 CRLF/LF 漂移与 git 幽灵修改问题， 并补齐大型 monorepo 的 VSCode 启动慢、文件监听、搜索索引与 TypeScript Server 性能优化默认值。 只要用户提到初始化 vscode、编辑器配置、工作区设置、扩展替换/弃用迁移、行尾统一、EOL、CRLF/LF、 幽灵修改、团队规范、VSCode 启动慢、大仓库性能、文件监听降噪、搜索索引优化，都应该使用本技能。 也适用于 Oxfmt 和 rumdl 保存配置、配置文件折叠及文件嵌套。
 

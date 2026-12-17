@@ -12,7 +12,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # Init VSCode
