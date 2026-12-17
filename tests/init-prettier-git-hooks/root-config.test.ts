@@ -40,7 +40,11 @@ test("提交技能模板时只使用仓库根的 lint-staged 配置", async () =
 		writeFileSync(join(nested, "lint-staged.config.mjs"), 'export default { "*": "node fail.cjs" };\n');
 		writeFileSync(join(nested, "fail.cjs"), 'throw Error("不应执行分发模板");');
 		writeFileSync(join(nested, "demo.md"), "##     中文ABC示例\n");
-		git("add", "--", "skills/templates/demo.md", "skills/templates/lint-staged.config.mjs");
+		const manifest = '{"engines":{"node":">=24.24.0"},"name":"demo","scripts":{"z":"z","a":"a"}}';
+		mkdirSync(join(cwd, "packages/demo"), { recursive: true });
+		const files = ["packages/demo/package.json", "packages/demo/other.json", "skills/templates/package.json"];
+		for (const file of files) writeFileSync(join(cwd, file), manifest);
+		git("add", "--", ...files, "skills/templates/demo.md", "skills/templates/lint-staged.config.mjs");
 
 		const command = hooks["pre-commit"].split(" ");
 		expect(command).toContain("lint-staged");
@@ -48,6 +52,12 @@ test("提交技能模板时只使用仓库根的 lint-staged 配置", async () =
 		const cli = createRequire(import.meta.url).resolve("lint-staged/bin");
 		execFileSync(process.execPath, [cli, ...args], { cwd, env, stdio: "pipe" });
 		expect(git("show", ":skills/templates/demo.md")).toBe("## 中文 ABC 示例\n");
+		for (const file of files) {
+			const staged = JSON.parse(git("show", `:${file}`));
+			expect(staged).toEqual(JSON.parse(manifest));
+			expect(Object.keys(staged)[0]).toBe(file.endsWith("/package.json") ? "name" : "engines");
+			expect(Object.keys(staged.scripts)).toEqual(["z", "a"]);
+		}
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
 	}
