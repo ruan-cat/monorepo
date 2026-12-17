@@ -24,6 +24,14 @@
   - **重写 `fallback/install-mcp.ps1` 为定点文本编辑**：PS 5.1 的 `ConvertFrom-Json` 无法解析 `~/.claude.json`（含仅大小写不同的重复键），`ConvertTo-Json` 又固定输出 4 空格 + CRLF；同时该脚本必须以 **UTF-8 with BOM** 保存，否则 PS 5.1 按 ANSI 解码会把中文注释解析成非法 token。
   - `references/memorix-setup-notes.md`、`references/workbuddy-mcp-notes.md` 中 12 处 `full mode` 表述改为 mode 中性（默认 micro）。
 
+## [18.3.0] - 2026-12-17
+
+### Added
+
+- **cleanup-alibaba-protect**：`metadata.version` 保持 `1.0.0`。
+- 新增 cleanup-alibaba-protect 1.0.0，支持检查和清理 Windows 上的 AlibabaProtect、管理防复发与还原
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `18.3.0`。
+
 ## [18.2.0] - 2026-12-17
 
 ### Changed
