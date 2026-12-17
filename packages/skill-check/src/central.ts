@@ -16,7 +16,8 @@ import { createMagpieRunner, readMagpieConfig, type ModelRunner } from "./magpie
 import { evaluate } from "./evaluate";
 import { ModelBudget } from "./budget";
 
-type Api = Pick<Github, "list" | "repo" | "head" | "snapshot" | "ancestor" | "treeKey">;
+type Api = Pick<Github, "list" | "repo" | "head" | "snapshot" | "ancestor" | "treeKey"> &
+	Partial<Pick<Github, "inherited">>;
 interface Options {
 	api: Api;
 	owner: string;
@@ -44,6 +45,7 @@ function counts() {
 		unselected: 0,
 		pending: 0,
 		unresolved: 0,
+		inherited: 0,
 	};
 }
 const excluded = new Set(["ownership-unknown", "customized-dependency", "installed-copy"]);
@@ -77,6 +79,7 @@ export async function inspectPublic({
 		comparison?: string;
 	}[] = [];
 	const signals: { id: number; issues: string[] }[] = [];
+	const errors = new Map<number, string[]>();
 	let all: Repo[] = [];
 	try {
 		all = await api.list(owner);
@@ -109,7 +112,7 @@ export async function inspectPublic({
 			const tree = baseline?.sha === head.sha ? baseline.tree : await api.treeKey(repo, head.sha);
 			const unchanged = baseline?.tree === tree && history !== "rules-changed";
 			const due = model?.pending.length || model?.month !== month || model?.cursor !== digest(policy);
-			if (unchanged && !due) {
+			if (unchanged && !due && !repo.parent && !priorEntry?.issues.some((code) => code.startsWith("upstream-"))) {
 				stats.skipped++;
 				if (priorEntry?.issues.length) stats.review++;
 				continue;
@@ -124,13 +127,32 @@ export async function inspectPublic({
 				undefined,
 				history !== "rules-changed" && !priorEntry?.issues.length,
 			);
+			// 仅在上游历史包含当前提交时放宽格式要求。归属查询异常时仍执行严格检查。
+			const inherited =
+				repo.parent && report.skills.length > 0 ? await api.inherited?.(repo, head.sha).catch(() => undefined) : false;
+			if (inherited) {
+				stats.inherited++;
+				for (const finding of report.findings) {
+					if (
+						finding.severity === "error" &&
+						["invalid-frontmatter", "invalid-skill-name", "invalid-description"].includes(finding.code)
+					)
+						finding.severity = "review";
+				}
+				if (report.exitCode === 1 && !report.findings.some((f) => f.severity === "error")) report.exitCode = 0;
+			}
 			const issues = [...new Set(report.findings.map((f) => f.code))];
+			if (inherited) issues.push("upstream-inherited");
+			if (inherited === undefined) issues.push("upstream-unverified");
 			if (!old) {
 				stats.structureOnly++;
 				issues.push("history-" + history);
 			}
 			if (report.findings.some((f) => f.severity === "review")) stats.review++;
-			if (report.exitCode === 1) stats.errors++;
+			if (report.exitCode === 1) {
+				stats.errors++;
+				errors.set(repo.id, [...new Set(report.findings.filter((f) => f.severity === "error").map((f) => f.code))]);
+			}
 			if (report.exitCode === 2) stats.incomplete++;
 			if (!report.skills.length && !old?.size) stats.skipped++;
 			else stats.checked++;
@@ -142,6 +164,18 @@ export async function inspectPublic({
 				hold ? { issues, failed: true } : { issues, baseline: { sha: head.sha, tree, rules } },
 			);
 			updates.set(repo.id, entry);
+			if (hold) {
+				entry.issues = entry.issues.filter((code) => !code.startsWith("upstream-") || issues.includes(code));
+			}
+			if (inherited === undefined) {
+				stats.policySkipped += report.skills.length;
+				continue;
+			}
+			if (inherited) {
+				delete entry.model;
+				stats.policySkipped += report.skills.length;
+				continue;
+			}
 			if (hold) continue;
 			const unknownAll = report.findings.some((f) => excluded.has(f.code) && f.path === "skills-lock.json");
 			const items = report.skills.filter(
@@ -244,12 +278,57 @@ export async function inspectPublic({
 		}
 	}
 	const checkpoint = mergeCheckpoint(source, previous, verified, updates);
+	const details: string[] = [];
+	let added = 0;
+	let cleared = 0;
+	let queued = 0;
+	let dequeued = 0;
+	const priorModels = new Map(previous?.entries.map((entry) => [entry.id, entry.model]));
 	for (const entry of checkpoint.entries) {
+		const before = priorModels.get(entry.id);
+		const oldFailed = new Set(before?.failed);
+		const newFailed = new Set(entry.model?.failed);
+		const oldPending = new Set(before?.pending);
+		const newPending = new Set(entry.model?.pending);
+		added += newFailed.difference(oldFailed).size;
+		cleared += oldFailed.difference(newFailed).size;
+		queued += newPending.difference(oldPending).size;
+		dequeued += oldPending.difference(newPending).size;
+		const codes = errors.get(entry.id);
+		const failed = entry.model?.failed?.length ?? 0;
+		if (entry.issues.includes("upstream-unverified"))
+			details.push(`- 仓库 ${entry.id} · 上游归属未确认，保留严格检查并暂停抽测`);
+		else if (entry.issues.includes("upstream-inherited") && !codes)
+			details.push(`- 仓库 ${entry.id} · 上游原样提交，仅静态检查`);
+		if (codes || failed)
+			details.push(
+				`- [仓库 ${entry.id}](https://api.github.com/repositories/${entry.id}) · 静态错误 ${codes?.join(", ") ?? "无"} · 未解决样本 ${failed}`,
+			);
 		stats.pending += entry.model?.pending.length ?? 0;
 		stats.unresolved += entry.model?.failed?.length ?? 0;
 		if (entry.issues.length) signals.push({ id: entry.id, issues: entry.issues });
 	}
-	return { stats, checkpoint, signals, assessments: assessments.filter((a) => verified.has(a.id)) };
+	const visible = assessments.filter((a) => verified.has(a.id));
+	const blocked = visible.filter((a) => a.signals.includes("blocked-tool-attempt"));
+	if (blocked.length) {
+		const commands = blocked.filter((a) => a.actions?.includes("run_command/blocked")).length;
+		const network = blocked.filter((a) => a.actions?.includes("network_request/blocked")).length;
+		const attachments = blocked.filter((a) => a.actions?.includes("read_attachment/blocked")).length;
+		const writes = blocked.filter((a) => a.actions?.includes("write_file/blocked")).length;
+		details.push(
+			`工具拦截 ${blocked.length} 题，其中命令 ${commands}、网络 ${network}、附件 ${attachments}、写入 ${writes}（可重叠）。`,
+		);
+	}
+	details.unshift(
+		`未解决样本新增 ${added}、移出 ${cleared}。待测队列新增 ${queued}、移出 ${dequeued}（含撤销和过期）。`,
+	);
+	return {
+		stats,
+		checkpoint,
+		signals,
+		details,
+		assessments: visible,
+	};
 }
 
 /** 私有任务独立进程，只返回计数，不产生队列和公开检查点。 */
@@ -281,6 +360,19 @@ export async function inspectPrivate(api: Api, owner: string, allow: Record<stri
 	return stats;
 }
 
+export function inspectionStatus(
+	stats: Pick<ReturnType<typeof counts>, "errors" | "failed" | "unresolved" | "incomplete">,
+	event?: string,
+) {
+	const findings = stats.errors || stats.failed || stats.unresolved;
+	const message = `静态错误仓库 ${stats.errors}，本轮失败样本 ${stats.failed}，未解决样本 ${stats.unresolved}，检查不完整 ${stats.incomplete}`;
+	if (stats.incomplete) return { exitCode: 2, annotation: "::error::" + message };
+	if (!findings) return { exitCode: 0, annotation: "" };
+	return event === "schedule"
+		? { exitCode: 0, annotation: "::warning::" + message }
+		: { exitCode: 1, annotation: "::error::" + message };
+}
+
 async function main() {
 	const env = process.env;
 	const owner = "ruan-cat";
@@ -293,6 +385,7 @@ async function main() {
 		throw Error();
 	const source = { repository: env.GITHUB_REPOSITORY, workflow: "skill-check.yml", branch: env.TRUSTED_BRANCH };
 	let stats: ReturnType<typeof counts>;
+	let details: string[] = [];
 	if (process.argv[2] === "private") {
 		if (!env.PRIVATE_ALLOWLIST) return;
 		const allow = JSON.parse(env.PRIVATE_ALLOWLIST);
@@ -327,6 +420,7 @@ async function main() {
 			),
 		});
 		stats = result.stats;
+		details = result.details;
 		writeFileSync(state, JSON.stringify(result.checkpoint));
 		console.log(
 			JSON.stringify({
@@ -338,14 +432,22 @@ async function main() {
 		);
 	} else throw Error();
 	const report = JSON.stringify(stats);
+	const status = inspectionStatus(stats, env.GITHUB_EVENT_NAME);
 	console.log(report);
+	if (status.annotation) console.log(status.annotation);
 	if (env.GITHUB_STEP_SUMMARY)
 		writeFileSync(
 			env.GITHUB_STEP_SUMMARY,
-			"### " + (process.argv[2] === "private" ? "私有仓静态检查" : "公开仓静态检查与抽测") + "\n\n" + report + "\n",
+			[
+				"### " + (process.argv[2] === "private" ? "私有仓静态检查" : "公开仓静态检查与抽测"),
+				status.annotation.replace(/^::\w+::/, ""),
+				...details,
+				report,
+				"",
+			].join("\n\n"),
 			{ flag: "a" },
 		);
-	if (stats.errors || stats.incomplete || stats.unresolved) process.exitCode = 1;
+	if (status.exitCode) process.exitCode = status.exitCode;
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
 	main().catch(() => {

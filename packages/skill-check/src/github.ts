@@ -16,6 +16,7 @@ export interface Repo {
 	name: string;
 	private: boolean;
 	disabled?: boolean;
+	parent?: Repo;
 	defaultBranch: string;
 }
 
@@ -261,11 +262,27 @@ export class Github {
 		if (!validRepository(owner, name) || (scopedPrivate && (!this.token || !this.privateRepositories.has(key)))) {
 			throw new GithubError("GITHUB_ACCESS_SCOPE");
 		}
-		const verified = parseRepo(await this.json(`/repos/${owner}/${name}`));
+		const data = record(await this.json(`/repos/${owner}/${name}`));
+		const verified = parseRepo(data);
 		if (`${verified.owner}/${verified.name}`.toLowerCase() !== key || verified.private !== scopedPrivate) {
 			throw new GithubError("GITHUB_ACCESS_SCOPE");
 		}
+		if (!scopedPrivate && data.fork === true && data.parent) {
+			const parent = parseRepo(data.parent);
+			if (!parent.private && parent.id !== verified.id) verified.parent = parent;
+		}
 		return verified;
+	}
+
+	async inherited(repo: Repo, sha: string): Promise<boolean> {
+		if (repo.private || !repo.parent || repo.parent.private || !isGithubSha(sha)) return false;
+		const parent = await this.verifyIdentity(repo.parent);
+		const route = this.route(parent);
+		const ref = record(await this.json(`${route}/git/ref/heads/${encodeURIComponent(parent.defaultBranch)}`));
+		const commit = record(ref.object);
+		if (ref.ref !== "refs/heads/" + parent.defaultBranch || commit.type !== "commit" || !isGithubSha(commit.sha))
+			throw new GithubError("GITHUB_REF_INVALID");
+		return this.ancestor(parent, sha, commit.sha);
 	}
 
 	async head(repo: Repo): Promise<GithubHead | null> {

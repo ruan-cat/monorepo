@@ -52,6 +52,38 @@ function setup() {
 	const runner = createMagpieRunner({ config: { model: "demo", apiKey: "fake" }, fetch: request });
 	return { options: { owner, source, api, month: "2026-12", policy: "v1" }, runner, request };
 }
+it.each(["owned", "upstream", "modified", "unknown"])("技能格式按已验证的提交归属处理 %s", async (kind) => {
+	const { options, runner, request } = setup();
+	const files = new Map(fixture);
+	files.set(root + "/SKILL.md", Buffer.from("# Update Dependencies Skill"));
+	options.api.snapshot.mockResolvedValue(files);
+	const fork = { ...repo, parent: { ...repo, id: 456, owner: "upstream" } };
+	if (kind !== "owned") options.api.repo.mockResolvedValue(fork);
+	const inherited = vi.fn(async () => {
+		if (kind === "unknown") throw Error();
+		return kind === "upstream";
+	});
+	const result = await inspectPublic({ ...options, api: { ...options.api, inherited }, runner });
+	expect(result.stats.errors).toBe(kind === "upstream" ? 0 : 1);
+	expect(result.stats.inherited).toBe(kind === "upstream" ? 1 : 0);
+	expect(result.signals[0].issues).toContain("invalid-frontmatter");
+	expect(request).not.toHaveBeenCalled();
+});
+it("上游自带题集不外发，重复题号仍报错", async () => {
+	const { options, runner, request } = setup();
+	const fork = { ...repo, parent: { ...repo, id: 456, owner: "upstream" } };
+	options.api.repo.mockResolvedValue(fork);
+	const api = { ...options.api, inherited: async () => true };
+	const first = await inspectPublic({ ...options, api, runner });
+	expect(first.stats).toMatchObject({ errors: 0, inherited: 1, pending: 0 });
+	const files = new Map(fixture);
+	const path = root + "/evals/triggers.json";
+	files.set(path, Buffer.from(files.get(path)!.toString().replace('"no"', '"yes"')));
+	options.api.snapshot.mockResolvedValue(files);
+	const second = await inspectPublic({ ...options, api, runner });
+	expect(second.stats.errors).toBe(1);
+	expect(request).not.toHaveBeenCalled();
+});
 it("停用仓库不读取详情、不保留旧检查点，也不阻断其他仓库", async () => {
 	const { options } = setup();
 	const first = await inspectPublic(options);
@@ -68,7 +100,9 @@ it("保留欠测，未到轮换时跳过已完成项目，月度轮换可执行"
 	const { options, runner, request } = setup();
 	const first = await inspectPublic(options);
 	expect(first.stats.pending).toBe(2);
+	expect(first.details[0]).toContain("待测队列新增 2、移出 0");
 	const second = await inspectPublic({ ...options, runner, prior: first.checkpoint });
+	expect(second.details[0]).toContain("待测队列新增 0、移出 2");
 	expect(second.stats.pending).toBe(0);
 	expect(second.stats.passed).toBe(2);
 	request.mockClear();
@@ -137,6 +171,14 @@ it.each(["policy", "version", "unchanged"])("补测不能因 %s 丢题或把当�
 	expect(result.stats).toMatchObject({ pending: 0, passed: 2, failed: 1 });
 	expect(fake).toHaveBeenCalledTimes(3);
 	expect(result.assessments.some((a) => a.actions?.includes("write_file/blocked"))).toBe(true);
+	expect(result.details.join(" ")).toMatch(/工具拦截 1 题.*写入 1/);
+	const repeated = await inspectPublic({
+		...options,
+		policy: mode === "policy" ? "v2" : "v1",
+		prior: result.checkpoint,
+	});
+	expect(repeated.details[0]).toContain("未解决样本新增 0、移出 0");
+	expect(repeated.stats.unresolved).toBe(1);
 	expect(result.assessments.every((a) => !a.comparison)).toBe(true);
 });
 it("规则升级重扫一次，随后仅 Registry 损坏也会失效并保留有效基线", async () => {
@@ -238,6 +280,7 @@ it("对照耗尽预算时保留当前失败与补测", async () => {
 	expect(result.stats.pending).toBeGreaterThan(0);
 	expect(result.stats.failed).toBe(1);
 	expect(result.stats.unresolved).toBe(1);
+	expect(result.details.join(" ")).toContain("未解决样本 1");
 });
 it("点名时不复用未获确认的旧仓，撤销可见性立即停止派发", async () => {
 	const { options, runner, request } = setup();

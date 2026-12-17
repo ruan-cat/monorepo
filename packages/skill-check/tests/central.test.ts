@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { inspectPrivate, inspectPublic } from "../src/central";
+import { inspectionStatus, inspectPrivate, inspectPublic } from "../src/central";
 import {
 	baselineFor,
 	mergeCheckpoint,
@@ -13,6 +13,28 @@ import { checkSnapshot, version } from "../src/index";
 import { digest } from "../src/sampling";
 
 const api = "https://api.github.com";
+describe("中央巡检退出策略", () => {
+	const clean = { errors: 0, failed: 0, unresolved: 0, incomplete: 0 };
+	it.each([{ errors: 2, failed: 32, unresolved: 32 }, { errors: 1 }, { unresolved: 1 }, { failed: 1 }])(
+		"定时告警，手动和未知入口严格失败 %o",
+		(findings) => {
+			const stats = { ...clean, ...findings };
+			expect(inspectionStatus(stats, "schedule")).toMatchObject({
+				exitCode: 0,
+				annotation: expect.stringMatching(/^::warning::/),
+			});
+			expect(inspectionStatus(stats, "workflow_dispatch").exitCode).toBe(1);
+			expect(inspectionStatus(stats).exitCode).toBe(1);
+		},
+	);
+	it.each(["schedule", "workflow_dispatch"])("检查不完整优先失败，正常通过 %s", (event) => {
+		expect(inspectionStatus({ ...clean, errors: 2, incomplete: 1 }, event).exitCode).toBe(2);
+		expect(inspectionStatus(clean, event)).toEqual({
+			exitCode: 0,
+			annotation: "",
+		});
+	});
+});
 const repoRoute = "/repos/owner/example";
 const sha = (id: number) => id.toString(16).padStart(40, "0");
 const publicRepo: Repo = {
@@ -76,6 +98,19 @@ function mockApi(routes: Record<string, () => Response>, token?: string, private
 	};
 	return { calls, github: new Github(token, fetcher, { privateRepositories }) };
 }
+
+it.each(["ahead", "diverged"])("公开 Fork 必须由直接上游默认分支历史证明归属 %s", async (status) => {
+	const parent = row(2, "base", "other");
+	const { github } = mockApi({
+		[repoRoute]: () => json({ ...row(1, "example"), fork: true, parent }),
+		"/repos/other/base": () => json(parent),
+		"/repos/other/base/git/ref/heads/release%2Fstable": () => ref("release/stable", sha(2)),
+		[`/repos/other/base/compare/${sha(1)}...${sha(2)}?per_page=1`]: () =>
+			json({ status, merge_base_commit: { sha: sha(1) } }),
+	});
+	const repo = await github.repo("owner", "example");
+	expect(await github.inherited(repo, sha(1))).toBe(status === "ahead");
+});
 
 function dependencyApi(hidden = false) {
 	const skills = "ai-plugins/common-tools/skills";
