@@ -32,9 +32,9 @@
 ## 接入
 
 1. 撤掉 Prettier 的 format、lint-staged 和 PR 格式化入口，移除已无调用方的旧依赖和配置。保留独立测试或生成器仍引用的 Prettier 包。
-2. 将 [Oxfmt 模板](../templates/oxfmtrc.json) 合入根 `.oxfmtrc.json`。Ctrl+S、命令行、暂存和 PR 共用根 `.oxfmtrc.json` 与启用时的根 `.rumdl.toml`，不另建编辑器专属文件，不修改全局自动保存。核对 LF、文件末尾换行、缩进及 package.json 排序。模板保护 Markdown 围栏内容。按项目合并 tsconfig、锁文件、生成物、片段和 JSONC 例外。配置迁移不顺带改写存量。
+2. 将 [Oxfmt 模板](../templates/oxfmtrc.json) 合入根 `.oxfmtrc.json`。Ctrl+S、命令行、暂存和 PR 共用根 `.oxfmtrc.json` 与启用时的根 `.rumdl.toml`，不另建编辑器专属文件，不修改全局自动保存。核对 LF、文件末尾换行和缩进。默认使用 `"sortPackageJson": { "sortScripts": false }`，让所有未忽略的 package.json 共用排序规则，无须列举包目录。已有明确的项目例外时保留并说明。用乱序清单验证 name 前移、scripts 和条件导出顺序不变，普通 JSON 不重排，二次运行无差异。模板保护 Markdown 围栏内容。按项目合并 tsconfig、锁文件、生成物、片段和 JSONC 例外。配置迁移不顺带改写存量。
 3. Oxfmt 不能直接加载 prettier-plugin-lint-md。需要中英数字间距时将 [rumdl 示例](../templates/rumdl.toml.example) 合入 `.rumdl.toml`。仅启用 MD089。两个工具对齐生成物等必要例外，验证显式传入也不会改写。手写 Markdown 和 `*.prompt.md` 应参与排版。已有其他规则时先确认是否保留。链接显示文本、裸网址、强调和行内代码外侧的间距与原插件可能不同。
-4. 批量命令为 `rumdl fmt --no-cache . && oxfmt --write .`。参考 [互斥的暂存任务](../templates/lint-staged.oxfmt.mjs)，让 lint-staged 传路径，禁止追加点号。仅排版时批量命令用 `oxfmt --write .`，暂存任务只用 `oxfmt --write --no-error-on-unmatched-pattern`。单用 Oxfmt 或联用 rumdl 均遵守 [同一套钩子与安装规则](../SKILL.md#lint-staged-与-hooks)，仅迁移格式化器不新增或替换 `commit-msg`。
+4. 复用根 `scripts.format`，不另加 `format:package` 或并行排序任务。批量命令为 `rumdl fmt --no-cache . && oxfmt --write .`。参考 [互斥的暂存任务](../templates/lint-staged.oxfmt.mjs)，让 lint-staged 传路径，禁止追加点号。仅排版时批量命令用 `oxfmt --write .`，暂存任务只用 `oxfmt --write --no-error-on-unmatched-pattern`。单用 Oxfmt 或联用 rumdl 均遵守 [同一套钩子与安装规则](../SKILL.md#lint-staged-与-hooks)，仅迁移格式化器不新增或替换 `commit-msg`。
 5. 既有 PR 流程只替换格式化步骤。完整初始化按主入口第 6 节安装工作流时，在写入前把模板的 Prettier 循环体替换为下方内容，同步改显示名。保留同仓校验、触发限制和精确暂存。仅排版时省略 case。不要同时运行两套格式化流程。
 
 ```bash

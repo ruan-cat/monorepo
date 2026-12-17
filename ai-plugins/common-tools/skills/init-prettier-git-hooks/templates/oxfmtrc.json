@@ -5,7 +5,7 @@
 	"jsxSingleQuote": true,
 	"semi": true,
 	"proseWrap": "preserve",
-	"sortPackageJson": false,
+	"sortPackageJson": { "sortScripts": false },
 	"endOfLine": "lf",
 	"ignorePatterns": ["**/snippets/**", "**/tsconfig*.json", "pnpm-lock.yaml", "**/dist/**", "**/node_modules/**"],
 	"insertFinalNewline": true,
