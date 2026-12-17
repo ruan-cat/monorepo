@@ -1,10 +1,12 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "gobang",
-	"private": true,
 	"version": "0.0.0",
+	"private": true,
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -16,9 +18,7 @@
 		"typescript": "^5.9.3",
 		"vite": "^8.3.5"
 	},
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

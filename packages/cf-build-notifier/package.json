@@ -1,11 +1,13 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/cf-build-notifier",
-	"private": true,
 	"version": "0.1.0",
+	"private": true,
 	"description": "Cloudflare Workers Builds 构建失败/取消邮件通知 Worker，基于 Nitro v3 cloudflare:queue runtime hook 与 send_email binding。",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
 	"type": "module",
 	"scripts": {
 		"dev": "nitro dev",
@@ -21,9 +23,7 @@
 		"vitest": "^4.1.12",
 		"wrangler": "^4.151.1"
 	},
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

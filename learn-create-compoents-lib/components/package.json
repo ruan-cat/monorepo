@@ -1,15 +1,15 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@giegie/components",
-	"private": true,
 	"version": "0.0.1",
+	"private": true,
 	"description": "练习了2年半的高性能组件库",
-	"main": "./lib/index.js",
-	"module": "./es/index.js",
-	"type": "module",
-	"types": "./types/index.d.ts",
+	"keywords": [],
+	"license": "ISC",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
 	"files": [
 		"es",
 		"lib",
@@ -17,6 +17,10 @@
 		"global.d.ts",
 		"components.d.ts"
 	],
+	"type": "module",
+	"main": "./lib/index.js",
+	"module": "./es/index.js",
+	"types": "./types/index.d.ts",
 	"exports": {
 		".": {
 			"import": "./es/index.js",
@@ -33,13 +37,6 @@
 		"notuse-build": "gulp -f build/gulpfile.js",
 		"build:vite": "vite build"
 	},
-	"keywords": [],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "ISC",
 	"devDependencies": {
 		"@giegie/resolver": "workspace:^",
 		"@types/gulp": "^4.0.18",
@@ -52,5 +49,8 @@
 		"unplugin-vue-components": "^32.0.0",
 		"vite-plugin-autogeneration-import-file": "^3.0.1",
 		"vite-plugin-dts": "^5.1.2"
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

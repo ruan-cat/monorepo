@@ -1,16 +1,20 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/vercel-deploy-tool",
 	"version": "2.2.0",
 	"description": "阮喵喵自用的vercel部署工具，用于实现复杂项目的部署。",
-	"type": "module",
-	"main": "./dist/index.js",
-	"types": "./dist/index.d.ts",
+	"keywords": [
+		"Build Output API",
+		"vercel"
+	],
 	"homepage": "https://vc.ruan-cat.com",
 	"bugs": {
 		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
 	},
 	"repository": {
 		"type": "git",
@@ -18,43 +22,9 @@
 		"directory": "packages/vercel-deploy-tool"
 	},
 	"bin": {
-		"vercel-deploy-tool": "./dist/cli.js",
+		"@ruan-cat/vercel-deploy-tool": "./dist/cli.js",
 		"vdt": "./dist/cli.js",
-		"@ruan-cat/vercel-deploy-tool": "./dist/cli.js"
-	},
-	"scripts": {
-		"build": "tsup",
-		"docs:dev": "vitepress dev src/docs",
-		"build:docs": "vitepress build src/docs",
-		"deploy": "wrangler deploy",
-		"prebuild": "node ../../scripts/run-automd.cjs",
-		"test:cli": "node dist/cli.js deploy",
-		"test:prod": "node ./dist/index.js",
-		"test:dev": "tsx ./src/cli.ts deploy",
-		"test:config": "dotenvx run -f .env.test -f .env.test-2 -- tsx ./tests/config.check.ts"
-	},
-	"exports": {
-		".": {
-			"types": "./dist/index.d.ts",
-			"import": "./dist/index.js",
-			"require": "./dist/index.js",
-			"default": "./dist/index.js"
-		},
-		"./src/*": "./src/*"
-	},
-	"keywords": [
-		"vercel",
-		"Build Output API"
-	],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "MIT",
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
+		"vercel-deploy-tool": "./dist/cli.js"
 	},
 	"files": [
 		"!**/.vercel/**",
@@ -68,6 +38,33 @@
 		"!*.test.*",
 		"!src/**/*.md"
 	],
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"require": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./src/*": "./src/*"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"build": "tsup",
+		"docs:dev": "vitepress dev src/docs",
+		"build:docs": "vitepress build src/docs",
+		"deploy": "wrangler deploy",
+		"prebuild": "node ../../scripts/run-automd.cjs",
+		"test:cli": "node dist/cli.js deploy",
+		"test:prod": "node ./dist/index.js",
+		"test:dev": "tsx ./src/cli.ts deploy",
+		"test:config": "dotenvx run -f .env.test -f .env.test-2 -- tsx ./tests/config.check.ts"
+	},
 	"dependencies": {
 		"@dotenvx/dotenvx": "^1.59.1",
 		"@ruan-cat/utils": "workspace:^",
@@ -101,5 +98,8 @@
 		"vercel": {
 			"optional": true
 		}
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

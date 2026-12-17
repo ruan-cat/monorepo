@@ -1,13 +1,55 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/vitepress-preset-config",
 	"version": "3.2.4",
 	"description": "用于给大多数的vitepress项目提供一个预设的配置文件。",
+	"keywords": [
+		"vitepress"
+	],
 	"homepage": "https://vitepress-preset.ruan-cat.com",
-	"types": "./src/config.mts",
+	"bugs": {
+		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ruan-cat/monorepo.git",
+		"directory": "packages/vitepress-preset-config"
+	},
+	"files": [
+		"assets/readme",
+		"!**/.vercel/**",
+		"!**/.vitepress/**",
+		"src",
+		"dist/**",
+		"tsconfig.json",
+		"README.md",
+		"!src/**/docs/**",
+		"!src/**/tests/**",
+		"!*.test.*",
+		"!src/**/*.md"
+	],
 	"main": "./src/config.mts",
+	"types": "./src/config.mts",
+	"exports": {
+		"./config": {
+			"import": "./dist/config.mjs",
+			"types": "./src/config.mts"
+		},
+		"./theme": {
+			"import": "./src/theme.ts",
+			"types": "./src/theme.ts"
+		},
+		"./src/*": "./src/*"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
 	"scripts": {
 		"docs:dev": "vitepress dev src/docs --port 8080",
 		"build:docs": "vitepress build src/docs",
@@ -55,49 +97,7 @@
 			"optional": false
 		}
 	},
-	"bugs": {
-		"url": "https://github.com/ruan-cat/monorepo/issues"
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/ruan-cat/monorepo.git",
-		"directory": "packages/vitepress-preset-config"
-	},
-	"exports": {
-		"./config": {
-			"import": "./dist/config.mjs",
-			"types": "./src/config.mts"
-		},
-		"./theme": {
-			"import": "./src/theme.ts",
-			"types": "./src/theme.ts"
-		},
-		"./src/*": "./src/*"
-	},
-	"keywords": [
-		"vitepress"
-	],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "MIT",
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
-	},
-	"files": [
-		"assets/readme",
-		"!**/.vercel/**",
-		"!**/.vitepress/**",
-		"src",
-		"dist/**",
-		"tsconfig.json",
-		"README.md",
-		"!src/**/docs/**",
-		"!src/**/tests/**",
-		"!*.test.*",
-		"!src/**/*.md"
-	]
+	"engines": {
+		"node": ">=24.24.0"
+	}
 }

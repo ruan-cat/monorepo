@@ -1,53 +1,25 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/domains",
 	"version": "2.7.0",
 	"description": "为 ruancat6312.top 和 ruan-cat.com 两个域名，提供预设好的常量。旨在于管理全部的域名，便于查询和使用。",
-	"type": "module",
-	"main": "./src/index.ts",
-	"types": "./src/index.ts",
-	"homepage": "https://dm.ruan-cat.com",
-	"bugs": {
-		"url": "https://github.com/ruan-cat/monorepo/issues"
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/ruan-cat/monorepo.git",
-		"directory": "packages/domains"
-	},
-	"scripts": {
-		"docs:dev": "vitepress dev docs",
-		"build:docs": "vitepress build docs",
-		"deploy": "wrangler deploy",
-		"build": "tsup",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"prebuild": "node ../../scripts/run-automd.cjs",
-		"docs:dev-vp": "vuepress-vite dev docs --clean-cache --open",
-		"build:docs-vp": "vuepress-vite build docs"
-	},
-	"exports": {
-		".": {
-			"import": "./src/index.ts",
-			"types": "./src/index.ts"
-		},
-		"./dist/*": "./dist/*"
-	},
 	"keywords": [
 		"ruan-cat.com",
 		"ruancat6312.top"
 	],
+	"homepage": "https://dm.ruan-cat.com",
+	"bugs": {
+		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
 	"author": {
 		"name": "ruan-cat",
 		"email": "1219043956@qq.com",
 		"url": "https://github.com/ruan-cat"
 	},
-	"license": "MIT",
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ruan-cat/monorepo.git",
+		"directory": "packages/domains"
 	},
 	"files": [
 		"!**/.vercel/**",
@@ -61,6 +33,31 @@
 		"!*.test.*",
 		"!src/**/*.md"
 	],
+	"type": "module",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": {
+			"import": "./src/index.ts",
+			"types": "./src/index.ts"
+		},
+		"./dist/*": "./dist/*"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"docs:dev": "vitepress dev docs",
+		"build:docs": "vitepress build docs",
+		"deploy": "wrangler deploy",
+		"build": "tsup",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"prebuild": "node ../../scripts/run-automd.cjs",
+		"docs:dev-vp": "vuepress-vite dev docs --clean-cache --open",
+		"build:docs-vp": "vuepress-vite build docs"
+	},
 	"dependencies": {
 		"consola": "^3.4.2"
 	},
@@ -74,5 +71,8 @@
 		"vitepress": "^1.6.4",
 		"vitest": "^4.1.12",
 		"wrangler": "^4.151.1"
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

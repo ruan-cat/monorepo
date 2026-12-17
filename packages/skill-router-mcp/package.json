@@ -1,13 +1,10 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/skill-router-mcp",
 	"version": "0.2.0",
 	"private": true,
-	"type": "module",
 	"description": "面向 ChatGPT Web Developer Mode 的只读 Skill Router MCP Worker。",
 	"homepage": "https://skill-router-mcp.1219043956.workers.dev",
+	"type": "module",
 	"scripts": {
 		"typecheck": "tsc --noEmit -p tsconfig.json",
 		"predev": "node scripts/generate-build-info.mjs",
@@ -36,5 +33,8 @@
 		"typescript": "5.9.3",
 		"vitest": "4.1.0",
 		"wrangler": "4.122.0"
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

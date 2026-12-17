@@ -1,54 +1,29 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/commitlint-config",
 	"version": "5.2.1",
 	"description": "阮喵喵自用的 commitlint.config.cjs 配置。",
-	"type": "module",
-	"main": "./dist/index.cjs",
-	"types": "./dist/index.d.cts",
+	"keywords": [
+		"commitizen",
+		"commitlint",
+		"cz-git"
+	],
 	"homepage": "https://github.com/ruan-cat/monorepo/tree/dev/configs-package/commitlint-config",
 	"bugs": {
 		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
 	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/ruan-cat/monorepo.git",
 		"directory": "configs-package/commitlint-config"
 	},
-	"scripts": {
-		"build": "tsup",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:cli": "node dist/cli.cjs init",
-		"prebuild": "node ../../scripts/run-automd.cjs"
-	},
-	"exports": {
-		".": {
-			"types": "./dist/index.d.cts",
-			"require": "./dist/index.cjs",
-			"default": "./dist/index.cjs"
-		},
-		"./src/*": "./src/*"
-	},
-	"keywords": [
-		"commitlint",
-		"cz-git",
-		"commitizen"
-	],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "MIT",
 	"bin": {
 		"@ruan-cat/commitlint-config": "./dist/cli.cjs"
-	},
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
 	},
 	"files": [
 		"!**/.vercel/**",
@@ -63,17 +38,27 @@
 		"!src/**/*.md",
 		"templates/**"
 	],
-	"peerDependencies": {
-		"commitizen": ">=4",
-		"cz-git": ">=1"
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"types": "./dist/index.d.cts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.cts",
+			"require": "./dist/index.cjs",
+			"default": "./dist/index.cjs"
+		},
+		"./src/*": "./src/*"
 	},
-	"devDependencies": {
-		"@types/js-yaml": "^4.0.9",
-		"@types/lodash": "^4.17.24",
-		"automd": "^0.4.3",
-		"cz-git": "^1.12.0",
-		"pkg-types": "^2.3.0",
-		"tsup": "^8.5.1"
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"build": "tsup",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:cli": "node dist/cli.cjs init",
+		"prebuild": "node ../../scripts/run-automd.cjs"
 	},
 	"dependencies": {
 		"@ruan-cat/utils": "workspace:^",
@@ -84,5 +69,20 @@
 		"lodash": "^4.18.1",
 		"minimatch": "^10.2.5",
 		"tinyglobby": "^0.2.15"
+	},
+	"devDependencies": {
+		"@types/js-yaml": "^4.0.9",
+		"@types/lodash": "^4.17.24",
+		"automd": "^0.4.3",
+		"cz-git": "^1.12.0",
+		"pkg-types": "^2.3.0",
+		"tsup": "^8.5.1"
+	},
+	"peerDependencies": {
+		"commitizen": ">=4",
+		"cz-git": ">=1"
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

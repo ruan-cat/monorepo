@@ -1,48 +1,28 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/vite-plugin-ts-alias",
 	"version": "0.3.0",
 	"description": "将 tsconfig.paths 配置转换成 vite 的 alias 路径别名。",
-	"type": "module",
-	"main": "./dist/index.js",
-	"types": "./dist/index.d.ts",
+	"keywords": [
+		"alias",
+		"tsconfig paths",
+		"vite",
+		"vite plugin",
+		"vite-plugin"
+	],
 	"homepage": "https://github.com/ruan-cat/monorepo/tree/dev/vite-plugins/vite-plugin-ts-alias",
 	"bugs": {
 		"url": "https://github.com/ruan-cat/monorepo/issues"
 	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/ruan-cat/monorepo.git",
-		"directory": "vite-plugins/vite-plugin-ts-alias"
-	},
-	"scripts": {
-		"build": "tsup",
-		"prebuild": "node ../../scripts/run-automd.cjs"
-	},
-	"exports": {
-		".": {
-			"import": "./dist/index.js",
-			"types": "./dist/index.d.ts"
-		}
-	},
-	"keywords": [
-		"vite",
-		"vite plugin",
-		"vite-plugin",
-		"tsconfig paths",
-		"alias"
-	],
+	"license": "MIT",
 	"author": {
 		"name": "ruan-cat",
 		"email": "1219043956@qq.com",
 		"url": "https://github.com/ruan-cat"
 	},
-	"license": "MIT",
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ruan-cat/monorepo.git",
+		"directory": "vite-plugins/vite-plugin-ts-alias"
 	},
 	"files": [
 		"!**/.vercel/**",
@@ -55,8 +35,22 @@
 		"!*.test.*",
 		"!src/**/*.md"
 	],
-	"peerDependencies": {
-		"vite": ">=6"
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		}
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"build": "tsup",
+		"prebuild": "node ../../scripts/run-automd.cjs"
 	},
 	"dependencies": {
 		"consola": "^3.4.2",
@@ -68,5 +62,11 @@
 		"tsup": "^8.5.1",
 		"typescript": "^4.9.5",
 		"vite": "^8.3.5"
+	},
+	"peerDependencies": {
+		"vite": ">=6"
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

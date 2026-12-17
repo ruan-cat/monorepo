@@ -1,50 +1,27 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/taze-config",
 	"version": "1.1.4",
 	"description": "阮喵喵自用的 taze.config.ts 配置。",
-	"type": "module",
-	"main": "./src/taze.config.ts",
-	"types": "./src/taze.config.ts",
+	"keywords": [
+		"taze"
+	],
 	"homepage": "https://github.com/ruan-cat/monorepo/tree/dev/configs-package/taze-config",
 	"bugs": {
 		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
 	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/ruan-cat/monorepo.git",
 		"directory": "configs-package/taze-config"
 	},
-	"scripts": {
-		"build": "tsup",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:cli": "node dist/cli.js init",
-		"prebuild": "node ../../scripts/run-automd.cjs"
-	},
 	"bin": {
 		"@ruan-cat/taze-config": "./dist/cli.js"
-	},
-	"exports": {
-		".": {
-			"import": "./src/taze.config.ts",
-			"types": "./src/taze.config.ts"
-		}
-	},
-	"keywords": [
-		"taze"
-	],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "MIT",
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
 	},
 	"files": [
 		"!**/.vercel/**",
@@ -59,13 +36,25 @@
 		"!src/**/*.md",
 		"templates/**"
 	],
-	"peerDependencies": {
-		"taze": ">=19"
-	},
-	"peerDependenciesMeta": {
-		"taze": {
-			"optional": true
+	"type": "module",
+	"main": "./src/taze.config.ts",
+	"types": "./src/taze.config.ts",
+	"exports": {
+		".": {
+			"import": "./src/taze.config.ts",
+			"types": "./src/taze.config.ts"
 		}
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"build": "tsup",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:cli": "node dist/cli.js init",
+		"prebuild": "node ../../scripts/run-automd.cjs"
 	},
 	"dependencies": {
 		"@ruan-cat/utils": "workspace:^",
@@ -76,5 +65,16 @@
 		"automd": "^0.4.3",
 		"taze": "^19.11.0",
 		"tsup": "^8.5.1"
+	},
+	"peerDependencies": {
+		"taze": ">=19"
+	},
+	"peerDependenciesMeta": {
+		"taze": {
+			"optional": true
+		}
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

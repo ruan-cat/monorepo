@@ -1,21 +1,57 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/claude-notifier",
 	"version": "0.11.0",
 	"description": "在 Claude Code 任务完成后，发送 Windows 系统的全局通知。",
-	"type": "module",
-	"main": "./dist/index.cjs",
-	"types": "./dist/index.d.cts",
+	"keywords": [
+		"claude code",
+		"global notification",
+		"notifier"
+	],
 	"homepage": "https://ccntf.ruan-cat.com",
 	"bugs": {
 		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
 	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/ruan-cat/monorepo.git",
 		"directory": "packages/claude-notifier"
+	},
+	"bin": {
+		"@ruan-cat/claude-notifier": "./dist/cli.cjs",
+		"claude-notifier": "./dist/cli.cjs"
+	},
+	"files": [
+		"!**/.vercel/**",
+		"!**/.vitepress/**",
+		"src",
+		"dist/**",
+		"tsconfig.json",
+		"README.md",
+		"!src/**/docs/**",
+		"!src/**/tests/**",
+		"!*.test.*",
+		"!src/**/*.md",
+		"templates/**"
+	],
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"types": "./dist/index.d.cts",
+	"exports": {
+		".": {
+			"require": "./dist/index.cjs",
+			"types": "./dist/index.d.cts"
+		},
+		"./src/*": "./src/*"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
 	},
 	"scripts": {
 		"build": "tsup",
@@ -33,45 +69,6 @@
 		"test:cli:interaction-needed": "tsx src/cli.ts interaction-needed",
 		"test:cli:task-complete:help": "tsx src/cli.ts task-complete -h"
 	},
-	"exports": {
-		".": {
-			"require": "./dist/index.cjs",
-			"types": "./dist/index.d.cts"
-		},
-		"./src/*": "./src/*"
-	},
-	"keywords": [
-		"claude code",
-		"notifier",
-		"global notification"
-	],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "MIT",
-	"bin": {
-		"claude-notifier": "./dist/cli.cjs",
-		"@ruan-cat/claude-notifier": "./dist/cli.cjs"
-	},
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
-	},
-	"files": [
-		"!**/.vercel/**",
-		"!**/.vitepress/**",
-		"src",
-		"dist/**",
-		"tsconfig.json",
-		"README.md",
-		"!src/**/docs/**",
-		"!src/**/tests/**",
-		"!*.test.*",
-		"!src/**/*.md",
-		"templates/**"
-	],
 	"dependencies": {
 		"commander": "^13.1.0",
 		"consola": "^3.4.2",
@@ -87,5 +84,8 @@
 		"typescript": "^5.9.3",
 		"vitepress": "^1.6.4",
 		"wrangler": "^4.151.1"
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

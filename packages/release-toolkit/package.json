@@ -1,29 +1,47 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@ruan-cat/release-toolkit",
 	"version": "0.3.9",
 	"description": "基于 changelogen 增强 changesets 工作流的发布工具包，提供语义化提交解析和 GitHub Release 同步功能。",
-	"type": "module",
-	"main": "./src/index.ts",
-	"types": "./src/index.ts",
+	"keywords": [
+		"changelog",
+		"changelogen",
+		"changesets",
+		"conventional-commits",
+		"github-release",
+		"monorepo",
+		"release",
+		"semantic-commits"
+	],
 	"homepage": "https://github.com/ruan-cat/monorepo/tree/main/packages/release-toolkit",
 	"bugs": {
 		"url": "https://github.com/ruan-cat/monorepo/issues"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
 	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/ruan-cat/monorepo.git",
 		"directory": "packages/release-toolkit"
 	},
-	"scripts": {
-		"build": "tsup",
-		"prebuild": "node ../../scripts/run-automd.cjs",
-		"dev": "tsup --watch",
-		"test": "tsx src/tests/run-tests.ts",
-		"test:build": "pnpm build && node dist/tests/run-tests.js"
-	},
+	"files": [
+		"!**/.vercel/**",
+		"!**/.vitepress/**",
+		"src",
+		"dist/**",
+		"tsconfig.json",
+		"README.md",
+		"!src/**/docs/**",
+		"!src/**/tests/**",
+		"!*.test.*",
+		"!src/**/*.md"
+	],
+	"type": "module",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
 	"exports": {
 		".": {
 			"types": "./src/index.ts",
@@ -38,38 +56,17 @@
 		"./src/*": "./src/*",
 		"./dist/*": "./dist/*"
 	},
-	"keywords": [
-		"changesets",
-		"changelogen",
-		"changelog",
-		"release",
-		"github-release",
-		"semantic-commits",
-		"conventional-commits",
-		"monorepo"
-	],
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
-	},
-	"license": "MIT",
 	"publishConfig": {
 		"access": "public",
 		"registry": "https://registry.npmjs.org/"
 	},
-	"files": [
-		"!**/.vercel/**",
-		"!**/.vitepress/**",
-		"src",
-		"dist/**",
-		"tsconfig.json",
-		"README.md",
-		"!src/**/docs/**",
-		"!src/**/tests/**",
-		"!*.test.*",
-		"!src/**/*.md"
-	],
+	"scripts": {
+		"build": "tsup",
+		"prebuild": "node ../../scripts/run-automd.cjs",
+		"dev": "tsup --watch",
+		"test": "tsx src/tests/run-tests.ts",
+		"test:build": "pnpm build && node dist/tests/run-tests.js"
+	},
 	"dependencies": {
 		"@octokit/rest": "^21.1.1",
 		"@ruan-cat/commitlint-config": "workspace:^",
@@ -94,5 +91,8 @@
 		"typescript": {
 			"optional": true
 		}
+	},
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }
