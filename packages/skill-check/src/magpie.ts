@@ -98,6 +98,7 @@ export type ModelFailure =
 	| "rate-limited"
 	| "timeout"
 	| "invalid-output"
+	| "context-limit"
 	| "output-limit";
 
 export type ModelRun<T> =
@@ -156,7 +157,7 @@ function readReply(body: unknown, apiKey: string): Attempt {
 	const model = safeModelId(body.model);
 	const actualModel = model && !containsSensitiveModelData(model, apiKey) ? model : undefined;
 	if (body.stop_reason === "max_tokens" || body.stop_reason === "model_context_window_exceeded") {
-		return { reason: "output-limit", measured, actualModel };
+		return { reason: body.stop_reason === "max_tokens" ? "output-limit" : "context-limit", measured, actualModel };
 	}
 	const blocks = body.content;
 	if (!Array.isArray(blocks) || !blocks.length || !blocks.every(assistantBlock)) {

@@ -272,6 +272,12 @@ describe("model transport and budgeting", () => {
 			actualModel: "group/primary",
 		});
 		expect(truncated.send).toHaveBeenCalledTimes(1);
+		const context = mockService(response([], "group/primary", "model_context_window_exceeded"));
+		expect(await evaluate({ current: trigger() }, context.runner)).toMatchObject({
+			verdict: "untested",
+			reason: "context-limit",
+		});
+		expect(context.send).toHaveBeenCalledTimes(1);
 	});
 
 	it("accounts for timed-out attempts through the hard request budget", async () => {
@@ -434,7 +440,7 @@ describe("objective evidence and comparison", () => {
 		);
 		expect(await evaluate({ current: execution() }, service.runner)).toMatchObject({
 			verdict: "needs-review",
-			judgeEvidence: { supported: [], gaps: [0, 1] },
+			judgeEvidence: { verdict: "pass", supported: [], gaps: [0, 1] },
 		});
 		const single = mockService(textReply("The apple is red."));
 		const runner = createMagpieRunner({ config, budget: new ModelBudget({ maxRequests: 1 }), fetch: single.send });

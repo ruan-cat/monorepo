@@ -70,6 +70,8 @@ export async function inspectPublic({
 		signals: string[];
 		actions?: string[];
 		evidence?: number;
+		judgeVerdict?: string;
+		gaps?: number[];
 		id: number;
 		sample: string;
 		verdict: string;
@@ -257,6 +259,8 @@ export async function inspectPublic({
 					signals: outcome.signals,
 					actions: outcome.toolActions?.map((a) => a.tool + "/" + a.outcome),
 					evidence: outcome.judgeEvidence?.supported.length,
+					judgeVerdict: outcome.judgeEvidence?.verdict,
+					gaps: outcome.judgeEvidence?.gaps,
 					verdict: outcome.verdict,
 					model: modelId,
 					reason: outcome.reason,
@@ -321,6 +325,11 @@ export async function inspectPublic({
 		if (entry.issues.length) signals.push({ id: entry.id, issues: entry.issues });
 	}
 	const visible = assessments.filter((a) => verified.has(a.id));
+	const truncated = visible.filter((a) => a.reason === "output-limit").length;
+	const context = visible.filter((a) => a.reason === "context-limit").length;
+	const inconclusive = visible.filter((a) => a.signals.includes("judgment-inconclusive")).length;
+	if (truncated || context || inconclusive)
+		details.push(`输出截断 ${truncated} 题，上下文超限 ${context} 题，裁判未确认通过 ${inconclusive} 题。`);
 	const blocked = visible.filter((a) => a.signals.includes("blocked-tool-attempt"));
 	if (blocked.length) {
 		const commands = blocked.filter((a) => a.actions?.includes("run_command/blocked")).length;
@@ -415,7 +424,7 @@ async function main() {
 		stats = await inspectPrivate(privateApi, owner, allow);
 	} else if (process.argv[2] === "public") {
 		const config = readMagpieConfig();
-		const budget = new ModelBudget();
+		const budget = new ModelBudget({ maxOutputTokens: 4096 });
 		const runner = config.apiKey && config.model ? createMagpieRunner({ config, budget }) : undefined;
 		const state = resolve(env.RUNNER_TEMP!, "skill-check.json");
 		const priorState = resolve(env.RUNNER_TEMP!, "previous", "skill-check.json");
