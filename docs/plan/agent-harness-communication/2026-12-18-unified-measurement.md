@@ -18,7 +18,7 @@ CPU 由负载前后进程树 CPU ticks 之差除以 `CLK_TCK`，再按墙钟负�
 
 从 Debian 官方快照在独立 apt lists 目录取索引并下载 WebKit、Xvfb、图形及托盘依赖，均只解包到工作区。官方 HUD 包保持不变；为临时测试，修改解包的 WebKit 库内硬编码子进程路径，使用隔离 HOME、Xvfb，禁用 WebKit 自身沙箱。WebKit 报注入组件路径缺失，远程安全 LAN 身份适配器不可用，因此这不是生产部署结果。
 
-HUD GUI 及 WebKit 四个进程在一次采样中为 PSS 569.46 MiB、近似 USS 432.14 MiB、RSS 830.29 MiB（不含 Xvfb）。官方 `--mcp` 中继及 engine 两进程 PSS 59.87 MiB、USS 59.75 MiB、RSS 61.55 MiB。MCP `initialize`、`tools/list` 和只读 `hud_capabilities` 调用均有成功响应；关闭后自有进程退出。这是临时图形环境的单点空闲采样，非同条件任务增量或 8 小时稳定性；PSS 在共享页映射变化时会变，不应把所有进程 RSS 相加解释为物理成本。HUD 到 DSH 往返、消息权限、远程中继和生产安装仍未验证。
+HUD GUI 及 WebKit 四个进程在一次采样中为 PSS 569.46 MiB、近似 USS 432.14 MiB、RSS 830.29 MiB（不含 Xvfb）。官方 `--mcp` 中继及 engine 两进程 PSS 59.87 MiB、USS 59.75 MiB、RSS 61.55 MiB。MCP `initialize`、`tools/list` 和只读 `hud_capabilities` 调用均有成功响应；关闭后自有进程退出。这是临时图形环境的单点空闲采样，非同条件任务增量或 8 小时稳定性；PSS 在共享页映射变化时会变，不应把所有进程 RSS 相加解释为物理成本。后续 [DSH 到 DSH 本机 HUD 往返](./2026-12-18-hud-roundtrip.md) 已实测；Codex 到 DSH、远程中继和生产安装仍未验证。
 
 旧[短测和 A3 比较](./2026-12-18-a3-simulation.md)保留，统一方法结果优先。原 [Windows A/B](./2026-12-18-hud-cost.md) 的 8 小时私有内存无持续上升等阈值尚未通过。候选设计仍为直接 DSH 单服务多会话或 Pi SDK 多会话；需要在真实负载和权限隔离验证后再讨论默认。自动审批此前拒绝一次真实认证尝试，未发生认证请求；本轮未尝试任何真实外部认证。
 
