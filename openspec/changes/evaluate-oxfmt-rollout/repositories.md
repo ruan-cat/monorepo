@@ -40,12 +40,40 @@
 - **全量与提交**。预演与实际清单一致。6 处双空格硬换行调整为等效 Markdown 反斜杠。重复运行无新增差异。rumdl 检查 1,128 份 Markdown，Oxfmt 检查 1,473 份文件。编号、状态注释、JSON 解析值、HTML 脚本与文本、Vue 脚本及模板、链接、密钥、局部技能测试、差异检查通过。密钥扫描另提示历史文档已有一处本机路径。纯排版提交保留 pre-commit 和 commit-msg，隔离人格自动上传。未推送、未运行远端 PR、未做整站构建。
 - **待追踪**。现场历史写入失败未在隔离样本复现。若再出现，按 [任务清单](tasks.md) 捕获文件系统证据，不据此排除整个文件类型。
 
+## 2026-12-19 当前进度
+
+登记 18 仓，另有表外 common。试点 2 仓已完成，14 仓待迁，3 仓未检出。本表只记仓库名和预检入口，不抄本机地址，不写私人简历细节。notes 与 resume 均在 `dev`，包管理器为 pnpm 12.4.1。本轮只做到 notes 与 resume。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 已有 `dev` push 的 `ci.yaml`。resume 现有工作流只有 `main` 的 `release.yaml` 和 PR 的 `cloud-pr-prettier.yml`，需新增只读 `format-check.yml`。下列任务均未开始，不提前勾选。其余 12 仓待后续决定。
+
+| 序号 | 仓库                            | 状态             | 预检要点                                                                                                                                                                                                                                                         |
+| ---: | ------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|    1 | notes                           | 待迁，下一仓     | `dev` `af1b108`，800 份 Markdown。根 `format` 仍为 Prettier。子包 `docs/ruan-cat-notes/package.json` 的 `format-index-md` 仍调用 Prettier。VitePress 首页为 `docs/ruan-cat-notes/docs/index.md`。已有 `dev` push 的 `ci.yaml`。工作区尚无 `publicHoistPattern`。 |
+|    2 | resume                          | 待迁，notes 之后 | `dev` `d6c3d5c`，133 份 Markdown。下游入口为 `src/content/resume.md`、`index.html`、`scripts/generate-pdf.ts`、`scripts/generate-docx.ts`。忽略规则保护 PDF/DOCX 等二进制。现有 `.vscode/extensions.json`。无 `dev` push CI。工作区尚无 `publicHoistPattern`。   |
+|    3 | monorepo                        | 已试点           | 只作对照，不重复迁移。                                                                                                                                                                                                                                           |
+|    4 | 12psi                           | 待后续决定       | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                                |
+|    5 | 11comm-app                      | 未检出           | 暂缓。                                                                                                                                                                                                                                                           |
+|    6 | 11comm                          | 待后续决定       | `.prettierignore` 仍忽略 `tsconfig*.json` 并以 `!**/*.json` 放行。先读 `lint-staged-review.md`。                                                                                                                                                                 |
+|    7 | 10wms                           | 待后续决定       | `.prettierignore` 与 11comm 同类旧忽略路径。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                |
+|    8 | 09oa                            | 待后续决定       | 有根 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                                    |
+|    9 | 08mes                           | 待后续决定       | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                                |
+|   10 | SmallAliceWeb                   | 待后续决定       | PR 工作流文件为 `.github/workflows/cloud-pr-prettier.yaml`。                                                                                                                                                                                                     |
+|   11 | mall-nuxt                       | 未检出           | 暂缓。                                                                                                                                                                                                                                                           |
+|   12 | learn-nitro-starter-with-vercel | 待后续决定       | 根目录无 `.prettierignore`。                                                                                                                                                                                                                                     |
+|   13 | eams-component-lib              | 待后续决定       | 先读 `lint-staged-review.md`。                                                                                                                                                                                                                                   |
+|   14 | gzpc-big-screen                 | 待后续决定       | 有根 `.prettierignore`。                                                                                                                                                                                                                                         |
+|   15 | dfsw-assets-admin               | 待后续决定       | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                                |
+|   16 | stars-list                      | 待后续决定       | 根目录无 `.prettierignore`。                                                                                                                                                                                                                                     |
+|   17 | hzx10                           | 待后续决定       | 根 `format` 为 `vp fmt --write`。根目录无 `.prettierignore`。                                                                                                                                                                                                    |
+|   18 | rm-monorepo                     | 未检出           | 暂缓。                                                                                                                                                                                                                                                           |
+|    — | common                          | 已试点，表外     | 不重复迁移。                                                                                                                                                                                                                                                     |
+
+2026-12-15 盘点表保留为历史。当日把 SmallAliceWeb 的 PR 记为「未见」、把 stars-list 与 hzx10 的忽略记为「有」，以本节预检为准。
+
 ## 逐仓回执模板
 
-获准后为每个目标各复制一份，不用某个仓库的通过结果替其他仓库打勾。允许记录「暂缓」「不适用及原因」「待验证」「已回退」。
+开始记录某仓时各复制一份，不用某个仓库的通过结果替其他仓库打勾。允许记录「暂缓」「不适用及原因」「待验证」「已回退」。
 
-- 仓库、日期、分支与基线 SHA、获准动作、负责人及并行协调结果
+- 仓库、日期、分支与基线 SHA、本轮动作、负责人及并行协调结果
 - 现有工具与真实入口、受保护路径、定制钩子、保留的 Prettier 调用方、需更新的旧说明
 - 配置提交、工具与扩展版本、冻结安装、保存实测、命令行对照、部分暂存、PR 结果或待验原因
-- 全量是否获准、干净基线 SHA、变化文件数、保护文件哈希、语义与项目检查、再次检查、独立格式提交
+- 是否已做存量、干净基线 SHA、变化文件数、保护文件哈希、语义与项目检查、再次检查、独立格式提交
 - 远端与 CI 链接、临时 PR 和分支结局、现场清理及解除通知、回退提交、遗留问题和下一步

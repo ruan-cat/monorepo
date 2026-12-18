@@ -2,7 +2,7 @@
 
 ## Context
 
-[观察期交接](handoff.md) 记录了已完成的验证。以下步骤供**新会话获准后**使用。按 [候选表](repositories.md) 逐仓执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。monorepo 保存推广计划，各目标仓的实际实施遵循自身指令与授权。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
+[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。本轮只做到 notes 与 resume。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。其余 12 仓待后续决定。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
 
 ## Goals / Non-Goals
 
@@ -14,10 +14,11 @@
 
 ### 1. 先确定边界和基线
 
-1. 在新会话核对 [登记表](../../../ai-plugins/common-tools/skills/pr-ruancat-repo/references/target-repos.md) 和用户实际决定。区分迁移配置、存量全量改写、提交与推送、真实测试 PR、合并或发布。明确授权已有的事项不重复询问。没定的事项单独留待决定。
+1. 在新会话核对 [登记表](../../../ai-plugins/common-tools/skills/pr-ruancat-repo/references/target-repos.md) 和当前范围。区分迁移配置、存量全量改写、提交与推送、真实测试 PR、合并或发布。已明确的事项不重复询问。没定的事项单独留待决定。
 2. 在每个目标根先核对本仓指令、目录、Git 根、远端身份、分支、HEAD、上游差异、暂存及未跟踪文件。只记脱敏仓库名。查根与子包清单、包管理器、锁文件、格式化脚本、保存配置、钩子和工作流实际调用。检查 `git config --get core.hooksPath` 和 `git rev-parse --git-path hooks`，区分分发模板、真实子包和动态 lint-staged 规则。
-3. 先用目标仓原方案保存最常写的提示词长文（保留 `*.prompt.md` 后缀和相对路径）、普通 Markdown、SKILL.md 和一份代表性源码的脱敏副本，保留输出作回退对照。临时副本放系统临时目录的任务专属子目录，独立安装，禁止联接共享 node_modules。结束核对归属、清理并复查，不在盘根散放文件。
-4. 按单仓实际路径展开 [任务模板](tasks.md)，先定义保护范围与验收命令。若项目有自身 OpenSpec 变更，关联到逐仓回执。配置步骤和存量步骤分开验收，避免将大批换行与依赖调整混在同一提交。
+3. 首次写入前，在隔离副本用目标仓原方案保存实际首页或主文档、普通 Markdown、SKILL.md 和一份代表性源码的脱敏副本，保留输出作回退对照。记录首存、十次增量的中位与最慢耗时，并复测延迟自动保存后再按 Ctrl+S。长文可选，不要求提示词文件。提示词文件按普通 Markdown 对待，不单列语言；仓库实际打开文件时使用的语言模式按同等标准验收。临时副本放系统临时目录的任务专属子目录，独立安装，禁止联接共享 node_modules。结束核对归属、清理并复查，不在盘根散放文件。
+4. 首次写入前还要做真实下游断言。notes 在隔离副本运行首页生成，并确认 VitePress 站点能消费该首页。resume 在隔离副本核对 HTML 结构、PDF 与 DOCX 的结构和语义，不只确认脚本能跑。公开记录只写路径和结构结论，不写私人简历细节。
+5. 按 [任务清单](tasks.md) 的实际路径执行。notes 与 resume 已展开。本轮不进入其余待迁仓。先验配置并独立提交配置，干净基线后再做存量，避免将大批换行与依赖调整混在同一提交。
 
 ### 2. 逐文件接入
 
@@ -35,13 +36,14 @@
 | `lint-staged.config.js` 或现有等价入口                 | 合并 [互斥任务模板](../../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/lint-staged.oxfmt.mjs)。Markdown 顺序执行 rumdl 与 Oxfmt，其他文件只跑 Oxfmt，保留按类型的既有检查                                  | 只接收 lint-staged 传入的路径，禁止追加点号。中文空格路径、部分暂存和模板误识别均要测 |
 | `simple-git-hooks.mjs` 或实际钩子                      | 仅必要时改。保留密钥、链接、commitlint、人格同步和防覆盖逻辑。安装前查现有管理器与主工作区权限                                                                                                                                    | 不把 monorepo 的显式根配置强加给真正有多级配置的项目                                  |
 | `.github/workflows/cloud-pr-prettier.yml` 或实际工作流 | 已有 PR 格式化时原地换命令，核对外部脚本。缺失时先确认需要，不为迁移默认增加有写权限的工作流                                                                                                                                      | 保留同仓校验、触发、路径和去重。普通 CI 不做全仓写回                                  |
+| `.github/workflows/format-check.yml`                   | 仅为缺少 `dev` push 检查的 resume 新增该文件。仅监听 `dev` push，做只读最小格式验证                                                                                                                                               | 不写回、不上传、不部署。notes 已有 `ci.yaml`，resume 需新增此工作流                   |
 | `README.md`、`AGENTS.md` 和其他活动入口                | 查旧命令、旧插件、旧性能结论及其推导规则。只在实测后按文件更新，保留历史报告、旧编号和归档                                                                                                                                        | 说明与真实命令一致，链接、锚点、索引和编号有效                                        |
 
 ### 3. 保存、提交与云端
 
 - **先保证 Ctrl+S。** 对所有人工维护的 Markdown 使用根 `.oxfmtrc.json` 和 `.rumdl.toml`，包括高频提示词、历史卷和报告。禁止专为编辑器另建配置。批量改动多就拆出纯排版提交。仅为构建产物、机器维护文件、不可解析输入或确有字节契约的文件记录具体例外。
 - **使用同一工具来源。** 检查根开发依赖、锁文件、实际 CLI 和扩展日志中的路径与版本。使用 rumdl 的 pnpm 12 项目在 `pnpm-workspace.yaml` 的 `publicHoistPattern` 显式列出 `"@rumdl/cli-*"`，保留现有规则。即使已有全量提升也要写明意图。Oxfmt 通过自己的包加载原生绑定，无需提升 `@oxfmt/binding-*`。不得写死机器路径。重载后仍回退到扩展内置版本的仓库不能判为通过。
-- 保留全局 `files.autoSave`。工作区设 `prettier.enable = false`、`editor.formatOnSave = true`、`editor.formatOnSaveMode = file`、`oxc.enable.oxfmt = true`、`oxc.enable.oxlint = false`。在 Markdown、prompt、skill 及仓库实际使用的 JS、TS、Vue、JSON、JSONC、YAML 等语言分别核对 `editor.defaultFormatter = oxc.oxc-vscode`。无关语言不接管。遵循两仓不新增 ESLint 的选择，现有项目强制检查按原约定保留。
+- 保留全局 `files.autoSave`。工作区设 `prettier.enable = false`、`editor.formatOnSave = true`、`editor.formatOnSaveMode = file`、`oxc.enable.oxfmt = true`、`oxc.enable.oxlint = false`。按仓库实际使用的语言模式分别核对 `editor.defaultFormatter = oxc.oxc-vscode`。Markdown 与提示词文件走同一 Markdown 模式，不单列 prompt 语言。若仓库实际打开文件时使用了 skill 或其他模式，按实际模式同等验收。无关语言不接管。遵循两仓不新增 ESLint 的选择，现有项目强制检查按原约定保留。
 - 目标工作区设 `rumdl.enable = true`、`rumdl.lint.run = onSave`、`rumdl.fixOnSave = false`，在 `editor.codeActionsOnSave` 合并 `source.fixAll.rumdl = explicit`。避免重复修复。沿用用户层默认关闭的决定，勿改其他项目。
 - 暂存先执行 `rumdl fmt --no-cache`，再用 `oxfmt --write --no-error-on-unmatched-pattern`。参考 [monorepo 暂存配置](../../../lint-staged.config.js) 及 [真实钩子](../../../simple-git-hooks.mjs)。common 的密钥扫描、Lychee、暂存格式化、提交后人格同步是该仓特例。
 - 参考 [PR 工作流](../../../.github/workflows/cloud-pr-prettier.yml) 和 [路径处理脚本](../../../.github/workflows/cloud-pr-prettier.mjs)。仅同仓草稿转待审或手动指定 PR，拒绝 fork，跳过机器人自身提交。检出 head 后冻结安装。按 base...head 的实际文件名安全传参，跳过删除、符号链接和排除项。只暂存精确路径，`git diff --cached --check` 通过且有差异才写回 head，禁止整仓暂存。
@@ -50,15 +52,15 @@
 
 ### 4. 切换前后验收
 
-1. 保存时主动引入连续空行、标题多空格和混排错误，检查 Oxc (Fmt) 与 rumdl 日志、实际二进制及落盘内容。零诊断不能代替排版证明。对照链接、裸网址、状态注释、表格、行内代码和围栏。优先测实际高频提示词和历史卷，再测普通 Markdown、SKILL.md、JSONC、项目主语言和受保护文件均要测。
-2. 在系统临时目录的独立副本比较真实保存、CLI、批量与暂存结果。两次执行应稳定。长文仓按 1,000、3,000、5,000、10,000 行分别串行测首次和至少十次增量保存，记中位、最慢和超时，确认实际修复。按目标仓资源限制决定执行位置，禁止在 common 本机做整站构建或多线程压测。
+1. 首次写入前，在隔离副本保存时主动引入连续空行、标题多空格和混排错误，检查 Oxc (Fmt) 与 rumdl 日志、实际二进制及落盘内容。零诊断不能代替排版证明。对照链接、裸网址、状态注释、表格、行内代码和围栏。优先测实际首页或主文档，长文可选。再测普通 Markdown、SKILL.md、JSONC、项目主语言和受保护文件。提示词文件按普通 Markdown 同等验收，不强制单独样本。notes 还要断言首页生成及站点消费。resume 还要断言 HTML、PDF、DOCX 的结构与语义。
+2. 在系统临时目录的独立副本比较真实保存、CLI、批量与暂存结果。两次执行应稳定。记录首存、十次增量保存的中位与最慢耗时，并复测延迟自动保存后再按 Ctrl+S。长文仓可按实际篇幅加测，确认实际修复。按目标仓资源限制决定执行位置，禁止在 common 本机做整站构建或多线程压测。
 3. 用隔离 Git 仓测试中文空格路径、部分暂存、旧检查失败阻断、重复执行和未参与文件。现有 post-commit 有远端副作用时用无副作用样本，不触发真实同步。
-4. 云端未授权时只做本地模拟，明确标为云端待验。获准时用独立临时分支和合成样本，先草稿后待审，验证机器人只改预期文件。记录工作流、SHA 与差异，清理获准的测试 PR 和临时分支，不将测试样本合入业务分支。普通业务 PR 单独处理。
-5. 按 `git-commit` 审查并分别提交工具、CI 和说明。记录配置基线。只有工具输出和保护边界验证通过才考虑全量。
+4. 未做云端验证时只做本地模拟，明确标为云端待验。按最终推送的 SHA 核对 `dev` 触发的全部工作流。仅在另获测试 PR 授权时使用独立临时分支和合成样本，先草稿后待审，验证机器人只改预期文件。记录工作流、SHA 与差异，清理测试 PR 和临时分支，不将测试样本合入业务分支。普通业务 PR 单独处理。
+5. 配置验收通过后，独立提交配置并记录配置基线。只有工具输出和保护边界验证通过，且工作区重新干净，才做存量。
 
 ### 5. 单仓全量格式化
 
-此步骤需要目标仓的全量改写授权。若仅获准切换配置，停在上节。需通知其他会话时按授权协调，由归属方提交各自产物并确认暂停写入。未确认独占窗口则只做隔离验证。
+本轮完整迁移包含存量。必须先独立提交配置，再在干净基线和独占写入窗口内处理该仓存量。需通知其他会话时协调归属方提交各自产物并确认暂停写入。未确认独占窗口则只做隔离验证。
 
 ```powershell
 git rev-parse --show-toplevel HEAD
@@ -86,8 +88,8 @@ pnpm exec oxfmt --check .
 ```
 
 - 无差异则记零变更，不创建空提交。有差异按文档、源码、配置分组，确认无意外新增、删除、重命名、锁文件改写、内容丢失及越界写入。抽查 Markdown 链接、锚点、编号、示例和表格。JS/TS 比较忽略位置的语法结构，JSON/YAML 比较解析值，复核注释与实际渲染。
-- 运行该仓原有相关测试、类型、链接和构建检查，遵守运行位置限制。用副本重复执行确认没有新增差异。发现语义变化、并发写入或不稳定输出，停在该仓保留现场。
-- 先提交配置，再把该批全部已审核路径的空格、换行、缩进、表格等差异合成一个 `style` 提交。按提交 SHA 核对逐文件清单、索引和工作区，填写 [逐仓回执](repositories.md#逐仓回执模板)。涉及外部同步的提交后操作须单独核实。
+- 运行该仓原有相关测试、类型、链接和构建检查，遵守运行位置限制。notes 复验首页生成与站点消费。resume 复验 HTML、PDF、DOCX 的结构与语义。用副本重复执行确认没有新增差异。发现语义变化、并发写入或不稳定输出，停在该仓保留现场。
+- 配置已单独提交后，再把该批全部已审核路径的空格、换行、缩进、表格等差异合成一个 `style` 提交。按提交 SHA 核对逐文件清单、索引和工作区，填写 [逐仓回执](repositories.md#逐仓回执模板)。随后推送 `dev`，确认实际 Actions 跑通。
 
 ## Risks / Trade-offs
 

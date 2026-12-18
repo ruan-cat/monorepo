@@ -1,10 +1,10 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-17，两仓已统一根配置和工具来源，common 全量排版已单独提交。** 先看 [复验记录](repositories.md#2026-12-17-两仓复验)。后续优先检查人工保存，其他仓库按用户指定范围推进。
+**2026-12-19，两仓试点已完成。** 登记 18 仓，另有表外 common。试点 2 仓已完成，14 仓待迁，3 仓未检出。先看 [当前矩阵](repositories.md#2026-12-19-当前进度) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。本轮只做到 notes 与 resume。人工保存优先。
 
 ## 整体进度与决策
 
-新会话接手时，哪些工作已经结束，哪一步还要等用户决定？
+当前哪些工作已经结束，下一步从哪一仓开始？
 
 ```mermaid
 flowchart TD
@@ -13,16 +13,19 @@ flowchart TD
         tools --> common["common 长文和 PR 验收通过"]
     end
     common --> current(["两仓统一来源 · common 存量已排版"])
-    current --> choice{"用户在新会话如何决定？"}
-    choice -->|"尚未决定"| current
-    choice -->|"不推广"| keep(["保留两仓现状"])
-    choice -->|"追查写入错误"| history["捕获文件操作与保存时间线"]
-    choice -->|"部分或全面推广"| scope["按授权复核候选仓库"]
-    scope --> rollout["逐仓迁移与验收"]
-    style current stroke:#d97706,stroke-width:4px
+    current --> notes["notes 隔离断言后改配置"]
+    notes --> notesCfg["notes 独立提交配置"]
+    notesCfg --> notesStyle["干净基线后存量并 style 提交"]
+    notesStyle --> notesCi["notes 推送 dev，确认已有 CI"]
+    notesCi --> resume["resume 隔离断言后改配置"]
+    resume --> resumeCfg["resume 独立提交配置"]
+    resumeCfg --> resumeStyle["干净基线后存量并 style 提交"]
+    resumeStyle --> resumeCi["resume 推送 dev，确认 format-check"]
+    resumeCi --> stop(["本轮停止 · 其余 12 仓待后续决定"])
+    style notes stroke:#d97706,stroke-width:4px
 ```
 
-仅记录体验时不启动新仓迁移。继续推广时核对 [候选仓库](repositories.md)，按 [单仓执行图](tasks.md#单仓执行与停止条件) 推进。
+按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 推进。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 用已有 `dev` CI；resume 需新增只读 `format-check.yml`。本轮到 resume 为止，其余 12 仓不自动推进。未检出仓库保持暂缓。
 
 ## 已经完成什么
 
@@ -39,19 +42,11 @@ flowchart TD
 
 - 重启或升级 VS Code 后，首存和频繁保存是否仍能收敛空行，长文是否卡顿，是否要按两次保存。
 - 中文英数间距、链接显示文本、裸网址、强调与行内代码外侧的空格是否符合个人习惯。旧插件与 MD089 存在差异。
-- 优先核对正在编辑的 `*.prompt.md`、历史分卷和普通 Markdown。一次 Ctrl+S 后应完成排版，编号、续接、链接目标及代码仍完整。
+- 长 Markdown 与普通 Markdown 使用同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。一次 Ctrl+S 后应完成排版，编号、续接、链接目标及代码仍完整。
 - 保存后提交是否反复改写，是否影响部分暂存、钩子或其他项目。出现异常先留脱敏最小样本、环境和两路日志，记录问题再决定是否扩大。
 
 **2026-12-17 反馈**。旧试点把提示词不排版当作保护，导致最常用的文件按 Ctrl+S 没有效果。已取消这一规则和临时编辑器专用配置。维护者接受批量排版差异，集中为 `style` 提交。12 月 16 至 17 日第五卷另有 11 次 `UNKNOWN: unknown error, open`，其中两次发生在 Prettier 停用后。另一次工作区编辑冲突发生于不同时间，不能合并定因。
 
 ## 在新会话继续
 
-只需选符合当时意愿的一种说法。下列文字是示例，不能作为授权。
-
-> 从 monorepo 读取 `openspec/changes/evaluate-oxfmt-rollout/handoff.md`。我还在观察，先记录以下体验，不执行迁移。
-
-> 我决定推广。读取 `evaluate-oxfmt-rollout`，按登记表复核目标，排除已完成的两个试点。批准范围为……，允许的动作包括……。先做首批验收，再按结果扩批。
-
-> 暂不推广，保留两仓现状。记录原因和重新评估条件，不替其他仓库切换工具。
-
-新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。不要重复处理已完成的存量，未解决的保存故障独立跟踪。
+新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。下一仓是 notes，本轮做到 resume 为止。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。
