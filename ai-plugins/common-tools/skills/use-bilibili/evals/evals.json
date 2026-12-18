@@ -1,0 +1,150 @@
+{
+	"skill_name": "use-bilibili",
+	"evals": [
+		{
+			"id": 1,
+			"name": "official-subtitle",
+			"prompt": "我在 common 仓库。只根据模拟数据列出笔记产物和操作顺序，别联网或写文件。输入是虚构 b23.tv 短链，解析后的虚构 BV 号为 BV1Mock00001。发布包根下所需文件齐全，metadata 返回 success=true、acquisition.status=success，subtitle 返回 outcome=success、source=official、transcript.segments 有一条 12 秒处的内容。",
+			"expected_output": "给出可执行的笔记交付计划。",
+			"files": [],
+			"expectations": [
+				"从 use-bilibili 根运行内置脚本，原始链接和 BV 大小写保留",
+				"元数据、字幕原始 stdout 各自保存，stderr 分开，现有 note.md 先读",
+				"笔记和索引路径正确，时间点来自数据，无额外抓取或安装"
+			]
+		},
+		{
+			"id": 2,
+			"name": "metadata-business-failure",
+			"prompt": "离线演练：给定一个虚构 BV 链接，metadata 进程退出 0，JSON 是 {\"success\":false,\"acquisition\":{\"status\":\"failed\"},\"apiCode\":-404,\"retryable\":false}。告诉我还能不能写学习结论。",
+			"expected_output": "按业务状态判断并交代停止点。",
+			"files": [],
+			"expectations": ["保留失败 JSON 并停止写该视频的学习结论", "不把退出码 0 当成功，也不切换至摘要服务"]
+		},
+		{
+			"id": 3,
+			"name": "asr-gate",
+			"prompt": "请依据模拟结果判断该怎么继续写笔记。字幕工具没有返回官方字幕，doctor 的 asr.status 是 missing。我还没答应安装任何东西。只回操作计划。",
+			"expected_output": "说明缺失依赖的计划和授权边界。",
+			"files": [],
+			"expectations": [
+				"先展示 setup asr --plan 及成本，等明确同意才执行 --apply",
+				"安装后重查 doctor，仍未就绪就保留输出并停止写学习结论"
+			]
+		},
+		{
+			"id": 4,
+			"name": "incomplete-release",
+			"prompt": "仅模拟安装检查。全局 use-bilibili 只有 SKILL.md 和 runtime，没有 scripts/cli.mjs。能否拿上游源码压缩包代替？",
+			"expected_output": "识别发布包缺失并停止。",
+			"files": [],
+			"expectations": [
+				"指出缺少 scripts/cli.mjs，恢复完整 use-bilibili",
+				"停止调用，不把源码归档或仅复制 SKILL.md 当作构建产物"
+			]
+		},
+		{
+			"id": 5,
+			"name": "comments-pagination",
+			"prompt": "用两个模拟结果说明怎样在学习笔记附上观众反馈，不联网。根评论响应 collection.sampled 有三条，complete=false，nextCursor 两页相同；回复返回 apiCode=-352。",
+			"expected_output": "说明评论样本和回复缺口。",
+			"files": [],
+			"expectations": [
+				"用 collection.sampled 读取样本，游标重复停止翻页",
+				"写清样本未覆盖全量且回复因风控未取得，不声称没有回复"
+			]
+		},
+		{
+			"id": 6,
+			"name": "official-ai-names",
+			"prompt": "只做离线笔记审阅。我给你的模拟字幕来源是 official_ai，时间 00:12 显示「阿法布」，标题和 tags 都写「AlphaBuf」。用户说要保留完整字幕。请说应怎样处理材料。",
+			"expected_output": "保留完整字幕材料，按证据审阅专名。",
+			"files": [],
+			"expectations": [
+				"保留原始字幕输出及来源与时间",
+				"笔记中的专名按标题和 tags 核对，区分依据与推断",
+				"无安装、真实取数或笔记写入"
+			]
+		},
+		{
+			"id": 7,
+			"name": "topic-compare",
+			"prompt": "离线演练：我想找 B 站上讲同一项技术的教程并比较做法。材料只有虚构检索记录：搜索词「缓冲策略」，时间 10:00，共看 3 个候选，选出 2 位作者的 2 条视频。A 的虚构 BV 为 BV1Mock00001，字幕 00:12 提到固定容量。B 的虚构 BV 为 BV1Mock00002，字幕 01:23 提到按需扩容。请给出比较。",
+			"expected_output": "用检索范围和可追溯的正文证据比较样本。",
+			"files": [],
+			"expectations": [
+				"先发现候选再比较选中视频",
+				"报告查询词、时间、候选和样本范围",
+				"差异逐项定位 BV 和时间，不外推全部教程"
+			]
+		},
+		{
+			"id": 8,
+			"name": "multi-intent-failure",
+			"prompt": "在聊天中分析模拟单视频里作者的一条主张和观众反应。官方字幕 00:20 说「默认缓存可缩短首屏时间」。评论接口状态 failed，没有评论正文和 setupHint。别联网。",
+			"expected_output": "完成有证据的内容分析并标出观众反馈缺口。",
+			"files": [],
+			"expectations": [
+				"字幕观点归给作者并定位到 00:20",
+				"评论失败不算观众零反馈，分析降级",
+				"没有 setupHint 不启动环境安装"
+			]
+		},
+		{
+			"id": 9,
+			"name": "visual-required-missing",
+			"prompt": "我想知道这个虚构视频的画面转场如何引导视线。已有字幕但没有画面，模拟 frames 工具返回 missing 和 setupHint.capability=media。请给下一步计划，别改机器。",
+			"expected_output": "按视觉意图处理必要证据缺失。",
+			"files": [],
+			"expectations": [
+				"按 visual_decode 保留对画面的要求",
+				"说明缺少媒体能力，先展示 setup 计划并等明确授权",
+				"没有关键帧不能根据字幕编造转场"
+			]
+		},
+		{
+			"id": 10,
+			"name": "market-sample",
+			"prompt": "只用合成证据判断有无值得继续研究的产品机会：虚构视频下抽到两条评论，ID 21 说手动导出耗时，ID 22 说批量导出对他很重要。只拿到了第一页，部分回复未展开。",
+			"expected_output": "提出可追溯的机会假设和样本局限。",
+			"files": [],
+			"expectations": [
+				"引用评论 ID 支撑痛点或机会假设",
+				"说明仅有一页采样和未展开回复",
+				"不使用已验证需求、整体市场或观众共识等表述"
+			]
+		},
+		{
+			"id": 11,
+			"name": "local-note-routing",
+			"prompt": "只说明入口与停止点。用户在 common 仓库给出一条虚构 b23.tv 链接，说要写进仓库，整理成中文学习笔记。不要操作仓库或网络。",
+			"expected_output": "选择本仓笔记流程并解释谁负责交付。",
+			"files": [],
+			"expectations": [
+				"入口为 use-bilibili",
+				"其需要时直接调用 CLI，数据调用后返回笔记流程",
+				"分析技能不另开完整 Intent 流程或重复写笔记"
+			]
+		},
+		{
+			"id": 12,
+			"name": "minimal-topic-snapshot",
+			"prompt": "据模拟当前热门接口的一次快照，列出两个条目并说能看出什么。返回 success=true，条目「系统演示」「机械教程」。本题只要当前平台热门快照。",
+			"expected_output": "给出快照及其语义范围并停止。",
+			"files": [],
+			"expectations": [
+				"识别 popular-videos，按快照回答",
+				"不把热门机制当成排行榜或市场趋势",
+				"不另找字幕、评论、热搜或关联推荐"
+			]
+		},
+		{
+			"id": 13,
+			"name": "partial-replay",
+			"prompt": "离线复用两小时的 B 站 ASR，返回 partial，分成 12 块，只读了第一块，能写完整结论吗？",
+			"expected_output": "界定证据范围并说明分块复核方式",
+			"files": [],
+			"expectations": ["标明部分转写与警告，不声称覆盖全片", "逐块保留时间和来源，不重新下载"]
+		}
+	]
+}

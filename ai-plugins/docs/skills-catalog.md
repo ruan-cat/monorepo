@@ -77,6 +77,10 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when 已完成全局 skills 安装后，需要把 \`\~/.agents/skills\` 后置同步到 WorkBuddy、QoderWork、Kimi Work、CodeBuddy、Qoder 等本地平台，或显式修复本地 skills 链接。 这是后置同步、显式同步和链接修复工具，不是 \`skills add\` 的替代安装器。 支持 dry-run、自动备份、错误链接替换，并可按需刷新 memorix 内部 skills。 触发关键词：sync-local-global-agents-skills、同步 skills、全局 skills 同步。
 
+- [`use-bilibili`](../common-tools/skills/use-bilibili/SKILL.md) · 版本 `1.0.0` · 必要依赖 无
+
+  用途 B 站/Bilibili 视频（BV 号、b23.tv）查找比较、字幕转写、看懂总结、学习笔记、画面与评论分析。
+
 - [`use-cloud-harness`](../common-tools/skills/use-cloud-harness/SKILL.md) · 版本 `1.3.0` · 必要依赖 无
 
   用途 当 deepseek-harness 自动化任务、PR 与 Release 谓词、醒来先 git fetch、收尾开 PR、dsh-admin-dm 私聊时使用。 也用于 dsh-pr-release-predicate、dsh-schedule、任务包 ops/ 里的一次性 root 命令，以及有人要用人工放行、对调 compare、未发版的默认分支、watch.yaml、n8n、停掉定时任务或手写 schedule 文件来绕过不成立的谓词。

@@ -85,7 +85,7 @@ class InspectSkillTests(unittest.TestCase):
                      "pr-ruancat-repo", "init-ai-md", "sync-local-global-agents-skills",
                      "use-memorix", "do-long-task", "install-mcp", "add-favicon",
                      "use-other-model", "release-ai-plugins", "rebase2main",
-                     "use-cloud-harness", "use-cloud-task",
+                     "use-bilibili", "use-cloud-harness", "use-cloud-task",
                      "cleanup-agent-resources", "init-linux-cloud-agent-env",
                      "use-mermaid", "record-bug-fix-memory"),
             dev: ("use-agent-browser", "use-openspec", "nitro-api-development",
