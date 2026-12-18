@@ -10,6 +10,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18；本轮只读协作 6 个 `gpt
 - [Codex 与 HUD 链路](./2026-12-18-codex-hud.md)
 - [实验设计与判定](./2026-12-18-experiment.md)
 - [云端实测记录](./2026-12-18-results.md)
+- [Pi 控制与模拟器监听队列对照](./2026-12-18-pi-control-backlog.md) - 最新控制和单变量验证。
 - [无 GUI HUD 与多会话阶梯实验](./2026-12-18-headless-stairs.md) - 最新无头、并发与恢复验证。
 - [HUD 与 DSH 本机双向消息实验](./2026-12-18-hud-roundtrip.md) - 最新工具投递、回信及 Codex 空闲基线。
 - [统一进程树采样与 HUD 中继](./2026-12-18-unified-measurement.md) - 同口径资源实测。
