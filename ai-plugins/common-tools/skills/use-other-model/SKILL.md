@@ -22,7 +22,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Use Other Model
@@ -74,7 +74,7 @@ metadata:
 
 Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清单；本技能里的清单只是 2026-11-24 的快照，冲突时会话清单为准。不在清单里的型号禁止传递，也禁止用别的型号顶替。
 
-从任意宿主把 Cursor / Grok Build 当作执行代理时，默认在后台启动 `grok`，显式选择 `grok-4.7` 和 `high`。单次任务走无头模式，需要在同一会话双向通信时走 `grok agent stdio`。按 [Grok Build CLI](references/grok-build-cli.md) 冻结工具范围和轮次预算，核对原始进程的终态后再独立验收产物。只有用户明确要求可见桌面操作时才走桌面，优先复用已打开的窗口。
+从任意宿主把 Cursor / Grok Build 当作执行代理时，先运行 `grok usage` 或 `grok usage --json`，确认仍有可用额度后，再在后台启动 `grok`，固定传入 `--model 'grok-4.7[fast=true]'` 和 `--effort xhigh`。额度用尽或无法确认时不启动，并说明原因；不自动开启付费。单次任务走无头模式，需要在同一会话双向通信时走 `grok agent stdio`。按 [Grok Build CLI](references/grok-build-cli.md) 冻结工具范围和轮次预算，核对原始进程的终态后再独立验收产物。只有用户明确要求可见桌面操作时才走桌面，优先复用已打开的窗口。
 
 默认方案 B：没有命中其他路由时，走方案 B（Claude Code 走喜鹊）。单独的 `claude -p` 默认模型是 `group/super`。「交互式 Claude 队伍」三条同时成立时，主代理改开可见的交互式 lead，默认模型改为喜鹊旗舰档。用户当次点名执行载体或路径时按路由表执行。
 

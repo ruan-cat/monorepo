@@ -21,9 +21,9 @@ grok usage
 grok models
 ```
 
-主代理需要解析账户状态和额度时，用 `grok whoami --format json` 与 `grok usage --json`，核对认证状态、实际账户、模型和额度池。需要重新登录时用 `grok login`，在浏览器完成授权。记录认证结果即可，避免保存凭据或账户详情。
+启动 Grok Build 前必须先运行 `grok usage` 或 `grok usage --json`，确认仍有可用额度。额度用尽、命令失败或无法确认剩余额度时，不启动并说明原因；不自动开启付费，也不改用其他计费来源。主代理需要解析账户状态时，再用 `grok whoami --format json` 核对认证状态、实际账户和模型。需要重新登录时用 `grok login`，在浏览器完成授权。记录认证结果即可，避免保存凭据或账户详情。
 
-`grok usage --json` 查询账户额度，例如已用百分比和重置时间。单次执行的 token 取自该会话的结果或用量事件。两种指标来自不同层级，账户池同时有其他任务时，额度变化涵盖并行用量。
+`grok usage --json` 查询账户额度，例如已用百分比。单次执行的 token 取自该会话的结果或用量事件。两种指标来自不同层级，账户池同时有其他任务时，额度变化涵盖并行用量。
 
 ### Windows 命令找不到 `grok`
 
@@ -45,7 +45,7 @@ grok --version
 
 ## 单次委托
 
-使用 [任务封包](context-packet-template.md) 冻结工作目录、读写范围、预期产物和测试命令。默认用 `grok-4.7 --effort high`，启动前用 `grok models` 核对账户目录。用户指定模型或档位时按请求传参。任务步骤、目标文件和验收都已经明确时，才考虑降低推理档位，并记录理由。
+使用 [任务封包](context-packet-template.md) 冻结工作目录、读写范围、预期产物和测试命令。确认额度可用后，默认传入 `--model 'grok-4.7[fast=true]' --effort xhigh`，启动前用 `grok models` 核对账户目录是否仍提供 `grok-4.7`。用户指定模型或档位时按请求传参。
 
 在任务工作目录运行 `grok inspect --json`，记录发现的项目指令、插件和 MCP。临时工作区也可能继承本机配置。封包写清哪些基线已经完整提供、哪些文件确实需要再读。没有 CodeGraph 索引、也无需 MCP 的任务，可以在封包和 `--rules` 中明确跳过工具搜索，并用 `--deny MCPTool` 落实权限边界。只有需要的工具才加入 `--tools`。`dontAsk` 配合按路径授权，适合无人值守调用；事件中的权限回显与请求不一致时，保留两份证据并核对实际工具结果。
 
@@ -53,7 +53,7 @@ grok --version
 
 ```powershell
 $grokArgs = @(
-    '--cwd', $workDir, '--model', 'grok-4.7', '--effort', 'high', '--max-turns', '12',
+    '--cwd', $workDir, '--model', 'grok-4.7[fast=true]', '--effort', 'xhigh', '--max-turns', '12',
     '--permission-mode', 'dontAsk', '--no-plan', '--no-subagents', '--no-memory', '--disable-web-search',
     '--tools', 'write', '--allow', "Write($targetFile)", '--deny', 'MCPTool',
     '--rules', '封包已提供目标文件的完整基线。直接使用获准的 write 工具；跳过工具搜索和 MCP；写入后按封包返回。',
@@ -70,6 +70,6 @@ grok @grokArgs
 
 启动 `grok agent stdio`，通过标准输入和标准输出交换逐行 JSON-RPC。上游工具用 `initialize` 协商能力；当返回的认证方式包含 `cached_token` 时，可用 `authenticate` 复用本机 CLI 登录。用 `session/new` 提交工作目录，保存返回的 `sessionId`。
 
-从 `session/new` 的 `configOptions` 核对 `model` 和 `reasoning_effort`，用 `session/set_config_option` 设置 `grok-4.7` 和 `high` 并确认回读。用 `session/prompt` 发送任务和后续消息。从 `session/update` 接收文本与工具进度，从请求的最终返回取得 `stopReason`。客户端只声明实际提供的能力；收到 `session/request_permission` 时，按冻结的权限边界回应。主代理仍按同一份任务包验收本地 diff 与测试结果。
+从 `session/new` 的 `configOptions` 核对 `model` 和 `reasoning_effort`，用 `session/set_config_option` 设置 `grok-4.7[fast=true]` 和 `xhigh` 并确认回读。用 `session/prompt` 发送任务和后续消息。从 `session/update` 接收文本与工具进度，从请求的最终返回取得 `stopReason`。客户端只声明实际提供的能力；收到 `session/request_permission` 时，按冻结的权限边界回应。主代理仍按同一份任务包验收本地 diff 与测试结果。
 
 [Grok Build 无头模式与 ACP 文档](https://docs.grok.com/build/cli/headless-scripting)
