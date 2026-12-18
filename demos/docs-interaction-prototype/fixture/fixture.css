@@ -1,0 +1,67 @@
+/* Demonstration host aliases, not copied site CSS. */
+html {
+	font:
+		16px/1.55 system-ui,
+		sans-serif;
+	background: #f4f6fb;
+	color: #182032;
+	--ui-bg: #fff;
+	--ui-text: #142336;
+	--ui-primary: #086a5c;
+	--ui-border: #b9d3cb;
+	--color-fd-background: #fbfaff;
+	--color-fd-foreground: #251c39;
+	--color-fd-primary: #6338ba;
+	--color-fd-border: #cfc2ec;
+}
+html.dark {
+	background: #101321;
+	color: #f1f2fb;
+	--ui-bg: #111f23;
+	--ui-text: #e2fbf5;
+	--ui-primary: #7de6cd;
+	--ui-border: #49736c;
+	--color-fd-background: #211a32;
+	--color-fd-foreground: #f1e8ff;
+	--color-fd-primary: #c5abff;
+	--color-fd-border: #645480;
+}
+body {
+	margin: 0;
+}
+main {
+	max-width: 820px;
+	min-width: 0;
+	padding: 1rem;
+	margin-inline: auto;
+}
+nav {
+	display: flex;
+	gap: 0.8rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+nav a {
+	color: inherit;
+}
+[data-rdi-root] {
+	margin-top: 1rem;
+	padding: 1rem;
+	border-radius: 1rem;
+	background: var(--doc-ui-bg);
+}
+.fixture-docus {
+	--doc-ui-bg: var(--ui-bg);
+	--doc-ui-fg: var(--ui-text);
+	--doc-ui-primary: var(--ui-primary);
+	--doc-ui-border: var(--ui-border);
+}
+.fixture-fumadocs {
+	--doc-ui-bg: var(--color-fd-background);
+	--doc-ui-fg: var(--color-fd-foreground);
+	--doc-ui-primary: var(--color-fd-primary);
+	--doc-ui-border: var(--color-fd-border);
+}
+pre {
+	white-space: pre-wrap;
+}

@@ -1,0 +1,196 @@
+/* Plain CSS. Host aliases belong on the docs root; the native dialog remains its child. */
+[data-rdi-root] {
+	--rdi-bg: var(--doc-ui-bg, #fff);
+	--rdi-fg: var(--doc-ui-fg, #182032);
+	--rdi-primary: var(--doc-ui-primary, #4859d0);
+	--rdi-border: var(--doc-ui-border, #c6ccda);
+	--rdi-light-image: block;
+	--rdi-dark-image: none;
+	color: var(--rdi-fg);
+}
+
+:where(.dark, [data-theme="dark"]) [data-rdi-root],
+[data-rdi-root]:where(.dark, [data-theme="dark"]) {
+	--rdi-bg: var(--doc-ui-bg, #151927);
+	--rdi-fg: var(--doc-ui-fg, #eef1fa);
+	--rdi-primary: var(--doc-ui-primary, #a7adff);
+	--rdi-border: var(--doc-ui-border, #4e566d);
+	--rdi-light-image: none;
+	--rdi-dark-image: block;
+	color-scheme: dark;
+}
+
+[data-rdi-root] :where([data-rdi-table], [data-rdi-diagram]) {
+	min-width: 0;
+	margin: 1.25rem 0;
+}
+
+[data-rdi-root] :where(.rdi-actions, .rdi-dialog-bar) {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+[data-rdi-root] .rdi-actions {
+	justify-content: flex-end;
+	margin-block-end: 0.45rem;
+}
+
+[data-rdi-root]:not([data-rdi-ready]) [data-rdi-action] {
+	display: none;
+}
+
+[data-rdi-root] :where(.rdi-button, button[data-rdi-action], .rdi-dialog select) {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-block-size: 44px;
+	padding: 0.25rem 0.75rem;
+	border-radius: 0.55rem;
+	border: 1px solid var(--rdi-border);
+	background: var(--rdi-bg);
+	color: var(--rdi-fg);
+	font: inherit;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	[data-rdi-root] :where(.rdi-button, button[data-rdi-action], .rdi-dialog select):hover {
+		border-color: var(--rdi-primary);
+		background: color-mix(in srgb, var(--rdi-primary) 8%, var(--rdi-bg));
+	}
+}
+
+[data-rdi-root]
+	:where(.rdi-button, button[data-rdi-action], .rdi-dialog select, .rdi-viewport, .rdi-inline):focus-visible {
+	outline: 2px solid var(--rdi-primary);
+	outline-offset: 2px;
+}
+
+[data-rdi-root] :where(.rdi-inline, .rdi-viewport) {
+	min-width: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+[data-rdi-root] :where(.rdi-inline, .rdi-viewport) > table {
+	border-collapse: collapse;
+	margin: 0 auto;
+	width: max-content;
+	max-width: none;
+	color: var(--rdi-fg);
+}
+
+[data-rdi-root] :where(.rdi-inline, .rdi-viewport) :where(th, td) {
+	text-align: start;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--rdi-border);
+}
+
+[data-rdi-root] :where(.rdi-inline, .rdi-viewport) a {
+	color: var(--rdi-primary);
+}
+
+[data-rdi-root] .rdi-dialog[open] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 0.75rem;
+	box-sizing: border-box;
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100vh;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: clamp(0.75rem, 2vw, 2rem);
+	border: 0;
+	overflow: hidden;
+	background: var(--rdi-bg);
+	color: var(--rdi-fg);
+}
+
+[data-rdi-root] .rdi-dialog::backdrop {
+	background: color-mix(in srgb, var(--rdi-bg) 80%, transparent);
+}
+
+[data-rdi-root] .rdi-dialog-bar {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+[data-rdi-root] .rdi-dialog-bar > .rdi-button {
+	grid-column: 3;
+}
+
+@media (max-width: 560px) {
+	[data-rdi-root] .rdi-dialog-bar > .rdi-button {
+		grid-row: 1;
+	}
+	[data-rdi-root] .rdi-dialog-bar .rdi-actions:not(:empty) {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		justify-content: flex-start;
+	}
+}
+
+[data-rdi-root] .rdi-dialog-bar .rdi-actions {
+	margin-block-end: 0;
+}
+
+[data-rdi-root] .rdi-viewport {
+	align-self: center;
+	max-height: 100%;
+	min-height: 0;
+}
+
+[data-rdi-root] :where(.rdi-viewport, .rdi-inline) img[data-rdi-diagram-image] {
+	width: 100%;
+	height: auto;
+	margin: 0 auto;
+}
+
+[data-rdi-root] .rdi-diagram-canvas {
+	width: var(--rdi-zoom, 100%);
+	max-width: none;
+	margin: 0 auto;
+}
+
+[data-rdi-root] .rdi-viewport[data-rdi-canvas="light"] {
+	--rdi-light-image: block;
+	--rdi-dark-image: none;
+	background: #fff;
+}
+
+[data-rdi-root] .rdi-viewport[data-rdi-canvas="dark"] {
+	--rdi-light-image: none;
+	--rdi-dark-image: block;
+	background: #151927;
+}
+
+[data-rdi-root] img[data-rdi-diagram-image="light"] {
+	display: var(--rdi-light-image);
+}
+[data-rdi-root] img[data-rdi-diagram-image="dark"] {
+	display: var(--rdi-dark-image);
+}
+[data-rdi-root] .rdi-status:empty {
+	display: none;
+}
+[data-rdi-root] .rdi-status:not(:empty) {
+	color: var(--rdi-fg);
+}
+.rdi-clipboard {
+	position: fixed;
+	inset: 0 auto auto 0;
+	opacity: 0;
+	pointer-events: none;
+}
+html:has(.rdi-dialog[open]) {
+	overflow: hidden;
+}
