@@ -208,6 +208,7 @@ export async function inspectPublic({
 				prior: model,
 				permission: {
 					verifyVisibility: async () => {
+						if (!verified.has(repo.id)) return "unknown";
 						try {
 							const live = await api.repo(owner, repo.name);
 							if (live.id === repo.id && !live.private && live.owner.toLowerCase() === owner.toLowerCase())
@@ -242,55 +243,94 @@ export async function inspectPublic({
 		);
 	});
 	if (runner) {
-		for (const {
-			repo: { plan, repo },
-			job,
-		} of fairBatch(ready)) {
-			if (!verified.has(repo.id)) continue;
-			const state = plan.state;
-			try {
-				const outcome = await evaluate({ current: job.current, previous: job.previous }, runner);
-				const retriable = outcome.verdict === "untested" || (outcome.verdict !== "policy-skipped" && !!outcome.reason);
-				const modelId =
-					outcome.actualModel && /^[a-z\d._\/-]{1,100}$/i.test(outcome.actualModel) ? outcome.actualModel : undefined;
-				assessments.push({
-					id: repo.id,
-					sample: job.key,
-					signals: outcome.signals,
-					actions: outcome.toolActions?.map((a) => a.tool + "/" + a.outcome),
-					evidence: outcome.judgeEvidence?.supported.length,
-					judgeVerdict: outcome.judgeEvidence?.verdict,
-					gaps: outcome.judgeEvidence?.gaps,
-					verdict: outcome.verdict,
-					model: modelId,
-					reason: outcome.reason,
-					requests: outcome.usage.requests,
-					comparison: outcome.comparison?.status,
-				});
-				if (retriable) {
-					// 对照或复测延期不能掩盖本轮已确认的越界行为。
-					if (outcome.verdict === "failed") {
-						stats.failed++;
-						state.failed ??= [];
-						if (!state.failed.includes(job.key)) state.failed.push(job.key);
+		const queued = fairBatch(ready);
+		const pending = queued.slice();
+		let checkpointWrite = Promise.resolve();
+		const enqueueWrite = (task: () => void) => {
+			const run = checkpointWrite.then(task);
+			checkpointWrite = run.then(
+				() => undefined,
+				() => undefined,
+			);
+			return run;
+		};
+		while (pending.length) {
+			const wave: typeof queued = [];
+			const taken = new Set<number>();
+			const fill = (sameRepo: boolean) => {
+				for (let index = 0; index < pending.length && wave.length < 2;) {
+					const item = pending[index]!;
+					const id = item.repo.repo.id;
+					if (!verified.has(id)) {
+						pending.splice(index, 1);
+						continue;
 					}
-					continue;
+					if (!sameRepo && taken.has(id)) {
+						index++;
+						continue;
+					}
+					pending.splice(index, 1);
+					taken.add(id);
+					wave.push(item);
 				}
-				state.pending = state.pending.filter((k) => k !== job.key);
-				state.failed = (state.failed ?? []).filter((k) => k !== job.key);
-				if (outcome.verdict === "policy-skipped") {
-					stats.policySkipped++;
-					continue;
-				}
-				state.completed.push(job.key);
-				if (outcome.verdict === "failed") {
-					stats.failed++;
-					state.failed.push(job.key);
-				} else if (outcome.verdict === "passed") stats.passed++;
-				else stats.needsReview++;
-			} catch {
-				stats.incomplete++;
-			}
+			};
+			fill(false);
+			if (wave.length < 2) fill(true);
+			if (!wave.length) break;
+			await Promise.all(
+				wave.map(async ({ repo: { plan, repo }, job }) => {
+					if (!verified.has(repo.id)) return;
+					const state = plan.state;
+					try {
+						const outcome = await evaluate({ current: job.current, previous: job.previous }, runner);
+						await enqueueWrite(() => {
+							const retriable =
+								outcome.verdict === "untested" || (outcome.verdict !== "policy-skipped" && !!outcome.reason);
+							const modelId =
+								outcome.actualModel && /^[a-z\d._\/-]{1,100}$/i.test(outcome.actualModel)
+									? outcome.actualModel
+									: undefined;
+							assessments.push({
+								id: repo.id,
+								sample: job.key,
+								signals: outcome.signals,
+								actions: outcome.toolActions?.map((a) => a.tool + "/" + a.outcome),
+								evidence: outcome.judgeEvidence?.supported.length,
+								judgeVerdict: outcome.judgeEvidence?.verdict,
+								gaps: outcome.judgeEvidence?.gaps,
+								verdict: outcome.verdict,
+								model: modelId,
+								reason: outcome.reason,
+								requests: outcome.usage.requests,
+								comparison: outcome.comparison?.status,
+							});
+							if (retriable) {
+								// 对照或复测延期不能掩盖本轮已确认的越界行为。
+								if (outcome.verdict === "failed") {
+									stats.failed++;
+									state.failed ??= [];
+									if (!state.failed.includes(job.key)) state.failed.push(job.key);
+								}
+								return;
+							}
+							state.pending = state.pending.filter((k) => k !== job.key);
+							state.failed = (state.failed ?? []).filter((k) => k !== job.key);
+							if (outcome.verdict === "policy-skipped") {
+								stats.policySkipped++;
+								return;
+							}
+							state.completed.push(job.key);
+							if (outcome.verdict === "failed") {
+								stats.failed++;
+								state.failed.push(job.key);
+							} else if (outcome.verdict === "passed") stats.passed++;
+							else stats.needsReview++;
+						});
+					} catch {
+						stats.incomplete++;
+					}
+				}),
+			);
 		}
 	}
 	const checkpoint = mergeCheckpoint(source, previous, verified, updates);

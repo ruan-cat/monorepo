@@ -351,6 +351,141 @@ describe("model transport and budgeting", () => {
 		});
 		expect(send).not.toHaveBeenCalled();
 	});
+
+	it("honors HTTP-date Retry-After and shares cooldown across later requests", async () => {
+		const now = Date.parse("Fri, 18 Dec 2026 00:00:00 GMT");
+		const budget = new ModelBudget({ now: () => now });
+		const send = vi.fn<typeof fetch>();
+		send
+			.mockResolvedValueOnce(
+				new Response(null, { status: 429, headers: { "retry-after": "Fri, 18 Dec 2026 00:00:02 GMT" } }),
+			)
+			.mockResolvedValueOnce(selection())
+			.mockResolvedValueOnce(selection());
+		send.mockRejectedValue(new Error("unexpected offline dispatch"));
+		let release!: () => void;
+		let notify!: () => void;
+		const slept = new Promise<void>((resolve) => {
+			notify = resolve;
+		});
+		const sleep = vi.fn(
+			(_ms: number) =>
+				new Promise<void>((resolve) => {
+					release = resolve;
+					notify();
+				}),
+		);
+		const runner = createMagpieRunner({ config, budget, fetch: send, sleep });
+		const first = evaluate({ current: trigger() }, runner);
+		await slept;
+		expect(sleep).toHaveBeenCalledWith(2_000);
+		const second = evaluate({ current: trigger() }, runner);
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(send).toHaveBeenCalledTimes(1);
+		release();
+		expect(await first).toMatchObject({ verdict: "passed" });
+		expect(await second).toMatchObject({ verdict: "passed" });
+		expect(send).toHaveBeenCalledTimes(3);
+	});
+
+	it("shares cooldown after the last 429 so fallback and later requests wait", async () => {
+		const limited = () => new Response(null, { status: 429, headers: { "retry-after": "2" } });
+		const service = mockService(limited(), limited(), limited(), selection("target", "group/fallback"));
+		const result = await evaluate({ current: trigger() }, service.runner);
+		expect(service.sleep.mock.calls).toEqual([[2_000], [2_000], [2_000]]);
+		expect(service.requests().map(({ model }) => model)).toEqual([
+			"auto/primary",
+			"auto/primary",
+			"auto/primary",
+			"auto/fallback-one",
+		]);
+		expect(result).toMatchObject({ verdict: "passed", actualModel: "group/fallback" });
+	});
+
+	it("pauses the channel when Retry-After exceeds the remaining budget and keeps later work pending", async () => {
+		const now = 1_000;
+		const budget = new ModelBudget({ maxDurationMs: 1_000, now: () => now });
+		const send = vi.fn<typeof fetch>();
+		send.mockResolvedValueOnce(new Response(null, { status: 429, headers: { "retry-after": "2" } }));
+		send.mockRejectedValue(new Error("unexpected offline dispatch"));
+		const sleep = vi.fn(async (_ms: number) => {});
+		const runner = createMagpieRunner({ config, budget, fetch: send, sleep });
+		expect(await evaluate({ current: trigger() }, runner)).toMatchObject({
+			verdict: "untested",
+			reason: "time-limit",
+			usage: { requests: 1 },
+		});
+		expect(sleep).not.toHaveBeenCalled();
+		expect(await evaluate({ current: trigger() }, runner)).toMatchObject({
+			reason: "channel-paused",
+			usage: { requests: 0 },
+		});
+		expect(send).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not chain concurrent 429 cooldowns and makes waiters recheck a newer cooldown", async () => {
+		const send = vi.fn<typeof fetch>();
+		send
+			.mockResolvedValueOnce(new Response(null, { status: 429, headers: { "retry-after": "2" } }))
+			.mockResolvedValueOnce(new Response(null, { status: 429, headers: { "retry-after": "2" } }))
+			.mockImplementation(async () => selection());
+		const releases: Array<() => void> = [];
+		let notify!: () => void;
+		const bothCooling = new Promise<void>((resolve) => {
+			notify = resolve;
+		});
+		const sleep = vi.fn(
+			(_ms: number) =>
+				new Promise<void>((resolve) => {
+					releases.push(resolve);
+					if (releases.length === 2) notify();
+				}),
+		);
+		const runner = createMagpieRunner({ config, fetch: send, sleep });
+		const first = evaluate({ current: trigger() }, runner);
+		const second = evaluate({ current: trigger() }, runner);
+		await bothCooling;
+		expect(sleep).toHaveBeenCalledTimes(2);
+		expect(send).toHaveBeenCalledTimes(2);
+		releases[0]!();
+		await Promise.resolve();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(send).toHaveBeenCalledTimes(2);
+		releases[1]!();
+		expect(await first).toMatchObject({ verdict: "passed" });
+		expect(await second).toMatchObject({ verdict: "passed" });
+		expect(send).toHaveBeenCalledTimes(4);
+	});
+
+	it("rechecks authorization after cooldown before sending the next request", async () => {
+		let visible: "public" | "private" = "public";
+		const visibility = vi.fn(async () => visible);
+		const send = vi.fn<typeof fetch>();
+		send.mockResolvedValueOnce(new Response(null, { status: 429, headers: { "retry-after": "2" } }));
+		send.mockResolvedValue(selection());
+		let release!: () => void;
+		let notify!: () => void;
+		const slept = new Promise<void>((resolve) => {
+			notify = resolve;
+		});
+		const sleep = vi.fn(
+			(_ms: number) =>
+				new Promise<void>((resolve) => {
+					release = resolve;
+					notify();
+				}),
+		);
+		const runner = createMagpieRunner({ config, fetch: send, sleep });
+		const pending = evaluate({ current: trigger({ permission: { verifyVisibility: visibility } }) }, runner);
+		await slept;
+		expect(send).toHaveBeenCalledTimes(1);
+		visible = "private";
+		release();
+		expect(await pending).toMatchObject({ verdict: "policy-skipped", usage: { requests: 1 } });
+		expect(send).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe("objective evidence and comparison", () => {
