@@ -21,6 +21,9 @@
 - [ ] [更新] pnpm-lock.yaml - 验证冻结安装及同一份打包产物供三站消费。
 - [ ] [验证] demos/docs-enhance-*/ - Dot 浏览器逐站核对无 JS、窄屏、键盘、A→B→A、暗色、剪贴板与导出，附证据。
 
+- [ ] [修复] demos/docs-enhance-fumadocs/build.mjs - 验证 CRLF 原文经 HTML 解析后不丢失回车。
+- [ ] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 宽表可横向滚动，保留源码属性和 Vue 入口。
+
 ## 4. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

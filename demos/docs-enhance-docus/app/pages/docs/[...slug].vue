@@ -1,5 +1,6 @@
 <script setup>
-import { enhanceDocs } from "@ruan-cat/docs-enhance";
+import { mergeProps } from "vue";
+import { useDocsEnhance } from "@ruan-cat/docs-enhance/vue";
 
 definePageMeta({ layout: "docs", key: (route) => route.path });
 const { path } = useRoute();
@@ -10,8 +11,11 @@ useSeoMeta({ title: page.value.title });
 // Keep data attributes on the table and avoid a second image zoom controller.
 const components = {
 	table: {
+		inheritAttrs: false,
 		render() {
-			return h("table", { class: "w-full" }, this.$slots.default?.());
+			return h("div", { class: "overflow-x-auto", tabindex: 0 }, [
+				h("table", mergeProps({ class: "w-full" }, this.$attrs), this.$slots.default?.()),
+			]);
 		},
 	},
 	img: {
@@ -21,11 +25,7 @@ const components = {
 	},
 };
 const article = ref();
-let dispose;
-onMounted(() => {
-	dispose = enhanceDocs(article.value, { theme: "docus" });
-});
-onBeforeUnmount(() => dispose?.());
+useDocsEnhance(article, { theme: "docus" });
 </script>
 
 <template>
