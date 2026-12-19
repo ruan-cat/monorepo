@@ -1,6 +1,6 @@
 # 两仓试点后的 Oxfmt 推广决策
 
-> 2026-12-19 · **人工保存优先。** 登记 18 仓，另有表外 common。完成 7 仓（试点 2 + 正式 5：notes、resume、12psi、11comm、10wms）。还有 9 仓待迁，3 仓未检出。当前矩阵见 [repositories.md](repositories.md#2026-12-19-当前进度)。
+> 2026-12-20 · **人工保存优先。** 登记 18 仓，另有表外 common。完成 8 仓（试点 2 + 正式 6：notes、resume、12psi、11comm、10wms、09oa）。还有 8 仓待迁，3 仓未检出。当前矩阵见 [repositories.md](repositories.md#2026-12-20-当前进度)。
 
 ## Why
 
@@ -9,7 +9,7 @@
 ## What Changes
 
 - 以 [交接页](handoff.md) 为恢复入口。人工显式保存优先。长 Markdown 与普通 Markdown 使用同一套根规则。提示词文件按普通 Markdown 样本对待，不单列语言，不强制准备提示词样本；仓库实际打开文件时使用的语言模式按同等标准验收。一次 Ctrl+S 必须修正实际排版问题并成功落盘。
-- 依据 [候选表](repositories.md) 推进。上批完成 notes、resume；本批 12psi、11comm、10wms 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 并确认实际 Actions 跑通。resume、12psi 与 10wms 已新增只读格式检查。11comm 复用已有 `ci.yaml` 与 `app-ci.yml`。候选按登记 09oa、08mes、SmallAliceWeb，待后续决定，不自动扩批。1.8 仍为观察项。
+- 依据 [候选表](repositories.md) 推进。上批完成 notes、resume、12psi、11comm、10wms；本批 09oa 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 并确认实际 Actions 跑通。resume、12psi、10wms 与 09oa 已新增只读格式检查。11comm 复用已有 `ci.yaml` 与 `app-ci.yml`。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 08mes，未展开。其他仓停在候选。1.8 仍为观察项。
 - 推广 Oxfmt 的 package.json 字段排序，保留 scripts 与条件导出的手写顺序，复用唯一的 format 入口。使用 rumdl 的 pnpm 12 项目显式提升 `@rumdl/cli-*`。
 - 完整迁移包含配置与存量。先提交配置、获得干净基线，再单独处理存量，详见 [实施设计](design.md) 和 [任务清单](tasks.md)。
 - 已迁移工作区显式禁用 Prettier 格式化，移除无调用方的旧依赖和配置。保留仍被测试、生成器等使用的包，不改变其他项目或个人全局设置。
