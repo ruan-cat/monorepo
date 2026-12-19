@@ -74,9 +74,9 @@
 
 ## 2026-12-20 当前进度
 
-登记 18 仓，另有表外 common。完成 9 仓（试点 2 + 正式 7：notes、resume、12psi、11comm、10wms、09oa、08mes），已检出待迁 7 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。已完成正式仓均在 `dev`，包管理器为 pnpm 12.4.1。上批 12psi、11comm、10wms 已交付；本批 09oa、08mes 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 SmallAliceWeb，未展开。其他仓停在候选。1.8 仍为观察项。
+登记 18 仓，另有表外 common。9 已交付（试点 2 + 正式 7：notes、resume、12psi、11comm、10wms、09oa、08mes），SmallAliceWeb 本地完成待推，已检出未迁 6 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。已完成正式仓均在 `dev`，包管理器为 pnpm 12.4.1。上批 12psi、11comm、10wms 已交付；本批 09oa、08mes 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。本批顺序 09oa、08mes、SmallAliceWeb。SmallAliceWeb 只完成本地提交验收，远端仍为 `1f25ac6`。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。未推送、未运行远端 Actions、未部署。下一步仅 SmallAliceWeb 的远端交付。其他仓停在候选。1.8 仍为观察项。
 
-共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中日志指向项目 oxfmt 0.82.0 与 rumdl 0.4.1，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断通过。已有 PR 流程保留触发；本机模拟含中文空格方括号、精确写回、无效基线失败退出，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。09oa 的 SHA、保存耗时、存量构成、基线故障与 CI 见回执。08mes 的 SHA、保存耗时、存量构成、构建结果与 CI 见回执。09oa 与 08mes 另有 Sol 复核通过。
+共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中日志指向项目 oxfmt 0.82.0 与 rumdl 0.4.1，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断通过。已有 PR 流程保留触发；本机模拟含中文空格方括号、精确写回、无效基线失败退出，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。09oa 的 SHA、保存耗时、存量构成、基线故障与 CI 见回执。08mes 的 SHA、保存耗时、存量构成、构建结果与 CI 见回执。SmallAliceWeb 的本地 SHA、保存耗时、存量构成、构建结果与 Vitest 基线故障见回执。09oa、08mes 与 SmallAliceWeb 另有 Sol 复核通过。
 
 | 序号 | 仓库                            | 状态         | 要点                                                                                                                                                                                                                                       |
 | ---: | ------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -89,7 +89,7 @@
 |    7 | 10wms                           | 已完成       | 最终 `dev` `e392bb1`。基线 `0a8e5ed`。只读 CI 成功，[Actions](https://github.com/ruan-cat/10wms/actions/runs/50435986901)。见 [10wms 回执](#10wms-回执)。                                                                                  |
 |    8 | 09oa                            | 已完成       | 最终 `dev` `563c699`。原本无 `dev`，从 `main` `4c41ae3` 建立。仅 `dev` 格式化通过，[Actions](https://github.com/ruan-cat/09oa/actions/runs/50512205781)。见 [09oa 回执](#09oa-回执)。                                                      |
 |    9 | 08mes                           | 已完成       | 最终 `dev` `15b9bdf`。原本无 `dev`，从 `main` `99cb725` 建立。`dev` 格式化通过，[Actions](https://github.com/ruan-cat/08mes/actions/runs/50513665710)。见 [08mes 回执](#08mes-回执)。                                                      |
-|   10 | SmallAliceWeb                   | 下一仓       | 本批下一仓，未展开。PR 工作流文件为 `.github/workflows/cloud-pr-prettier.yaml`。                                                                                                                                                           |
+|   10 | SmallAliceWeb                   | 本地完成待推 | 本地 `07c7d41`，远端仍为 `1f25ac6`。未推送、未运行远端 Actions、未部署。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。见 [SmallAliceWeb 回执](#smallaliceweb-回执)。                                            |
 |   11 | mall-nuxt                       | 未检出       | 暂缓。                                                                                                                                                                                                                                     |
 |   12 | learn-nitro-starter-with-vercel | 待后续决定   | 根目录无 `.prettierignore`。                                                                                                                                                                                                               |
 |   13 | eams-component-lib              | 待后续决定   | 先读 `lint-staged-review.md`。                                                                                                                                                                                                             |
@@ -100,7 +100,7 @@
 |   18 | rm-monorepo                     | 未检出       | 暂缓。                                                                                                                                                                                                                                     |
 |    — | common                          | 已试点，表外 | 不重复迁移。                                                                                                                                                                                                                               |
 
-2026-12-15 盘点表与 2026-12-19 快照保留为历史。notes、resume、12psi、11comm、10wms、09oa、08mes 的完成状态以本节矩阵和回执为准。
+2026-12-15 盘点表与 2026-12-19 快照保留为历史。notes、resume、12psi、11comm、10wms、09oa、08mes 的完成状态以本节矩阵和回执为准。SmallAliceWeb 以本节矩阵和回执为准：本地完成待推，远端仍为 `1f25ac6`。
 
 ## notes 回执
 
@@ -181,6 +181,17 @@
 - 存量：`style` 13 项，其中 11 Vue、1 JSON、1 CSS。实际与隔离一致，复跑干净。
 - 远端：`dev` 格式化通过，见 [Actions](https://github.com/ruan-cat/08mes/actions/runs/50513665710)。Sol 通过。没有建测试 PR 或部署。
 - 回退：先独立撤回 `style`，配置另回退。未实操。边界：本机 PR 模拟不等于云端 PR；已有大分块警告保持原样。
+
+## SmallAliceWeb 回执
+
+- 仓库 SmallAliceWeb，2026-12-20，`dev`。预检基线 `1f25ac6`。先 `0323bad` 修复一个脚本包历史更新日志 213 处损坏的 UTF-8 序列（依据 `1a9c744` 父版逐字核实，保留现有链接），配置 `fe7ceaa`，PR 原地迁移 `.github/workflows/cloud-pr-prettier.yaml` `ffd18ed`，说明 `e17a364`，存量 `style` `07c7d41`。本地 SHA `07c7d41`，本地干净。远端仍为 `1f25ac6`。
+- 入口：根 Oxfmt / rumdl、保存、暂存、已有 PR 工作流 `.github/workflows/cloud-pr-prettier.yaml`。pnpm 12.4.1 冻结安装 `--ignore-scripts`，单独 prepare。根精确 oxfmt 0.82.0 与 rumdl 0.4.1 来源核实。转换生成器独立保留 Prettier API 且样本验证通过，日常四入口统一新工具。独立 `drill-docx/`、补丁、技能锁和 RAG 定时工作流未改。
+- 保存：隔离 VS Code 保存首存 / 十次中位 / 最慢 39 / 22 / 29 ms。延迟后再显式保存、CLI 字节一致。
+- 暂存与 PR：部分暂存、失败阻断通过。PR 脚本本机模拟通过，未建真实 PR。
+- 下游：`format`、`format:docs`、`format:changelog` 验证成功。290 份 Markdown，633 个 Oxfmt 文件，二次幂等。隔离 VitePress 站（不含外部 docx 生成流程）和三个依赖包构建成功。RAG 核心 23 项通过。ai-vue、ai-vitepress-plugins 两套 Vitest 启动前均因 `entities/decode` 缺 `HtmlEntityDecoder` 失败，基线原锁独立安装也失败，非本轮新增，未记通过。
+- 存量：`style` 121 项，其中 76 Markdown、29 TS、8 JSON、4 Vue、2 mts、1 HTML、1 JS。121 项与隔离匹配。Sol 通过。
+- 远端：仍为 `1f25ac6`。未推送、未运行远端 Actions、未部署。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。
+- 回退：先独立撤回 `style`，配置另回退。未实操。边界：本机 PR 模拟不等于云端 PR；两套 Vitest 基线故障保持原样。下一步仅远端交付。
 
 ## 逐仓回执模板
 
