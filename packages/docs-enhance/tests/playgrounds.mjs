@@ -7,7 +7,7 @@ import { enhanceDocs } from "../dist/index.js";
 const paths = {
 	vitepress: (page) => ".vitepress/dist/" + page + ".html",
 	fumadocs: (page) => "dist/" + page + ".html",
-	docus: (page) => ".output/public/docs/" + (page === "index" ? "" : page + "/") + "index.html",
+	docus: (page) => ".output/public/docs" + (page === "index" ? "" : "/" + page) + ".html",
 };
 const requested = process.argv.slice(2);
 for (const theme of requested.length ? requested : Object.keys(paths)) {
@@ -29,7 +29,11 @@ for (const theme of requested.length ? requested : Object.keys(paths)) {
 			},
 		});
 		try {
-			const body = new win.DOMParser().parseFromString(html, "text/html").body;
+			// Nuxt's relative fetch preloads cannot resolve against happy-dom's about:blank.
+			const body = new win.DOMParser().parseFromString(
+				html.replace(/<link[^>]*as="fetch"[^>]*>/gi, ""),
+				"text/html",
+			).body;
 			const article = body.querySelector(theme === "vitepress" ? ".vp-doc" : "article");
 			assert.ok(article, theme + "/" + page);
 			const blocks = [...article.querySelectorAll("table")];

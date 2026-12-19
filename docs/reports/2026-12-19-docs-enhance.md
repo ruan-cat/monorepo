@@ -44,3 +44,26 @@ VitePress 1.6.4 默认表格 renderer 固定写出带 tabindex 的标签。首�
 ## 后续浏览器验收
 
 在三个 playground 记录提交、包版本、浏览器与系统版本、地址、控制台、水合警告、截图和下载内容。分别验证禁用脚本、A→B→A、弹窗中换色、窄屏、Esc、复制原文与图片、PNG/SVG 下载、减少动态效果。切换文章后检查每表仅一组控件，旧弹窗已销毁。静态整页导航和 SPA 软导航分开报告。私有 Common 与 QQ Bot Task 还需验证各自原有的查看器、回退和时间线。
+
+
+## 程序验证记录
+
+Codex Cloud 在 PR #170 的 `24af0e1` 使用 Node 24.24.0 与 pnpm 12.4.1 过滤冻结安装四个包。首次验证发现声明文件包含运行时初始化、React 静态 HTML 会归一化原文属性的 CRLF。更新至 `e8e2f8a` 后重新构建四包，5 项测试、严格声明检查、Fumadocs 的 CRLF 实验通过，Docus 9 张表均有可聚焦滚动容器。独立本地模拟 DOM 验证 Vue 刷新和 React A→B→A，未用它判定颜色。
+
+三站分别使用工作区与同一个 pnpm pack 产物构建。第二轮临时移开核心 dist，三个消费者指向同一解包目录。云端 tarball 的 SHA-256 为 `6ecb0a70c791627232e61b39ce8008b57bc80b1ef0c001647d491830833b7e8b`。每轮结果如下。
+
+| 消费端 | 页数 | 表格原文 | Mermaid 原文 | 亮暗 SVG |
+| --- | ---: | ---: | ---: | ---: |
+| Docus | 3 | 9/9 | 4/4 | 8/8 |
+| Fumadocs | 3 | 9/9 | 4/4 | 8/8 |
+| VitePress | 3 | 9/9 | 4/4 | 8/8 |
+
+检查脚本首次在第 7 页停止，Docus 实际生成 docs.html，happy-dom 还会基于 about:blank 解析 Nuxt 的预加载地址。只修改读取路径并过滤检查副本中的 fetch 预加载，保留站点原始产物与全部断言。修正副本两轮均通过 9 页、39 个复制回调和销毁检查，本 PR 同步该修正。复制回调验证不包含系统剪贴板。
+
+```sh
+pnpm --filter '@ruan-cat/docs-enhance' --filter 'docs-enhance-*' install --frozen-lockfile --ignore-scripts
+pnpm --filter @ruan-cat/docs-enhance run build
+pnpm --filter @ruan-cat/docs-enhance run test
+pnpm --filter 'docs-enhance-*' run build
+node packages/docs-enhance/tests/playgrounds.mjs
+```
