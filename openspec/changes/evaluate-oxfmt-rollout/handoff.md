@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-19，已完成 6 仓，待迁 10 仓，未检出 3 仓。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-19-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执)、[12psi 回执](repositories.md#12psi-回执)、[11comm 回执](repositories.md#11comm-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。上批停在 resume；本批 12psi 与 11comm 已交付。人工保存优先。下一仓 10wms。
+**2026-12-19，已完成 7 仓，待迁 9 仓，未检出 3 仓。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-19-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执)、[12psi 回执](repositories.md#12psi-回执)、[11comm 回执](repositories.md#11comm-回执)、[10wms 回执](repositories.md#10wms-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。上批停在 resume；本批 12psi、11comm、10wms 已交付。人工保存优先。候选按登记 09oa、08mes、SmallAliceWeb，待后续决定，不自动扩批。
 
 ## 整体进度与决策
 
@@ -29,12 +29,16 @@ flowchart TD
     comm --> commCfg["11comm 已独立提交配置"]
     commCfg --> commStyle["从干净基线全量排版并单独提交 style"]
     commStyle --> commCi["11comm 已推送 dev，Turbo 与 App CI 通过"]
-    commCi --> stop(["本批停止 · 11comm 已交付"])
-    stop --> nextCand["下一仓 · 10wms"]
+    commCi --> wms["10wms 已从 0a8e5ed 完成迁移"]
+    wms --> wmsCfg["10wms 已独立提交配置"]
+    wmsCfg --> wmsStyle["从干净基线全量排版并单独提交 style"]
+    wmsStyle --> wmsCi["10wms 已推送 dev，只读 CI 通过"]
+    wmsCi --> stop(["本批停止 · 10wms 已交付"])
+    stop --> nextCand["候选待后续决定 · 不自动扩批"]
     style stop stroke:#059669,stroke-width:4px
 ```
 
-按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi 与 11comm 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 与 11comm 复用已有 `dev` CI；resume 与 12psi 新增只读 `format-check.yml`。未检出仓库保持暂缓。进入 10wms 前须先按实际相对路径补任务。
+按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi、11comm 与 10wms 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 与 11comm 复用已有 `dev` CI；resume、12psi 与 10wms 新增只读格式检查。未检出仓库保持暂缓。候选按登记 09oa、08mes、SmallAliceWeb，待后续决定，不自动扩批。
 
 ## 已经完成什么
 
@@ -46,12 +50,13 @@ flowchart TD
 | ruan-cat/resume   | 基线 `d6c3d5c` → 配置 `7f40980` → CI `11e9929` → 干净基线 `3588f3d` → `style` `b47eaed`（34：33 Markdown + 1 TOML）→ `3d3f1a7` 对齐仓内 `pnpm/action-setup@v5`。`dev` 新增只读验证，两次均过，最终 [Actions](https://github.com/ruan-cat/resume/actions/runs/50419816402)。133/133。HTML、PDF、DOCX、PNG、typecheck 与 41 项测试通过。详见 [resume 回执](repositories.md#resume-回执)。                                                                                                                                                                                         | 回退顺序为先独立撤回 `style`，配置另回退；未实操。                                                                                                              |
 | ruan-cat/12psi    | 原本无 `dev`。`main` `5e074f1` → 配置 `a75d75e` → 工作流 `7b42d4d` → 说明 `5ca02d7` → `style` `7324f99`（158：125 Vue、17 CSS、15 JS、1 HTML）。`main` 未动。`dev` 新增只读验证通过，[Actions](https://github.com/ruan-cat/12psi/actions/runs/50430054631)。详见 [12psi 回执](repositories.md#12psi-回执)。                                                                                                                                                                                                                                                                     | 8 个模板 19 处空元素闭合已规范；LAB.js 未改。本机 PR 模拟不是云端 PR。无发布。回退未实操。                                                                      |
 | ruan-cat/11comm   | 基线 `ac79de8` → 配置 `11db985` → PR 工作流 `63f6332` → 说明 `7f895ac` → `style` `880ce7a7`（497：180 Vue、185 TS、116 Markdown、其余 16）。远端 `dev` 一致，工作区干净。实际 CI 全绿，[Turbo](https://github.com/ruan-cat/11comm/actions/runs/50433770426)、[App](https://github.com/ruan-cat/11comm/actions/runs/50433770524)。详见 [11comm 回执](repositories.md#11comm-回执)。                                                                                                                                                                                              | 隔离跟踪 Markdown 872 中 860 份参与；Vue2 对照 8 与 `uni_modules` 4 保持原样。worker、Drizzle 快照、OpenAPI 生成代码保护。本机 PR 模拟不是云端 PR。回退未实操。 |
+| ruan-cat/10wms    | 基线 `0a8e5ed` → 修正 TS1363 `8131ccf` → 配置 `1f33b2b` → PR 与只读 CI `a3d5e7f` → 说明 `70d70e8` → `style` `e392bb1`（61：39 Markdown、8 Vue、7 JSON、3 snippets、3 TS、1 CSS）。远端 `dev` 一致，工作区干净。只读 CI 成功，[Actions](https://github.com/ruan-cat/10wms/actions/runs/50435986901)。详见 [10wms 回执](repositories.md#10wms-回执)。                                                                                                                                                                                                                             | 163 份 Markdown 排除框架参考 10，153 份参与。217 项 CRLF 归一后未混入。capture.worker.js 未变。侧栏单测原有 2 败非回归。本机 PR 模拟不是云端 PR。回退未实操。   |
 
-共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-19-当前进度)。12psi 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。11comm 复用已有 Turbo 与 App CI。本机 PR 模拟不是云端 PR。
+共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-19-当前进度)。12psi 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。11comm 复用已有 Turbo 与 App CI。10wms 新增只读 `dev` CI。本机 PR 模拟不是云端 PR。
 
 以下是首次试点的历史数据。common 的 VS Code 1.149.0 隔离实测共 88 次长文保存。3,000 行增量中位数从 718.6 ms 降到 36.65 ms，10,000 行从 2528.95 ms 降到 85.6 ms。5,000 行曾有一次 324.8 ms 波动。实测支撑 common 取消千行硬限制，不能据此修改其他仓库的分卷约定。
 
-notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。11comm `README.md` 保存为 51 / 32 / 37 ms。
+notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。11comm `README.md` 保存为 51 / 32 / 37 ms。10wms 长文 LF 保存为 46 / 34 / 38 ms。
 
 ## 观察什么
 
@@ -66,4 +71,4 @@ notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms�
 
 ## 在新会话继续
 
-新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本批已停在 11comm。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一仓 10wms，尚未开始；进入前按实际相对路径补任务。其余已检出待迁仓保持候选。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
+新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本批 12psi、11comm、10wms 已结束。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。候选按登记 09oa、08mes、SmallAliceWeb，待后续决定，不自动扩批。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
