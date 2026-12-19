@@ -1,0 +1,6 @@
+.nuxt/
+.output/
+.data/
+/content/docs/index.md
+/content/docs/cases.md
+/content/docs/navigation.md
