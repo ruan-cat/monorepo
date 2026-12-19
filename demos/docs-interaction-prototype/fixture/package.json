@@ -1,0 +1,21 @@
+{
+	"name": "docs-interaction-prototype-fixture",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "node --test ../tests/*.test.mjs",
+		"build": "node build.mjs",
+		"browser": "node browser.mjs"
+	},
+	"dependencies": {
+		"beautiful-mermaid": "1.1.3",
+		"react": "19.2.4",
+		"react-dom": "19.2.4",
+		"vue": "3.5.31"
+	},
+	"devDependencies": {
+		"esbuild": "^0.27.3",
+		"playwright": "1.58.2"
+	}
+}

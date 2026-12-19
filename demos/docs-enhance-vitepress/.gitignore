@@ -1,0 +1,5 @@
+.vitepress/cache/
+.vitepress/dist/
+/index.md
+/cases.md
+/navigation.md
