@@ -38,26 +38,49 @@ def required_model_path(env_name: str) -> str:
     return value
 
 
+def detect_windows(path, model, seconds=600):
+    """Bound VAD memory on PCM input. Merge speech touching a window seam."""
+    import tempfile
+    import wave
+
+    spans = []
+    with wave.open(str(path), "rb") as audio, tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        rate = audio.getframerate()
+        for frame in range(0, audio.getnframes(), seconds * rate):
+            count = min(seconds * rate, audio.getnframes() - frame)
+            part = path
+            if count != audio.getnframes():
+                part = Path(tmp) / "window.wav"
+                with wave.open(str(part), "wb") as out:
+                    out.setparams(audio.getparams())
+                    out.setnframes(count)
+                    out.writeframes(audio.readframes(count))
+            offset = frame * 1000 // rate
+            end = (frame + count) * 1000 // rate
+            result = model.generate(input=str(part), cache={}, max_single_segment_time=30000)
+            for start_ms, end_ms in (result[0].get("value", []) if result else []):
+                start = offset + max(0, start_ms)
+                stop = min(end, offset + end_ms)
+                if stop <= start:
+                    continue
+                if frame and start == offset and spans and spans[-1][1] == offset and stop - spans[-1][0] <= 30000:
+                    spans[-1][1] = stop
+                else:
+                    spans.append([start, stop])
+    return spans
+
+
 def run_vad(wav_path: Path) -> tuple[list[list[int]], int]:
     """跑 fsmn-vad 拿语音段 [start_ms, end_ms].
     返回 (kept_segments, filtered_count) 元组, 让 transcribe 能记录
     被 < 1s 过滤掉的段数, 透传给 Agent. 旧版静默丢数据是 GPT 提的 B3 必修项."""
     from funasr import AutoModel
 
-    print(f"[03/VAD] 加载 fsmn-vad 模型...", file=sys.stderr)
-    vad_model = AutoModel(
+    model = AutoModel(
         model=required_model_path("BILIBILI_SKILL_VAD_MODEL_DIR"),
         disable_update=True,
     )
-    print(f"[03/VAD] 跑 VAD: {wav_path.name}", file=sys.stderr)
-    res = vad_model.generate(
-        input=str(wav_path),
-        cache={},
-        max_single_segment_time=30000,
-    )
-    if not res or "value" not in res[0]:
-        return [], 0
-    raw_segments = res[0]["value"]
+    raw_segments = detect_windows(wav_path, model)
     # 过滤: 至少 1s. 记录被过滤数, 不再静默丢数据.
     kept = [seg for seg in raw_segments if seg[1] - seg[0] >= 1000]
     filtered_count = len(raw_segments) - len(kept)
@@ -68,9 +91,9 @@ def cut_wav_segment(wav_path: Path, start_ms: int, end_ms: int, output_path: Pat
     """用 ffmpeg 切 wav 段"""
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
-        "-i", str(wav_path),
         "-ss", str(start_ms / 1000.0),
-        "-to", str(end_ms / 1000.0),
+        "-i", str(wav_path),
+        "-t", str((end_ms - start_ms) / 1000.0),
         "-ar", "16000", "-ac", "1", "-f", "wav",
         str(output_path),
     ]
@@ -126,6 +149,10 @@ def transcribe(input_path: Path, language: str = "auto") -> Path:
             f" {filtered_count} 段因 < 1s 被过滤 (可能包含短但关键的词如'对'/'不'/'99'/'GPT' 等)"
         )
     if not vad_segments:
+        import wave
+        with wave.open(str(input_path), "rb") as audio:
+            if audio.getnframes() > audio.getframerate() * 600:
+                raise RuntimeError("长音频无有效语音段，停止整片回退，请核对音轨")
         # 无 VAD 段, fallback: 整段跑 ASR 无时间戳
         # 显式 warning, 让 TS Agent 知道时间锚点全在 00:00
         text = run_sensevoice(input_path, language)
@@ -150,7 +177,10 @@ def transcribe(input_path: Path, language: str = "auto") -> Path:
     for i, (start_ms, end_ms) in enumerate(vad_segments):
         seg_path = tmp_dir / f"{input_path.stem}_seg{i:03d}.wav"
         cut_wav_segment(input_path, start_ms, end_ms, seg_path)
-        text = run_sensevoice(seg_path, language)
+        try:
+            text = run_sensevoice(seg_path, language)
+        finally:
+            seg_path.unlink(missing_ok=True)
         segments_out.append({
             "from_ms": start_ms,
             "to_ms": end_ms,

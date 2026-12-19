@@ -243,7 +243,7 @@
       "plugin": "common-tools",
       "name": "use-bilibili",
       "description": "B 站/Bilibili 视频（BV 号、b23.tv）查找比较、字幕转写、看懂总结、学习笔记、画面与评论分析。",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "entry": "ai-plugins/common-tools/skills/use-bilibili/SKILL.md"
     },
     {

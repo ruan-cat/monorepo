@@ -77,7 +77,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when 已完成全局 skills 安装后，需要把 \`\~/.agents/skills\` 后置同步到 WorkBuddy、QoderWork、Kimi Work、CodeBuddy、Qoder 等本地平台，或显式修复本地 skills 链接。 这是后置同步、显式同步和链接修复工具，不是 \`skills add\` 的替代安装器。 支持 dry-run、自动备份、错误链接替换，并可按需刷新 memorix 内部 skills。 触发关键词：sync-local-global-agents-skills、同步 skills、全局 skills 同步。
 
-- [`use-bilibili`](../common-tools/skills/use-bilibili/SKILL.md) · 版本 `1.0.0` · 必要依赖 无
+- [`use-bilibili`](../common-tools/skills/use-bilibili/SKILL.md) · 版本 `1.1.0` · 必要依赖 无
 
   用途 B 站/Bilibili 视频（BV 号、b23.tv）查找比较、字幕转写、看懂总结、学习笔记、画面与评论分析。
 

@@ -1,3 +1,4 @@
+import { pack } from "./pack.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -96,11 +97,13 @@ function run() {
 		chunks: chunks.length,
 		dir,
 	};
+	let sampled = [];
 	if (option) {
 		try {
 			const comments = load("comments");
 			const c = comments.collection;
 			if (comments.video?.bvid !== bvid || !Array.isArray(c?.sampled)) throw Error("评论来源或格式异常");
+			sampled = c.sampled;
 			summary.comments = {
 				status: comments.acquisition.status,
 				count: c.sampled.length,
@@ -111,6 +114,7 @@ function run() {
 			summary.comments = { unavailable: e.message };
 		}
 	}
+	summary.compact = pack(out, summary, segments, sampled);
 	console.log(JSON.stringify(summary));
 }
 
