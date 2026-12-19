@@ -19,7 +19,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。**真实模型部分仅为预
 1. 后续先检查当前环境状态中 `MAGPIE_KEY` 的绑定和 allowed domain；值或代理占位符不得打印、写入命令参数、配置、日志、报告或提交。只允许以环境变量传递给客户端，通过平台提供的标准 HTTPS 代理访问 `https://magpie.ruan-cat.com:443/v1`，保留代理变量与 CA，禁止重定向、其他域名和其他 provider。进程隔离的 env 白名单不得泄露其他账户；不得从工作目录加载用户级配置、技能或工具。
 2. 凭据绑定并获得后续调用授权后，先通过标准代理、禁止重定向的 `/v1/models` 只记录 HTTP 状态和候选模型 ID；在免费且可用的候选中选同一 ID，否则选经核价的低价 DeepSeek Flash。价格、配额、计费和 ID 以当时可核验结果为准，缺一项则停，不使用默认付费回退。
 3. Pi 0.73.1 使用 `pi-ai` 的 OpenAI Chat Completions 适配器；DSH 0.3.0-rc.4 官方 `dsh-llm-pi-ai/provider` 支持自定义 `openai-completions` 和凭据环境变量引用，原生 `dsh-llm-deepseek` 使用不同的 Messages 协议，不能把两种线协议当成可互换。先确认喜鹊实际支持哪个协议；不兼容或缺流式事件则报告响应类别并停，不输出响应体中的敏感内容，不换 provider。
-4. 本地静态检查显示 Pi 适配器调用 OpenAI SDK、当前 Node 24.24.0 支持 `--use-env-proxy`；这**不证明** Pi/DSH 实际通过平台代理、凭据注入或禁止重定向。先在不泄密的环境下验证客户端路径、TLS 和重定向失败行为；若客户端绕过代理、无代理连接或执行外部工具则停。代理占位符不可当作真实密钥解析或持久化。
+4. 本地静态检查显示 Pi 适配器调用 OpenAI SDK、当前 Node 24.24.0 支持 `--use-env-proxy`；本地假代理中 Pi/DSH 均发出 CONNECT，但这**不证明**实际通过平台代理、凭据注入或禁止重定向。先在不泄密的环境下验证客户端路径、TLS 和重定向失败行为；若客户端绕过代理、无代理连接或执行外部工具则停。代理占位符不可当作真实密钥解析或持久化。
 
 参考：[Pi 自定义模型](https://github.com/badlogic/pi-mono/blob/df1a65154930eaae4bdbac88f4218906f9c277b4/packages/coding-agent/docs/models.md)、[DSH 路由](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/llm/llm-pi-ai/README.md)、[DSH 会话 API](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/api/session-controller/src/index.ts)。安装包版本与所列源码提交对应关系尚未证实。
 
@@ -55,7 +55,14 @@ Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。**真实模型部分仅为预
 
 假服务分别观察到 Pi 共 18 次、DSH 9 次请求，全部携带假认证，发送工具定义的请求为 0；DSH 禁用标题生成并使用隔离 preset。每组均以任务 ID、字段和值评分；服务端按任务 ID 构造答案，不能代表真实模型准确率，也不能证明真实服务的授权隔离。P2 与 DSH 各注入一次首批单请求失败：该批 2/3、仅 3 次请求，未启动后续批次，驱动退出码 1；在途请求允许完成，因此不是瞬时取消。P1 同类失败及中断清理尚未覆盖。
 
-独立的回环假 HTTPS 代理对 Pi SDK 的 OpenAI Chat Completions 路径返回 502：观察到 3 次 CONNECT，驱动失败退出，无后续批次；这只证明该隔离配置发出了 CONNECT，未完成 TLS。DSH 对应探针观察到 0 次 CONNECT、0/3 完成，原因未定位，不能证明 DSH 已继承代理。两项探针不验证平台凭据占位符替换、真实代理 CA、TLS、真实 API 或重定向。当前环境无凭据绑定；不得声称只需绑定凭据和连通网络即可正式运行。
+### 代理故障定位与 Cloud 配置
 
-临时 `real-prep` 目录保留任务生成、假服务、驱动和采样原型，不提交仓库；隔离假服务和 DSH 子进程在测试后退出。正式测试前仍须修复并核验 DSH 代理路径、平台占位符及 TLS、禁止重定向、真实协议和所有停止条件，补齐安全的正式 DSH 驱动与逐进程生命周期 CPU 采样，并复查工具隔离、费用上限和中断清理。采样原型的进程树 ticks 总和会漏掉已退出子进程，不能用于正式 CPU 结论。不得将模拟功能通过视为真实实验就绪。
+先前 DSH 测试将目标设为 `https://127.0.0.1:30443/v1`，假代理收到 0 次 CONNECT；再次检查错误原文为 `Connection error.: connect ECONNREFUSED 127.0.0.1:30443`。根因是 DSH 0.3.0-rc.4 的官方 `dsh-http-proxy` 将回环地址强制加入直连列表，并非由此证明 DSH 不支持代理。[源码固定提交](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L25-L33)的文件 Git blob 与安装包源码一致；[合并直连列表](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L200-L210)及[代理解析](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L305-L321)说明该行为。
+
+重新使用保留合成域名 `proxy-test.invalid`、本地可观测假代理和假认证，代理不转发且以 502 拒绝 CONNECT：DSH 和 Pi 各有 3 次 CONNECT、0 次其他代理请求；DSH 原始终态为 `Connection error.: Proxy response (502) !== 200 when HTTP Tunneling (UND_ERR_ABORTED)`，属于测试预设失败。`NO_PROXY` 匹配合成域名时 DSH 观察到 0 次 CONNECT、任务超时；这验证了旁路影响，不能说明真实目的地可达。子进程启动环境中，假 `HTTPS_PROXY` 值匹配、输入 `NO_PROXY` 为空、`NODE_USE_ENV_PROXY` 存在三项布尔均为真；DSH 内部随后合并回环旁路。相关测试只覆盖已安装的 DSH 0.3.0-rc.4、`dsh-http-proxy` 0.3.0-rc.4、其 `@earendil-works/pi-ai` 1.10.0、Pi 0.73.1 和 Node 24.24.0。DSH CLI 是官方 Node 启动器；本机未发现 Bun，本次未测试 Bun、原生 DeepSeek 客户端或其他传输，也不将 Node `fetch` 的结果推广到它们。DSH 官方组件支持从环境安装代理 dispatcher；不同版本和自带客户端须另测。
+
+Cloud 当前状态 `observations_current=true`、网络策略已生效，`MAGPIE_KEY` 绑定不存在；继承平台标准代理和 CA、未传认证的 `GET https://magpie.ruan-cat.com/v1/models` 得到 **401**，仅记录状态码，未进行真实推理。建议后续在 Codex Cloud 环境设置的 **HTTP secrets / 网络密钥** 中由用户选择已有密钥引用，按平台支持的实际配置将其限定到 `https://magpie.ruan-cat.com:443` 及所需方法、路径和认证头；同时确认网络策略允许该主机，注入占位符和头的具体字段以设置界面为准。不要把真实密钥写进命令、配置文件或仓库；保留平台提供的代理环境变量、大小写形式、`NO_PROXY` 和 CA，核实目标未被旁路。若平台方案以网络层注入替代 runtime 变量，不能假定 DSH 的 `apiKeyEnv` 会自动得到占位符：需先核实匹配规则和占位符的注入方式及非空校验。网络密钥和 runtime 环境变量是不同绑定，不能互相推断。变更须由用户在设置中批准，检查状态为 ready 后新建进程重测；本轮没有更改环境。
+
+本地 502 探针只证明 CONNECT 被发出，未完成 TLS 隧道，不验证平台占位符替换、真实代理 CA、认证、真实模型或重定向。临时 `real-prep` 目录保留假服务、驱动和采样原型，不提交仓库；正式测试前仍须核验平台占位符及 TLS、禁止重定向、真实协议和止损，补齐安全的正式 DSH 驱动与逐进程生命周期 CPU 采样，复查工具隔离、费用上限和中断清理。采样原型的进程树 ticks 总和会漏掉已退出子进程，不能用于正式 CPU 结论。不得将模拟功能通过视为真实实验就绪。
+
 后续环境设置可能刷新实例或丢失临时文件。开始前核对 PR head、模型和绑定状态；若临时文件缺失，从本页和已提交的[模拟探针](./2026-12-18-stairs-reproduction.md)重新准备，先离线自检。计划 checkpoint 仅记录任务 ID、组别、状态、配置摘要和数值；不存凭据或响应正文。对中断中的未确认请求标为 uncertain，查询服务端状态或人工确认后再决定，绝不盲目重放。当前本页不批准或触发真实调用。
