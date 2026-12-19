@@ -50,6 +50,7 @@ for (const theme of requested.length ? requested : Object.keys(paths)) {
 				assert.ok(picture.dataset.rdiSource && source.replaceAll("\r\n", "\n").includes(picture.dataset.rdiSource));
 				assert.match((picture.querySelector("img") ?? picture).getAttribute("src"), /^data:image\/svg\+xml/);
 			}
+			if (page === "cases") assert.match(article.textContent, /提交\[任务提交\]/);
 			if (page === "index") assert.match(article.textContent, /timeline/);
 			// Mount in a connected document to exercise the same element registry.
 			win.document.body.innerHTML = article.innerHTML;

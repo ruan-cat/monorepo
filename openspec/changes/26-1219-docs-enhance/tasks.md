@@ -24,6 +24,12 @@
 - [x] [修复] demos/docs-enhance-fumadocs/build.mjs - 验证 CRLF 原文经 HTML 解析后不丢失回车。
 - [x] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 生成横向滚动容器，保留源码属性和 Vue 入口。实际触控归入浏览器验证。
 
+### Dot 首轮发现（c4f95e7）
+
+- [ ] [修复] packages/docs-enhance/src/diagram.ts - 拒绝零尺寸 SVG，保留中文 ID 失败围栏，与中文标签有效图对照，验证两种编译入口。
+- [ ] [修复] packages/docs-enhance/src/style.css - 提高 Docus 默认链接和焦点对比度，VitePress 单元格应响应显式边框色。
+- [ ] [修复] demos/docs-enhance-fumadocs/client.mjs - 整页换页和历史返回保持当前标签页主题，存储不可用时允许当页切换。
+
 ## 4. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

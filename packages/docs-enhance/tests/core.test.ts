@@ -75,3 +75,14 @@ test("VitePress literal table renderer retains focus and source", () => {
 	assert.equal(table?.tabIndex, 0);
 	assert.equal(table?.dataset.rdiStatic, "");
 });
+test("a zero-size flowchart stays readable in both Markdown paths", () => {
+	const source = "flowchart LR\n 提交[任务提交] --> 分流[地区分流]";
+	const fence = "```mermaid\n" + source + "\n```";
+	const doc = new Window().document;
+	doc.body.innerHTML = md.render(fence);
+	assert.equal(doc.querySelectorAll("[data-rdi-diagram]").length, 0);
+	assert.equal(doc.querySelector("code")?.textContent.trim(), source);
+	const tree = processor.runSync(processor.parse(fence), fence);
+	assert.equal(tree.children[0].type, "code");
+	assert.equal(tree.children[0].value, source);
+});
