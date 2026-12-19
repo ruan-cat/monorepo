@@ -9,13 +9,15 @@
 - [x] [新增] packages/docs-enhance/src/index.ts - 挂载自主元素、语义表格、原生弹窗、导出与销毁，验证 Node 安全导入。
 - [ ] [新增] packages/docs-enhance/src/style.css - 映射三套宿主变量，检查亮暗、覆盖与作用域。
 - [ ] [新增] packages/docs-enhance/src/ - 分离 Vue、React 生命周期与按需图形编译，验证成功和失败。
-- [ ] [新增] packages/docs-enhance/package.json - 构建、打包并在独立目录验证类型与可选依赖。
+- [x] [新增] packages/docs-enhance/package.json - 构建、打包并在独立目录验证类型与可选依赖。
 
 ## 3. 真实消费者
 
+- [ ] [新增] packages/docs-enhance/tests/playgrounds.mjs - 在三站生成的 HTML 检查每一份源码、图表和控件的挂载与清理。
+
 - [x] [新增] demos/docs-enhance-vitepress/ - 挂载 Markdown-it 和主题钩子，构建并核对多页 HTML。
-- [ ] [新增] demos/docs-enhance-docus/ - 构建实际 Nuxt Content 文章，核对 SSR 表格、原文与多图。
-- [ ] [新增] demos/docs-enhance-fumadocs/ - 使用真实 Fumadocs 输出正文，核对 HTML、静态交互入口。
+- [x] [新增] demos/docs-enhance-docus/ - 构建实际 Nuxt Content 文章，核对 SSR 表格、原文与多图。
+- [x] [新增] demos/docs-enhance-fumadocs/ - 使用真实 Fumadocs 输出正文，核对 HTML、静态交互入口。
 - [ ] [更新] pnpm-lock.yaml - 验证冻结安装及同一份打包产物供三站消费。
 - [ ] [验证] demos/docs-enhance-*/ - Dot 浏览器逐站核对无 JS、窄屏、键盘、A→B→A、暗色、剪贴板与导出，附证据。
 

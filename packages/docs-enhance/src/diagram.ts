@@ -1,5 +1,5 @@
 import { renderMermaidSVG } from "beautiful-mermaid";
-import { svgImageUrl } from "./contract.mjs";
+import { svgImageUrl } from "./contract";
 
 /** Only use for trusted build inputs. Never inject renderer output into HTML. */
 export function renderDiagram(source: string) {

@@ -22,13 +22,13 @@ export const labels = Object.freeze({
 	exportFailed: "无法导出或复制这张图。",
 });
 
-export function zoomStep(value, action) {
+export function zoomStep(value: number, action: string) {
 	const step = action === "in" ? 25 : action === "out" ? -25 : 0;
 	return action === "reset" ? 100 : Math.min(300, Math.max(75, value + step));
 }
 
 /** SVG from the host renderer is transported as a non-interactive image, not injected HTML. */
-export function svgImageUrl(svg) {
+export function svgImageUrl(svg: unknown) {
 	if (typeof svg !== "string" || !/^\s*<svg(?:\s|>)/i.test(svg)) return null;
 	return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
