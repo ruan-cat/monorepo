@@ -30,6 +30,12 @@
 - [ ] [修复] packages/docs-enhance/src/style.css - 提高 Docus 默认链接和焦点对比度，VitePress 单元格应响应显式边框色。
 - [ ] [修复] demos/docs-enhance-fumadocs/client.mjs - 整页换页和历史返回保持当前标签页主题，存储不可用时允许当页切换。
 
+### Dot 第二轮发现（43f002b）
+
+- [ ] [修复] packages/docs-enhance/src/enhance.mjs - 避免模态框内 Ctrl/Cmd+K 叠加 Docus 搜索，关闭后恢复。
+- [ ] [修复] packages/docs-enhance/src/style.css - 单独核对预览表格中链接自身的键盘焦点轮廓。
+- [ ] [修复] packages/docs-enhance/src/diagram.ts - 明暗时序图消息文字提高对比度，检查导出的颜色。
+
 ## 4. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

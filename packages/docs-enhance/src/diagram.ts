@@ -20,8 +20,8 @@ function hasRenderableSvgRoot(svg: string) {
 /** Only use for trusted build inputs. Never inject renderer output into HTML. */
 export function renderDiagram(source: string) {
 	try {
-		const lightSvg = renderMermaidSVG(source, { bg: "#ffffff", fg: "#222c45" });
-		const darkSvg = renderMermaidSVG(source, { bg: "#151927", fg: "#eff0fa" });
+		const lightSvg = renderMermaidSVG(source, { bg: "#ffffff", fg: "#222c45", muted: "#475569" });
+		const darkSvg = renderMermaidSVG(source, { bg: "#151927", fg: "#eff0fa", muted: "#cbd5e1" });
 		if (!hasRenderableSvgRoot(lightSvg) || !hasRenderableSvgRoot(darkSvg)) return;
 		const light = svgImageUrl(lightSvg);
 		const dark = svgImageUrl(darkSvg);

@@ -119,6 +119,23 @@ export function enhanceDocs(root, { labels = {}, copy = writeClipboard } = {}) {
 		return typeof dialog.animate === "function" && !win.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	}
 
+	win.addEventListener(
+		"keydown",
+		(event) => {
+			if (
+				dialog.open &&
+				event.key.toLowerCase() === "k" &&
+				event.ctrlKey !== event.metaKey &&
+				!event.altKey &&
+				!event.shiftKey
+			) {
+				event.preventDefault();
+				event.stopPropagation();
+			}
+		},
+		{ capture: true, signal },
+	);
+
 	function reset(restoreFocus) {
 		const previous = opener;
 		opener = undefined;
