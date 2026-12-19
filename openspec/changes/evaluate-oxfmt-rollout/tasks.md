@@ -1,8 +1,8 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节上批 12psi、11comm、10wms 已交付；本批 09oa 已交付。1.8 仍为观察项。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 08mes，未展开。其他仓停在候选。「14 仓待迁」是历史计数。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节上批 12psi、11comm、10wms 已交付；本批 09oa、08mes 已交付。1.8 仍为观察项。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 SmallAliceWeb，未展开。其他仓停在候选。「14 仓待迁」是历史计数。
 
-第 2、3、4.1、4.2、4.3、4.4 节已按实际相对路径展开。第 6 节用于每仓结束交接。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
+第 2、3、4.1、4.2、4.3、4.4、4.5 节已按实际相对路径展开。第 6 节用于每仓结束交接。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
 ## 单仓执行与停止条件
 
@@ -37,7 +37,7 @@ flowchart TD
 - [x] 1.6 [验证] common `prompt/05.prompt.md` - 脱敏样本一次保存修正排版，连续十次修改并保存，逐次比较编辑器和磁盘。
 - [x] 1.7 [提交] common 存量 - 先提交配置，再全量格式化、复查语义与幂等性，独立 `style` 提交。逐文件清单见回执。
 - [ ] 1.8 [排查] common `prompt/05.prompt.md` - 若再出现 `UNKNOWN: unknown error, open`，采集同时间的文件操作、进程、系统返回码和保存方式，区分文件系统失败与编辑冲突。
-- [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。完成 8 仓（试点 2 + 正式 6）；已检出待迁 8 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。上批 12psi、11comm、10wms 已交付。本批 09oa 已交付。下一仓 08mes，未自动展开。SmallAliceWeb 及其他仓停在候选。已试点、已完成和未检出仓库未误入待迁批。
+- [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。完成 9 仓（试点 2 + 正式 7）；已检出待迁 7 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。上批 12psi、11comm、10wms 已交付。本批 09oa、08mes 已交付。下一仓 SmallAliceWeb，未自动展开。其他仓停在候选。已试点、已完成和未检出仓库未误入待迁批。
 - [x] 1.10 [复核] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 已补充根开发依赖、平台发现、冻结安装、例外依据和单独的 `style` 提交，防止把高频 Markdown 加回忽略清单。
 - [x] 1.11 [复核] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 已补充迁移分支的工作区 Prettier 退役、默认格式化器及 rumdl 项目二进制来源，保留未迁移项目的独立选择。
 
@@ -108,7 +108,7 @@ flowchart TD
 
 ## 4. 业务工程批次
 
-上批按 12psi、11comm、10wms 顺序推进并已交付。本批按 09oa、08mes、SmallAliceWeb 顺序。每仓推送后核实远端 `dev` SHA 和全部实际触发的 Actions，回填回执后进入下一仓。09oa 已交付。下一仓 08mes，未展开。SmallAliceWeb 及其他仓库保留候选状态。
+上批按 12psi、11comm、10wms 顺序推进并已交付。本批按 09oa、08mes、SmallAliceWeb 顺序。每仓推送后核实远端 `dev` SHA 和全部实际触发的 Actions，回填回执后进入下一仓。09oa、08mes 已交付。下一仓 SmallAliceWeb，未展开。其他仓库保留候选状态。
 
 ### 4.1 12psi
 
@@ -147,13 +147,22 @@ flowchart TD
 - [x] 4.4.3 [验证] `lint-staged.config.mjs`、`simple-git-hooks.mjs`、`.github/workflows/cloud-pr-prettier.yml`、`.github/workflows/format-check.yml` - 部分暂存及错误阻断通过。PR 脚本只本地模拟含中文空格方括号、精确写回、无效基线失败退出，未创建真实 PR。补只读 `format-check.yml`。
 - [x] 4.4.4 [提交] 09oa 存量 - 隔离验证后分类提交。独立 `style` `563c699` 14 项与隔离一致，复跑干净。150 个 Vue 模板前后均编译成功、结构一致。原锁冻结安装和迁移后 Vite 构建、Vitest 均为原有基线故障，未记通过。远端 SHA 一致，工作区干净，`dev` 格式化 Actions 通过。
 
+### 4.5 08mes
+
+已完成。原本无 `dev`，从 `main` `99cb725` 建立 `dev`，`main` 未动。先 `42801ff` 修正操作日志详情函数重复导出为 `getOperationLogDetail`，保留分页 `getOperationLogPage`；Node 语法和 2 个模拟请求契约通过。配置 `21d083e`，PR 与新增 `dev` 只读 `format-check.yml` `ababbbcd`，说明 `2bbaaeb`，存量 `style` `15b9bdf`（13：11 Vue、1 JSON、1 CSS）。实际与隔离一致，复跑干净。2/2 Markdown。保存 31 / 32.5 / 45 ms。61 个 Vue 模板编译通过。原版和排版版 Vite 生产构建均通过，已有大分块警告。锁保留 `@ruan-cat/utils@4.11.0`。远端 `dev` SHA 一致，工作区干净。`dev` 格式化通过，见 [Actions](https://github.com/ruan-cat/08mes/actions/runs/50513665710)。Sol 通过。无真实 PR、无部署。回执见 [08mes](repositories.md#08mes-回执)。
+
+- [x] 4.5.1 [修改] 根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` - 从 `main` `99cb725` 创建 `dev` 后统一入口。`main` 未动。先 `42801ff` 修正操作日志详情函数重复导出为 `getOperationLogDetail`，保留分页 `getOperationLogPage`；Node 语法和 2 个模拟请求契约通过。pnpm 12.4.1 冻结安装。锁保留 `@ruan-cat/utils@4.11.0`。
+- [x] 4.5.2 [验证] `.oxfmtrc.json`、`.rumdl.toml`、`eslint.config.js`、`.vscode` - 迁移后实测 Markdown 保存和 CLI 输出。隔离 VS Code 日志指向项目 oxfmt 0.82.0、rumdl 0.4.1，无 Prettier 注册。保存首存 / 十次中位 / 最慢 31 / 32.5 / 45 ms。延迟自动保存后再显式保存通过。保存后 CLI 字节一致。2/2 Markdown。
+- [x] 4.5.3 [验证] `lint-staged.config.mjs`、`simple-git-hooks.mjs`、`.github/workflows/cloud-pr-prettier.yml`、`.github/workflows/format-check.yml` - 部分暂存及错误阻断通过。PR 脚本只本地模拟含中文空格方括号、精确写回、无效基线失败退出，未创建真实 PR。补只读 `format-check.yml`。
+- [x] 4.5.4 [提交] 08mes 存量 - 隔离验证后分类提交。独立 `style` `15b9bdf` 13 项与隔离一致，复跑干净。61 个 Vue 模板编译通过。原版和排版版 Vite 生产构建均通过，已有大分块警告。远端 SHA 一致，工作区干净，`dev` 格式化 Actions 通过。
+
 ## 5. 单仓存量保护
 
-- [x] 5.1 [记录] `repositories.md` - 每仓须先独立提交配置，再核实干净工作区、暂存区、未跟踪文件、分支与配置基线 SHA。任一项不符则停。notes、resume、12psi、11comm、10wms 与 09oa 均按此执行。
-- [x] 5.2 [验证] `repositories.md` - 按设计第 5 节运行一次全量命令。记录文件数、diff 检查、保护哈希、语义、链接、项目测试与重复执行结果。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。12psi 最终全量幂等。11comm 497 项、10wms 61 项、09oa 14 项逐项匹配隔离副本，二次全量无差异。09oa 的 Vite 构建与 Vitest 在原锁冻结安装和迁移后均为基线故障，未记通过。
-- [x] 5.3 [记录] `repositories.md` - 零差异不建空提交。纯排版差异集中为一个 `style` 提交，不混入配置或业务变更。12psi 存量为 `7324f99`。11comm 存量为 `880ce7a7`。10wms 存量为 `e392bb1`。09oa 存量为 `563c699`。
+- [x] 5.1 [记录] `repositories.md` - 每仓须先独立提交配置，再核实干净工作区、暂存区、未跟踪文件、分支与配置基线 SHA。任一项不符则停。notes、resume、12psi、11comm、10wms、09oa 与 08mes 均按此执行。
+- [x] 5.2 [验证] `repositories.md` - 按设计第 5 节运行一次全量命令。记录文件数、diff 检查、保护哈希、语义、链接、项目测试与重复执行结果。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。12psi 最终全量幂等。11comm 497 项、10wms 61 项、09oa 14 项、08mes 13 项逐项匹配隔离副本，二次全量无差异。09oa 的 Vite 构建与 Vitest 在原锁冻结安装和迁移后均为基线故障，未记通过。08mes 的 61 个 Vue 模板编译通过；原版和排版版 Vite 生产构建均通过，已有大分块警告。
+- [x] 5.3 [记录] `repositories.md` - 零差异不建空提交。纯排版差异集中为一个 `style` 提交，不混入配置或业务变更。12psi 存量为 `7324f99`。11comm 存量为 `880ce7a7`。10wms 存量为 `e392bb1`。09oa 存量为 `563c699`。08mes 存量为 `15b9bdf`。
 
 ## 6. 每批结束与交接
 
-- [x] 6.1 [复核] `repositories.md` - 每仓逐项记录通过、待验、暂缓或已回退，核对临时目录、测试 PR、分支和现场清理结果。12psi 远端 `dev` SHA 一致，只读格式验证成功，工作区干净，无发布。11comm 远端 `dev` SHA 一致，Turbo 与 App CI 全绿，工作区干净。10wms 远端 `dev` SHA 一致，只读 CI 成功，工作区干净。09oa 远端 `dev` SHA 一致，只读格式化成功，工作区干净。没有建测试 PR 或部署。
-- [x] 6.2 [修改] `handoff.md` - 写明已验仓库、未完成范围、最新 SHA 和下次起点。本批 09oa 已结束。下一仓 08mes，未自动展开。SmallAliceWeb 及其他仓停在候选。1.8 仍为观察项。
+- [x] 6.1 [复核] `repositories.md` - 每仓逐项记录通过、待验、暂缓或已回退，核对临时目录、测试 PR、分支和现场清理结果。12psi 远端 `dev` SHA 一致，只读格式验证成功，工作区干净，无发布。11comm 远端 `dev` SHA 一致，Turbo 与 App CI 全绿，工作区干净。10wms 远端 `dev` SHA 一致，只读 CI 成功，工作区干净。09oa 远端 `dev` SHA 一致，只读格式化成功，工作区干净。08mes 远端 `dev` SHA 一致，只读格式化成功，工作区干净。没有建测试 PR 或部署。
+- [x] 6.2 [修改] `handoff.md` - 写明已验仓库、未完成范围、最新 SHA 和下次起点。本批 09oa、08mes 已结束。下一仓 SmallAliceWeb，未自动展开。其他仓停在候选。1.8 仍为观察项。

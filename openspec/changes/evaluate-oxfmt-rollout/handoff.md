@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20，已完成 8 仓，待迁 8 仓，未检出 3 仓。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-20-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执)、[12psi 回执](repositories.md#12psi-回执)、[11comm 回执](repositories.md#11comm-回执)、[10wms 回执](repositories.md#10wms-回执)、[09oa 回执](repositories.md#09oa-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。上批 12psi、11comm、10wms 已交付；本批 09oa 已交付。人工保存优先。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 08mes，未展开。其他仓停在候选。
+**2026-12-20，已完成 9 仓，待迁 7 仓，未检出 3 仓。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-20-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执)、[12psi 回执](repositories.md#12psi-回执)、[11comm 回执](repositories.md#11comm-回执)、[10wms 回执](repositories.md#10wms-回执)、[09oa 回执](repositories.md#09oa-回执)、[08mes 回执](repositories.md#08mes-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。上批 12psi、11comm、10wms 已交付；本批 09oa、08mes 已交付。人工保存优先。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 SmallAliceWeb，未展开。其他仓停在候选。
 
 ## 整体进度与决策
 
@@ -37,12 +37,16 @@ flowchart TD
     oa --> oaCfg["09oa 已独立提交配置"]
     oaCfg --> oaStyle["从干净基线全量排版并单独提交 style"]
     oaStyle --> oaCi["09oa 已推送 dev，format-check 通过"]
-    oaCi --> stop(["本批停在 09oa · 下一仓 08mes"])
-    stop --> nextCand["08mes 未展开 · 其余仓停在候选"]
+    oaCi --> mes["08mes 已从 main 建立 dev 并完成迁移"]
+    mes --> mesCfg["08mes 已独立提交配置"]
+    mesCfg --> mesStyle["从干净基线全量排版并单独提交 style"]
+    mesStyle --> mesCi["08mes 已推送 dev，format-check 通过"]
+    mesCi --> stop(["本批停在 08mes · 下一仓 SmallAliceWeb"])
+    stop --> nextCand["SmallAliceWeb 未展开 · 其余仓停在候选"]
     style stop stroke:#059669,stroke-width:4px
 ```
 
-按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi、11comm、10wms 与 09oa 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 与 11comm 复用已有 `dev` CI；resume、12psi、10wms 与 09oa 新增只读格式检查。未检出仓库保持暂缓。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 08mes，未展开。其他仓停在候选。
+按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi、11comm、10wms、09oa 与 08mes 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 与 11comm 复用已有 `dev` CI；resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。未检出仓库保持暂缓。本批顺序 09oa、08mes、SmallAliceWeb。下一仓 SmallAliceWeb，未展开。其他仓停在候选。
 
 ## 已经完成什么
 
@@ -56,12 +60,13 @@ flowchart TD
 | ruan-cat/11comm   | 基线 `ac79de8` → 配置 `11db985` → PR 工作流 `63f6332` → 说明 `7f895ac` → `style` `880ce7a7`（497：180 Vue、185 TS、116 Markdown、其余 16）。远端 `dev` 一致，工作区干净。实际 CI 全绿，[Turbo](https://github.com/ruan-cat/11comm/actions/runs/50433770426)、[App](https://github.com/ruan-cat/11comm/actions/runs/50433770524)。详见 [11comm 回执](repositories.md#11comm-回执)。                                                                                                                                                                                              | 隔离跟踪 Markdown 872 中 860 份参与；Vue2 对照 8 与 `uni_modules` 4 保持原样。worker、Drizzle 快照、OpenAPI 生成代码保护。本机 PR 模拟不是云端 PR。回退未实操。 |
 | ruan-cat/10wms    | 基线 `0a8e5ed` → 修正 TS1363 `8131ccf` → 配置 `1f33b2b` → PR 与只读 CI `a3d5e7f` → 说明 `70d70e8` → `style` `e392bb1`（61：39 Markdown、8 Vue、7 JSON、3 snippets、3 TS、1 CSS）。远端 `dev` 一致，工作区干净。只读 CI 成功，[Actions](https://github.com/ruan-cat/10wms/actions/runs/50435986901)。详见 [10wms 回执](repositories.md#10wms-回执)。                                                                                                                                                                                                                             | 163 份 Markdown 排除框架参考 10，153 份参与。217 项 CRLF 归一后未混入。capture.worker.js 未变。侧栏单测原有 2 败非回归。本机 PR 模拟不是云端 PR。回退未实操。   |
 | ruan-cat/09oa     | 原本无 `dev`。`main` `4c41ae3` → 配置 `2db8607` → PR 与只读 CI `8ebab15` → 说明 `c315a9f` → `style` `563c699`（14：7 Vue、4 JSON、1 Markdown、1 JS、1 CSS）。`main` 未动。远端 `dev` 一致，工作区干净。仅 `dev` 格式化通过，[Actions](https://github.com/ruan-cat/09oa/actions/runs/50512205781)。详见 [09oa 回执](repositories.md#09oa-回执)。                                                                                                                                                                                                                                 | 4/4 Markdown。150 个 Vue 模板前后均编译成功、结构一致。Vite 构建与 Vitest 在原锁冻结安装和迁移后均为基线故障，未记通过。本机 PR 模拟不是云端 PR。回退未实操。   |
+| ruan-cat/08mes    | 原本无 `dev`。`main` `99cb725` → 修复 `42801ff` → 配置 `21d083e` → PR 与只读 CI `ababbbcd` → 说明 `2bbaaeb` → `style` `15b9bdf`（13：11 Vue、1 JSON、1 CSS）。`main` 未动。远端 `dev` 一致，工作区干净。`dev` 格式化通过，[Actions](https://github.com/ruan-cat/08mes/actions/runs/50513665710)。详见 [08mes 回执](repositories.md#08mes-回执)。                                                                                                                                                                                                                                | 2/2 Markdown。61 个 Vue 模板编译通过。原版和排版版 Vite 生产构建均通过，已有大分块警告。锁保留 `@ruan-cat/utils@4.11.0`。本机 PR 模拟不是云端 PR。回退未实操。  |
 
-共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-20-当前进度)。12psi 与 09oa 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。11comm 复用已有 Turbo 与 App CI。10wms 与 09oa 新增只读 `dev` CI。本机 PR 模拟不是云端 PR。
+共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-20-当前进度)。12psi、09oa 与 08mes 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。11comm 复用已有 Turbo 与 App CI。10wms、09oa 与 08mes 新增只读 `dev` CI。本机 PR 模拟不是云端 PR。
 
 以下是首次试点的历史数据。common 的 VS Code 1.149.0 隔离实测共 88 次长文保存。3,000 行增量中位数从 718.6 ms 降到 36.65 ms，10,000 行从 2528.95 ms 降到 85.6 ms。5,000 行曾有一次 324.8 ms 波动。实测支撑 common 取消千行硬限制，不能据此修改其他仓库的分卷约定。
 
-notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。11comm `README.md` 保存为 51 / 32 / 37 ms。10wms 长文 LF 保存为 46 / 34 / 38 ms。09oa 保存为 35 / 26.5 / 47 ms。
+notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。11comm `README.md` 保存为 51 / 32 / 37 ms。10wms 长文 LF 保存为 46 / 34 / 38 ms。09oa 保存为 35 / 26.5 / 47 ms。08mes 保存为 31 / 32.5 / 45 ms。
 
 ## 观察什么
 
@@ -76,4 +81,4 @@ notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms�
 
 ## 在新会话继续
 
-新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本批 09oa 已结束。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一仓 08mes，未自动展开。SmallAliceWeb 及其他仓停在候选。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
+新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本批 09oa、08mes 已结束。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一仓 SmallAliceWeb，未自动展开。其他仓停在候选。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
