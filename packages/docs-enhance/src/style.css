@@ -46,6 +46,11 @@
 	color-scheme: dark;
 }
 
+/* Nuxt UI's default green is too light for links and focus rings on white. */
+[data-rdi-root][data-rdi-theme="docus"] {
+	--rdi-readable: color-mix(in srgb, var(--rdi-default-primary) 40%, var(--rdi-fg, var(--rdi-default-fg)));
+}
+
 [data-rdi-root] :where([data-rdi-table], [data-rdi-diagram]) {
 	min-width: 0;
 	margin: 1.25rem 0;
@@ -96,7 +101,7 @@
 
 [data-rdi-root]
 	:where(.rdi-button, button[data-rdi-action], .rdi-dialog select, .rdi-viewport, .rdi-inline):focus-visible {
-	outline: 2px solid var(--rdi-primary, var(--rdi-default-primary));
+	outline: 2px solid var(--rdi-primary, var(--rdi-readable, var(--rdi-default-primary)));
 	outline-offset: 2px;
 }
 
@@ -106,7 +111,7 @@
 	overscroll-behavior: contain;
 }
 
-[data-rdi-root] :where(.rdi-inline, .rdi-viewport) > table {
+[data-rdi-root] :is(.rdi-inline, .rdi-viewport) > table {
 	border-collapse: collapse;
 	margin: 0 auto;
 	width: max-content;
@@ -114,14 +119,14 @@
 	color: var(--rdi-fg, var(--rdi-default-fg));
 }
 
-[data-rdi-root] :where(.rdi-inline, .rdi-viewport) :where(th, td) {
+[data-rdi-root] :is(.rdi-inline, .rdi-viewport) > table :is(th, td) {
 	text-align: start;
 	padding: 0.5rem 0.75rem;
 	border: 1px solid var(--rdi-border, var(--rdi-default-border));
 }
 
-[data-rdi-root] :where(.rdi-inline, .rdi-viewport) a {
-	color: var(--rdi-primary, var(--rdi-default-primary));
+[data-rdi-root] :is(.rdi-inline, .rdi-viewport) a {
+	color: var(--rdi-primary, var(--rdi-readable, var(--rdi-default-primary)));
 }
 
 [data-rdi-root] .rdi-dialog[open] {
