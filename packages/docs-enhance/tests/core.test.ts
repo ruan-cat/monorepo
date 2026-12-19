@@ -86,3 +86,42 @@ test("a zero-size flowchart stays readable in both Markdown paths", () => {
 	assert.equal(tree.children[0].type, "code");
 	assert.equal(tree.children[0].value, source);
 });
+test("modal blocks only unmodified site search chords and releases them on dispose", async () => {
+	const win = new Window();
+	const body = win.document.body;
+	const dispose = enhanceDocs(body);
+	const dialog = body.querySelector("dialog")!;
+	const allowed = (options) =>
+		dialog.dispatchEvent(new win.KeyboardEvent("keydown", { key: "k", bubbles: true, cancelable: true, ...options }));
+	assert.ok(allowed({ ctrlKey: true }));
+	dialog.open = true;
+	assert.equal(allowed({ ctrlKey: true }), false);
+	assert.equal(allowed({ metaKey: true }), false);
+	assert.ok(allowed({ ctrlKey: true, shiftKey: true }));
+	assert.ok(allowed({ key: "Escape" }));
+	dialog.open = false;
+	assert.ok(allowed({ ctrlKey: true }));
+	dispose();
+	await win.happyDOM.close();
+});
+test("sequence labels use a readable palette on both exported canvases", () => {
+	const win = new Window();
+	const doc = win.document;
+	doc.body.innerHTML = md.render("```mermaid\nsequenceDiagram\n A->>B: test\n```");
+	const images = Array.from(doc.querySelectorAll("img"));
+	assert.equal(images.length, 2);
+	function luminance(hex: string) {
+		const [r, g, b] = hex
+			.match(/../g)!
+			.map((pair) => parseInt(pair, 16) / 255)
+			.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	}
+	for (const img of images) {
+		const svg = decodeURIComponent(img.src);
+		const [a, b] = ["bg", "muted"]
+			.map((name) => luminance(svg.match(new RegExp("--" + name + ":#([0-9a-f]{6})", "i"))![1]))
+			.sort((a, b) => a - b);
+		assert.ok((b + 0.05) / (a + 0.05) >= 4.5);
+	}
+});

@@ -41,6 +41,10 @@
 - **WHEN** 使用 Docus 默认亮色、覆盖 VitePress 边框或在 Fumadocs 示例切换暗色后换页
 - **THEN** 亮色默认链接与焦点轮廓清晰，单元格响应显式边框色，允许会话存储时整页往返保持所选主题
 
+#### Scenario: 键盘操作与时序图
+- **WHEN** 键盘在全屏预览内聚焦链接、触发 Ctrl/Cmd+K 或查看时序图消息
+- **THEN** 链接焦点可辨，宿主搜索不叠加，关闭后搜索可用，亮暗时序图消息与画布对比至少 4.5:1
+
 ### Requirement: 跨宿主验收
 项目 SHALL 维护 Docus、Fumadocs、VitePress 三个独立私有 playground 与两个来源站点的回接记录。
 

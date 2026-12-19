@@ -105,6 +105,11 @@
 	outline-offset: 2px;
 }
 
+[data-rdi-root] .rdi-dialog .rdi-viewport a:focus-visible {
+	outline: 2px solid var(--rdi-fg, var(--rdi-default-fg));
+	outline-offset: 2px;
+}
+
 [data-rdi-root] :where(.rdi-inline, .rdi-viewport) {
 	min-width: 0;
 	overflow: auto;
