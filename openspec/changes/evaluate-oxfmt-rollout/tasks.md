@@ -1,8 +1,8 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-19。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。试点 2 仓与正式 2 仓（notes、resume）已完成。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。见 [当前矩阵](repositories.md#2026-12-19-当前进度)。第 2、3、5、6 节已按实际结果勾选。1.8 仍为观察项。第 4 节留给后续决定。已检出待迁 12 仓，未检出 3 仓；「14 仓待迁」是历史计数。阶段结束不自动扩批。下一候选为 12psi、11comm、10wms。
+**2026-12-19。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数与下一仓见 [当前矩阵](repositories.md#2026-12-19-当前进度)。第 2、3 节是上批 notes、resume。第 4 节本批顺序为 12psi、11comm、10wms；仅 12psi 已交付。1.8 仍为观察项。「14 仓待迁」是历史计数。
 
-第 2、3 节已按 notes、resume 的实际相对路径展开。第 6 节用于每仓结束交接。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
+第 2、3、4.1 节已按实际相对路径展开。第 6 节用于每仓结束交接。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
 ## 单仓执行与停止条件
 
@@ -37,7 +37,7 @@ flowchart TD
 - [x] 1.6 [验证] common `prompt/05.prompt.md` - 脱敏样本一次保存修正排版，连续十次修改并保存，逐次比较编辑器和磁盘。
 - [x] 1.7 [提交] common 存量 - 先提交配置，再全量格式化、复查语义与幂等性，独立 `style` 提交。逐文件清单见回执。
 - [ ] 1.8 [排查] common `prompt/05.prompt.md` - 若再出现 `UNKNOWN: unknown error, open`，采集同时间的文件操作、进程、系统返回码和保存方式，区分文件系统失败与编辑冲突。
-- [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。试点 2 仓与正式 2 仓已完成；已检出待迁 12 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。阶段结束不自动扩批。下一候选 12psi、11comm、10wms。已试点、已完成和未检出仓库未误入待迁批。
+- [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。完成 5 仓（试点 2 + 正式 3）；已检出待迁 11 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。12psi 已交付。下一仓 11comm，随后 10wms。已试点、已完成和未检出仓库未误入待迁批。
 - [x] 1.10 [复核] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 已补充根开发依赖、平台发现、冻结安装、例外依据和单独的 `style` 提交，防止把高频 Markdown 加回忽略清单。
 - [x] 1.11 [复核] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 已补充迁移分支的工作区 Prettier 退役、默认格式化器及 rumdl 项目二进制来源，保留未迁移项目的独立选择。
 
@@ -106,18 +106,30 @@ flowchart TD
 - [x] 3.28 [提交] resume 存量 - 将纯排版差异集中为独立 `style` 提交，不混入配置。
 - [x] 3.29 [验证] `.github/workflows/format-check.yml` - 推送 `dev` 并确认该只读工作流实际跑通。本轮到此为止，不自动进入其余待迁仓。
 
-## 4. 其余待迁仓
+## 4. 业务工程批次
 
-- [ ] 4.1 [记录] `repositories.md` - 本轮到 resume 为止。其余 12 个已检出待迁仓待后续决定，不自动推进。下一候选 12psi、11comm、10wms。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
-- [ ] 4.2 [修改] `tasks.md` - 仅在后续决定进入某一仓后，再按该仓实际相对路径补足单文件任务。
+按 12psi、11comm、10wms 顺序推进。每仓推送后核实远端 `dev` SHA 和全部实际触发的 Actions，回填回执后进入下一仓。其余仓库保留候选状态。
+
+### 4.1 12psi
+
+已完成。原本无 `dev`，从 `main` `5e074f1` 建立 `dev`，`main` 未动。配置 `a75d75e`，工作流 `7b42d4d`，说明 `5ca02d7`，存量 `7324f99`（158：125 Vue、17 CSS、15 JS、1 HTML）。含 8 个模板 19 处多余 `input`/`img` 空元素闭合规范；第三方 LAB.js 未改。远端 `dev` SHA 一致，只读格式验证通过，见 [Actions](https://github.com/ruan-cat/12psi/actions/runs/50430054631)。无发布。回执见 [12psi](repositories.md#12psi-回执)。
+
+- [x] 4.1.1 [修改] 根 `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、`.oxfmtrc.json`、`.rumdl.toml` - 以 `main` `5e074f1` 建立 `dev` 后迁移上述文件，退役无调用方的 `prettier.config.mjs`。pnpm 12.4.1 冻结安装；Oxfmt 0.82.0、rumdl 0.4.1 显式提升。
+- [x] 4.1.2 [验证] `README.md` - 核对 `.gitignore`、`.vscode/settings.json`、`.vscode/extensions.json`。隔离 VS Code 日志指向项目来源。显式保存首存 / 十次中位 / 最慢 46 / 28 / 62 ms；延迟自动保存后再显式保存通过。
+- [x] 4.1.3 [验证] `lint-staged.config.mjs`、`simple-git-hooks.mjs`、`.github/workflows/cloud-pr-prettier.yml` - 中文空格、部分暂存、阻断测试通过。已有 PR 本机模拟通过，不是云端 PR。补 `.github/workflows/format-check.yml` 只读检查。
+- [x] 4.1.4 [提交] 12psi 存量 - 隔离副本验证 Vue 工程、第三方文件和全量幂等。原版与预检版生产构建成功，均 16 警告；模板规范后另复验 8 个 SFC 编译。配置提交后单独提交存量，远端 SHA 一致，工作区干净。
+
+### 4.2 后续仓
+
+- [ ] 4.2 [记录] `repositories.md` - 12psi 已交付。下一仓 11comm，随后 10wms。进入前再按该仓实际相对路径补足单文件任务。其余已检出仓保持候选；未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
 
 ## 5. 单仓存量保护
 
-- [x] 5.1 [记录] `repositories.md` - 每仓须先独立提交配置，再核实干净工作区、暂存区、未跟踪文件、分支与配置基线 SHA。任一项不符则停。notes 与 resume 均按此执行。
-- [x] 5.2 [验证] `repositories.md` - 按设计第 5 节运行一次全量命令。记录文件数、diff 检查、保护哈希、语义、链接、项目测试与重复执行结果。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。
-- [x] 5.3 [记录] `repositories.md` - 零差异不建空提交。纯排版差异集中为一个 `style` 提交，不混入配置或业务变更。
+- [x] 5.1 [记录] `repositories.md` - 每仓须先独立提交配置，再核实干净工作区、暂存区、未跟踪文件、分支与配置基线 SHA。任一项不符则停。notes、resume 与 12psi 均按此执行。
+- [x] 5.2 [验证] `repositories.md` - 按设计第 5 节运行一次全量命令。记录文件数、diff 检查、保护哈希、语义、链接、项目测试与重复执行结果。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。12psi 最终全量幂等。
+- [x] 5.3 [记录] `repositories.md` - 零差异不建空提交。纯排版差异集中为一个 `style` 提交，不混入配置或业务变更。12psi 存量为 `7324f99`。
 
 ## 6. 每批结束与交接
 
-- [x] 6.1 [复核] `repositories.md` - 每仓逐项记录通过、待验、暂缓或已回退，核对临时目录、测试 PR、分支和现场清理结果。远端逐仓核 SHA 及全部 `dev` Actions 成功。工作区干净，临时副本已清理。没有建测试 PR、分支或部署。
-- [x] 6.2 [修改] `handoff.md` - 写明已验仓库、未完成范围、最新 SHA 和下次起点。本轮完成后停在 resume，其余仓库保持原状。
+- [x] 6.1 [复核] `repositories.md` - 每仓逐项记录通过、待验、暂缓或已回退，核对临时目录、测试 PR、分支和现场清理结果。12psi 远端 `dev` SHA 一致，只读格式验证成功，工作区干净，无发布。没有建测试 PR 或部署。
+- [x] 6.2 [修改] `handoff.md` - 写明已验仓库、未完成范围、最新 SHA 和下次起点。本批停在 12psi，下一仓 11comm，随后 10wms。

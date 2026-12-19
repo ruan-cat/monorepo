@@ -2,7 +2,7 @@
 
 ## Context
 
-[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。本轮只做到 notes 与 resume。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。其余 12 仓待后续决定。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
+[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes 与 resume；本批仅 12psi 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。下一仓 11comm，随后 10wms。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
 
 ## Goals / Non-Goals
 
@@ -17,8 +17,8 @@
 1. 在新会话核对 [登记表](../../../ai-plugins/common-tools/skills/pr-ruancat-repo/references/target-repos.md) 和当前范围。区分迁移配置、存量全量改写、提交与推送、真实测试 PR、合并或发布。已明确的事项不重复询问。没定的事项单独留待决定。
 2. 在每个目标根先核对本仓指令、目录、Git 根、远端身份、分支、HEAD、上游差异、暂存及未跟踪文件。只记脱敏仓库名。查根与子包清单、包管理器、锁文件、格式化脚本、保存配置、钩子和工作流实际调用。检查 `git config --get core.hooksPath` 和 `git rev-parse --git-path hooks`，区分分发模板、真实子包和动态 lint-staged 规则。
 3. 首次写入前，在隔离副本用目标仓原方案保存实际首页或主文档、普通 Markdown、SKILL.md 和一份代表性源码的脱敏副本，保留输出作回退对照。记录首存、十次增量的中位与最慢耗时，并复测延迟自动保存后再按 Ctrl+S。长文可选，不要求提示词文件。提示词文件按普通 Markdown 对待，不单列语言；仓库实际打开文件时使用的语言模式按同等标准验收。临时副本放系统临时目录的任务专属子目录，独立安装，禁止联接共享 node_modules。结束核对归属、清理并复查，不在盘根散放文件。
-4. 首次写入前还要做真实下游断言。notes 在隔离副本运行首页生成，并确认 VitePress 站点能消费该首页。resume 在隔离副本核对 HTML 结构、PDF 与 DOCX 的结构和语义，不只确认脚本能跑。公开记录只写路径和结构结论，不写私人简历细节。
-5. 按 [任务清单](tasks.md) 的实际路径执行。notes 与 resume 已展开。本轮不进入其余待迁仓。先验配置并独立提交配置，干净基线后再做存量，避免将大批换行与依赖调整混在同一提交。
+4. 首次写入前还要做真实下游断言。notes 在隔离副本运行首页生成，并确认 VitePress 站点能消费该首页。resume 在隔离副本核对 HTML 结构、PDF 与 DOCX 的结构和语义，不只确认脚本能跑。12psi 在隔离副本核对 Vue 生产构建与受影响 SFC 编译。公开记录只写路径和结构结论，不写私人简历细节。
+5. 按 [任务清单](tasks.md) 的实际路径执行。notes、resume 与 12psi 已展开。下一仓 11comm，进入前再按实际路径补任务。先验配置并独立提交配置，干净基线后再做存量，避免将大批换行与依赖调整混在同一提交。
 
 ### 2. 逐文件接入
 
@@ -36,7 +36,7 @@
 | `lint-staged.config.js` 或现有等价入口                 | 合并 [互斥任务模板](../../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/lint-staged.oxfmt.mjs)。Markdown 顺序执行 rumdl 与 Oxfmt，其他文件只跑 Oxfmt，保留按类型的既有检查                                  | 只接收 lint-staged 传入的路径，禁止追加点号。中文空格路径、部分暂存和模板误识别均要测 |
 | `simple-git-hooks.mjs` 或实际钩子                      | 仅必要时改。保留密钥、链接、commitlint、人格同步和防覆盖逻辑。安装前查现有管理器与主工作区权限                                                                                                                                    | 不把 monorepo 的显式根配置强加给真正有多级配置的项目                                  |
 | `.github/workflows/cloud-pr-prettier.yml` 或实际工作流 | 已有 PR 格式化时原地换命令，核对外部脚本。缺失时先确认需要，不为迁移默认增加有写权限的工作流                                                                                                                                      | 保留同仓校验、触发、路径和去重。普通 CI 不做全仓写回                                  |
-| `.github/workflows/format-check.yml`                   | 仅为缺少 `dev` push 检查的 resume 新增该文件。仅监听 `dev` push，做只读最小格式验证                                                                                                                                               | 不写回、不上传、不部署。notes 已有 `ci.yaml`，resume 已新增此工作流                   |
+| `.github/workflows/format-check.yml`                   | 缺少 `dev` push 检查时新增该文件。仅监听 `dev` push，做只读最小格式验证                                                                                                                                                           | 不写回、不上传、不部署。notes 已有 `ci.yaml`；resume 与 12psi 已新增此工作流          |
 | `README.md`、`AGENTS.md` 和其他活动入口                | 查旧命令、旧插件、旧性能结论及其推导规则。只在实测后按文件更新，保留历史报告、旧编号和归档                                                                                                                                        | 说明与真实命令一致，链接、锚点、索引和编号有效                                        |
 
 ### 3. 保存、提交与云端
@@ -88,7 +88,7 @@ pnpm exec oxfmt --check .
 ```
 
 - 无差异则记零变更，不创建空提交。有差异按文档、源码、配置分组，确认无意外新增、删除、重命名、锁文件改写、内容丢失及越界写入。抽查 Markdown 链接、锚点、编号、示例和表格。JS/TS 比较忽略位置的语法结构，JSON/YAML 比较解析值，复核注释与实际渲染。
-- 运行该仓原有相关测试、类型、链接和构建检查，遵守运行位置限制。notes 复验首页生成与站点消费。resume 复验 HTML、PDF、DOCX 的结构与语义。用副本重复执行确认没有新增差异。发现语义变化、并发写入或不稳定输出，停在该仓保留现场。
+- 运行该仓原有相关测试、类型、链接和构建检查，遵守运行位置限制。notes 复验首页生成与站点消费。resume 复验 HTML、PDF、DOCX 的结构与语义。12psi 复验 Vue 生产构建与受影响 SFC 编译。用副本重复执行确认没有新增差异。发现语义变化、并发写入或不稳定输出，停在该仓保留现场。
 - 配置已单独提交后，再把该批全部已审核路径的空格、换行、缩进、表格等差异合成一个 `style` 提交。按提交 SHA 核对逐文件清单、索引和工作区，填写 [逐仓回执](repositories.md#逐仓回执模板)。随后推送 `dev`，确认实际 Actions 跑通。
 
 ## Risks / Trade-offs

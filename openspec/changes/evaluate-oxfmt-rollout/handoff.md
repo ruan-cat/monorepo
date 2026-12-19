@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-19，已完成 4 仓，待迁 12 仓，未检出 3 仓。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-19-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。本轮停在 resume。人工保存优先。阶段结束不自动扩批。
+**2026-12-19，已完成 5 仓，待迁 11 仓，未检出 3 仓。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-19-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执)、[12psi 回执](repositories.md#12psi-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。上批停在 resume；本批仅 12psi 已交付。人工保存优先。下一仓 11comm，随后 10wms。
 
 ## 整体进度与决策
 
@@ -21,27 +21,32 @@ flowchart TD
     resume --> resumeCfg["resume 已独立提交配置"]
     resumeCfg --> resumeStyle["从干净基线全量排版并单独提交 style"]
     resumeStyle --> resumeCi["resume 已推送 dev，format-check 通过"]
-    resumeCi --> stop(["本轮停止 · 其余 12 仓待后续决定"])
-    stop --> nextCand["下一候选 · 12psi、11comm、10wms"]
+    resumeCi --> psi["12psi 已从 main 建立 dev 并完成迁移"]
+    psi --> psiCfg["12psi 已独立提交配置"]
+    psiCfg --> psiStyle["从干净基线全量排版并单独提交 style"]
+    psiStyle --> psiCi["12psi 已推送 dev，format-check 通过"]
+    psiCi --> stop(["本批停止 · 12psi 已交付"])
+    stop --> nextCand["下一仓 · 11comm，随后 10wms"]
     style stop stroke:#059669,stroke-width:4px
 ```
 
-按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes 与 resume 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 复用已有 `dev` CI；resume 新增只读 `format-check.yml`。本轮到 resume 为止，其余 12 仓不自动推进。未检出仓库保持暂缓。若后续决定扩批，下一候选为 12psi、11comm、10wms，须先按实际相对路径补任务。
+按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume 与 12psi 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交。notes 复用已有 `dev` CI；resume 与 12psi 新增只读 `format-check.yml`。未检出仓库保持暂缓。进入 11comm 前须先按实际相对路径补任务。
 
 ## 已经完成什么
 
-| 仓库              | 可核验证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 仍需区分的工作                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| ruan-cat/monorepo | [第一次 PR 试验 #164](https://github.com/ruan-cat/monorepo/pull/164) 的 17 份样本中 13 份改写、4 份保持不变，已关闭。两款初始化技能的双路线随 16.1.0 发布，见 [430db6fd](https://github.com/ruan-cat/monorepo/commit/430db6fd)。干净基线 `da6e6adf` 后完成 33 文件的非 Markdown 历史差异清理至 [b247c1b9](https://github.com/ruan-cat/monorepo/commit/b247c1b9)，本次核实该提交已在远端跟踪的 dev 和 main 历史中                                                                                                                                                                | 不重复发布、开旧测试 PR 或重新跑全量。后来的临时文件规范属于独立维护事项 |
-| ruan-cat/common   | [验收记录](https://github.com/ruan-cat/common/blob/fd53aae9e1c7967c245c769c12ac48c215f5c45a/openspec/changes/migrate-common-formatting/verification.md) 及本仓库本地的 `openspec/changes/migrate-common-formatting/`。配置、工作流、分卷与验收提交依次为 `657b5c8`、`6f2b271`、`5ed85c7`、`fd53aae`，已推 dev。[测试 PR #21](https://github.com/ruan-cat/common/pull/21) 修改 10 份、保留 4 份，[自动写回](https://github.com/ruan-cat/common/actions/runs/49550155266) 和 [视觉测试](https://github.com/ruan-cat/common/actions/runs/49549841334) 通过，已关闭未合并，分支已删 | 旧试点记录。12 月 17 日已完成存量排版，见上方复验记录。                  |
-| ruan-cat/notes    | 基线 `af1b108` → 配置 `c3be4f8` → CI `4ed5f0e` → 干净基线 `e61fffb` → `style` `1863cfa`（223：210 Markdown、7 JSON、1 JSONC、4 Vue、1 mjs）→ 根钩子 `7e84f7e` → 限定 `/todoctor/` 并恢复 800/800 的 `f2d97d4`。两次 CI 均过，最终 [Actions](https://github.com/ruan-cat/notes/actions/runs/50417541116)。首页与长文保存、隔离 `do-index-md` 与 VitePress 消费、CI 构建通过。详见 [notes 回执](repositories.md#notes-回执)。                                                                                                                                                     | 13 处旧锚点变化无仓内静态引用；外部深链未验。回退未实操。                |
-| ruan-cat/resume   | 基线 `d6c3d5c` → 配置 `7f40980` → CI `11e9929` → 干净基线 `3588f3d` → `style` `b47eaed`（34：33 Markdown + 1 TOML）→ `3d3f1a7` 对齐仓内 `pnpm/action-setup@v5`。`dev` 新增只读验证，两次均过，最终 [Actions](https://github.com/ruan-cat/resume/actions/runs/50419816402)。133/133。HTML、PDF、DOCX、PNG、typecheck 与 41 项测试通过。详见 [resume 回执](repositories.md#resume-回执)。                                                                                                                                                                                         | 回退顺序为先独立撤回 `style`，配置另回退；未实操。                       |
+| 仓库              | 可核验证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 仍需区分的工作                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| ruan-cat/monorepo | [第一次 PR 试验 #164](https://github.com/ruan-cat/monorepo/pull/164) 的 17 份样本中 13 份改写、4 份保持不变，已关闭。两款初始化技能的双路线随 16.1.0 发布，见 [430db6fd](https://github.com/ruan-cat/monorepo/commit/430db6fd)。干净基线 `da6e6adf` 后完成 33 文件的非 Markdown 历史差异清理至 [b247c1b9](https://github.com/ruan-cat/monorepo/commit/b247c1b9)，本次核实该提交已在远端跟踪的 dev 和 main 历史中                                                                                                                                                                | 不重复发布、开旧测试 PR 或重新跑全量。后来的临时文件规范属于独立维护事项                   |
+| ruan-cat/common   | [验收记录](https://github.com/ruan-cat/common/blob/fd53aae9e1c7967c245c769c12ac48c215f5c45a/openspec/changes/migrate-common-formatting/verification.md) 及本仓库本地的 `openspec/changes/migrate-common-formatting/`。配置、工作流、分卷与验收提交依次为 `657b5c8`、`6f2b271`、`5ed85c7`、`fd53aae`，已推 dev。[测试 PR #21](https://github.com/ruan-cat/common/pull/21) 修改 10 份、保留 4 份，[自动写回](https://github.com/ruan-cat/common/actions/runs/49550155266) 和 [视觉测试](https://github.com/ruan-cat/common/actions/runs/49549841334) 通过，已关闭未合并，分支已删 | 旧试点记录。12 月 17 日已完成存量排版，见上方复验记录。                                    |
+| ruan-cat/notes    | 基线 `af1b108` → 配置 `c3be4f8` → CI `4ed5f0e` → 干净基线 `e61fffb` → `style` `1863cfa`（223：210 Markdown、7 JSON、1 JSONC、4 Vue、1 mjs）→ 根钩子 `7e84f7e` → 限定 `/todoctor/` 并恢复 800/800 的 `f2d97d4`。两次 CI 均过，最终 [Actions](https://github.com/ruan-cat/notes/actions/runs/50417541116)。首页与长文保存、隔离 `do-index-md` 与 VitePress 消费、CI 构建通过。详见 [notes 回执](repositories.md#notes-回执)。                                                                                                                                                     | 13 处旧锚点变化无仓内静态引用；外部深链未验。回退未实操。                                  |
+| ruan-cat/resume   | 基线 `d6c3d5c` → 配置 `7f40980` → CI `11e9929` → 干净基线 `3588f3d` → `style` `b47eaed`（34：33 Markdown + 1 TOML）→ `3d3f1a7` 对齐仓内 `pnpm/action-setup@v5`。`dev` 新增只读验证，两次均过，最终 [Actions](https://github.com/ruan-cat/resume/actions/runs/50419816402)。133/133。HTML、PDF、DOCX、PNG、typecheck 与 41 项测试通过。详见 [resume 回执](repositories.md#resume-回执)。                                                                                                                                                                                         | 回退顺序为先独立撤回 `style`，配置另回退；未实操。                                         |
+| ruan-cat/12psi    | 原本无 `dev`。`main` `5e074f1` → 配置 `a75d75e` → 工作流 `7b42d4d` → 说明 `5ca02d7` → `style` `7324f99`（158：125 Vue、17 CSS、15 JS、1 HTML）。`main` 未动。`dev` 新增只读验证通过，[Actions](https://github.com/ruan-cat/12psi/actions/runs/50430054631)。详见 [12psi 回执](repositories.md#12psi-回执)。                                                                                                                                                                                                                                                                     | 8 个模板 19 处空元素闭合已规范；LAB.js 未改。本机 PR 模拟不是云端 PR。无发布。回退未实操。 |
 
-共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 中 Oxc 1.64.2 与 rumdl 扩展 0.2.6 的日志指向项目 `.bin` 与 `@rumdl/cli-win32-x64`，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；skill 与普通长文读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断、未参与文件通过。已有 PR 流程保留触发；本机抽出实际 bash 枚举和格式/暂存段，模拟含中文方括号、空格、重复、无效基线通过，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。保护指纹按 `git ls-tree -r` 的目标 blob ID 排序后以 LF 拼接、无尾换行，再取 SHA-256。远端逐仓核 SHA 及全部 `dev` Actions 成功。工作区干净，临时副本已清理。没有建测试 PR、分支或部署。Sol 已独立审。
+共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-19-当前进度)。12psi 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。本机 PR 模拟不是云端 PR。
 
 以下是首次试点的历史数据。common 的 VS Code 1.149.0 隔离实测共 88 次长文保存。3,000 行增量中位数从 718.6 ms 降到 36.65 ms，10,000 行从 2528.95 ms 降到 85.6 ms。5,000 行曾有一次 324.8 ms 波动。实测支撑 common 取消千行硬限制，不能据此修改其他仓库的分卷约定。
 
-notes 本轮保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。
+notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。
 
 ## 观察什么
 
@@ -56,4 +61,4 @@ notes 本轮保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 4
 
 ## 在新会话继续
 
-新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本轮已停在 resume。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。其余 12 个已检出待迁仓待后续决定，不自动扩批。下一候选为 12psi、11comm、10wms。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
+新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本批已停在 12psi。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一仓 11comm，随后 10wms；进入前按实际相对路径补任务。其余已检出待迁仓保持候选。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
