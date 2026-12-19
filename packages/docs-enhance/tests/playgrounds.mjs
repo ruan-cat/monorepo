@@ -49,8 +49,17 @@ for (const theme of requested.length ? requested : Object.keys(paths)) {
 			if (page === "index") assert.match(article.textContent, /timeline/);
 			// Mount in a connected document to exercise the same element registry.
 			win.document.body.innerHTML = article.innerHTML;
-			const dispose = enhanceDocs(win.document.body, { theme });
+			const copied = [];
+			const dispose = enhanceDocs(win.document.body, {
+				theme,
+				copy: async (value) => {
+					copied.push(value);
+				},
+			});
 			assert.equal(win.document.querySelectorAll("rc-doc-toolbar").length, tables + diagrams);
+			for (const button of win.document.querySelectorAll('[data-rdi-action="copy"]')) button.click();
+			assert.equal(copied.length, tables + diagrams);
+			for (const text of copied) assert.ok(source.replaceAll("\r\n", "\n").includes(text.replaceAll("\r\n", "\n")));
 			dispose();
 			assert.equal(win.document.querySelectorAll("dialog,rc-doc-toolbar").length, 0);
 			console.log(theme, page, { tables, diagrams });

@@ -65,7 +65,11 @@ for (const { file, title, Body } of pages) {
 			h("script", { type: "module", src: "./client.js" }),
 		),
 	);
-	await writeFile("dist/" + file, "<!doctype html>" + renderToStaticMarkup(html));
+	// HTML parsing otherwise normalizes literal CRLF inside attributes to LF.
+	const markup = renderToStaticMarkup(html).replace(/data-rdi-source="[^"]*"/g, (attr) =>
+		attr.replaceAll("\r", "&#13;"),
+	);
+	await writeFile("dist/" + file, "<!doctype html>" + markup);
 }
 
 if (process.argv.includes("--dev")) {
