@@ -42,33 +42,33 @@
 
 ## 2026-12-19 当前进度
 
-登记 18 仓，另有表外 common。完成 5 仓（试点 2 + 正式 3：notes、resume、12psi），已检出待迁 11 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。notes、resume 与 12psi 均在 `dev`，包管理器为 pnpm 12.4.1。上批做到 notes 与 resume；本批仅 12psi 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 复用已有 `dev` push 的 `ci.yaml`。resume 与 12psi 新增只读 `format-check.yml`。下一仓 11comm，随后 10wms。
+登记 18 仓，另有表外 common。完成 6 仓（试点 2 + 正式 4：notes、resume、12psi、11comm），已检出待迁 10 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。notes、resume、12psi 与 11comm 均在 `dev`，包管理器为 pnpm 12.4.1。上批做到 notes 与 resume；本批 12psi 与 11comm 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume 与 12psi 新增只读 `format-check.yml`。下一仓 10wms，尚未开始。
 
-共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中 Oxc 1.64.2 与 rumdl 扩展 0.2.6 的日志指向项目 `.bin` 与 `@rumdl/cli-win32-x64`，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；skill 与普通长文读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断、未参与文件通过。已有 PR 流程保留触发；本机抽出实际 bash 枚举和格式/暂存段，模拟含中文方括号、空格、重复、无效基线通过，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。保护指纹按 `git ls-tree -r` 的目标 blob ID 排序后以 LF 拼接、无尾换行，再取 SHA-256。上批 notes、resume 另有 Sol 独立审。12psi 的 SHA、保存耗时、存量构成与 CI 见回执。
+共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中 Oxc 1.64.2 与 rumdl 扩展 0.2.6 的日志指向项目 `.bin` 与 `@rumdl/cli-win32-x64`，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；skill 与普通长文读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断、未参与文件通过。已有 PR 流程保留触发；本机抽出实际 bash 枚举和格式/暂存段，模拟含中文方括号、空格、重复、无效基线通过，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。保护指纹按 `git ls-tree -r` 的目标 blob ID 排序后以 LF 拼接、无尾换行，再取 SHA-256。上批 notes、resume 另有 Sol 独立审。12psi 与 11comm 的 SHA、保存耗时、存量构成与 CI 见回执。11comm 另有 Sol 复核通过。
 
-| 序号 | 仓库                            | 状态         | 要点                                                                                                                                                                                  |
-| ---: | ------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|    1 | notes                           | 已完成       | 最终 `dev` `f2d97d4`。800/800。两次 CI 均过，最终 [Actions](https://github.com/ruan-cat/notes/actions/runs/50417541116)。见 [notes 回执](#notes-回执)。                               |
-|    2 | resume                          | 已完成       | 最终 `dev` `3d3f1a7`。133/133。两次 CI 均过，最终 [Actions](https://github.com/ruan-cat/resume/actions/runs/50419816402)。见 [resume 回执](#resume-回执)。                            |
-|    3 | monorepo                        | 已试点       | 只作对照，不重复迁移。                                                                                                                                                                |
-|    4 | 12psi                           | 已完成       | 最终 `dev` `7324f99`。原本无 `dev`，从 `main` `5e074f1` 建立。只读格式验证通过，[Actions](https://github.com/ruan-cat/12psi/actions/runs/50430054631)。见 [12psi 回执](#12psi-回执)。 |
-|    5 | 11comm-app                      | 未检出       | 暂缓。                                                                                                                                                                                |
-|    6 | 11comm                          | 下一仓       | `.prettierignore` 仍忽略 `tsconfig*.json` 并以 `!**/*.json` 放行。先读 `lint-staged-review.md`。进入前再按实际路径补任务。                                                            |
-|    7 | 10wms                           | 随后         | `.prettierignore` 与 11comm 同类旧忽略路径。暂存入口为 `lint-staged.config.mjs`。11comm 完成后再进入。                                                                                |
-|    8 | 09oa                            | 待后续决定   | 有根 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                         |
-|    9 | 08mes                           | 待后续决定   | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                     |
-|   10 | SmallAliceWeb                   | 待后续决定   | PR 工作流文件为 `.github/workflows/cloud-pr-prettier.yaml`。                                                                                                                          |
-|   11 | mall-nuxt                       | 未检出       | 暂缓。                                                                                                                                                                                |
-|   12 | learn-nitro-starter-with-vercel | 待后续决定   | 根目录无 `.prettierignore`。                                                                                                                                                          |
-|   13 | eams-component-lib              | 待后续决定   | 先读 `lint-staged-review.md`。                                                                                                                                                        |
-|   14 | gzpc-big-screen                 | 待后续决定   | 有根 `.prettierignore`。                                                                                                                                                              |
-|   15 | dfsw-assets-admin               | 待后续决定   | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                     |
-|   16 | stars-list                      | 待后续决定   | 根目录无 `.prettierignore`。                                                                                                                                                          |
-|   17 | hzx10                           | 待后续决定   | 根 `format` 为 `vp fmt --write`。根目录无 `.prettierignore`。                                                                                                                         |
-|   18 | rm-monorepo                     | 未检出       | 暂缓。                                                                                                                                                                                |
-|    — | common                          | 已试点，表外 | 不重复迁移。                                                                                                                                                                          |
+| 序号 | 仓库                            | 状态         | 要点                                                                                                                                                                                                                                       |
+| ---: | ------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|    1 | notes                           | 已完成       | 最终 `dev` `f2d97d4`。800/800。两次 CI 均过，最终 [Actions](https://github.com/ruan-cat/notes/actions/runs/50417541116)。见 [notes 回执](#notes-回执)。                                                                                    |
+|    2 | resume                          | 已完成       | 最终 `dev` `3d3f1a7`。133/133。两次 CI 均过，最终 [Actions](https://github.com/ruan-cat/resume/actions/runs/50419816402)。见 [resume 回执](#resume-回执)。                                                                                 |
+|    3 | monorepo                        | 已试点       | 只作对照，不重复迁移。                                                                                                                                                                                                                     |
+|    4 | 12psi                           | 已完成       | 最终 `dev` `7324f99`。原本无 `dev`，从 `main` `5e074f1` 建立。只读格式验证通过，[Actions](https://github.com/ruan-cat/12psi/actions/runs/50430054631)。见 [12psi 回执](#12psi-回执)。                                                      |
+|    5 | 11comm-app                      | 未检出       | 暂缓。                                                                                                                                                                                                                                     |
+|    6 | 11comm                          | 已完成       | 最终 `dev` `880ce7a7`。基线 `ac79de8`。Turbo 与 App CI 全绿，见 [Turbo](https://github.com/ruan-cat/11comm/actions/runs/50433770426)、[App](https://github.com/ruan-cat/11comm/actions/runs/50433770524)。见 [11comm 回执](#11comm-回执)。 |
+|    7 | 10wms                           | 下一仓       | 尚未开始。`.prettierignore` 与 11comm 同类旧忽略路径。暂存入口为 `lint-staged.config.mjs`。进入前再按实际路径补任务。                                                                                                                      |
+|    8 | 09oa                            | 待后续决定   | 有根 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                              |
+|    9 | 08mes                           | 待后续决定   | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                          |
+|   10 | SmallAliceWeb                   | 待后续决定   | PR 工作流文件为 `.github/workflows/cloud-pr-prettier.yaml`。                                                                                                                                                                               |
+|   11 | mall-nuxt                       | 未检出       | 暂缓。                                                                                                                                                                                                                                     |
+|   12 | learn-nitro-starter-with-vercel | 待后续决定   | 根目录无 `.prettierignore`。                                                                                                                                                                                                               |
+|   13 | eams-component-lib              | 待后续决定   | 先读 `lint-staged-review.md`。                                                                                                                                                                                                             |
+|   14 | gzpc-big-screen                 | 待后续决定   | 有根 `.prettierignore`。                                                                                                                                                                                                                   |
+|   15 | dfsw-assets-admin               | 待后续决定   | 根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                          |
+|   16 | stars-list                      | 待后续决定   | 根目录无 `.prettierignore`。                                                                                                                                                                                                               |
+|   17 | hzx10                           | 待后续决定   | 根 `format` 为 `vp fmt --write`。根目录无 `.prettierignore`。                                                                                                                                                                              |
+|   18 | rm-monorepo                     | 未检出       | 暂缓。                                                                                                                                                                                                                                     |
+|    — | common                          | 已试点，表外 | 不重复迁移。                                                                                                                                                                                                                               |
 
-2026-12-15 盘点表保留为历史。当日把 SmallAliceWeb 的 PR 记为「未见」、把 stars-list 与 hzx10 的忽略记为「有」，以本节及后续预检为准。notes、resume、12psi 的完成状态以本节矩阵和回执为准。
+2026-12-15 盘点表保留为历史。当日把 SmallAliceWeb 的 PR 记为「未见」、把 stars-list 与 hzx10 的忽略记为「有」，以本节及后续预检为准。notes、resume、12psi、11comm 的完成状态以本节矩阵和回执为准。
 
 ## notes 回执
 
@@ -100,6 +100,19 @@
 - 存量：`style` 158 项，其中 125 Vue、17 CSS、15 JS、1 HTML。
 - 远端：`dev` 新增只读格式验证成功，见 [Actions](https://github.com/ruan-cat/12psi/actions/runs/50430054631)。远端 SHA 一致，工作区干净。没有发布。
 - 回退：先独立撤回 `style`，配置另回退。未实操。边界：本机 PR 模拟不等于云端 PR；无发布。
+
+## 11comm 回执
+
+受保护的 capture.worker.js 迁移前后 Git 对象均为 `3eb5091cf555d21efae3837b451f45c4168adcc0`。
+
+- 仓库 11comm，2026-12-19，`dev`。预检基线 `ac79de8`。配置 `11db985`，PR 工作流 `63f6332`，说明 `7f895ac`，存量 `style` `880ce7a7`。最终远端 SHA `880ce7a7`，与本地一致，工作区干净。
+- 入口：根 Oxfmt / rumdl、保存、暂存、已有 `ci.yaml` 与 `app-ci.yml`、已有 PR 工作流。App 保留 oxlint，ESLint 再 Oxfmt；停用冲突排版。原业务依赖版本未升级。pnpm 12.4.1 冻结安装通过。
+- 保存：隔离 VS Code 对 `README.md` 首存 / 十次中位 / 最慢 51 / 32 / 37 ms。延迟自动保存后再显式保存通过。读盘及 CLI 再次排版字节一致。
+- 暂存与 PR：部分暂存及报错阻断通过。原钩子串行 10 组提交通过。PR 脚本本地模拟通过，不是云端 PR。
+- 保护：worker、Drizzle 快照、OpenAPI 生成代码保持原样。隔离跟踪 Markdown 872 中 860 份参与；旧版 Vue2 迁移对照 8 和第三方 `uni_modules` 4 保持原样。计数以隔离跟踪件为准，不用工作区含未跟踪件的计数。
+- 存量：`style` 497 项，其中 180 Vue、185 TS、116 Markdown、其余 16。逐项匹配隔离副本，二次全量无差异。
+- 远端：实际 `dev` CI 全绿，见 [Turbo](https://github.com/ruan-cat/11comm/actions/runs/50433770426) 与 [App](https://github.com/ruan-cat/11comm/actions/runs/50433770524)。Sol 复核通过。没有建测试 PR 或部署。
+- 回退：先独立撤回 `style`，配置另回退。未实操。边界：本机 PR 模拟不等于云端 PR。
 
 ## 逐仓回执模板
 
