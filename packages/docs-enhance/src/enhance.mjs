@@ -1,5 +1,5 @@
 import { writeClipboard } from "./clipboard.mjs";
-import { labels as defaults, zoomStep } from "./contract.mjs";
+import { labels as defaults, zoomStep } from "./contract";
 import { currentSvg, downloadFile, pngFromSvg } from "./diagram-export.mjs";
 import { canPreviewTable, cloneStaticTable } from "./table.mjs";
 

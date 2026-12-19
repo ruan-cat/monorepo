@@ -12,6 +12,8 @@ pnpm --filter docs-enhance-fumadocs run dev
 
 每次只启动需要的站点。共用文章正式源在 [docs-enhance-content](../../demos/docs-enhance-content/)，dev/build 自动复制三篇到各自内容目录，修改源后重启。VitePress 和 Fumadocs 从 / 进入，Docus 从 /docs 进入。
 
+将上面三个站点的 dev 改成 build 后，在仓库根运行 `node packages/docs-enhance/tests/playgrounds.mjs`。只检查一个站点时追加 `vitepress`、`docus` 或 `fumadocs`。检查器读取生成的 HTML，比对原文并在模拟 DOM 内执行挂载和清理。焦点、剪贴板、主题和下载仍需真实浏览器验证。
+
 ## 最小接入
 
 ```ts

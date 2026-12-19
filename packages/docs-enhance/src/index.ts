@@ -1,5 +1,5 @@
 import { enhanceDocs as mount } from "./enhance.mjs";
-import type { labels } from "./contract.mjs";
+import type { labels } from "./contract";
 
 type Labels = { [K in keyof typeof labels]: string };
 export interface Options {
