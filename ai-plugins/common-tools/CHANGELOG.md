@@ -27,6 +27,16 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [19.6.0] - 2026-12-20
+
+### Changed
+
+- **use-other-model**：`metadata.version` 保持 `2.2.0`。
+- 显式选择 Pi SDK 时，支持纯文本批量委托。每题使用独立会话，连续批次可复用进程，空闲 5 分钟退出。默认委托仍走 Claude Code。
+- **init-prettier-git-hooks**：随本版发布既有变更，`metadata.version` 保持 `5.3.0`。对齐 Git 忽略与暂存范围并精确回写 PR，并补充 MDC 闭合与更新日志和构建回归验收。
+- **init-vscode**：随本版发布既有变更，`metadata.version` 保持 `3.1.1`。核对保存动作与显式用户设置的继承关系，隔离无关重复键对保存动作继承检查的影响，并校准 Vite+ 工作区 Oxfmt 入口。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `19.6.0`。
+
 ## [19.5.0] - 2026-12-19
 
 ### Changed
