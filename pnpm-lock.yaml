@@ -418,6 +418,9 @@ importers:
       vue:
         specifier: ^3.5.31
         version: 3.5.47(typescript@5.9.3)
+      wrangler:
+        specifier: ^4.151.1
+        version: 4.171.1(@types/node@26.6.12)(encoding@0.1.14)(vitest@4.1.12)
 
   demos/docs-enhance-fumadocs:
     devDependencies:
@@ -451,6 +454,9 @@ importers:
       sirv:
         specifier: ^3.0.2
         version: 3.0.2
+      wrangler:
+        specifier: ^4.151.1
+        version: 4.171.1(@types/node@22.19.15)(encoding@0.1.14)(vitest@4.1.12)
 
   demos/docs-enhance-vitepress:
     devDependencies:
@@ -466,6 +472,9 @@ importers:
       vue:
         specifier: ^3.5.31
         version: 3.5.47(typescript@5.9.3)
+      wrangler:
+        specifier: ^4.151.1
+        version: 4.171.1(@types/node@22.19.15)(encoding@0.1.14)(vitest@4.1.12)
 
   demos/gh.zou-hong-run.dobang:
     devDependencies:
@@ -17096,7 +17105,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 7.30.2
     optionalDependencies:
-      vitest: 4.1.12(@edge-runtime/vm@3.2.0)(@types/node@22.19.15)(@vitest/ui@4.1.12)(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.4.2(@types/node@22.19.15)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@edge-runtime/vm@3.2.0)(@types/node@26.6.12)(@vitest/ui@4.1.12)(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   '@colordx/core@7.6.0': {}
 
@@ -22395,6 +22404,14 @@ snapshots:
     optionalDependencies:
       vite: 8.4.2(@types/node@22.19.15)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
+  '@vitest/mocker@4.1.12(vite@5.4.21(@types/node@22.19.15)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4))':
+    dependencies:
+      '@vitest/spy': 4.1.12
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: 5.4.21(@types/node@22.19.15)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)
+
   '@vitest/mocker@4.1.12(vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
@@ -22410,6 +22427,15 @@ snapshots:
       magic-string: 0.30.21
     optionalDependencies:
       vite: 8.4.2(@types/node@22.19.15)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+
+  '@vitest/mocker@4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+    dependencies:
+      '@vitest/spy': 4.1.12
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+    optional: true
 
   '@vitest/pretty-format@4.1.0':
     dependencies:
@@ -28612,6 +28638,19 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
+  miniflare@5.20261203.0-beta(@types/node@26.6.12):
+    dependencies:
+      '@cspotcode/source-map-support': 0.8.1
+      sharp: 0.35.5(@types/node@26.6.12)
+      undici: 7.30.2
+      workerd: 1.20261203.1
+      ws: 8.23.1
+      youch: 4.1.0-beta.10
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - utf-8-validate
+
   minimark@0.2.0: {}
 
   minimatch@10.1.1:
@@ -31396,7 +31435,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 26.6.12
-    optional: true
 
   shebang-command@1.2.0:
     dependencies:
@@ -33594,6 +33632,37 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
+  vitest@4.1.12(@edge-runtime/vm@3.2.0)(@types/node@22.19.15)(@vitest/ui@4.1.12)(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@5.4.21(@types/node@22.19.15)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)):
+    dependencies:
+      '@vitest/expect': 4.1.12
+      '@vitest/mocker': 4.1.12(vite@5.4.21(@types/node@22.19.15)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4))
+      '@vitest/pretty-format': 4.1.12
+      '@vitest/runner': 4.1.12
+      '@vitest/snapshot': 4.1.12
+      '@vitest/spy': 4.1.12
+      '@vitest/utils': 4.1.12
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 0.30.21
+      obug: 2.2.1
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 2.9.0
+      tinyexec: 1.5.1
+      tinyglobby: 0.2.17
+      tinyrainbow: 3.2.1
+      vite: 5.4.21(@types/node@22.19.15)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@edge-runtime/vm': 3.2.0
+      '@types/node': 22.19.15
+      '@vitest/ui': 4.1.12(vitest@4.1.12)
+      happy-dom: 20.14.6
+      jsdom: 29.1.1(@noble/hashes@2.5.0)
+    transitivePeerDependencies:
+      - msw
+
   vitest@4.1.12(@edge-runtime/vm@3.2.0)(@types/node@22.19.15)(@vitest/ui@4.1.12)(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.4.2(@types/node@22.19.15)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
@@ -33624,6 +33693,38 @@ snapshots:
       jsdom: 29.1.1(@noble/hashes@2.5.0)
     transitivePeerDependencies:
       - msw
+
+  vitest@4.1.12(@edge-runtime/vm@3.2.0)(@types/node@26.6.12)(@vitest/ui@4.1.12)(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)):
+    dependencies:
+      '@vitest/expect': 4.1.12
+      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/pretty-format': 4.1.12
+      '@vitest/runner': 4.1.12
+      '@vitest/snapshot': 4.1.12
+      '@vitest/spy': 4.1.12
+      '@vitest/utils': 4.1.12
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 0.30.21
+      obug: 2.2.1
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 2.9.0
+      tinyexec: 1.5.1
+      tinyglobby: 0.2.17
+      tinyrainbow: 3.2.1
+      vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@edge-runtime/vm': 3.2.0
+      '@types/node': 26.6.12
+      '@vitest/ui': 4.1.12(vitest@4.1.12)
+      happy-dom: 20.14.6
+      jsdom: 29.1.1(@noble/hashes@2.5.0)
+    transitivePeerDependencies:
+      - msw
+    optional: true
 
   vscode-jsonrpc@10.0.2: {}
 
@@ -34036,6 +34137,31 @@ snapshots:
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
       miniflare: 5.20261203.0-beta(@types/node@22.19.15)
+      path-to-regexp: 6.3.0
+      undici: 7.30.2
+      unenv: 2.0.0-rc.24
+      workerd: 1.20261203.1
+    optionalDependencies:
+      fsevents: 2.3.3
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - encoding
+      - kerberos
+      - utf-8-validate
+      - vitest
+
+  wrangler@4.171.1(@types/node@26.6.12)(encoding@0.1.14)(vitest@4.1.12):
+    dependencies:
+      '@cloudflare/kv-asset-handler': 0.5.1
+      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261203.1)
+      '@cloudflare/workers-utils': 0.62.0(vitest@4.1.12)
+      '@cspotcode/source-map-support': 0.8.1
+      '@types/yargs': 17.0.24
+      cloudflare: 5.2.0(encoding@0.1.14)
+      devtools-protocol: 0.0.1182435
+      esbuild: 0.28.2
+      miniflare: 5.20261203.0-beta(@types/node@26.6.12)
       path-to-regexp: 6.3.0
       undici: 7.30.2
       unenv: 2.0.0-rc.24

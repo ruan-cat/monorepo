@@ -5,12 +5,14 @@
 	"type": "module",
 	"scripts": {
 		"dev": "node ../docs-enhance-content/prepare.mjs && vitepress dev",
-		"build": "node ../docs-enhance-content/prepare.mjs && vitepress build"
+		"build": "node ../docs-enhance-content/prepare.mjs && vitepress build",
+		"deploy": "wrangler deploy"
 	},
 	"devDependencies": {
 		"@ruan-cat/docs-enhance": "workspace:^",
 		"vitepress": "^1.6.4",
 		"vue": "^3.5.31",
-		"beautiful-mermaid": "1.1.3"
+		"beautiful-mermaid": "1.1.3",
+		"wrangler": "^4.151.1"
 	}
 }

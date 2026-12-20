@@ -52,6 +52,10 @@
 - **WHEN** 从同一版产物分别构建三站
 - **THEN** 多页源码、长宽表、多图、失败围栏可复现，并分别记录 SSR、浏览器与换页结果
 
+#### Scenario: 三站生产部署
+- **WHEN** dev 的同一版本通过 Cloudflare Workers 静态资源部署至三个独立自定义域名
+- **THEN** 正文、资源和深链接通过 HTTPS 可访问，未知路径返回 404，Dot 在生产 URL 上复验三站交互并留存截图，自动构建与首次部署分别验证
+
 #### Scenario: 私有来源项目验收
 - **WHEN** Common 与 QQ Bot Task 试用同一版本
 - **THEN** 分别核对原有查看器、Docus 回退和 QQ 静态正文与 timeline，未实测不得宣布完成
