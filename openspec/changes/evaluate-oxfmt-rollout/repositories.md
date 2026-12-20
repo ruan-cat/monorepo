@@ -298,3 +298,13 @@
 - 下游：62 跟踪文本两轮零差异。5 普通、3 Git 忽略、9 额外后缀。Vercel 和 Cloudflare 预设构建、再格式均通过。未部署。
 - 远端：[Actions](https://github.com/ruan-cat/learn-nitro-starter-with-vercel/actions/runs/50599852926) 成功。未部署，未建真实 PR。
 - 下一步：7.4 11comm。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## 11comm 7.4 回执
+
+- 仓库 11comm，2026-12-20，`dev`。配置 `e7cfc90b`，PR `13a57837`，存量 `style` `609dbaa0`（仅 `apps/app/src/utils/systemInfo.ts`，微信与非微信分支分别转译等价）。随后 `6d53063a` 给动态命令加 `--` 并更新 `lint-staged-review.md`。
+- 入口：OpenAPI 配置确证输出 `src/service`，保留生成代码。解除 systemInfo 排版排除但保留原 lint 边界。用户级 ESLint explicit 已核对，保留业务 lint/导入偏好，VS Code 仅验证。
+- 保存：Sol 10 次保存、延迟后再显式、仓内工具通过。
+- 暂存与 PR：前导横线、中文空格、部分暂存、暂存大小写互斥、App Oxlint→ESLint、JSON 只 ESLint、systemInfo 只排版、失败回滚通过。PR 本机模拟链接跳过和坏基线无写通过，未建真实 PR。
+- 下游：3944 跟踪文本只 1 文件变化，二轮稳定。
+- 远端：全量 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601022980) 和 [App CI](https://github.com/ruan-cat/11comm/actions/runs/50601023165) 通过。Sol 检出前导短横文件被解释为选项后，`6d53063a` 修复，最终 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601332947) 成功。未建真实 PR。
+- 下一步：7.5 hzx10。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。

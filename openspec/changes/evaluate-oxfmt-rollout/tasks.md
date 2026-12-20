@@ -297,16 +297,18 @@ flowchart TD
 
 ### 7.4 11comm
 
-仅在 7.3 的 `dev` CI 与回执完成后开始。只动根文件，子包原样。当前根 `.rumdl.toml` 仍有正向 `include`；`simple-git-hooks.mjs` 已显式 `--concurrent false --config ./lint-staged.config.js` 且 `commit-msg` 带引号；根 `lint-staged.config.js` 保留 App oxlint 与 ESLint。
+已完成。配置 `e7cfc90b`，PR `13a57837`，存量 `style` `609dbaa0`（仅 `apps/app/src/utils/systemInfo.ts`，微信与非微信分支分别转译等价）。全量 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601022980) 和 [App CI](https://github.com/ruan-cat/11comm/actions/runs/50601023165) 通过。Sol 检出前导短横文件被解释为选项，`6d53063a` 给动态命令加 `--` 并更新 `lint-staged-review.md`，最终 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601332947) 成功。OpenAPI 配置确证输出 `src/service`，保留生成代码。解除 systemInfo 排版排除但保留原 lint 边界。用户级 ESLint explicit 已核对，保留业务 lint/导入偏好，VS Code 仅验证。3944 跟踪文本只 1 文件变化，二轮稳定。未建真实 PR。回执见 [11comm 7.4](repositories.md#11comm-74-回执)。7.5 从 hzx10 开始。
 
-- [ ] 7.4.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true`，以及 `examples/gitee-example-app/`、`apps/app/src/uni_modules/`、`apps/api/drizzle/` 等已证实排除，写入单条共享排除 glob。验证大小写与 Git 忽略扫描。
-- [ ] 7.4.2 [修改] `.oxfmtrc.json` - 保留生成物、第三方和已证实机器文件排除。普通手写文件包括 tsconfig 原则上解除。有证据冲突则保留并记录。
-- [ ] 7.4.3 [修改] `.vscode/settings.json` - 先读实际文件并验证继承，再统一 `source.fixAll.rumdl = explicit`。保留 `eslint=explicit`、`organizeImports=never` 和用户导入偏好，不改全局。
-- [ ] 7.4.4 [验证] `lint-staged.config.js`、`simple-git-hooks.mjs` - 保留 App 文件级 oxlint 与 ESLint。确认显式根配置、串行和 `commit-msg` 引号。Markdown 大小写按 7.1 基线核对。
-- [ ] 7.4.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。
-- [ ] 7.4.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、App 检查链、保护路径和 PR 本机模拟。根 `format` 与版本不改。子包脚本原样。
-- [ ] 7.4.7 [验证] `.github/workflows/ci.yaml`、`.github/workflows/app-ci.yml` - 推送 `dev` 并确认实际 Actions 跑通。
-- [ ] 7.4.8 [记录] `repositories.md` - 回填 11comm 回执。未完成 CI 或回执前不进入 7.5。
+仅在 7.3 的 `dev` CI 与回执完成后开始。根文件为主；存量仅 `apps/app/src/utils/systemInfo.ts` 因解除排版排除而变化。`simple-git-hooks.mjs` 已显式 `--concurrent false --config ./lint-staged.config.js` 且 `commit-msg` 带引号；根 `lint-staged.config.js` 保留 App oxlint 与 ESLint。
+
+- [x] 7.4.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true`，以及 `examples/gitee-example-app/`、`apps/app/src/uni_modules/`、`apps/api/drizzle/` 等已证实排除，写入单条共享排除 glob。配置 `e7cfc90b`。验证大小写与 Git 忽略扫描。
+- [x] 7.4.2 [修改] `.oxfmtrc.json` - 保留生成物、第三方和已证实机器文件排除。OpenAPI 配置确证输出 `src/service`，保留生成代码。解除 `apps/app/src/utils/systemInfo.ts` 排版排除但保留原 lint 边界。普通手写文件包括 tsconfig 原则上解除。配置 `e7cfc90b`。
+- [x] 7.4.3 [验证] `.vscode/settings.json` - 用户级 ESLint explicit 已核对，保留业务 lint/导入偏好，VS Code 仅验证。不改全局。
+- [x] 7.4.4 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs`、`lint-staged-review.md` - 保留 App 文件级 oxlint 与 ESLint。确认显式根配置、串行和 `commit-msg` 引号。Markdown 大小写互斥按 7.1 基线核对。Sol 检出前导短横文件被解释为选项，`6d53063a` 给动态命令加 `--` 并更新 `lint-staged-review.md`。前导横线、中文空格、部分暂存、暂存大小写互斥、App Oxlint→ESLint、JSON 只 ESLint、systemInfo 只排版、失败回滚通过。
+- [x] 7.4.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - PR `13a57837`。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟链接跳过和坏基线无写通过，未建真实 PR。
+- [x] 7.4.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、App 检查链、保护路径和 PR 本机模拟。Sol 10 次保存、延迟后再显式、仓内工具、前导横线、中文空格、部分暂存、大小写、App Oxlint→ESLint、JSON 只 ESLint、systemInfo 只排版、失败回滚、PR 脚本模拟链接跳过和坏基线无写均通过。3944 跟踪文本只 1 文件变化，二轮稳定。根 `format` 与版本不改。
+- [x] 7.4.7 [验证] `.github/workflows/ci.yaml`、`.github/workflows/app-ci.yml` - 已推送 `dev`。配置 `e7cfc90b`，PR `13a57837`，`style` `609dbaa0`。全量 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601022980) 和 [App CI](https://github.com/ruan-cat/11comm/actions/runs/50601023165) 通过。随后 `6d53063a` 后最终 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601332947) 成功。未建真实 PR。
+- [x] 7.4.8 [记录] `repositories.md` - 已回填 11comm 7.4 回执。下一仓 7.5 hzx10。
 
 ### 7.5 hzx10
 
