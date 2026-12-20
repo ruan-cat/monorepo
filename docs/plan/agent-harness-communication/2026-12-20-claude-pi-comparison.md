@@ -1,6 +1,6 @@
 # Claude Code 与 Pi SDK 的喜鹊委托对照
 
-Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。研究目标是评估是否值得把 `use-other-model` 的默认喜鹊委托由 Claude Code 改为 Pi SDK。本轮只做研究，**目前不建议据此切换默认**。
+Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。研究目标是评估是否值得把 `use-other-model` 的默认喜鹊委托由 Claude Code 改为 Pi SDK。本轮只做研究，**目前不建议据此切换默认**。另见[无凭据离线首请求启动补测及逐题 token](./2026-12-20-claude-pi-cold.md)。
 
 ## 适用范围和关键限制
 

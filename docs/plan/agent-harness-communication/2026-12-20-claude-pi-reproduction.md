@@ -1,5 +1,7 @@
 # Claude Code 与 Pi 对照的实验材料
 
+> **历史风险**：下列代码含默认 TCP 通配监听、原始输出及未隔离宿主 PID 的做法，请勿直接运行。无凭据本地补测请使用[安全可复制版本](./2026-12-20-claude-pi-safe-reproduction.md)。该版本为离线模拟，不是历史真实实验。
+
 Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。下列代码是本轮云环境的临时脚本快照，不是生产实现。执行真实实验会发送请求并可能产生费用，需按当时授权、模型、账单和网络规则独立判断。脚本假设 Linux、`bwrap`、允许用户和网络命名空间、Python `psutil`、Node 和 `/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node`。路径和代理规则是本次环境的实际值，不保证在其他机器可用。
 
 在 `/workspace/claude-pi-study` 的隔离目录安装 `@anthropic-ai/claude-code@2.1.353` 和 `@earendil-works/pi-coding-agent@1.8.0`，安装进程必须剥离凭据。将各代码块按标题存为同名文件。本轮仅代理进程继承 `MAGPIE_KEY`，被测进程只接收临时随机本地 token。脚本依赖现有 HTTPS 代理与 CA 设置，严禁把真实密钥写入文件、命令行或日志。

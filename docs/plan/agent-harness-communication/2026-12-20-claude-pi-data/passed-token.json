@@ -1,0 +1,418 @@
+[
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-0-0-346495",
+		"input": 86,
+		"output": 99,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-0-1-288391",
+		"input": 86,
+		"output": 84,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-0-2-876757",
+		"input": 86,
+		"output": 89,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-0-0-596854",
+		"input": 97,
+		"output": 79,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-0-1-673777",
+		"input": 97,
+		"output": 93,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-0-2-930593",
+		"input": 97,
+		"output": 52,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-0-0-367009",
+		"input": 86,
+		"output": 87,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-0-1-340168",
+		"input": 86,
+		"output": 74,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-0-2-277599",
+		"input": 86,
+		"output": 109,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-1-0-609248",
+		"input": 86,
+		"output": 106,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-1-1-176753",
+		"input": 86,
+		"output": 106,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-1-2-359691",
+		"input": 86,
+		"output": 108,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-1-0-230095",
+		"input": 97,
+		"output": 92,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-1-1-858440",
+		"input": 97,
+		"output": 72,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-1-2-674495",
+		"input": 97,
+		"output": 105,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-1-0-344913",
+		"input": 202,
+		"output": 83,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-1-1-338529",
+		"input": 189,
+		"output": 41,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-1-2-934357",
+		"input": 224,
+		"output": 54,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-2-0-236771",
+		"input": 97,
+		"output": 95,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-2-1-127650",
+		"input": 97,
+		"output": 71,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "text",
+		"id": "A-2-2-143659",
+		"input": 97,
+		"output": 94,
+		"cache_read": 0
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-2-0-363761",
+		"input": 122,
+		"output": 43,
+		"cache_read": 192
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-2-1-622470",
+		"input": 131,
+		"output": 100,
+		"cache_read": 128
+	},
+	{
+		"group": "C",
+		"mode": "text",
+		"id": "C-2-2-173090",
+		"input": 307,
+		"output": 73,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-2-0-307270",
+		"input": 86,
+		"output": 117,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-2-1-157020",
+		"input": 86,
+		"output": 85,
+		"cache_read": 0
+	},
+	{
+		"group": "B",
+		"mode": "text",
+		"id": "B-2-2-794452",
+		"input": 86,
+		"output": 102,
+		"cache_read": 0
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-3-0-825024",
+		"input": 770,
+		"output": 96,
+		"cache_read": 704
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-3-1-242148",
+		"input": 770,
+		"output": 65,
+		"cache_read": 704
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-3-2-369477",
+		"input": 770,
+		"output": 143,
+		"cache_read": 704
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-3-0-888333",
+		"input": 743,
+		"output": 80,
+		"cache_read": 640
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-3-1-134154",
+		"input": 746,
+		"output": 49,
+		"cache_read": 640
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-3-2-485413",
+		"input": 751,
+		"output": 68,
+		"cache_read": 640
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-3-0-372474",
+		"input": 1038,
+		"output": 77,
+		"cache_read": 960
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-3-1-311857",
+		"input": 1061,
+		"output": 115,
+		"cache_read": 960
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-3-2-438773",
+		"input": 1598,
+		"output": 179,
+		"cache_read": 512
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-4-0-261044",
+		"input": 195,
+		"output": 92,
+		"cache_read": 2112
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-4-1-586006",
+		"input": 306,
+		"output": 155,
+		"cache_read": 2112
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-4-2-924517",
+		"input": 517,
+		"output": 124,
+		"cache_read": 2048
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-4-0-112509",
+		"input": 761,
+		"output": 102,
+		"cache_read": 640
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-4-1-677997",
+		"input": 753,
+		"output": 62,
+		"cache_read": 640
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-4-2-677580",
+		"input": 754,
+		"output": 76,
+		"cache_read": 640
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-4-0-568513",
+		"input": 770,
+		"output": 93,
+		"cache_read": 704
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-4-1-861381",
+		"input": 770,
+		"output": 109,
+		"cache_read": 704
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-4-2-350691",
+		"input": 770,
+		"output": 100,
+		"cache_read": 704
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-5-0-914546",
+		"input": 752,
+		"output": 72,
+		"cache_read": 640
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-5-1-567514",
+		"input": 879,
+		"output": 101,
+		"cache_read": 512
+	},
+	{
+		"group": "B",
+		"mode": "read",
+		"id": "B-5-2-201014",
+		"input": 861,
+		"output": 74,
+		"cache_read": 512
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-5-0-215798",
+		"input": 770,
+		"output": 84,
+		"cache_read": 704
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-5-1-417392",
+		"input": 770,
+		"output": 110,
+		"cache_read": 704
+	},
+	{
+		"group": "A",
+		"mode": "read",
+		"id": "A-5-2-982207",
+		"input": 857,
+		"output": 263,
+		"cache_read": 1408
+	},
+	{
+		"group": "C",
+		"mode": "read",
+		"id": "C-5-0-221671",
+		"input": 228,
+		"output": 73,
+		"cache_read": 2368
+	}
+]
