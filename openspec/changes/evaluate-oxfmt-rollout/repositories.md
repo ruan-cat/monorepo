@@ -344,7 +344,7 @@
 ## resume 8.3 回执
 
 - 仓库 resume，2026-12-20，`dev`。基线 `3d3f1a7`，配置 `141c599`，PR `b1b3456`。
-- 入口：`.rumdl.toml` 移除正向 include，使用统一后缀排除。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，按模板替换候选处理段。VS Code 已符合，只验收。公开事实未单列 `.rumdl.toml` 改动。
+- 入口：`.rumdl.toml` 移除正向 include，使用统一后缀排除。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，按模板替换候选处理段。VS Code 已符合，只验收。
 - 保存：Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。编辑器仅在同路径合成内容夹具验证。
 - 暂存与 PR：暂存部分、错误回滚、大小写通过。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。仅 PR 本机模拟，未建真实 PR。
 - 下游：本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。未部署。
@@ -360,4 +360,10 @@
 - 暂存与 PR：暂存部分、错误回滚、大小写通过。大小写通过仅指分组和 MD089。符号链接和坏基线通过。合成 `lab.js` 在 CLI、Git 和 PR 三入口保留，同内容普通 JS 排版。仅 PR 本机模拟，未建真实 PR。
 - 下游：219 文本两轮零差异，生产构建后再排版通过，`lab.js` 真实哈希不变。
 - 远端：[Actions](https://github.com/ruan-cat/12psi/actions/runs/50611220298) 成功。未建真实 PR。
-- 下一步：第 8 节四仓全部完成。原 16/19 迁移完成；收尾 8/16；本批 4/4；另外 8 仓未做统一性收尾；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。后续复用技能时注意：lint-staged 需 `GIT_NOGLOB_PATHSPECS=1`；旧模板及前四仓需单独复核；Oxfmt 0.82.0 大写 MD 不处理，仅 rumdl。未正式发版。
+- 下一步：第 8 节四仓全部完成。原 16/19 迁移完成；收尾 8/16；本批 4/4；另外 8 仓未做统一性收尾；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。后续复用技能时注意：lint-staged 需 `GIT_NOGLOB_PATHSPECS=1`；分发模板已同步，前四仓需单独复核；Oxfmt 0.82.0 大写 MD 不处理，仅 rumdl。未正式发版。
+
+## 钩子模板 8.5 回执
+
+- [46252de4](https://github.com/ruan-cat/monorepo/commit/46252de4) 仅为 lint-staged 调用设置 `GIT_NOGLOB_PATHSPECS=1`，避免方括号文件名误匹配；PR 仍使用 NUL 清单和 Git 字面路径。全局设置未改动。
+- 已复现旧行为并验证修复。暂存 `literal[1].md` 时，已跟踪的 `literal1.md` 保留未暂存改动；未跟踪的相似文件也没有进入索引。Git 钩子与格式化 30 项、VS Code 24 项、Creator 10 项测试均通过。
+- [CI](https://github.com/ruan-cat/monorepo/actions/runs/50612127000) 和 [技能注册表](https://github.com/ruan-cat/monorepo/actions/runs/50612126937) 均通过。未发布插件，未全局安装。先前四仓的钩子未在本批重装。

@@ -327,7 +327,7 @@ flowchart TD
 
 ## 8. 统一性收尾第一批
 
-本轮统一性收尾第一批已完成。保留第 1–7 节 16/19 交付历史、1.8 观察和未检出 3 仓。验证规则延用第 7 节收尾基线，不重复规格。不归档，不发版，不更新版本。根 `format` 字面量与 oxfmt 0.82.0、rumdl 0.4.1 不改。只动各仓根文件，子包原样。顺序严格为 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi。第 8 节四仓全部完成。第 7 节 4 仓加第 8 节 4 仓共 8/16 完成统一收尾，另外 8 仓未做。所有仓库解除 rumdl 正向 `include` 并统一额外后缀保护；钩子补齐显式根配置、`--concurrent false` 与 `commit-msg` 引号；PR 统一普通文件候选。保留业务门禁。不加新 CI。不改全局。后续复用技能时注意：本轮新增发现 lint-staged 需 `GIT_NOGLOB_PATHSPECS=1`，旧模板及前四仓需单独复核；Oxfmt 0.82.0 大写 MD 不处理，仅 rumdl。未正式发版。
+本轮统一性收尾第一批已完成。保留第 1–7 节 16/19 交付历史、1.8 观察和未检出 3 仓。验证规则延用第 7 节收尾基线，不重复规格。不归档，不发版，不更新版本。根 `format` 字面量与 oxfmt 0.82.0、rumdl 0.4.1 不改。只动各仓根文件，子包原样。顺序严格为 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi。第 8 节四仓全部完成。第 7 节 4 仓加第 8 节 4 仓共 8/16 完成统一收尾，另外 8 仓未做。所有仓库解除 rumdl 正向 `include` 并统一额外后缀保护；钩子补齐显式根配置、`--concurrent false` 与 `commit-msg` 引号；PR 统一普通文件候选。保留业务门禁。不加新 CI。不改全局。后续复用技能时注意：本轮新增发现 lint-staged 需 `GIT_NOGLOB_PATHSPECS=1`，分发模板已同步，前四仓需单独复核；Oxfmt 0.82.0 大写 MD 不处理，仅 rumdl。未正式发版。
 
 ### 8.1 monorepo
 
@@ -358,7 +358,7 @@ flowchart TD
 
 ### 8.3 resume
 
-已完成。基线 `3d3f1a7`。配置 `141c599`，PR `b1b3456`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，只核对。VS Code 已符合，只验收。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。编辑器、暂存和 PR 仅在同路径合成内容夹具验证。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。未部署。仅 PR 本机模拟，未建真实 PR。公开记录只写路径和结构结论。回执见 [resume 8.3](repositories.md#resume-83-回执)。8.4 12psi 已完成。
+已完成。基线 `3d3f1a7`。配置 `141c599`，PR `b1b3456`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 按模板替换候选和暂存步骤。VS Code 已符合，只验收。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。编辑器、暂存和 PR 仅在同路径合成内容夹具验证。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。未部署。仅 PR 本机模拟，未建真实 PR。公开记录只写路径和结构结论。回执见 [resume 8.3](repositories.md#resume-83-回执)。8.4 12psi 已完成。
 
 仅在 8.2 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。实际 PR 入口为既有 `.github/workflows/cloud-pr-prettier.yml`。继续保护 PDF、DOCX 及其他二进制，暂存避开二进制。公开记录只写路径和结构结论。
 
@@ -384,5 +384,5 @@ flowchart TD
 
 ### 8.5 本批钩子模板回归
 
-- [ ] 8.5.1 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/` - 将本批已验证的 `GIT_NOGLOB_PATHSPECS=1` 限定在 lint-staged 命令上，保留其他钩子和项目门禁。
-- [ ] 8.5.2 [验证] `tests/init-prettier-git-hooks/` - 用模板复现方括号文件名，确认相似文件不被连带暂存。核对回归、dev 工作流并在 `repositories.md` 补回执。
+- [x] 8.5.1 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/` - 将本批已验证的 `GIT_NOGLOB_PATHSPECS=1` 限定在 lint-staged 命令上，保留其他钩子和项目门禁。
+- [x] 8.5.2 [验证] `tests/init-prettier-git-hooks/` - 用模板复现方括号文件名，确认相似文件不被连带暂存。核对回归、dev 工作流并在 `repositories.md` 补回执。
