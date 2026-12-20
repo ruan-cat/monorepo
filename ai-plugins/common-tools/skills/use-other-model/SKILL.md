@@ -15,14 +15,14 @@ description: >-
   Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。
   从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
-  用户点名 DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
+  用户点名 Pi SDK 纯文本快速委托、DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
   单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
   方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。
   On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Use Other Model
@@ -43,6 +43,7 @@ metadata:
 | 「另开一个代理整理这份说明，我继续主线。」 | 按 [固定委托流程](references/quick-delegation.md) 限定一个一级代理，记下任务 ID 与回收方式。                                                                          |
 | 「这几组都是确定的替换，分给便宜模型跑。」 | 先列数量和型号，再按 [独立支线](references/independent-side-task.md) 及 [弱执行合同](references/weak-executor-contract.md) 分组；没有合适型号就停，不能继承高价模型。 |
 | 「只执行下面这条安装命令。」               | 按原命令和用户授权直接处理，技能安装可查 `install-skills`，不额外派单。                                                                                               |
+| 「用 Pi SDK 快速并发分类这三段文本。」 | 走 [Pi 纯文本快速委托](references/pi-batch.md)，每题独立，连续批次只复用进程。 |
 | 「上次委托超时了，帮我看结果。」           | 先核对原任务和现有产物；未确认状态前不另启任务。                                                                                                                      |
 
 委托的授权只覆盖用户指定的工作。只问方案、只查模型或只核验结果，都不构成启动新代理、修改文件或发布的授权。用户点名宿主时走下文对应分支，不能把不同调用路径当成同一个已验证执行环境。
@@ -67,6 +68,7 @@ metadata:
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
 | 从外部委托 Cursor / Grok Build              | Grok Build CLI：`references/grok-build-cli.md`                         |
+| 点名 Pi SDK 快速委托或批量处理纯文本 | [Pi SDK](references/pi-batch.md) |
 | 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
 | 方案 B 下，两路结果需互相质疑且窗口可见     | 「交互式 Claude 队伍」                                                 |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |
@@ -183,7 +185,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - E 的返回仍然是 `AGENT_PROPOSED_*` 候选状态；异步（后台运行 + 完成通知）委托不减少主代理的验收义务，主代理收到完成通知后必须立即执行验收。
 - “模型可发现”不等于“本次 session 已选中”。同名模型需要区分 `provider/model`。
 - A-E 是调用路径，不代表模型强度。复杂诊断、安全审计和最终判断仍交给强模型/主代理。
-- 点名 dsh 或 pi 不是新的默认字母路径。只读 `references/dsh-pi-magpie-gate.md`，并使用那里已经验收的地址拼法。不要自行在源站后面加 `/v1`，也不要换一套网关。
+- 点名 dsh 或 pi 不是新的默认字母路径。Pi SDK 快速委托见 [纯文本路径](references/pi-batch.md)。原 CLI 路径只读 `references/dsh-pi-magpie-gate.md`，并使用那里已经验收的地址拼法。不要自行在源站后面加 `/v1`，也不要换一套网关。
 - 方案 B、C、D 和 dsh/pi 都按当前 shell 选整套写法：赋值、找命令、临时目录、传参、停进程、读 JSON。不要只改第一行赋值，后面仍抄另一种 shell。PowerShell 不跑 bash 的 `export` 和 `/tmp`。bash 不跑 `$env:` 和 `pwsh -File`，除非这次环境里真有 `pwsh`。
 
 详细能力合同、角色边界和身份等级见 [`references/delegation-contract.md`](references/delegation-contract.md)。
