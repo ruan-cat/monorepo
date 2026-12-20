@@ -40,6 +40,7 @@ function cleanImage(image, viewer) {
 	svg.style.removeProperty("background");
 	svg.style.setProperty("--bg", "var(--dv-bg, #fff)");
 	svg.style.setProperty("--fg", "var(--dv-text-color, #222c45)");
+	svg.style.setProperty("--line", "color-mix(in srgb, var(--fg) 65%, var(--bg))");
 	svg.style.setProperty("--muted", "var(--dv-text-color, #475569)");
 	return svg;
 }
