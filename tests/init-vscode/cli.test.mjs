@@ -37,13 +37,16 @@ function workspace(t, files = {}) {
 	return root;
 }
 
-function run(root, command, { expectedExit = 0, keepLegacy = false, nestingOnly = false } = {}) {
+function run(root, command, { expectedExit = 0, keepLegacy = false, nestingOnly = false, userSettings } = {}) {
 	const args = [script, command, "--target", root];
 	if (keepLegacy) {
 		args.push("--keep-legacy");
 	}
 	if (nestingOnly) {
 		args.push("--nesting-only");
+	}
+	if (userSettings) {
+		args.push("--user-settings", userSettings);
 	}
 	const { status, stdout, stderr, error } = spawnSync(process.execPath, args, {
 		cwd: tmpdir(),
@@ -65,10 +68,10 @@ function parse(root, name) {
 	return config;
 }
 
-test("内置评测含 21 个用例，附件从 evals.json 所在目录解析", () => {
+test("内置评测含 23 个用例，附件从 evals.json 所在目录解析", () => {
 	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
 	assert.equal(skill_name, "init-vscode");
-	assert.equal(evals.length, 21);
+	assert.equal(evals.length, 23);
 	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
 	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
 	for (const item of evals) {
@@ -414,4 +417,182 @@ test("Vite+ 验收说明要求真实二进制、日志和显式保存，且不�
 	assert.match(guide, /Using server binary at/);
 	assert.match(skill, /不新增规则副本/);
 	assert.match(skill, /--nesting-only/);
+});
+
+test("Oxfmt 保存先核对继承，统一 rumdl 目标，并报告额外动作与导入偏好", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	writeFileSync(
+		join(root, settings),
+		JSON.stringify({
+			"eslint.enable": true,
+			"editor.codeActionsOnSave": {
+				"source.fixAll.eslint": "explicit",
+				"source.organizeImports": "never",
+			},
+		}),
+	);
+	const userFile = join(root, "user-settings.json");
+	writeFileSync(
+		userFile,
+		JSON.stringify({
+			"editor.codeActionsOnSave": {
+				"source.fixAll.rumdl": "always",
+				"source.organizeImports": "explicit",
+			},
+		}),
+	);
+
+	const plan = run(root, "plan", { userSettings: userFile });
+	assert.equal(plan.finish.rumdlSaveTarget, "explicit");
+	assert.equal(plan.finish.inheritedRumdl, "always");
+	assert.ok(plan.finish.extraActions.includes("source.fixAll.eslint"));
+	assert.ok(plan.finish.extraActions.includes("source.organizeImports"));
+	assert.equal(plan.finish.preserved.eslintEnable, true);
+	assert.equal(plan.finish.preserved.organizeImports, "never");
+	assert.equal(plan.finish.globalUntouched, true);
+	assert.equal(plan.finish.userSettings, "read");
+	assert.equal(plan.finish.unknownActionCount, 0);
+	assert.match(JSON.stringify(plan.warnings), /继承/);
+	assert.match(JSON.stringify(plan.warnings), /额外保存动作/);
+	assert.equal(read(root, settings).includes("source.fixAll.rumdl"), false);
+
+	run(root, "apply", { userSettings: userFile });
+	const configured = parse(root, settings);
+	assert.equal(configured["editor.codeActionsOnSave"]["source.fixAll.rumdl"], "explicit");
+	assert.equal(configured["editor.codeActionsOnSave"]["source.fixAll.eslint"], "explicit");
+	assert.equal(configured["editor.codeActionsOnSave"]["source.organizeImports"], "never");
+	assert.equal(configured["eslint.enable"], true);
+	assert.equal(run(root, "verify", { userSettings: userFile }).status, "clean");
+});
+
+test("普通 apply 保留自定义 rumdl 保存值，不改用户级文件", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	writeFileSync(
+		join(root, settings),
+		JSON.stringify({
+			"editor.codeActionsOnSave": { "source.fixAll.rumdl": "always" },
+		}),
+	);
+	const userFile = join(root, "user-settings.json");
+	const userBefore = JSON.stringify({ "files.autoSave": "off" });
+	writeFileSync(userFile, userBefore);
+	run(root, "apply", { userSettings: userFile });
+	assert.equal(parse(root, settings)["editor.codeActionsOnSave"]["source.fixAll.rumdl"], "always");
+	assert.equal(readFileSync(userFile, "utf8"), userBefore);
+	const verified = run(root, "verify", { userSettings: userFile });
+	assert.equal(verified.finish.workspaceRumdl, "always");
+	assert.match(JSON.stringify(verified.warnings), /自定义/);
+});
+
+test("未指定用户设置时不读取个人配置，缺失或损坏只标待核", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	writeFileSync(join(root, settings), "{}\n");
+
+	const decoy = mkdtempSync(join(tmpdir(), "init-vscode-user-"));
+	t.after(() => rmSync(decoy, { recursive: true, force: true }));
+	mkdirSync(join(decoy, "Cursor", "User"), { recursive: true });
+	mkdirSync(join(decoy, "Code", "User"), { recursive: true });
+	const marker = JSON.stringify({
+		"editor.codeActionsOnSave": { "source.fixAll.rumdl": "always" },
+		"secret.marker": "do-not-read-personal-settings",
+	});
+	writeFileSync(join(decoy, "Cursor", "User", "settings.json"), marker);
+	writeFileSync(join(decoy, "Code", "User", "settings.json"), marker);
+
+	const skipped = spawnSync(process.execPath, [script, "plan", "--target", root], {
+		cwd: tmpdir(),
+		encoding: "utf8",
+		timeout: 10_000,
+		env: { ...process.env, APPDATA: decoy, HOME: decoy, USERPROFILE: decoy },
+	});
+	assert.equal(skipped.status, 0, skipped.stdout + skipped.stderr);
+	const pending = JSON.parse(skipped.stdout);
+	assert.equal(pending.finish.userSettings, "pending");
+	assert.equal(pending.finish.inheritedRumdl, "pending");
+	assert.match(JSON.stringify(pending.warnings), /待核对/);
+	assert.equal(skipped.stdout.includes("do-not-read-personal-settings"), false);
+	assert.equal(skipped.stdout.includes("always"), false);
+
+	const missing = run(root, "plan", { userSettings: join(root, "missing-user-settings.json") });
+	assert.equal(missing.finish.userSettings, "pending");
+	assert.equal(missing.finish.inheritedRumdl, "pending");
+	assert.match(JSON.stringify(missing.warnings), /不存在/);
+
+	const broken = join(root, "broken-user-settings.json");
+	writeFileSync(broken, "{not-json");
+	const failed = run(root, "plan", { userSettings: broken });
+	assert.equal(failed.finish.userSettings, "pending");
+	assert.equal(failed.finish.inheritedRumdl, "pending");
+	assert.match(JSON.stringify(failed.warnings), /无法解析/);
+	assert.equal(JSON.stringify(failed).includes("{not-json"), false);
+});
+
+test("输出不泄漏未知保存键和自由值，并拒绝重复参数", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	writeFileSync(
+		join(root, settings),
+		JSON.stringify({
+			"eslint.enable": "secret-eslint",
+			"editor.codeActionsOnSave": {
+				"source.fixAll.eslint": "explicit",
+				"source.organizeImports": "never",
+				"source.secretAction": "workspace-secret-value",
+				"source.fixAll.rumdl": "workspace-secret-rumdl",
+			},
+		}),
+	);
+	const userFile = join(root, "user-settings.json");
+	writeFileSync(
+		userFile,
+		JSON.stringify({
+			"editor.codeActionsOnSave": {
+				"source.fixAll.rumdl": "user-secret-rumdl",
+				"source.hiddenImport": "user-secret-import",
+			},
+			"editor.fontFamily": "private-user-font",
+		}),
+	);
+
+	const plan = run(root, "plan", { userSettings: userFile });
+	const dumped = JSON.stringify(plan);
+	assert.deepEqual(plan.finish.extraActions, ["source.fixAll.eslint", "source.organizeImports"]);
+	assert.equal(plan.finish.unknownActionCount, 2);
+	assert.equal(plan.finish.workspaceRumdl, "pending");
+	assert.equal(plan.finish.inheritedRumdl, "pending");
+	assert.equal(plan.finish.preserved.eslintEnable, "pending");
+	assert.equal(plan.finish.preserved.organizeImports, "never");
+	for (const leak of [
+		"source.secretAction",
+		"source.hiddenImport",
+		"workspace-secret-value",
+		"workspace-secret-rumdl",
+		"user-secret-rumdl",
+		"user-secret-import",
+		"secret-eslint",
+		"private-user-font",
+	]) {
+		assert.equal(dumped.includes(leak), false, leak);
+	}
+
+	for (const args of [
+		[script, "plan", "--target", root, "--keep-legacy", "--keep-legacy"],
+		[script, "plan", "--target", root, "--user-settings", userFile, "--user-settings", userFile],
+	]) {
+		const rejected = spawnSync(process.execPath, args, { cwd: tmpdir(), encoding: "utf8", timeout: 10_000 });
+		assert.equal(rejected.status, 1);
+		assert.equal(JSON.parse(rejected.stdout).status, "error");
+		assert.match(JSON.parse(rejected.stdout).message, /用法/);
+	}
 });

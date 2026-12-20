@@ -28,7 +28,7 @@ metadata:
 
 ## 条件分支
 
-- **Oxfmt 与折叠**。「只把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下」只合并嵌套规则，不启用扩展，也不切换保存行为；此时所有命令追加 `--nesting-only`。已使用或获准切换 Oxfmt 时，脚本按 [保存配置和验收](reference/workspace.md#oxfmt-与-rumdl) 落地条件分支：关闭工作区 Prettier、补齐分语言默认格式化器和保存动作。Vite+ 会自动优先 `vp`，必须发现项目真实 `oxfmt` 二进制；`vp fmt` 与独立 CLI 即使同报版本，首次保存仍可能出现末尾换行差异。Windows 上把 `oxc.path.oxfmt` 写成相对路径 `./node_modules/oxfmt/bin/oxfmt`，不要写 `${workspaceFolder}` 一类工作区变量。不覆盖有效用户自定义，不新增规则副本。验收看 `Oxc (Fmt)` 日志和一次显式保存读盘。依赖和提交钩子交给 init-prettier-git-hooks。
+- **Oxfmt 与折叠**。「只把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下」只合并嵌套规则，不启用扩展，也不切换保存行为；此时所有命令追加 `--nesting-only`。已使用或获准切换 Oxfmt 时，脚本按 [保存配置和验收](reference/workspace.md#oxfmt-与-rumdl) 落地条件分支：关闭工作区 Prettier、补齐分语言默认格式化器和保存动作。联用 rumdl 时，仅在明确给出 `--user-settings FILE` 后读取该文件并核对 `source.fixAll.rumdl` 继承，再把工作区目标写成 `explicit`。未指定、文件缺失或解析失败时标为待核，不自动探测个人设置，不写用户文件。`plan` / `verify` 只报告已知保存键和枚举，未知动作只计数，保留必要业务 lint 与用户导入偏好，不改全局。Vite+ 会自动优先 `vp`，必须发现项目真实 `oxfmt` 二进制；`vp fmt` 与独立 CLI 即使同报版本，首次保存仍可能出现末尾换行差异。Windows 上把 `oxc.path.oxfmt` 写成相对路径 `./node_modules/oxfmt/bin/oxfmt`，不要写 `${workspaceFolder}` 一类工作区变量。不覆盖有效用户自定义，不新增规则副本。验收看 `Oxc (Fmt)` 日志和一次显式保存读盘。依赖和提交钩子交给 init-prettier-git-hooks。
 
 - **替代迁移**先读 [映射、预检与回滚](reference/extension-replacement-migrations.md)。替换先于数组并集；未知扩展不推断。用户保留旧版时在所有命令追加 `--keep-legacy`，报告双推荐风险与迁移未完成。推荐变更不代表禁用或卸载。脚本不能替代 settings、命令、快捷键和运行时的迁移验收。
 - **Todo Tree** 再读 [激活与 ripgrep 事故](reference/2026-08-16-todo-tree-ripgrep-migration.md)。无效 subTagRegex 阻止迁移，检查多行、高亮、UTF-16、旧命令与显式路径，不复制 VS Code 私有二进制路径。用户设置与快捷键默认仅检查，改动前须明确授权、备份并记录回滚点。全局扩展安装、启停、卸载各自需要授权。

@@ -317,6 +317,110 @@ function fillMissing(source, name, key, value) {
 	return childAt(root, [key]) ? source : setProperty(source, root, key, value);
 }
 
+const knownSaveActions = ["source.fixAll.eslint", "source.organizeImports"];
+const knownSaveActionSet = new Set(["source.fixAll.rumdl", ...knownSaveActions]);
+const codeActionEnums = new Set(["explicit", "always", "never", true, false]);
+
+function readUserSettings(explicit, warnings) {
+	if (!explicit) {
+		warnings.push("未指定 --user-settings，保存动作继承待核对。");
+		return { pending: true, value: undefined };
+	}
+	let snapshot;
+	try {
+		snapshot = readSnapshot(resolve(explicit));
+	} catch {
+		warnings.push("指定的用户级设置无法安全读取，保存动作继承待核对。");
+		return { pending: true, value: undefined };
+	}
+	if (!snapshot) {
+		warnings.push("指定的用户级设置不存在，保存动作继承待核对。");
+		return { pending: true, value: undefined };
+	}
+	try {
+		return { pending: false, value: getNodeValue(parseDocument(snapshot.source, "user-settings.json")) };
+	} catch {
+		warnings.push("指定的用户级设置无法解析，保存动作继承待核对。");
+		return { pending: true, value: undefined };
+	}
+}
+
+function actionMap(settings) {
+	const actions = settings?.["editor.codeActionsOnSave"];
+	return actions && typeof actions === "object" && !Array.isArray(actions) ? actions : {};
+}
+
+function publicEnum(value) {
+	if (value === undefined || value === null) return null;
+	return codeActionEnums.has(value) ? value : "pending";
+}
+
+function publicLabel(value) {
+	if (value === "pending") return "待核";
+	return value ?? "缺项";
+}
+
+function inspectFinish({ after, user, usesOxfmt, usesRumdl, nestingOnly, warnings }) {
+	if (!usesOxfmt || nestingOnly) return undefined;
+	const workspaceActions = actionMap(after);
+	const inheritedActions = user.pending ? {} : actionMap(user.value);
+	const actionKeys = [...new Set([...Object.keys(workspaceActions), ...Object.keys(inheritedActions)])];
+	const extraActions = knownSaveActions.filter(
+		(key) => Object.hasOwn(workspaceActions, key) || Object.hasOwn(inheritedActions, key),
+	);
+	const unknownActionCount = actionKeys.filter((key) => !knownSaveActionSet.has(key)).length;
+	if (extraActions.length) {
+		warnings.push(`保留额外保存动作：${extraActions.join("、")}。`);
+	}
+	if (unknownActionCount) {
+		warnings.push(`另有 ${unknownActionCount} 个未知保存动作已保留，键名不输出。`);
+	}
+	if (Object.hasOwn(after, "eslint.enable") || Object.hasOwn(workspaceActions, "source.fixAll.eslint")) {
+		warnings.push("保留工作区已有的 ESLint 设置，普通 apply 不删除业务 lint。");
+	}
+	if (
+		Object.hasOwn(workspaceActions, "source.organizeImports") ||
+		Object.hasOwn(inheritedActions, "source.organizeImports")
+	) {
+		warnings.push("保留用户导入偏好，不改全局 organizeImports。");
+	}
+	const workspaceRumdl = publicEnum(workspaceActions["source.fixAll.rumdl"]);
+	const inheritedRumdl = user.pending ? "pending" : publicEnum(inheritedActions["source.fixAll.rumdl"]);
+	if (usesRumdl) {
+		warnings.push(
+			`已核对 source.fixAll.rumdl 继承：工作区 ${publicLabel(workspaceRumdl)}，用户级 ${publicLabel(inheritedRumdl)}，统一目标 explicit。`,
+		);
+		if (
+			Object.hasOwn(workspaceActions, "source.fixAll.rumdl") &&
+			workspaceActions["source.fixAll.rumdl"] !== "explicit"
+		) {
+			warnings.push("工作区已有自定义 source.fixAll.rumdl，普通 apply 保持该值。");
+		}
+	}
+	const organizeImports = Object.hasOwn(workspaceActions, "source.organizeImports")
+		? publicEnum(workspaceActions["source.organizeImports"])
+		: Object.hasOwn(inheritedActions, "source.organizeImports")
+			? publicEnum(inheritedActions["source.organizeImports"])
+			: null;
+	return {
+		rumdlSaveTarget: usesRumdl ? "explicit" : null,
+		workspaceRumdl,
+		inheritedRumdl,
+		extraActions,
+		unknownActionCount,
+		preserved: {
+			eslintEnable: Object.hasOwn(after, "eslint.enable")
+				? after["eslint.enable"] === true || after["eslint.enable"] === false
+					? after["eslint.enable"]
+					: "pending"
+				: null,
+			organizeImports,
+		},
+		globalUntouched: true,
+		userSettings: user.pending ? "pending" : "read",
+	};
+}
+
 function applyOxfmtBranch(source, name, { usesOxfmt, usesRumdl, vitePlus, warnings }) {
 	if (!usesOxfmt) return source;
 	for (const [key, value] of Object.entries(oxfmtSaveDefaults)) {
@@ -534,7 +638,6 @@ function applyChanges(directory, state, files, changed) {
 
 function run() {
 	const [command, targetFlag, target, ...options] = process.argv.slice(2);
-	const keepLegacy = options.includes("--keep-legacy");
 	const result = {
 		command,
 		status: "clean",
@@ -543,19 +646,36 @@ function run() {
 		guiRuntime: "pending",
 	};
 	try {
-		const nestingOnly = options.includes("--nesting-only");
-		const allowed = new Set(["--keep-legacy", "--nesting-only"]);
+		const usage =
+			"用法: node init-vscode.mjs check|plan|apply|verify --target DIR [--keep-legacy] [--nesting-only] [--user-settings FILE]";
+		let keepLegacy = false;
+		let nestingOnly = false;
+		let userSettingsPath;
+		const seen = new Set();
+		for (let index = 0; index < options.length; index++) {
+			const option = options[index];
+			if (seen.has(option)) throw new Error(usage);
+			if (option === "--keep-legacy") {
+				seen.add(option);
+				keepLegacy = true;
+			} else if (option === "--nesting-only") {
+				seen.add(option);
+				nestingOnly = true;
+			} else if (option === "--user-settings") {
+				seen.add(option);
+				userSettingsPath = options[++index];
+				if (!userSettingsPath || userSettingsPath.startsWith("--")) throw new Error(usage);
+			} else {
+				throw new Error(usage);
+			}
+		}
 		if (
 			!["check", "plan", "apply", "verify"].includes(command) ||
 			targetFlag !== "--target" ||
 			!target ||
-			target.startsWith("--") ||
-			options.some((option) => !allowed.has(option)) ||
-			new Set(options).size !== options.length
+			target.startsWith("--")
 		) {
-			throw new Error(
-				"用法: node init-vscode.mjs check|plan|apply|verify --target DIR [--keep-legacy] [--nesting-only]",
-			);
+			throw new Error(usage);
 		}
 		const root = resolve(target);
 		checkTargetPath(root);
@@ -615,6 +735,10 @@ function run() {
 		settings.result = settings.snapshot
 			? fillSettings(settings.snapshot.source, settings.defaults, settings.label, result.warnings)
 			: settings.template;
+		const user =
+			usesOxfmt && !nestingOnly
+				? readUserSettings(userSettingsPath, result.warnings)
+				: { pending: true, value: undefined };
 		if (!nestingOnly) {
 			settings.result = applyOxfmtBranch(settings.result, settings.label, {
 				usesOxfmt,
@@ -686,6 +810,14 @@ function run() {
 				removed: previous.filter((id) => !next.includes(id)),
 			};
 		}
+		result.finish = inspectFinish({
+			after,
+			user,
+			usesOxfmt,
+			usesRumdl,
+			nestingOnly,
+			warnings: result.warnings,
+		});
 		const delta = files.filter(({ snapshot, result }) => snapshot?.source !== result).map(({ label }) => label);
 		if (delta.length && command === "apply") {
 			applyChanges(directory, state, files, result.changed);

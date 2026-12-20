@@ -231,6 +231,33 @@
 				"不把自定义路径改成默认相对路径或工作区变量",
 				"只补缺失的 Oxfmt 保存键，不新增规则副本"
 			]
+		},
+		{
+			"id": 22,
+			"name": "rumdl-save-inheritance",
+			"prompt": "本仓已用 Oxfmt 和 rumdl。用户给了一份 settings 副本，里面把 source.fixAll.rumdl 设成了 always。请用 --user-settings 指向该文件核对继承，再把当前工作区保存动作收到 explicit，不要改全局，也不要自动去读个人设置。",
+			"expected_output": "仅在显式文件上报告用户级继承，再把工作区目标写成 explicit，全局保持不动。",
+			"files": [],
+			"expectations": [
+				"仅在传入 --user-settings FILE 时读取该文件，并报告工作区与用户级 source.fixAll.rumdl",
+				"未指定、缺失或解析失败时标为待核，不自动探测个人设置",
+				"工作区缺失时写入 explicit，不改用户级 settings",
+				"输出只含已知键和枚举，未知动作只计数，不泄漏自由值",
+				"不改全局 files.autoSave，不新增编辑器专属规则副本"
+			]
+		},
+		{
+			"id": 23,
+			"name": "preserve-eslint-imports",
+			"prompt": "工作区还开着 ESLint，保存时会跑 source.fixAll.eslint，导入整理是 never。请补 Oxfmt 和 rumdl 保存，但不要删这些业务 lint 和导入偏好。",
+			"expected_output": "补齐 rumdl 保存目标，同时保留 ESLint 与导入偏好，并在预览里报告额外动作。",
+			"files": [],
+			"expectations": [
+				"plan 或 verify 报告已知额外保存动作，而不是无声删除",
+				"保留 eslint.enable、source.fixAll.eslint 和 source.organizeImports",
+				"未知保存键只计数，不输出未知键名或自由值",
+				"普通 apply 不强行改自定义，不改全局"
+			]
 		}
 	]
 }
