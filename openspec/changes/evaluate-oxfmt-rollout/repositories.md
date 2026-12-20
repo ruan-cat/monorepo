@@ -330,3 +330,13 @@
 - 下游：911 份 Markdown、1849 个 Oxfmt 文件二次零差异。29 hooks、24 VS Code、10 Creator 通过。Astra 通过。保留 snippets、生成物与非 UTF8 旧审计文件。
 - 远端：规划 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50606455957)。[CI](https://github.com/ruan-cat/monorepo/actions/runs/50607711997)、[Registry](https://github.com/ruan-cat/monorepo/actions/runs/50607711990)、[Workflow Guard](https://github.com/ruan-cat/monorepo/actions/runs/50607712003)、[Docs Enhance Visual](https://github.com/ruan-cat/monorepo/actions/runs/50607712031) 全绿。未发版。
 - 下一步：8.2 notes。原 16/19 迁移完成；收尾 5/16；本批 1/4；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## notes 8.2 回执
+
+- 仓库 notes，2026-12-20，`dev`。基线 `07c3ac5`，配置 `351c9fb`，PR `3df8c9c`。
+- 入口：rumdl、`lint-staged.config.js`、`simple-git-hooks.mjs`、既有 `.github/workflows/cloud-pr-prettier.yml` 实改。`.oxfmtrc` 仅核验。去掉冗余 `source.fixAll.oxc`（oxlint 关闭，真实用户未配置该动作），保留导入偏好。pre-commit 增加 `GIT_NOGLOB_PATHSPECS=1`，已重装。保护 `*.drawio.svg`。
+- 保存：Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。真实首页通过。
+- 暂存与 PR：部分暂存、错误回滚、大小写通过。Draw.io 字节保护、脏方括号兄弟、PR 符号链接跳过、坏基线零写通过。仅 PR 本机模拟，未建真实 PR。大小写通过仅指匹配与 rumdl；隔离反证 `.MD` `.Md` `.MARKDOWN` Oxfmt 0.82.0 不处理，小写正常两阶段；跟踪文件无大写后缀，不新增专用规则。
+- 下游：1043 跟踪文本隔离两轮零差异，无需 style。
+- 远端：[Actions](https://github.com/ruan-cat/notes/actions/runs/50608944259) 成功。未建真实 PR。
+- 下一步：8.3 resume。原 16/19 迁移完成；收尾 6/16；本批 2/4；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。

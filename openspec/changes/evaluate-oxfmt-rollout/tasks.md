@@ -344,14 +344,17 @@ flowchart TD
 
 ### 8.2 notes
 
-仅在 8.1 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径原地修改；本 change 既有记录为 `.github/workflows/cloud-pr-prettier.yml`。处理 `.vscode/settings.json` 中冗余的 `source.fixAll.oxc`。保留 `*.drawio.svg` 与已有业务门禁。
+已完成。基线 `07c3ac5`。配置 `351c9fb`，PR `3df8c9c`。[Actions](https://github.com/ruan-cat/notes/actions/runs/50608944259) 成功。去掉冗余 `source.fixAll.oxc`（oxlint 关闭，真实用户未配置该动作），保留导入偏好。rumdl、`lint-staged.config.js`、`simple-git-hooks.mjs`、既有 `.github/workflows/cloud-pr-prettier.yml` 实改。`.oxfmtrc` 仅核验。pre-commit 增加 `GIT_NOGLOB_PATHSPECS=1`，已重装。1043 跟踪文本隔离两轮零差异，无需 style。Sol 真实首页、Draw.io 字节保护、脏方括号兄弟、PR 符号链接跳过、坏基线零写通过。8.1 和 8.2 的大小写通过仅指匹配与 rumdl；隔离反证 `.MD` `.Md` `.MARKDOWN` Oxfmt 0.82.0 不处理，小写正常两阶段，monorepo 和 notes 跟踪文件无大写后缀，不新增专用规则。仅 PR 本机模拟，未建真实 PR。回执见 [notes 8.2](repositories.md#notes-82-回执)。8.3 从 resume 开始。
 
-- [ ] 8.2.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。验证大小写与 Git 忽略扫描。
-- [ ] 8.2.2 [修改] `.oxfmtrc.json`、`.vscode/settings.json` - 普通手写文件包括 tsconfig 原则上解除保护；有证据冲突则保留并记录。删除冗余 `source.fixAll.oxc`，保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
-- [ ] 8.2.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - Markdown 大小写互斥且先 rumdl。钩子显式 `--config ./lint-staged.config.js --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。中文空格、部分暂存、错误阻断通过。
-- [ ] 8.2.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟通过，未建真实 PR。
-- [ ] 8.2.5 [验证] `docs/ruan-cat-notes/docs/index.md` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。保护 `*.drawio.svg`。根 `format` 与版本不改。
-- [ ] 8.2.6 [验证] `.github/workflows/ci.yaml`、`repositories.md` - 推送 notes `dev`，确认实际 Actions 通过。回填回执后提交并推送 monorepo `dev`，等 CI 通过。不加新 CI。下一仓 8.3 resume。
+仅在 8.1 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。实际 PR 入口为 `.github/workflows/cloud-pr-prettier.yml`。保留 `*.drawio.svg` 与已有业务门禁。
+
+- [x] 8.2.1 [修改] `.rumdl.toml` - 配置 `351c9fb`。已删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。大小写与 Git 忽略扫描已验证。大小写通过仅指匹配与 rumdl。
+- [x] 8.2.2 [核验] `.oxfmtrc.json` - 仅核验未改。普通手写文件包括 tsconfig 无证据冲突，未解除或新增保护。保护 `*.drawio.svg`。
+- [x] 8.2.3 [修改] `.vscode/settings.json` - 配置 `351c9fb`。去掉冗余 `source.fixAll.oxc`（oxlint 关闭，真实用户未配置该动作），保留导入偏好。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
+- [x] 8.2.4 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - 配置 `351c9fb`。Markdown 大小写互斥且先 rumdl。钩子显式 `--config ./lint-staged.config.js --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。pre-commit 增加 `GIT_NOGLOB_PATHSPECS=1`，已重装。中文空格、部分暂存、错误回滚、脏方括号兄弟通过。大小写通过仅指匹配与 rumdl。
+- [x] 8.2.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - PR `3df8c9c`。按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟符号链接跳过、坏基线零写通过，未建真实 PR。
+- [x] 8.2.6 [验证] `docs/ruan-cat-notes/docs/index.md` - Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。真实首页、Draw.io 字节保护通过。部分暂存、错误回滚、大小写通过。1043 跟踪文本隔离两轮零差异，无需 style。根 `format` 与版本不改。隔离反证 `.MD` `.Md` `.MARKDOWN` Oxfmt 0.82.0 不处理，小写正常两阶段；跟踪文件无大写后缀，不新增专用规则。
+- [x] 8.2.7 [验证] `.github/workflows/ci.yaml`、`repositories.md` - 已推送 notes `dev`。[Actions](https://github.com/ruan-cat/notes/actions/runs/50608944259) 成功。已回填回执。不加新 CI。未建真实 PR。下一仓 8.3 resume。
 
 ### 8.3 resume
 
