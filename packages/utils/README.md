@@ -19,6 +19,8 @@ dir:
 
 Cloudflare Workers Builds 的生产分支是 `dev`，root directory 是 `/`，previews 关闭。文档 VitePress 配置通过相对路径引用 `vitepress-preset-config`。
 
+VitePress 会从本包目录解析预设源码导入的 `@ruan-cat/docs-enhance`。保留这项开发依赖，让独立的 Turbo 文档构建先生成增强包产物，同时避免工具包与预设包循环依赖。
+
 build 为 `pnpm i && pnpm exec turbo run build:docs --filter=@ruan-cat/utils`
 
 deploy 为 `pnpm --dir packages/utils exec wrangler deploy`

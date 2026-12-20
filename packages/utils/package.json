@@ -105,6 +105,7 @@
 	},
 	"devDependencies": {
 		"@antfu/utils": "^9.3.0",
+		"@ruan-cat/docs-enhance": "workspace:^",
 		"@types/js-yaml": "^4.0.9",
 		"@types/lodash-es": "^4.17.12",
 		"@types/node": "^22.19.15",

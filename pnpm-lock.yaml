@@ -926,6 +926,9 @@ importers:
       '@antfu/utils':
         specifier: ^9.3.0
         version: 9.3.0
+      '@ruan-cat/docs-enhance':
+        specifier: workspace:^
+        version: link:../docs-enhance
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9

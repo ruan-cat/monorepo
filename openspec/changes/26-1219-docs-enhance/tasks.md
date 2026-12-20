@@ -92,6 +92,7 @@
 - [x] [回归] packages/vitepress-preset-config/src/docs/tests/theme-enhance.test.ts - 验证应用注册、Teek 初始化、路由钩子、同页焦点和换文清理。路径别名用例修复前失败，修复后包测试 14/14。
 - [x] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
 - [ ] [验证] packages/vitepress-preset-config/wrangler.toml - 核对 dev 构建并由 Dot 在预设站生产域名复验两页，检查节点身份及关闭后的焦点。
+- [ ] [修复] packages/utils/package.json - 工具包文档相对导入预设源码，单独构建时也需解析和构建 docs-enhance。核对 Turbo 依赖图与独立 Workers 构建。
 
 ### 私有站点
 
