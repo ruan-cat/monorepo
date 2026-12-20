@@ -1,8 +1,8 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20 · 迁移 16/19，统一性收尾 12/16。** 第 7 节试点及第 8、9 节两批整改已完成。先看 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [本批摘要](#统一性收尾验收摘要)。
+**2026-12-20 · 迁移 16/19，统一性收尾 13/16。** 先读 [差异及失效条件](exceptions.md)，再核对 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [验收摘要](#统一性收尾验收摘要)。
 
-- 第 9 节已完成 10wms、09oa、08mes、eams-component-lib。第二批完成。其余待收尾仓库为 SmallAliceWeb、gzpc-big-screen、dfsw-assets-admin、stars-list。
+- 第 10 节第三批已完成 SmallAliceWeb。本批待处理 gzpc-big-screen、dfsw-assets-admin、stars-list。
 - monorepo、notes、resume 和 12psi 已在 lint-staged 入口局部设置 `GIT_NOGLOB_PATHSPECS=1`。模板已同步至 `dev`，未发版。前四个试点的已安装钩子仍需分别核对。
 - 大写 Markdown 后缀已进入 MD089 分组，Oxfmt 0.82.0 跳过这些后缀。不要将分组命中当成两阶段都已执行。
 - 11comm-app、mall-nuxt、rm-monorepo 尚未检出。common 的 1.8 继续观察，变更未归档。
@@ -103,6 +103,7 @@ flowchart TD
     resumeUnify --> psiUnify["8.4 12psi 已验收"]
     psiUnify --> batch8done["第 8 节四仓全部完成"]
     batch8done --> batch9["第 9 节第二批 · 4/4，收尾 12/16"]
+    batch9 --> batch10["第 10 节第三批 · 1/4，收尾 13/16"]
     style stop stroke:#059669,stroke-width:4px
     style unify stroke:#d97706,stroke-width:4px
     style batch8 stroke:#059669,stroke-width:4px
@@ -167,3 +168,4 @@ notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms�
 - 8.5 分发模板通过已跟踪及未跟踪相似路径回归，详见 [8.5 回执](repositories.md#钩子模板-85-回执)。
 - 第 9 节四仓沿用根格式化命令和项目工具版本。PR 工作流内容一致，钩子仅在 lint-staged 调用上设置字面路径变量。保留 10wms 的框架参考目录、09oa 的生成声明边界、08mes 的 ESLint 业务规则和 eams-component-lib 的精细过滤。详见 [第二批回执](repositories.md#10wms-91-回执)。
 - 业务验证仍有既有问题。10wms 侧栏测试两项失败，09oa 构建和 Vitest 启动失败，eams-component-lib 构建退出成功但保留两条类型诊断。08mes 未实测编辑器内的 ESLint 修复。四仓均验证了隔离 VS Code 显式保存与延迟后再显式保存，未改全局自动保存。
+- 第 10 节四仓的 PR 脚本在运行格式化之前核对索引及候选文件，阻止依赖安装带来的无关改写。此前批次和分发模板是否具备相同检查须另行核对。详见 [第三批回执](repositories.md#smallaliceweb-101-回执)。
