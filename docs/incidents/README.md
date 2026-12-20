@@ -24,6 +24,7 @@
 - [2026-11-24 · 共享工作副本暂存区竞态](./2026-11-24-git-commit-shared-worktree-race.md) — 多个 agent 共用同一工作副本时，暂存区在 git add 与 git commit 之间会被并行提交清空。失败先看 status 和 HEAD。队列步骤留在 git-commit 的 `shared-worktree-race.md`，不写入根级 AGENTS.md 正文。
 - [2026-12-02 · 共享钩子覆盖未暂存内容](./2026-12-02-post-commit-worktree-shared-hooks.md) — post-commit 无条件 restore 会盖掉同一文件的未暂存内容；simple-git-hooks 2.13+ 在 linked worktree 安装时改写共享钩子。修复是只在行尾判断通过后写回 index blob，并禁止 worktree 默认安装。
 - [2026-12-11 · Claude Code 启动弹窗](./2026-12-11-use-other-model-claude-console-window.md) — use-other-model 在无控制台宿主里用 `Start-Process` 启动 `claude.exe` 且不带 `-WindowStyle Hidden`，每个进程一扇空黑窗。修复是两套 PowerShell 模板补上 `Hidden`，并用 `scripts/smoke-claude-no-window.ps1` 锁住。
+- [2026-12-20 · docs-enhance 放大表格后焦点框被裁切](./2026-12-20-docs-enhance-table-focus-clipping.md) — 跨框架抽取前逐项对照原站。弹窗关闭后核对焦点、滚动容器裁切和四边实拍，避免只检查焦点归属而漏掉视觉退化。
 
 ## 项目例外与证据
 
