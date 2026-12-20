@@ -286,5 +286,5 @@
 - 保存：Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。延迟再显式、项目来源、`.local` 保护通过。
 - 暂存与 PR：暂存大小写互斥、失败阻断通过。PR 本机模拟特殊路径、符号链接、坏基线、误暂存通过，未建真实 PR。
 - 下游：1534 跟踪文本两轮零差异。5 普通、3 Git 忽略、9 额外后缀样本通过。
-- 远端：根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。
+- 远端：根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功。 随后新增只读 `.github/workflows/format-check.yml`，`dev` 提交 `abdb7de` 已通过 [Format check](https://github.com/ruan-cat/common/actions/runs/50599016123)，未改部署和分支保护。
 - 下一步：7.3 learn-nitro-starter-with-vercel。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。

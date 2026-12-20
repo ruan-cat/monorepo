@@ -267,7 +267,7 @@ flowchart TD
 
 ### 7.2 common
 
-已完成。配置 `ae98d9f`，CI `db43c12`，存量 `style` `5bda303`（仅 4 份 HumanLayer 旧文档）。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。1534 跟踪文本两轮零差异。Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。回执见 [common 7.2](repositories.md#common-72-回执)。7.3 从 learn-nitro-starter-with-vercel 开始。
+已完成。配置 `ae98d9f`，CI `db43c12`，存量 `style` `5bda303`（仅 4 份 HumanLayer 旧文档）。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功。1534 跟踪文本两轮零差异。Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。回执见 [common 7.2](repositories.md#common-72-回执)。7.3 从 learn-nitro-starter-with-vercel 开始。 随后新增只读 `.github/workflows/format-check.yml`，`dev` 提交 `abdb7de` 已通过 [Format check](https://github.com/ruan-cat/common/actions/runs/50599016123)，未改部署和分支保护。
 
 仅在 7.1 的 `dev` CI 与回执完成后开始。先核对 common 的 Git 根和实际相对路径。只动根文件。
 
@@ -277,7 +277,7 @@ flowchart TD
 - [x] 7.2.4 [修改] `lint-staged.config.mjs`、`simple-git-hooks.mjs` - 显式 `--config ./lint-staged.config.mjs --concurrent false`。`commit-msg` 参数保持引号。保留密钥→链接→串行暂存和人格同步。
 - [x] 7.2.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按独立 Oxfmt 模板统一普通文件候选与安全写回。PR 本机模拟特殊路径、符号链接、坏基线、误暂存通过，未建真实 PR。
 - [x] 7.2.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、Git 忽略扫描、大小写排除和 PR 本机模拟。Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。延迟再显式、项目来源、`.local` 保护、暂存/失败阻断、大小写、PR 模拟特殊路径/符号链接/坏基线/误暂存均通过。1534 跟踪文本两轮零差异。根 `format` 与版本保持原值。
-- [x] 7.2.7 [验证] 该仓实际 `dev` CI - 已推送 `dev`。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。配置 `ae98d9f`，CI `db43c12`，`style` `5bda303`。
+- [x] 7.2.7 [验证] 该仓实际 `dev` CI - 已推送 `dev`。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功。配置 `ae98d9f`，CI `db43c12`，`style` `5bda303`。 随后新增只读 `.github/workflows/format-check.yml`，`dev` 提交 `abdb7de` 已通过 [Format check](https://github.com/ruan-cat/common/actions/runs/50599016123)，未改部署和分支保护。
 - [x] 7.2.8 [记录] `repositories.md` - 已回填 common 7.2 回执。下一仓 7.3 learn-nitro-starter-with-vercel。
 
 ### 7.3 learn-nitro-starter-with-vercel
