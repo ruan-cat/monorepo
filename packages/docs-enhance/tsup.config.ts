@@ -4,6 +4,7 @@ export default defineConfig({
 	format: ["esm"],
 	dts: true,
 	splitting: true,
+	noExternal: ["diagview"],
 	clean: true,
 	target: "es2022",
 });

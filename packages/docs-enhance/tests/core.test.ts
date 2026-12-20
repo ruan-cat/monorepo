@@ -125,3 +125,27 @@ test("sequence labels use a readable palette on both exported canvases", () => {
 		assert.ok((b + 0.05) / (a + 0.05) >= 4.5);
 	}
 });
+
+test("table icons and in-button failure feedback survive an unavailable clipboard", async () => {
+	const win = new Window();
+	const root = win.document.body;
+	root.innerHTML = md.render(source);
+	const dispose = enhanceDocs(root, {
+		copy: async () => {
+			throw new Error("denied");
+		},
+	});
+	const buttons = root.querySelectorAll("rc-doc-toolbar button, .rdi-dialog-bar > button");
+	assert.equal(buttons.length, 3);
+	for (const button of buttons) {
+		const svg = button.querySelector("svg");
+		assert.equal(svg?.getAttribute("aria-hidden"), "true");
+		assert.equal(svg?.getAttribute("width"), "16");
+		assert.ok(svg?.querySelector("path"));
+	}
+	buttons[0].click();
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	assert.equal(buttons[0].textContent, "复制失败");
+	dispose();
+	await win.happyDOM.close();
+});

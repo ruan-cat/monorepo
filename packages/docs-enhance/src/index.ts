@@ -1,3 +1,4 @@
+import { actionIcon } from "./icons.mjs";
 import { enhanceDocs as mount } from "./enhance.mjs";
 import type { labels } from "./contract";
 
@@ -26,9 +27,18 @@ export function enhanceDocs(root: HTMLElement, options: Options = {}): () => voi
 						const button = this.ownerDocument.createElement("button");
 						button.type = "button";
 						button.dataset.rdiAction = action;
-						button.textContent = label;
+						if (action === "open") button.setAttribute("aria-haspopup", "dialog");
+						if (action === "copy" || action === "open") button.append(actionIcon(this.ownerDocument, action));
+						const caption = this.ownerDocument.createElement("span");
+						if (action === "copy") {
+							caption.dataset.copyLabel = "";
+							caption.setAttribute("aria-live", "polite");
+						}
+						caption.textContent = label;
+						button.append(caption);
 						this.append(button);
 					};
+					this.dataset.kind = diagram ? "diagram" : "table";
 					if (source) add("copy", diagram ? text.copyDiagram : text.copyTable);
 					if (preview) add("open", diagram ? text.openDiagram : text.openTable);
 					if (diagram && clipboard) add("copy-image", text.copyImage);
