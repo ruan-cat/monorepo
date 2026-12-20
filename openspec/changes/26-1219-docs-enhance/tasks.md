@@ -38,12 +38,16 @@
 
 ## 4. Workers 生产验证
 
-- [ ] [修复] .github/workflows/ci.yaml - 保留原有测试范围，用 tests 专用配置避免加载无关项目。
-- [ ] [新增] demos/docs-enhance-docus/wrangler.toml - 独立域名，检查根入口、站点 URL 和预渲染产物。
-- [ ] [新增] demos/docs-enhance-fumadocs/wrangler.toml - 验证静态页面和相对链接。
-- [ ] [新增] demos/docs-enhance-vitepress/wrangler.toml - 验证默认主题资源和深链接。
+- [x] [修复] .github/workflows/ci.yaml - 保留原有测试范围，用 tests 专用配置避免加载无关项目。
+- [x] [新增] demos/docs-enhance-docus/wrangler.toml - 独立域名，检查根入口、站点 URL 和预渲染产物。
+- [x] [新增] demos/docs-enhance-fumadocs/wrangler.toml - 验证静态页面和相对链接。
+- [x] [新增] demos/docs-enhance-vitepress/wrangler.toml - 验证默认主题资源和深链接。
 - [ ] [验证] demos/docs-enhance-content/README.md - 从 dev 部署同一版本，在三个生产域名复跑 Dot 浏览器矩阵，记录证据。
 - [ ] [配置] demos/docs-enhance-*/wrangler.toml - Workers Builds 绑定 dev，按共享源和各站路径触发，核对云端配置与构建。
+
+- [ ] [修复] packages/docs-enhance/src/style.css - Docus 生产正文静态表格链接须达到 4.5:1，保留显式主色和键盘焦点，复测普通正文与弹窗。
+
+首发 dev `da9eff4` 的三个正式域名已可访问。Dot 首轮核对了九页和 39 次文本复制，Docus 亮色正文表格中未悬停的链接只有 2.474:1。并发加载有间歇 429，低负荷重测通过，仍需跟进。各站入口和自动构建范围见 [部署说明](../../../demos/docs-enhance-content/README.md)。
 
 ## 5. 回接
 
