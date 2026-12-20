@@ -46,11 +46,18 @@ test("提交技能模板时只使用仓库根的 lint-staged 配置", async () =
 		for (const file of files) writeFileSync(join(cwd, file), manifest);
 		git("add", "--", ...files, "skills/templates/demo.md", "skills/templates/lint-staged.config.mjs");
 
+		writeFileSync(join(cwd, "literal[1].md"), "##    中文ABC\n");
+		writeFileSync(join(cwd, "literal1.md"), "unrelated\n");
+		git("--literal-pathspecs", "add", "--", "literal[1].md");
+
 		const command = hooks["pre-commit"].split(" ");
+		expect(command[0]).toBe("GIT_NOGLOB_PATHSPECS=1");
 		expect(command).toContain("lint-staged");
 		const args = command.slice(command.indexOf("lint-staged") + 1);
 		const cli = createRequire(import.meta.url).resolve("lint-staged/bin");
-		execFileSync(process.execPath, [cli, ...args], { cwd, env, stdio: "pipe" });
+		execFileSync(process.execPath, [cli, ...args], { cwd, env: { ...env, GIT_NOGLOB_PATHSPECS: "1" }, stdio: "pipe" });
+		expect(git("show", ":literal[1].md")).toBe("## 中文 ABC\n");
+		expect(git("ls-files", "literal1.md")).toBe("");
 		expect(git("show", ":skills/templates/demo.md")).toBe("## 中文 ABC 示例\n");
 		for (const file of files) {
 			const staged = JSON.parse(git("show", `:${file}`));

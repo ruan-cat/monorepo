@@ -1,7 +1,8 @@
 # 仅修复 Markdown 中英文和数字间距，随后由 Oxfmt 负责排版。
 [global]
 enable = ["MD089"]
-include = ["**/*.md", "**/*.markdown"]
+# 不写正向 include，避免盖掉 Git 忽略规则。.gitignore 负责扫描边界。
+# 单条共享 glob 排除额外 Markdown 后缀，大小写都要挡住。
 exclude = [
 	"**/snippets/**",
 	"**/node_modules/**",
@@ -17,5 +18,6 @@ exclude = [
 	"**/.temp/**",
 	"docs/global-ai-instructions.md",
 	"docs/prompts/skill-router-mcp/stage2-design/current-state-audit.md",
+	"**/*.{[mM][dD][xX],[mM][dD][oO][wW][nN],[mM][kK][dD],[mM][kK][dD][nN],[mM][dD][wW][nN],[rR][mM][dD],[qQ][mM][dD]}",
 ]
 force-exclude = true

@@ -9,7 +9,6 @@
 	"endOfLine": "lf",
 	"ignorePatterns": [
 		"**/snippets/**",
-		"**/tsconfig*.json",
 		"ai-plugins/**/templates/extensions.json",
 		"ai-plugins/skill-registry.json",
 		"docs/global-ai-instructions.md",

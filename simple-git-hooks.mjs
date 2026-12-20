@@ -10,7 +10,7 @@ export default {
 	 */
 	"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict',
 	// 技能目录中的 lint-staged.config.mjs 是分发模板，不能接管本仓的暂存任务。
-	"pre-commit": "pnpm exec lint-staged --config ./lint-staged.config.js",
+	"pre-commit": "GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false",
 	// "pre-push": "pnpm run format",
 	/**
 	 * post-commit：只把「忽略 CR 后没有内容差异」的本次提交文件从 index blob 写回工作区。
