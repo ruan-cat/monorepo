@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20，15 已交付（试点 2），本地可用 16，待迁 1，未检出 3=19。** 统计范围包含 18 个登记仓库和表外试点 common。先看 [当前矩阵](repositories.md#2026-12-20-当前进度)、[notes 回执](repositories.md#notes-回执)、[resume 回执](repositories.md#resume-回执)、[12psi 回执](repositories.md#12psi-回执)、[11comm 回执](repositories.md#11comm-回执)、[10wms 回执](repositories.md#10wms-回执)、[09oa 回执](repositories.md#09oa-回执)、[08mes 回执](repositories.md#08mes-回执)、[SmallAliceWeb 回执](repositories.md#smallaliceweb-回执)、[learn-nitro-starter-with-vercel 回执](repositories.md#learn-nitro-starter-with-vercel-回执)、[eams-component-lib 回执](repositories.md#eams-component-lib-回执)、[gzpc-big-screen 回执](repositories.md#gzpc-big-screen-回执)、[dfsw-assets-admin 回执](repositories.md#dfsw-assets-admin-回执)、[stars-list 回执](repositories.md#stars-list-回执) 和 [复验记录](repositories.md#2026-12-17-两仓复验)。上批 12psi、11comm、10wms 已交付；本批 09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付。人工保存优先。本批顺序 09oa、08mes、SmallAliceWeb。后续候选 hzx10。
+**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
 
 **SmallAliceWeb 交付边界**　`dev` 推送已触发三个现有 Cloudflare Worker 上传与部署。四个站点实际 GET 200，仅基本可达性。证据见回执。`main` 未动，非 `main` 发版。
 
@@ -8,11 +8,13 @@
 
 **eams-component-lib 交付边界**　MDC 表格闭合已修复并回归。Vue 组件库 Vite 构建退出 0，但 `cui-table.vue` 两条 TS2322 为 `a785002` 基线。未做整站部署。`dev` 推送及对应 Actions 通过。证据见回执。
 
-**gzpc-big-screen 交付边界**　保护第三方 Draco JS 与实际生成的 `legacy/src/auto-imports.d.ts`。Windows Vite+ 自动选择 `vp` 时首次保存与 CLI 末尾换行有差异，工作区指定 `oxc.path.oxfmt` 为 `./node_modules/oxfmt/bin/oxfmt` 后复测通过。未做浏览器视觉验收。`dev` 推送及对应 Actions 通过。证据见回执。下批尤其 hzx10 做入口核对，不添加编辑器独立规则。
+**gzpc-big-screen 交付边界**　保护第三方 Draco JS 与实际生成的 `legacy/src/auto-imports.d.ts`。Windows Vite+ 自动选择 `vp` 时首次保存与 CLI 末尾换行有差异，工作区指定 `oxc.path.oxfmt` 为 `./node_modules/oxfmt/bin/oxfmt` 后复测通过。未做浏览器视觉验收。`dev` 推送及对应 Actions 通过。证据见回执。
 
 **dfsw-assets-admin 交付边界**　保护已证实分发 JS、`impt.js` 模板、生成目录。3 份完全 `//` 注释的 `SingleImage*.vue` 加 Vue 注释外框，保留原文。TypeDoc `Asset.ts` 未被引用 / Unable to find any entry points 诊断也存在于原 CI 49777528679，不宣称 TypeDoc 成功。隔离构建无新增源文件漂移。`dev` 推送及对应 Actions 通过，验证冻结安装、VuePress 文档和管理端 `build:prod`。证据见回执。
 
-**stars-list 交付边界**　生成文件 `docs/topics/*.md`、`docs/index.md`、两份 TODO JSON 及仓库清单按真实生成证据保护，未手改。隔离副本显式打开 `GENERATE_DERIVED_DOCS=true`，按 `/stars-list/` 页面构建成功。原源码与排版后运行各自生成链，topics 目录 213 份 Markdown 逐字节一致（184 个跟踪快照与生成后不同，基线同样变化），两份 TODO 原始/运行时哈希一致。未主动部署、抓取或写 `main`。`main` 在此期间由 github-actions[bot] 独立更新为 `4b9e6ae`。`dev` 推送及对应 Actions 通过。证据见回执。下批尤其 hzx10 做入口核对，不添加编辑器独立规则。
+**stars-list 交付边界**　生成文件 `docs/topics/*.md`、`docs/index.md`、两份 TODO JSON 及仓库清单按真实生成证据保护，未手改。隔离副本显式打开 `GENERATE_DERIVED_DOCS=true`，按 `/stars-list/` 页面构建成功。原源码与排版后运行各自生成链，topics 目录 213 份 Markdown 逐字节一致（184 个跟踪快照与生成后不同，基线同样变化），两份 TODO 原始/运行时哈希一致。未主动部署、抓取或写 `main`。`main` 在此期间由 github-actions[bot] 独立更新为 `4b9e6ae`。`dev` 推送及对应 Actions 通过。证据见回执。
+
+**hzx10 交付边界**　从干净 `main` `774ab8b` 新建 `dev`，`main` 未动。`vp fmt` 从 0.48.0 到 0.82.0，锁里仍有传递旧版。VS Code 明确 `./node_modules/oxfmt/bin/oxfmt` 实测 0.82.0，无代理。保留 Vite+ lint 及测试构建，用 `vp check --no-fmt`。原生 `vp staged` 与 Git 钩子共用互斥规则，分别通过混合暂存。`pnpm run check`、45 测试、生产构建和构建后格式化均通过。`parseSlideMarkdown` 16 张文案、HTML 与图片路径哈希不变，16 WebP + 16 JPEG。未部署。保留已有 `pnpm.overrides` 被 pnpm 12 忽略的 Vite/Vitest 旧配置警告，未改无关版本。`dev` 推送及对应 Actions 通过。证据见回执。
 
 ## 整体进度与决策
 
@@ -78,12 +80,15 @@ flowchart TD
     dfswStyle --> stars["stars-list 已从 2a2076d 完成迁移"]
     stars --> starsCfg["stars-list 已独立提交配置"]
     starsCfg --> starsStyle["从干净基线全量排版并单独提交 style"]
-    starsStyle --> stop(["已推送 dev · 对应 Actions 通过"])
-    stop --> nextCand["下次候选 hzx10"]
+    starsStyle --> hzx["hzx10 已从干净 main 774ab8b 新建 dev 并完成迁移"]
+    hzx --> hzxCfg["hzx10 已独立提交配置"]
+    hzxCfg --> hzxStyle["从干净基线全量排版并单独提交 style"]
+    hzxStyle --> stop(["已推送 dev · 对应 Actions 通过"])
+    stop --> nextCand["本地待迁 0 · 仅剩未检出三仓"]
     style stop stroke:#059669,stroke-width:4px
 ```
 
-按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen、dfsw-assets-admin 与 stars-list 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI；resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。未检出仓库保持暂缓。本批顺序 09oa、08mes、SmallAliceWeb。后续候选 hzx10。
+按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen、dfsw-assets-admin、stars-list 与 hzx10 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI；resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。未检出仓库保持暂缓。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。
 
 ## 已经完成什么
 
@@ -104,12 +109,13 @@ flowchart TD
 | ruan-cat/gzpc-big-screen                 | 基线 `dee9141`，`main` 未动 → 配置 `5bf9215` → CI `ee77db5` → 生成文件保护 `3418ad3` → `style` `b0c08ec`（129 项）。174 份 Markdown，609 个 Oxfmt 文件。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/gzpc-big-screen/actions/runs/50581472223)。详见 [gzpc-big-screen 回执](repositories.md#gzpc-big-screen-回执)。                                                                                                                                                                                                                                                                                         | 保护第三方 Draco JS 与 `legacy/src/auto-imports.d.ts`。Draco README 参与。串行 7 套 273 测试通过。依赖包、一期、二期、legacy 构建及二期 vue-tsc 通过。未做浏览器视觉验收。本机 PR 模拟不是云端 PR。回退未实操。                                                       |
 | ruan-cat/dfsw-assets-admin               | 基线 `fe67b10` → 配置 `9819a0d` → CI `491d1ec` → 旧样例修复 `4e38e43` → `style` `2db6275`（883 个文件）。27 份 Markdown，1055 个 Oxfmt 文件。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/dfsw-assets-admin/actions/runs/50584840110)，验证冻结安装、VuePress 文档和管理端 `build:prod`。详见 [dfsw-assets-admin 回执](repositories.md#dfsw-assets-admin-回执)。                                                                                                                                                                                                                                            | 保护已证实分发 JS、`impt.js` 模板、生成目录。3 份完全 `//` 注释的 `SingleImage*.vue` 加 Vue 注释外框，保留原文。隔离构建无新增源文件漂移。TypeDoc 诊断也存在于原 CI 49777528679，不宣称 TypeDoc 成功。本机 PR 模拟不是云端 PR。回退未实操。                           |
 | ruan-cat/stars-list                      | 基线 `2a2076d` → 配置 `7e9b922` → CI `fa1be3b` → 说明 `db9d85b` → `style` `df87166`（10 文件）。52 份 Markdown，170 个 Oxfmt 文件。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/stars-list/actions/runs/50586237683)。详见 [stars-list 回执](repositories.md#stars-list-回执)。                                                                                                                                                                                                                                                                                                                             | 生成文件 `docs/topics/*.md`、`docs/index.md`、两份 TODO JSON 及仓库清单按真实生成证据保护，未手改。`GENERATE_DERIVED_DOCS=true` 时 `/stars-list/` 页面构建成功。topics 213 份 Markdown 逐字节一致。未主动部署、抓取或写 `main`。本机 PR 模拟不是云端 PR。回退未实操。 |
+| ruan-cat/hzx10                           | 从干净 `main` `774ab8b` 新建 `dev`，`main` 未动 → 配置 `1696b96` → CI `0a388a2` → 说明 `1869764` → `style` `45aeffa`（9 项）。19 份 Markdown，65 个 Oxfmt 文件。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/hzx10/actions/runs/50587654944)。详见 [hzx10 回执](repositories.md#hzx10-回执)。                                                                                                                                                                                                                                                                                                               | `vp fmt` 从 0.48.0 到 0.82.0，锁里仍有传递旧版。VS Code 明确项目 oxfmt 0.82.0。`pnpm run check`、45 测试、生产构建和构建后格式化均通过。16 张文案与图片路径哈希不变。未部署。本机 PR 模拟不是云端 PR。回退未实操。                                                    |
 
-共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-20-当前进度)。12psi、09oa 与 08mes 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。11comm 复用已有 Turbo 与 App CI。10wms、09oa 与 08mes 新增只读 `dev` CI。SmallAliceWeb 已推送 `dev`，`main` 未动。learn-nitro-starter-with-vercel 已推送 `dev`，未主动部署。eams-component-lib 从 `main` `a785002` 新建 `dev`，`main` 未变，未做整站部署。gzpc-big-screen 基线 `dee9141`，`main` 未动，未做浏览器视觉验收。dfsw-assets-admin 基线 `fe67b10`，不宣称 TypeDoc 成功。stars-list 基线 `2a2076d`，未主动部署、抓取或写 `main`。`main` 在此期间由 github-actions[bot] 独立更新为 `4b9e6ae`。本机 PR 模拟不是云端 PR。两技能已在本仓 `dev` 提交，未正式发版，历史发布基线未改。
+共同基线为 Oxfmt 0.82.0 排版，rumdl 0.4.1 只启用 MD089。pnpm 12.4.1 冻结安装通过。根显式开发依赖和平台包提升。隔离 VS Code 日志指向项目来源。保存、暂存、本机 PR 模拟与独立 `style` 的共同方法见 [当前矩阵](repositories.md#2026-12-20-当前进度)。当前本机 16/16 交付 = 试点 2 + 正式 14。已逐一核对 16 仓当时远端 `dev` SHA 与根 `package.json`：16/16 `scripts.format` 严格相同 `rumdl fmt --no-cache . && oxfmt --write .`，16/16 `devDependencies` oxfmt 0.82.0、rumdl 0.4.1。仅统一根，子包及专项命令按各自范围，11comm、10wms 子包历史差异保留。12psi、09oa 与 08mes 原本无 `dev`，从 `main` 建立 `dev`，`main` 未动；无发布。11comm 复用已有 Turbo 与 App CI。10wms、09oa 与 08mes 新增只读 `dev` CI。SmallAliceWeb 已推送 `dev`，`main` 未动。learn-nitro-starter-with-vercel 已推送 `dev`，未主动部署。eams-component-lib 从 `main` `a785002` 新建 `dev`，`main` 未变，未做整站部署。gzpc-big-screen 基线 `dee9141`，`main` 未动，未做浏览器视觉验收。dfsw-assets-admin 基线 `fe67b10`，不宣称 TypeDoc 成功。stars-list 基线 `2a2076d`，未主动部署、抓取或写 `main`。`main` 在此期间由 github-actions[bot] 独立更新为 `4b9e6ae`。hzx10 从干净 `main` `774ab8b` 新建 `dev`，`main` 未动，未部署。本机 PR 模拟不是云端 PR。两技能已在本仓 `dev` 提交，未正式发版，历史发布基线未改。
 
 以下是首次试点的历史数据。common 的 VS Code 1.149.0 隔离实测共 88 次长文保存。3,000 行增量中位数从 718.6 ms 降到 36.65 ms，10,000 行从 2528.95 ms 降到 85.6 ms。5,000 行曾有一次 324.8 ms 波动。实测支撑 common 取消千行硬限制，不能据此修改其他仓库的分卷约定。
 
-notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。11comm `README.md` 保存为 51 / 32 / 37 ms。10wms 长文 LF 保存为 46 / 34 / 38 ms。09oa 保存为 35 / 26.5 / 47 ms。08mes 保存为 31 / 32.5 / 45 ms。SmallAliceWeb 保存为 39 / 22 / 29 ms。learn-nitro-starter-with-vercel 十次中位 / 最慢 57.0 / 73.1 ms。eams-component-lib 中位 / 最慢 69.3 / 160.5 ms。gzpc-big-screen 中位 / 最慢 70.7 / 88.7 ms。dfsw-assets-admin 中位 / 最慢 63.6 / 118.9 ms。stars-list 中位 / 最慢 60.8 / 86.4 ms。
+notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms，长文为 56 / 27.5 / 44 ms。resume 保存为 61 / 23 / 30 ms。12psi `README.md` 保存为 46 / 28 / 62 ms。11comm `README.md` 保存为 51 / 32 / 37 ms。10wms 长文 LF 保存为 46 / 34 / 38 ms。09oa 保存为 35 / 26.5 / 47 ms。08mes 保存为 31 / 32.5 / 45 ms。SmallAliceWeb 保存为 39 / 22 / 29 ms。learn-nitro-starter-with-vercel 十次中位 / 最慢 57.0 / 73.1 ms。eams-component-lib 中位 / 最慢 69.3 / 160.5 ms。gzpc-big-screen 中位 / 最慢 70.7 / 88.7 ms。dfsw-assets-admin 中位 / 最慢 63.6 / 118.9 ms。stars-list 中位 / 最慢 60.8 / 86.4 ms。hzx10 真实 `docs/index.md` 中位 / 最慢 57.2 / 102.9 ms。
 
 ## 观察什么
 
@@ -124,4 +130,4 @@ notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms�
 
 ## 在新会话继续
 
-新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。本批 09oa、08mes、SmallAliceWeb 已结束。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。后续候选 hzx10。下批尤其 hzx10 做入口核对。不归档。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
+新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。09oa、08mes、SmallAliceWeb 已结束。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一批无本地待迁。不归档。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
