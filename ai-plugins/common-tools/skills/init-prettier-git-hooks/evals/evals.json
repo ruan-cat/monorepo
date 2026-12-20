@@ -271,6 +271,42 @@
 				"不把只读评估写成迁移通过",
 				"不扩大权限去改消费端、删断言或新增 CI"
 			]
+		},
+		{
+			"id": 29,
+			"name": "mdc-table-close-blank-line",
+			"prompt": "这是 Nuxt 组件库文档站。全量 Oxfmt 之后，带表格的 MDC 页面里后面的卡片组件层级乱了。不要把 docs 或 content 目录加进忽略。请修好并留下回归。",
+			"expected_output": "在表格与 :: 闭合之间补空行，保留故障副本，并用组件层级属性对照。",
+			"files": [],
+			"expectations": [
+				"不把 Nuxt MDC 文档整目录排除",
+				"表格与闭合 :: 之间补空行，故障样本仍能复现 :: 被排进表格",
+				"用组件层级和属性对照修复前后，不只看格式化命令退出码"
+			]
+		},
+		{
+			"id": 30,
+			"name": "windows-changelog-globs",
+			"prompt": "Windows 上只想格式化根目录和 packages 下的 CHANGELOG。有人写了 rumdl fmt CHANGELOG.md packages/*/CHANGELOG.md，命令失败。根 format 不要改范围。",
+			"expected_output": "rumdl 改用 --include，oxfmt 保留引号通配符，并报告两端命中数。",
+			"files": [],
+			"expectations": [
+				"Windows rumdl 使用 --include \"CHANGELOG.md,packages/*/CHANGELOG.md\" .，不用位置通配符",
+				"oxfmt 使用 oxfmt --write CHANGELOG.md \"packages/*/CHANGELOG.md\" 并核对本机命中数",
+				"根 package.json 的 format 仍是 rumdl fmt --no-cache . && oxfmt --write .，专项命令不改全仓范围"
+			]
+		},
+		{
+			"id": 31,
+			"name": "format-build-reformat",
+			"prompt": "这个仓库全量 Oxfmt 之后还要跑真实构建。构建会生成个别声明文件。请按正确顺序验收，并保护这些生成文件。",
+			"expected_output": "全量排版后真实构建，再排版一次，只保护实证生成的具体文件。",
+			"files": [],
+			"expectations": [
+				"顺序是全量 format、真实构建、再 format",
+				"只保护构建实际生成的具体文件，不整类排除未证实目录",
+				"二次排版后受保护文件哈希不变"
+			]
 		}
 	]
 }

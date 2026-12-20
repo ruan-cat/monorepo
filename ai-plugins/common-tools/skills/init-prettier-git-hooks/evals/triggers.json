@@ -55,6 +55,11 @@
 			"id": "case-11",
 			"query": "提交模板时 lint-staged 选错了配置，怎么让分发模板不干扰仓库钩子？",
 			"should_trigger": true
+		},
+		{
+			"id": "case-12",
+			"query": "Nuxt 文档里表格后面的组件层级乱了，先别忽略整个 content 目录。",
+			"should_trigger": true
 		}
 	]
 }
