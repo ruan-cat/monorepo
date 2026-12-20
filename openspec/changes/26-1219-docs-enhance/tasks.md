@@ -73,6 +73,8 @@
 
 - [x] [修复] 表格工具栏在宿主滚动区内恢复焦点时，焦点框四边完整，不遮挡相邻按钮与表头。三站检查点击放大后 Esc 返回的按钮位置、尺寸、焦点可见性及截图。
 
+- [x] [回归] [Vitest 视觉测试](../../../packages/docs-enhance/tests/visual/playgrounds.test.ts) 与 [GitHub Actions](../../../.github/workflows/docs-enhance-visual.yml) 只使用当前提交的三个站点产物。覆盖亮暗和宽窄视口、两种关闭路径、焦点框四边像素、图标、Mermaid 工具栏及完整桌面交互。回放旧版外描边、透明描边与缺失 SVG 时应失败，保留截图供复核。
+
 ## 6. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

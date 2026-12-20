@@ -30,6 +30,24 @@ const dispose = enhanceDocs(article, { theme: "docus" });
 
 ## 原站交互验证
 
+### 当前提交的视觉回归
+
+在仓库根目录执行以下命令。[视觉工作流](../../.github/workflows/docs-enhance-visual.yml) 使用同一套测试，独立于根 Vitest 项目。首次安装 Chromium 时，Linux 可追加 `--with-deps`。
+
+```sh
+pnpm --filter @ruan-cat/docs-enhance exec playwright install --only-shell chromium
+pnpm --filter @ruan-cat/docs-enhance run build
+pnpm --filter "./demos/docs-enhance-*" --workspace-concurrency=2 run build
+node packages/docs-enhance/tests/playgrounds.mjs
+pnpm --filter @ruan-cat/docs-enhance run test:visual
+```
+
+[Vitest 用例](tests/visual/playgrounds.test.ts) 只启动本次构建的三个静态站点。每站覆盖 1440px 和 390px、亮暗主题。分别点击放大后按 Esc、按 Enter 放大后点击关闭。比较焦点按钮实拍与临时透明描边对照，四条直边各自超过 90% 的采样位置必须出现可辨像素变化。另检查图标、间距、位置、Mermaid 悬停工具栏与中文查看器，并在桌面执行完整交互脚本。
+
+截图默认保存在包内 `node_modules/.cache/docs-enhance-visual`，可用 `RDI_SHOTS` 指定独立目录。Actions 保留当前提交的截图与交互报告 7 天。检查失败时先按站点、宽度、主题比较 `before`、`escape`、`close` 和 `failure`。直边检测不覆盖圆角形状、所有配色和整页排版，仍需抽查原图。
+
+### 独立复验指定站点
+
 两站共用的中文补丁位于 [patches](patches/diagview@1.2.0.patch)，由 pnpm 在安装时应用到锁定版本的 DiagView。tsup 将修订后的 ESM 打入异步分块，消费方无需安装补丁。升级时核对 [第三方许可](THIRD-PARTY-NOTICES.md)、补丁和浏览器行为。不要在同一正文重复初始化宿主和包内查看器。
 
 在包含 Playwright Chromium 的环境中设置 `RDI_SHOTS` 为独立截图目录的绝对路径，执行 `node packages/docs-enhance/tests/browser-parity.mjs`。默认检查三个生产站；验证候选提交必须依次传入 Docus（含 /docs）、Fumadocs、VitePress 的基础页 URL。脚本检查实际图标尺寸、按钮间距、复制反馈、图面入口、搜索、菜单、旋转、演示和换页。另需人工核对亮暗截图、移动端和导出文件。
