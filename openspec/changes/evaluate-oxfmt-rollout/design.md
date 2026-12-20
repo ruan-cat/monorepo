@@ -2,7 +2,7 @@
 
 ## Context
 
-[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes、resume、12psi、11comm 与 10wms；09oa、08mes、SmallAliceWeb 已交付。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。第 7 节统一性收尾试点的顺序为技能与测试、common、learn-nitro-starter-with-vercel、11comm、hzx10。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
+[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes、resume、12psi、11comm 与 10wms；09oa、08mes、SmallAliceWeb 已交付。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。第 7 节统一性收尾试点的顺序为技能与测试、common、learn-nitro-starter-with-vercel、11comm、hzx10。第 8 节统一性收尾第一批的顺序为 monorepo、notes、resume、12psi。验证规则延用第 7 节，不重复规格。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
 
 ## Goals / Non-Goals
 
@@ -51,6 +51,10 @@
 ### 统一性收尾试点
 
 第 7 节只做收尾，不重做已交付存量。根 `format` 字面量与 oxfmt 0.82.0、rumdl 0.4.1 不改。只动根文件，子包原样。先改 `ai-plugins/common-tools/skills/init-prettier-git-hooks/`、`ai-plugins/common-tools/skills/init-vscode/` 和 `tests/`，再串行 common、learn-nitro-starter-with-vercel、11comm、hzx10。每仓推送 `dev`、确认实际 Actions 并回填 [逐仓回执](repositories.md) 后，才进入下一仓。配置变化若带出存量差异，仍按独立 `style` 提交；零差异不建空提交。不归档，不发版。1.8 仍为观察项。未检出 3 仓保持暂缓。
+
+### 统一性收尾第一批
+
+第 8 节只做第一批收尾，验证规则延用第 7 节，不重复规格。顺序严格为 monorepo、notes、resume、12psi。根 `format` 字面量与版本不改。只动根文件。所有仓库解除 rumdl 正向 `include` 并统一额外后缀保护；钩子显式根配置、`--concurrent false` 与 `commit-msg` 引号；PR 统一普通文件候选。保留业务门禁。不加新 CI。不改全局。monorepo 保留 `.github/workflows/cloud-pr-prettier.mjs` 与 `.github/workflows/cloud-pr-prettier.yml` 特有实现，复核 tsconfig 与历史保护。notes、resume 的暂存配置为 `lint-staged.config.js`，12psi 为 `lint-staged.config.mjs`。其他仓先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径修改。notes 去掉冗余 `source.fixAll.oxc`。resume 继续保护二进制并约束暂存。12psi 保留 `lab.js`。每仓推送 `dev`、确认实际 Actions 并回填回执后，再提交并推送 monorepo `dev` 且实际 CI 通过，才进入下一仓。不更新版本，不归档。
 
 ## Migration Plan
 

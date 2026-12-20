@@ -1,8 +1,8 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。第 8 节按 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi 串行。
 
-第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
+第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。第 8 节为统一性收尾第一批，验证规则延用第 7 节，不重复规格。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
 ## 单仓执行与停止条件
 
@@ -324,3 +324,51 @@ flowchart TD
 - [x] 7.5.6 [验证] `docs/index.md` - 隔离副本验证保存、CLI、暂存大小写互斥、`pnpm run check` 和 PR 本机模拟。Sol 实验 `docs/index.md` 显式 10 次 / 延迟后再显式同 CLI。直接用项目 Oxfmt 0.82.0、rumdl 0.4.1 无 vp 代理。Git 钩子和 vp staged 共用配置。`.MD` `.MARKDOWN` 与部分暂存、失败保护索引通过。PR 脚本模拟分批 2 次工具调用、符号链接、字面路径和坏基线零写入。70 文本复跑零差异。5 普通、3 Git 忽略、9 额外后缀通过。pnpm check/test 45 通过/build/format 全过。16 页解析内容与图片路径一致。根 `format` 与版本不改。未建真实 PR、未部署。
 - [x] 7.5.7 [验证] `.github/workflows/format-check.yml` - 已推送 `dev`。配置 `21d0efc`，CI `f44e365`。[Actions](https://github.com/ruan-cat/hzx10/actions/runs/50602126154) 成功。未建真实 PR、未部署。
 - [x] 7.5.8 [记录] `repositories.md`、`handoff.md` - 已回填 hzx10 7.5 回执，并写明第 7 节 7.1–7.5 全部完成。原 16/19 迁移完成；本轮统一仅 4/16 试点，剩余 12 未做统一性收尾。1.8 仍为观察项。未检出 3 仓保持暂缓。不归档。
+
+## 8. 统一性收尾第一批
+
+本轮只做统一性收尾第一批。保留第 1–7 节 16/19 交付历史、第 7 节 4/16 收尾、1.8 观察和未检出 3 仓。验证规则延用第 7 节收尾基线，不重复规格。不归档，不发版，不更新版本。根 `format` 字面量与 oxfmt 0.82.0、rumdl 0.4.1 不改。只动各仓根文件，子包原样。顺序严格为 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi。每仓推送 `dev`、确认实际 Actions 并回填回执后，再提交并推送 monorepo `dev` 且实际 CI 通过，才进入下一仓。所有仓库解除 rumdl 正向 `include` 并统一额外后缀保护；钩子补齐显式根配置、`--concurrent false` 与 `commit-msg` 引号；PR 统一普通文件候选。保留业务门禁。不加新 CI。不改全局。
+
+### 8.1 monorepo
+
+仅在第 7 节 7.1–7.5 回执完成后开始。先核对本仓 Git 根和实际相对路径。本仓已核实 PR 入口为 `.github/workflows/cloud-pr-prettier.yml` 与 `.github/workflows/cloud-pr-prettier.mjs`。保留该特有实现的安全语义。复核 tsconfig 与历史保护。
+
+- [ ] 8.1.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和 snippets、生成目录、`docs/global-ai-instructions.md`、`docs/prompts/skill-router-mcp/stage2-design/current-state-audit.md` 等已证实排除，写入单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd。验证大小写与 Git 忽略扫描。
+- [ ] 8.1.2 [修改] `.oxfmtrc.json` - 复核 `**/tsconfig*.json` 与 snippets、`ai-plugins/**/templates/extensions.json`、`ai-plugins/skill-registry.json`、`docs/global-ai-instructions.md`、`ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs`、`docs/prompts/skill-router-mcp/stage2-design/current-state-audit.md`、`pnpm-lock.yaml` 及生成目录保护。普通手写 tsconfig 原则上解除；有证据冲突则保留并记录。已证实生成物和第三方按适用类型保留。
+- [ ] 8.1.3 [验证] `.vscode/settings.json` - 核对 `source.fixAll.rumdl = explicit` 与现有业务动作。已符合则只验证。不改全局。
+- [ ] 8.1.4 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - Markdown `.md` / `.markdown` 大小写互斥且先 rumdl。`pre-commit` 改为显式 `pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false`。`commit-msg` 保持 `"${1}"` 引号。保留 post-commit 安全写回。中文空格、部分暂存、错误阻断通过。
+- [ ] 8.1.5 [修改] `.github/workflows/cloud-pr-prettier.mjs`、`.github/workflows/cloud-pr-prettier.yml` - 保留特有脚本与工作流，不改成其他仓内联模板。候选改为普通文件，由 `oxfmt --no-error-on-unmatched-pattern` 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留 fork 拒绝、仅 `dev` 目标、机器人提交跳过、冻结安装、NUL 精确暂存、`git diff --cached --check`、commitlint 标题和安全写回。PR 本机模拟特殊路径、符号链接、坏基线和误暂存，未建真实 PR。
+- [ ] 8.1.6 [验证] `.github/workflows/ci.yaml`、`repositories.md` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。推送本仓 `dev`，确认实际 Actions 通过；若 Registry 等一并触发则一并核对。回填回执后提交并推送 monorepo `dev`，等 CI 通过。根 `format` 与版本不改。不加新 CI。下一仓 8.2 notes。
+
+### 8.2 notes
+
+仅在 8.1 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径原地修改；本 change 既有记录为 `.github/workflows/cloud-pr-prettier.yml`。处理 `.vscode/settings.json` 中冗余的 `source.fixAll.oxc`。保留 `*.drawio.svg` 与已有业务门禁。
+
+- [ ] 8.2.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。验证大小写与 Git 忽略扫描。
+- [ ] 8.2.2 [修改] `.oxfmtrc.json`、`.vscode/settings.json` - 普通手写文件包括 tsconfig 原则上解除保护；有证据冲突则保留并记录。删除冗余 `source.fixAll.oxc`，保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
+- [ ] 8.2.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - Markdown 大小写互斥且先 rumdl。钩子显式 `--config ./lint-staged.config.js --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。中文空格、部分暂存、错误阻断通过。
+- [ ] 8.2.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟通过，未建真实 PR。
+- [ ] 8.2.5 [验证] `docs/ruan-cat-notes/docs/index.md` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。保护 `*.drawio.svg`。根 `format` 与版本不改。
+- [ ] 8.2.6 [验证] `.github/workflows/ci.yaml`、`repositories.md` - 推送 notes `dev`，确认实际 Actions 通过。回填回执后提交并推送 monorepo `dev`，等 CI 通过。不加新 CI。下一仓 8.3 resume。
+
+### 8.3 resume
+
+仅在 8.2 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径原地修改；本 change 既有记录为 `.github/workflows/cloud-pr-prettier.yml`。继续保护 PDF、DOCX 及其他二进制，暂存避开二进制。公开记录只写路径和结构结论。
+
+- [ ] 8.3.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。验证大小写与 Git 忽略扫描。
+- [ ] 8.3.2 [修改] `.oxfmtrc.json`、`.vscode/settings.json` - 普通手写文件包括 tsconfig 原则上解除保护；继续保护 `dist`、PDF、DOCX 及其他二进制。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
+- [ ] 8.3.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - Markdown 大小写互斥且先 rumdl。暂存继续避开二进制。钩子显式 `--config ./lint-staged.config.js --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。中文空格、部分暂存、错误阻断通过。
+- [ ] 8.3.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接、非普通文件和二进制。保留现有安全写回。PR 本机模拟通过，未建真实 PR。
+- [ ] 8.3.5 [验证] `src/content/resume.md`、`简历/历史简历存档/` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。核对已跟踪 PDF 等二进制字节不被改写。复验 HTML、PDF、DOCX 的结构与语义。根 `format` 与版本不改。
+- [ ] 8.3.6 [验证] `.github/workflows/format-check.yml`、`repositories.md` - 推送 resume `dev`，确认实际 Actions 通过。回填回执后提交并推送 monorepo `dev`，等 CI 通过。不加新 CI。下一仓 8.4 12psi。
+
+### 8.4 12psi
+
+仅在 8.3 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.mjs`。先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径原地修改；本 change 既有记录为 `.github/workflows/cloud-pr-prettier.yml`。保留第三方 `lab.js`。
+
+- [ ] 8.4.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。验证大小写与 Git 忽略扫描。
+- [ ] 8.4.2 [修改] `.oxfmtrc.json`、`.vscode/settings.json` - 普通手写文件包括 tsconfig 原则上解除保护；保留第三方 `lab.js`。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
+- [ ] 8.4.3 [修改] `lint-staged.config.mjs`、`simple-git-hooks.mjs` - Markdown 大小写互斥且先 rumdl。钩子显式 `--config ./lint-staged.config.mjs --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。中文空格、部分暂存、错误阻断通过。
+- [ ] 8.4.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟通过，未建真实 PR。
+- [ ] 8.4.5 [验证] `README.md` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。核对第三方 `lab.js` 未被改写。根 `format` 与版本不改。
+- [ ] 8.4.6 [验证] `.github/workflows/format-check.yml`、`repositories.md`、`handoff.md` - 推送 12psi `dev`，确认实际 Actions 通过。回填回执后提交并推送 monorepo `dev`，等 CI 通过。写明第 8 节第一批完成后的进度。不加新 CI。不归档。1.8 仍为观察项。未检出 3 仓保持暂缓。

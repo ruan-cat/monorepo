@@ -14,6 +14,7 @@
 - 完整迁移包含配置与存量。先提交配置、获得干净基线，再单独处理存量，详见 [实施设计](design.md) 和 [任务清单](tasks.md)。
 - 已迁移工作区显式禁用 Prettier 格式化，移除无调用方的旧依赖和配置。保留仍被测试、生成器等使用的包，不改变其他项目或个人全局设置。
 - 第 7 节统一性收尾试点：先改 `init-prettier-git-hooks`、`init-vscode` 与 `tests/`，再串行 common、learn-nitro-starter-with-vercel、11comm、hzx10。根 `format` 字面量和版本不改。rumdl 删除会盖掉 Git 文件规则的正向 include，保留 MD089 和 `force-exclude = true`，用单条共享 glob 排除额外 Markdown 后缀并验证大小写。保存动作统一为 `source.fixAll.rumdl = explicit`，先验证继承。钩子显式根配置并串行。独立 Oxfmt PR 模板用普通文件候选。每仓 `dev` CI 和回执完成后再进入下一仓。以 tasks.md 第 7 节勾选和逐仓回执为准。不归档，不发版。
+- 第 8 节统一性收尾第一批：验证规则延用第 7 节，不重复规格。顺序严格为 monorepo、notes、resume、12psi。monorepo 保留 `.github/workflows/cloud-pr-prettier.mjs` 与 `.yml` 特有实现并复核 tsconfig 与历史保护。notes 去掉冗余 `source.fixAll.oxc`。resume 继续保护二进制并约束暂存。12psi 保留 `lab.js`。各仓解除 rumdl 正向 include、统一额外后缀保护、钩子参数与提交消息引号、普通文件 PR 候选。保留业务门禁。不加新 CI。不改全局。每仓 `dev` 推送、实际 Actions、回执和 monorepo `dev` CI 完成后再进入下一仓。不更新版本，不归档。
 
 ## Capabilities
 
