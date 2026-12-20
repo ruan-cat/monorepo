@@ -70,6 +70,7 @@ async function table(page, shot) {
 		source.replaceAll("\r\n", "\n"),
 	);
 	await copy.waitFor({ timeout: 4000 });
+	const beforeOpen = await expand.boundingBox();
 	await expand.click();
 	const dialog = page.locator("dialog[open]");
 	await icon(button(dialog, "关闭"));
@@ -78,6 +79,17 @@ async function table(page, shot) {
 	await page.keyboard.press("Escape");
 	await dialog.waitFor({ state: "hidden" });
 	assert.ok(await expand.evaluate((el) => document.activeElement === el));
+	assert.deepEqual(await expand.boundingBox(), beforeOpen, "Opening the table must not shift its trigger");
+	const ring = await expand.evaluate((el) => {
+		const style = getComputedStyle(el);
+		const width = parseFloat(style.outlineWidth);
+		return {
+			visible: el.matches(":focus-visible") && width > 0,
+			outside: width + parseFloat(style.outlineOffset),
+		};
+	});
+	assert.ok(ring.visible && ring.outside <= 0, "The restored focus ring must fit inside the scroll area");
+	await shot("table-focus-return");
 }
 
 async function diagram(page, shot) {
@@ -132,7 +144,10 @@ async function diagram(page, shot) {
 	await code.waitFor();
 	assert.match(await code.innerText(), /A\[来源\] --> B\[渲染\]/);
 	await button(page, "复制 Mermaid 源码").click();
-	assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await code.innerText());
+	assert.equal(
+		(await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n"),
+		await code.innerText(),
+	);
 	await summary.click();
 	await preview.click();
 	const modal = page.locator("#diagview-modal.open");

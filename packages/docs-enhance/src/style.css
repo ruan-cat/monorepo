@@ -265,6 +265,10 @@ html:has(.rdi-dialog[open]) {
 [data-rdi-root] rc-doc-toolbar[data-kind="table"] > button {
 	min-width: 106px;
 }
+/* Host scroll containers clip outlines at the toolbar's top and right edges. */
+[data-rdi-root] rc-doc-toolbar[data-kind="table"] > button:focus-visible {
+	outline-offset: -3px;
+}
 [data-rdi-root] rc-doc-toolbar > button svg,
 [data-rdi-root] .rdi-dialog-bar > button svg {
 	width: 16px;
