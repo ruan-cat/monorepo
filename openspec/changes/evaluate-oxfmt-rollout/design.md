@@ -2,7 +2,7 @@
 
 ## Context
 
-[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes、resume、12psi、11comm 与 10wms；本批 09oa、08mes 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。本批顺序 09oa、08mes、SmallAliceWeb。SmallAliceWeb 只完成本地提交验收，远端仍为 `1f25ac6`。下一步仅 SmallAliceWeb 的远端交付。其他仓停在候选。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
+[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes、resume、12psi、11comm 与 10wms；本批 09oa、08mes、SmallAliceWeb 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。本批顺序 09oa、08mes、SmallAliceWeb。SmallAliceWeb 远端证据见回执。其他仓停在候选。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
 
 ## Goals / Non-Goals
 
@@ -17,8 +17,8 @@
 1. 在新会话核对 [登记表](../../../ai-plugins/common-tools/skills/pr-ruancat-repo/references/target-repos.md) 和当前范围。区分迁移配置、存量全量改写、提交与推送、真实测试 PR、合并或发布。已明确的事项不重复询问。没定的事项单独留待决定。
 2. 在每个目标根先核对本仓指令、目录、Git 根、远端身份、分支、HEAD、上游差异、暂存及未跟踪文件。只记脱敏仓库名。查根与子包清单、包管理器、锁文件、格式化脚本、保存配置、钩子和工作流实际调用。检查 `git config --get core.hooksPath` 和 `git rev-parse --git-path hooks`，区分分发模板、真实子包和动态 lint-staged 规则。
 3. 首次写入前，在隔离副本用目标仓原方案保存实际首页或主文档、普通 Markdown、SKILL.md 和一份代表性源码的脱敏副本，保留输出作回退对照。记录首存、十次增量的中位与最慢耗时，并复测延迟自动保存后再按 Ctrl+S。长文可选，不要求提示词文件。提示词文件按普通 Markdown 对待，不单列语言；仓库实际打开文件时使用的语言模式按同等标准验收。临时副本放系统临时目录的任务专属子目录，独立安装，禁止联接共享 node_modules。结束核对归属、清理并复查，不在盘根散放文件。
-4. 首次写入前还要做真实下游断言。notes 在隔离副本运行首页生成，并确认 VitePress 站点能消费该首页。resume 在隔离副本核对 HTML 结构、PDF 与 DOCX 的结构和语义，不只确认脚本能跑。12psi 在隔离副本核对 Vue 生产构建与受影响 SFC 编译。11comm 在隔离副本核对 Vue / TS 排版、App 的 oxlint 与 ESLint 再 Oxfmt，并保护 worker、Drizzle 快照和 OpenAPI 生成代码。10wms 在隔离副本核对 Vite 主项目与旧项目生产构建，并保护框架参考 Markdown 与 `main/public/wasm/capture.worker.js`。09oa 在隔离副本核对 Vue 模板编译与结构；原锁冻结安装和迁移后若 Vite 构建或 Vitest 仍为基线故障，只记录故障，不记构建或单测通过。08mes 在隔离副本核对 Vue 模板编译与 Vite 生产构建；锁文件保留 `@ruan-cat/utils@4.11.0`。SmallAliceWeb 在隔离副本核对 VitePress 站（不含外部 docx 生成流程）与三个依赖包构建，并保护独立 `drill-docx/`、补丁、技能锁和 RAG 定时工作流；转换生成器独立保留 Prettier API。基线原锁独立安装和本轮若 ai-vue、ai-vitepress-plugins 两套 Vitest 仍因 `entities/decode` 缺 `HtmlEntityDecoder` 无法启动，只记录故障，不记单测通过。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。公开记录只写路径和结构结论，不写私人简历细节。
-5. 按 [任务清单](tasks.md) 的实际路径执行。notes、resume、12psi、11comm、10wms、09oa、08mes 与 SmallAliceWeb 已展开。SmallAliceWeb 本地提交验收已完成，远端仍为 `1f25ac6`。其他仓停在候选，不自动扩批。先验配置并独立提交配置，干净基线后再做存量，避免将大批换行与依赖调整混在同一提交。
+4. 首次写入前还要做真实下游断言。notes 在隔离副本运行首页生成，并确认 VitePress 站点能消费该首页。resume 在隔离副本核对 HTML 结构、PDF 与 DOCX 的结构和语义，不只确认脚本能跑。12psi 在隔离副本核对 Vue 生产构建与受影响 SFC 编译。11comm 在隔离副本核对 Vue / TS 排版、App 的 oxlint 与 ESLint 再 Oxfmt，并保护 worker、Drizzle 快照和 OpenAPI 生成代码。10wms 在隔离副本核对 Vite 主项目与旧项目生产构建，并保护框架参考 Markdown 与 `main/public/wasm/capture.worker.js`。09oa 在隔离副本核对 Vue 模板编译与结构；原锁冻结安装和迁移后若 Vite 构建或 Vitest 仍为基线故障，只记录故障，不记构建或单测通过。08mes 在隔离副本核对 Vue 模板编译与 Vite 生产构建；锁文件保留 `@ruan-cat/utils@4.11.0`。SmallAliceWeb 在隔离副本核对 VitePress 站（不含外部 docx 生成流程）与三个依赖包构建，并保护独立 `drill-docx/`、补丁、技能锁和 RAG 定时工作流；转换生成器独立保留 Prettier API。基线原锁独立安装和本轮若 ai-vue、ai-vitepress-plugins 两套 Vitest 仍因 `entities/decode` 缺 `HtmlEntityDecoder` 无法启动，只记录故障，不记单测通过。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。SmallAliceWeb 已完成该推送与部署，证据见回执。公开记录只写路径和结构结论，不写私人简历细节。
+5. 按 [任务清单](tasks.md) 的实际路径执行。notes、resume、12psi、11comm、10wms、09oa、08mes 与 SmallAliceWeb 已展开。SmallAliceWeb 已推送 `dev` 并完成远端验收。其他仓停在候选，不自动扩批。先验配置并独立提交配置，干净基线后再做存量，避免将大批换行与依赖调整混在同一提交。
 
 ### 2. 逐文件接入
 

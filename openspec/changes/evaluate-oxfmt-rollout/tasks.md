@@ -1,6 +1,6 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节上批 12psi、11comm、10wms 已交付；本批 09oa、08mes 已交付。SmallAliceWeb 只完成本地提交验收，远端仍为 `1f25ac6`。1.8 仍为观察项。本批顺序 09oa、08mes、SmallAliceWeb。下一步仅 SmallAliceWeb 的远端交付。其他仓停在候选。「14 仓待迁」是历史计数。当前 9 已交付、1 本地完成待推、6 未迁、3 未检出=19。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节上批 12psi、11comm、10wms 已交付；本批 09oa、08mes、SmallAliceWeb 已交付。1.8 仍为观察项。本批顺序 09oa、08mes、SmallAliceWeb。其他仓停在候选。「14 仓待迁」是历史计数。当前 10 已交付、6 未迁、3 未检出=19。
 
 第 2、3、4.1、4.2、4.3、4.4、4.5、4.6 节已按实际相对路径展开。第 6 节用于每仓结束交接。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
@@ -37,7 +37,7 @@ flowchart TD
 - [x] 1.6 [验证] common `prompt/05.prompt.md` - 脱敏样本一次保存修正排版，连续十次修改并保存，逐次比较编辑器和磁盘。
 - [x] 1.7 [提交] common 存量 - 先提交配置，再全量格式化、复查语义与幂等性，独立 `style` 提交。逐文件清单见回执。
 - [ ] 1.8 [排查] common `prompt/05.prompt.md` - 若再出现 `UNKNOWN: unknown error, open`，采集同时间的文件操作、进程、系统返回码和保存方式，区分文件系统失败与编辑冲突。
-- [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。9 已交付（试点 2 + 正式 7）；SmallAliceWeb 本地完成待推；已检出未迁 6 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。上批 12psi、11comm、10wms 已交付。本批 09oa、08mes 已交付。SmallAliceWeb 远端仍为 `1f25ac6`，未推送、未运行远端 Actions、未部署。下一步仅 SmallAliceWeb 的远端交付。其他仓停在候选。已试点、已完成和未检出仓库未误入待迁批。
+- [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。10 已交付（试点 2 + 正式 8）；已检出未迁 6 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。上批 12psi、11comm、10wms 已交付。本批 09oa、08mes、SmallAliceWeb 已交付。SmallAliceWeb 远端证据见回执。其他仓停在候选。已试点、已完成和未检出仓库未误入待迁批。
 - [x] 1.10 [复核] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 已补充根开发依赖、平台发现、冻结安装、例外依据和单独的 `style` 提交，防止把高频 Markdown 加回忽略清单。
 - [x] 1.11 [复核] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 已补充迁移分支的工作区 Prettier 退役、默认格式化器及 rumdl 项目二进制来源，保留未迁移项目的独立选择。
 
@@ -108,7 +108,7 @@ flowchart TD
 
 ## 4. 业务工程批次
 
-上批按 12psi、11comm、10wms 顺序推进并已交付。本批按 09oa、08mes、SmallAliceWeb 顺序。每仓推送后核实远端 `dev` SHA 和全部实际触发的 Actions，回填回执后进入下一仓。09oa、08mes 已交付。SmallAliceWeb 只完成本地提交验收，远端仍为 `1f25ac6`。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。未推送、未运行远端 Actions、未部署。下一步仅 SmallAliceWeb 的远端交付。其他仓库保留候选状态。
+上批按 12psi、11comm、10wms 顺序推进并已交付。本批按 09oa、08mes、SmallAliceWeb 顺序。每仓推送后核实远端 `dev` SHA 和全部实际触发的 Actions，回填回执后进入下一仓。09oa、08mes、SmallAliceWeb 已交付。SmallAliceWeb 远端证据见 [回执](repositories.md#smallaliceweb-回执)。其他仓库保留候选状态。
 
 ### 4.1 12psi
 
@@ -158,21 +158,21 @@ flowchart TD
 
 ### 4.6 SmallAliceWeb
 
-本地提交验收已完成。`dev` 基线 `1f25ac6`。先 `0323bad` 修复一个脚本包历史更新日志 213 处损坏的 UTF-8 序列（依据 `1a9c744` 父版逐字核实，保留现有链接），配置 `fe7ceaa`，PR 原地迁移 `.github/workflows/cloud-pr-prettier.yaml` `ffd18ed`，说明 `e17a364`，存量 `style` `07c7d41`（121：76 Markdown、29 TS、8 JSON、4 Vue、2 mts、1 HTML、1 JS）。本地干净。独立 `drill-docx/`、补丁、技能锁和 RAG 定时工作流未改。pnpm 12.4.1 冻结安装 `--ignore-scripts`，单独 prepare。根精确 oxfmt 0.82.0 与 rumdl 0.4.1 来源核实。隔离 VS Code 保存首存 / 十次中位 / 最慢 39 / 22 / 29 ms。延迟后再显式保存、CLI 字节一致。部分暂存、失败阻断、PR 脚本本机模拟通过，未建真实 PR。转换生成器独立保留 Prettier API 且样本验证通过，日常四入口统一新工具。`format`、`format:docs`、`format:changelog` 验证成功。290 份 Markdown，633 个 Oxfmt 文件，二次幂等。121 项与隔离匹配。Sol 通过。隔离 VitePress 站（不含外部 docx 生成流程）和三个依赖包构建成功。RAG 核心 23 项通过。ai-vue、ai-vitepress-plugins 两套 Vitest 启动前均因 `entities/decode` 缺 `HtmlEntityDecoder` 失败，基线原锁独立安装也失败，非本轮新增，未记通过。远端仍为 `1f25ac6`。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。未推送、未运行远端 Actions、未部署。回执见 [SmallAliceWeb](repositories.md#smallaliceweb-回执)。
+已完成。`dev` 基线 `1f25ac6`。先 `0323bad` 修复一个脚本包历史更新日志 213 处损坏的 UTF-8 序列（依据 `1a9c744` 父版逐字核实，保留现有链接），配置 `fe7ceaa`，PR 原地迁移 `.github/workflows/cloud-pr-prettier.yaml` `ffd18ed`，说明 `e17a364`，存量 `style` `07c7d41`（121：76 Markdown、29 TS、8 JSON、4 Vue、2 mts、1 HTML、1 JS）。独立 `drill-docx/`、补丁、技能锁和 RAG 定时工作流未改。pnpm 12.4.1 冻结安装 `--ignore-scripts`，单独 prepare。根精确 oxfmt 0.82.0 与 rumdl 0.4.1 来源核实。隔离 VS Code 保存首存 / 十次中位 / 最慢 39 / 22 / 29 ms。延迟后再显式保存、CLI 字节一致。部分暂存、失败阻断、PR 脚本本机模拟通过，未建真实 PR。转换生成器独立保留 Prettier API 且样本验证通过，日常四入口统一新工具。`format`、`format:docs`、`format:changelog` 验证成功。290 份 Markdown，633 个 Oxfmt 文件，二次幂等。121 项与隔离匹配。Sol 验收通过。隔离 VitePress 站（不含外部 docx 生成流程）和三个依赖包构建成功。RAG 核心 23 项通过。ai-vue、ai-vitepress-plugins 两套 Vitest 启动前均因 `entities/decode` 缺 `HtmlEntityDecoder` 失败，基线原锁独立安装也失败，非本轮新增，未记通过。已将 `1f25ac6..07c7d41` 的五笔提交推送到 `dev`。远端 `dev` `07c7d41ee0df6ffcdf1e92e75015affd3dab64fb`，本地同步干净。`main` 保持在 `a6794a1`。本次推送触发的 4 条工作流全部通过，三个现有 Cloudflare Worker 由 `dev` 触发上传与部署。文档站两首页、ai-vue-doc 与 API 模型接口实际 GET 200，仅基本可达性。未建真实 PR。回执见 [SmallAliceWeb](repositories.md#smallaliceweb-回执)。
 
 - [x] 4.6.1 [验证] SmallAliceWeb `dev` - 确认基线 `1f25ac6`、独立 `drill-docx/` 边界和云端触发条件，保护现有钩子与 RAG 定时任务。独立 `drill-docx/`、补丁、技能锁和 RAG 定时工作流未改。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。
 - [x] 4.6.2 [修改] 根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`、`.oxfmtrc.json`、`.rumdl.toml` 及 `.vscode` - 迁移上述文件并核实实际来源与保存。pnpm 12.4.1 冻结安装 `--ignore-scripts`，单独 prepare。根精确 oxfmt 0.82.0 与 rumdl 0.4.1 来源核实。隔离 VS Code 保存首存 / 十次中位 / 最慢 39 / 22 / 29 ms。延迟后再显式保存、CLI 字节一致。
 - [x] 4.6.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs`、`.github/workflows/cloud-pr-prettier.yaml` - 原地更新，保留按范围排版及安全的提交后处理。部分暂存、失败阻断通过。PR 脚本本机模拟通过，未建真实 PR。
 - [x] 4.6.4 [提交] SmallAliceWeb 本地存量 - 执行文档消费及隔离预检，按组提交和全量排版。先 `0323bad` 修复历史更新日志 UTF-8，配置 `fe7ceaa`，PR `ffd18ed`，说明 `e17a364`，独立 `style` `07c7d41` 121 项与隔离匹配。`format`、`format:docs`、`format:changelog` 验证成功。290 份 Markdown，633 个 Oxfmt 文件，二次幂等。转换生成器独立保留 Prettier API 且样本验证通过，日常四入口统一新工具。隔离 VitePress 站（不含外部 docx 生成流程）和三个依赖包构建成功。RAG 核心 23 项通过。两套 Vitest 基线故障未记通过。本地干净。Sol 通过。
-- [ ] 4.6.5 [验证] SmallAliceWeb 远端 `dev` - 推送前先确认三个 Worker 的线上部署范围，推送后核对最终 SHA 与实际工作流结果。当前远端仍为 `1f25ac6`。未推送、未运行远端 Actions、未部署。`dev` 推送会触发文档站、API、ai-vue-doc 三个 Cloudflare Worker 线上部署。
+- [x] 4.6.5 [验证] SmallAliceWeb 远端 `dev` - 已将 `1f25ac6..07c7d41` 的五笔提交推送到 `dev`。远端 `dev` `07c7d41ee0df6ffcdf1e92e75015affd3dab64fb`，本地同步干净。`main` 保持在 `a6794a1`。Sol 验收通过。本次推送触发的 4 条工作流全部通过：[文档站生产构建自检含 Nuxt 启动](https://github.com/ruan-cat/SmallAliceWeb/actions/runs/50570750308)、[文档站部署](https://github.com/ruan-cat/SmallAliceWeb/actions/runs/50570750180)、[API 部署](https://github.com/ruan-cat/SmallAliceWeb/actions/runs/50570750199)、[ai-vue-doc 部署](https://github.com/ruan-cat/SmallAliceWeb/actions/runs/50570750208)。3 个现有 Cloudflare Worker 由 `dev` 触发上传与部署。`drill.ruan-cat.com`、`small-alice-web.ruan-cat.com`、`ai-vue-doc.ruan-cat.com/`、`smallalice-docs-ai-nitro-api.ruan-cat.com/v1/models` 的 GET 请求均返回 HTTP 200，仅验证基本可达性。未建真实 PR。两套 Vitest 原有失败未记通过。
 
 ## 5. 单仓存量保护
 
-- [x] 5.1 [记录] `repositories.md` - 每仓须先独立提交配置，再核实干净工作区、暂存区、未跟踪文件、分支与配置基线 SHA。任一项不符则停。notes、resume、12psi、11comm、10wms、09oa、08mes 与 SmallAliceWeb 本地均按此执行。
+- [x] 5.1 [记录] `repositories.md` - 每仓须先独立提交配置，再核实干净工作区、暂存区、未跟踪文件、分支与配置基线 SHA。任一项不符则停。notes、resume、12psi、11comm、10wms、09oa、08mes 与 SmallAliceWeb 均按此执行。
 - [x] 5.2 [验证] `repositories.md` - 按设计第 5 节运行一次全量命令。记录文件数、diff 检查、保护哈希、语义、链接、项目测试与重复执行结果。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。12psi 最终全量幂等。11comm 497 项、10wms 61 项、09oa 14 项、08mes 13 项、SmallAliceWeb 121 项逐项匹配隔离副本，二次全量无差异。09oa 的 Vite 构建与 Vitest 在原锁冻结安装和迁移后均为基线故障，未记通过。08mes 的 61 个 Vue 模板编译通过；原版和排版版 Vite 生产构建均通过，已有大分块警告。SmallAliceWeb 的 290 份 Markdown、633 个 Oxfmt 文件二次幂等；隔离 VitePress 站（不含外部 docx 生成流程）和三个依赖包构建成功；RAG 核心 23 项通过；ai-vue 与 ai-vitepress-plugins 两套 Vitest 在基线原锁独立安装和本轮均为启动前 `entities/decode` 缺 `HtmlEntityDecoder` 故障，未记通过。
-- [x] 5.3 [记录] `repositories.md` - 零差异不建空提交。纯排版差异集中为一个 `style` 提交，不混入配置或业务变更。12psi 存量为 `7324f99`。11comm 存量为 `880ce7a7`。10wms 存量为 `e392bb1`。09oa 存量为 `563c699`。08mes 存量为 `15b9bdf`。SmallAliceWeb 本地存量为 `07c7d41`。
+- [x] 5.3 [记录] `repositories.md` - 零差异不建空提交。纯排版差异集中为一个 `style` 提交，不混入配置或业务变更。12psi 存量为 `7324f99`。11comm 存量为 `880ce7a7`。10wms 存量为 `e392bb1`。09oa 存量为 `563c699`。08mes 存量为 `15b9bdf`。SmallAliceWeb 存量为 `07c7d41`。
 
 ## 6. 每批结束与交接
 
-- [x] 6.1 [复核] `repositories.md` - 每仓逐项记录通过、待验、暂缓或已回退，核对临时目录、测试 PR、分支和现场清理结果。12psi 远端 `dev` SHA 一致，只读格式验证成功，工作区干净，无发布。11comm 远端 `dev` SHA 一致，Turbo 与 App CI 全绿，工作区干净。10wms 远端 `dev` SHA 一致，只读 CI 成功，工作区干净。09oa 远端 `dev` SHA 一致，只读格式化成功，工作区干净。08mes 远端 `dev` SHA 一致，只读格式化成功，工作区干净。SmallAliceWeb 本地干净，本地 SHA `07c7d41`，远端仍为 `1f25ac6`，未推送、未运行远端 Actions、未部署。没有建测试 PR。
-- [x] 6.2 [修改] `handoff.md` - 写明已验仓库、未完成范围、最新 SHA 和下次起点。本批 09oa、08mes 已结束。SmallAliceWeb 本地提交验收已完成，远端仍为 `1f25ac6`。下一步仅 SmallAliceWeb 的远端交付。其他仓停在候选。1.8 仍为观察项。
+- [x] 6.1 [复核] `repositories.md` - 每仓逐项记录通过、待验、暂缓或已回退，核对临时目录、测试 PR、分支和现场清理结果。12psi 远端 `dev` SHA 一致，只读格式验证成功，工作区干净，无发布。11comm 远端 `dev` SHA 一致，Turbo 与 App CI 全绿，工作区干净。10wms 远端 `dev` SHA 一致，只读 CI 成功，工作区干净。09oa 远端 `dev` SHA 一致，只读格式化成功，工作区干净。08mes 远端 `dev` SHA 一致，只读格式化成功，工作区干净。SmallAliceWeb 远端 `dev` `07c7d41ee0df6ffcdf1e92e75015affd3dab64fb`，本地同步干净。本次推送触发的 4 条工作流全部通过，三个 Worker 已部署。没有建测试 PR。
+- [x] 6.2 [修改] `handoff.md` - 写明已验仓库、未完成范围、最新 SHA 和下次起点。本批 09oa、08mes、SmallAliceWeb 已结束。其他仓停在候选。1.8 仍为观察项。
