@@ -9,12 +9,18 @@ export default {
 	setup() {
 		const router = useRouter();
 		const previousBeforePageLoad = router.onBeforePageLoad;
-		let mountedHref: string | undefined;
+		let mountedPage: string | undefined;
+		const pageKey = (url: URL) => url.origin + url.pathname + url.search;
 		let mountedContent: Element | null = null;
 		const guardSameDocument = (href: string) => {
 			// DiagView pops a synthetic history entry without changing the article URL.
 			// Stop VitePress from replacing the live keyboard focus target on that reload.
-			if (mountedContent?.isConnected && mountedHref === new URL(href, window.location.href).href) return false;
+			if (
+				mountedContent?.isConnected &&
+				mountedPage === pageKey(new URL(href, location.href)) &&
+				document.activeElement?.closest(".rdi-diagram, #diagview-modal")
+			)
+				return false;
 			return previousBeforePageLoad?.(href);
 		};
 		router.onBeforePageLoad = guardSameDocument;
@@ -25,7 +31,7 @@ export default {
 			const content = article?.querySelector("[data-rdi-source]") ?? null;
 			if (content && content === mountedContent) return;
 			dispose?.();
-			mountedHref = article ? window.location.href : undefined;
+			mountedPage = article ? pageKey(new URL(location.href)) : undefined;
 			mountedContent = content;
 			if (article) dispose = mountDocs(article);
 		});

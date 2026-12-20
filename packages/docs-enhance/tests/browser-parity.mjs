@@ -242,6 +242,26 @@ try {
 				await opener.evaluate((el) => el.isConnected && document.activeElement === el),
 				"initial Enter/Esc lost focus",
 			);
+			if (site === "vitepress") {
+				const heading = page.locator(".VPDocAsideOutline a").filter({ hasText: "基础用例" }).first();
+				await heading.click();
+				await page.waitForURL((next) => Boolean(next.hash));
+				const anchor = page.url();
+				const target = await first.elementHandle();
+				await first.press("Enter");
+				await page.locator("#diagview-modal.open").waitFor();
+				await page.waitForFunction(() => history.state?.diagviewModal);
+				await page.keyboard.press("Escape");
+				await page.locator("#diagview-modal.open").waitFor({ state: "hidden" });
+				await page.waitForTimeout(550);
+				assert.equal(page.url(), anchor);
+				assert.ok(
+					await target.evaluate((el) => el.isConnected && document.activeElement === el),
+					"anchor lost the original trigger",
+				);
+				await shot("anchor-focus");
+				await page.goto(url.href);
+			}
 			await table(page, shot);
 			await diagram(page, shot);
 			// Use real article links. Docus and VitePress perform soft navigation.

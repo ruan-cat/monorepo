@@ -65,6 +65,8 @@
 
 - [ ] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 查看器关闭回退同路径历史时，保留原图面节点和键盘焦点。验证稳定后焦点而非仅关闭瞬时。
 
+- [ ] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 先点击右侧目录锚点再 Enter／Esc，确保锚点不变、图面节点与焦点保留，真实换页与分享仍可用。
+
 ## 6. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
