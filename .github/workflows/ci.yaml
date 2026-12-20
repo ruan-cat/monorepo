@@ -152,7 +152,7 @@ jobs:
       - name: 验证范围查询、钩子和委托封包
         run: |
           pnpm --filter @ruan-cat/commitlint-config run test
-          pnpm exec vitest run --reporter=default --reporter=github-actions tests/init-prettier-git-hooks tests/release-ai-plugins/use-other-model-package.test.ts
+          pnpm exec vitest run --config tests/vitest.config.ts --reporter=default --reporter=github-actions tests/init-prettier-git-hooks tests/release-ai-plugins/use-other-model-package.test.ts
       - *commit-history-tests
 
   skill-router-mcp:
