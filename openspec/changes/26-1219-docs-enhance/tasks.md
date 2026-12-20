@@ -63,6 +63,8 @@
 - [ ] [修复] packages/docs-enhance/src/diagram.ts - 编译时移除外链字体导入，限定 SVG 调色板作用域；验证清洗后文字、箭头、边线与 PNG 可见。
 - [ ] [修复] packages/docs-enhance/src/enhance.mjs - DiagView 弹窗也隔离宿主搜索，验证 VitePress 短表右缘与工具栏对齐，跨页逐图激活懒加载。
 
+- [ ] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 查看器关闭回退同路径历史时，保留原图面节点和键盘焦点。验证稳定后焦点而非仅关闭瞬时。
+
 ## 6. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

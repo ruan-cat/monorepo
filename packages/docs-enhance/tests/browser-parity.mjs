@@ -183,10 +183,17 @@ async function diagram(page, shot) {
 	await page.waitForFunction(() => parseInt(document.querySelector(".diagview-zoom-display")?.textContent) > 100);
 	await page.keyboard.press("Escape");
 	await modal.waitFor({ state: "hidden" });
+	const original = await preview.elementHandle();
 	await preview.press("Enter");
 	await modal.waitFor();
 	await button(modal, "退出全屏").click();
 	await modal.waitFor({ state: "hidden" });
+	// History traversal can detach the just-focused trigger after the close animation.
+	await page.waitForTimeout(500);
+	assert.ok(
+		await original.evaluate((el) => el.isConnected && document.activeElement === el),
+		"viewer trigger lost focus after popstate",
+	);
 	await preview.hover();
 	await button(card, "全屏查看").click();
 	await modal.waitFor();
