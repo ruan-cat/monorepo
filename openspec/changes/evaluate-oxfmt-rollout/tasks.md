@@ -1,6 +1,6 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。第 8 节按 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi 串行。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。第 8 节 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi 已完成。第 7 节 4 仓加第 8 节 4 仓共 8/16 完成统一收尾，另外 8 仓未做。
 
 第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。第 8 节为统一性收尾第一批，验证规则延用第 7 节，不重复规格。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
@@ -327,7 +327,7 @@ flowchart TD
 
 ## 8. 统一性收尾第一批
 
-本轮只做统一性收尾第一批。保留第 1–7 节 16/19 交付历史、第 7 节 4/16 收尾、1.8 观察和未检出 3 仓。验证规则延用第 7 节收尾基线，不重复规格。不归档，不发版，不更新版本。根 `format` 字面量与 oxfmt 0.82.0、rumdl 0.4.1 不改。只动各仓根文件，子包原样。顺序严格为 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi。每仓推送 `dev`、确认实际 Actions 并回填回执后，再提交并推送 monorepo `dev` 且实际 CI 通过，才进入下一仓。所有仓库解除 rumdl 正向 `include` 并统一额外后缀保护；钩子补齐显式根配置、`--concurrent false` 与 `commit-msg` 引号；PR 统一普通文件候选。保留业务门禁。不加新 CI。不改全局。
+本轮统一性收尾第一批已完成。保留第 1–7 节 16/19 交付历史、1.8 观察和未检出 3 仓。验证规则延用第 7 节收尾基线，不重复规格。不归档，不发版，不更新版本。根 `format` 字面量与 oxfmt 0.82.0、rumdl 0.4.1 不改。只动各仓根文件，子包原样。顺序严格为 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi。第 8 节四仓全部完成。第 7 节 4 仓加第 8 节 4 仓共 8/16 完成统一收尾，另外 8 仓未做。所有仓库解除 rumdl 正向 `include` 并统一额外后缀保护；钩子补齐显式根配置、`--concurrent false` 与 `commit-msg` 引号；PR 统一普通文件候选。保留业务门禁。不加新 CI。不改全局。后续复用技能时注意：本轮新增发现 lint-staged 需 `GIT_NOGLOB_PATHSPECS=1`，旧模板及前四仓需单独复核；Oxfmt 0.82.0 大写 MD 不处理，仅 rumdl。未正式发版。
 
 ### 8.1 monorepo
 
@@ -358,7 +358,7 @@ flowchart TD
 
 ### 8.3 resume
 
-已完成。基线 `3d3f1a7`。配置 `141c599`，PR `b1b3456`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，只核对。VS Code 已符合，只验收。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。编辑器、暂存和 PR 仅在同路径合成内容夹具验证。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。未部署。仅 PR 本机模拟，未建真实 PR。公开记录只写路径和结构结论。回执见 [resume 8.3](repositories.md#resume-83-回执)。8.4 从 12psi 开始。
+已完成。基线 `3d3f1a7`。配置 `141c599`，PR `b1b3456`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，只核对。VS Code 已符合，只验收。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。编辑器、暂存和 PR 仅在同路径合成内容夹具验证。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。未部署。仅 PR 本机模拟，未建真实 PR。公开记录只写路径和结构结论。回执见 [resume 8.3](repositories.md#resume-83-回执)。8.4 12psi 已完成。
 
 仅在 8.2 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。实际 PR 入口为既有 `.github/workflows/cloud-pr-prettier.yml`。继续保护 PDF、DOCX 及其他二进制，暂存避开二进制。公开记录只写路径和结构结论。
 
@@ -367,15 +367,22 @@ flowchart TD
 - [x] 8.3.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - 配置 `141c599`。阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。钩子前缀 `GIT_NOGLOB_PATHSPECS=1`，显式根配置、串行及消息路径引号，已安装。暂存部分、错误回滚、大小写、方括号通过。大小写通过仅指分组和 MD089。
 - [x] 8.3.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - PR `b1b3456`。原地替换候选和批处理段，NUL 字面暂存与模板一致。跳过链接通过。仅 PR 本机模拟，未建真实 PR。
 - [x] 8.3.5 [验证] `src/content/resume.md`、`简历/历史简历存档/` - 编辑器、暂存和 PR 仅在同路径合成内容夹具验证。Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。根 `format` 与版本不改。未部署。
-- [x] 8.3.6 [验证] `.github/workflows/format-check.yml`、`repositories.md` - 已推送 resume `dev`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。已回填回执。不加新 CI。未建真实 PR。未部署。下一仓 8.4 12psi。
+- [x] 8.3.6 [验证] `.github/workflows/format-check.yml`、`repositories.md` - 已推送 resume `dev`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。已回填回执。不加新 CI。未建真实 PR。未部署。8.4 12psi 已完成。
 
 ### 8.4 12psi
 
-仅在 8.3 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.mjs`。先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径原地修改；本 change 既有记录为 `.github/workflows/cloud-pr-prettier.yml`。保留第三方 `lab.js`。
+已完成。基线 `7324f99`。配置 `fff6b3c`，PR `dcc257e`。[Actions](https://github.com/ruan-cat/12psi/actions/runs/50611220298) 成功。实改 `.rumdl.toml`、`lint-staged.config.mjs`、`simple-git-hooks.mjs`、`.github/workflows/cloud-pr-prettier.yml`（替换候选和暂存步骤）。原 Oxfmt 保护、VS Code 与根命令仅核验。`GIT_NOGLOB_PATHSPECS=1` 钩子已装，仍未启用 commit-msg。219 文本两轮零差异，生产构建后再排版通过，`lab.js` 真实哈希不变。合成 `lab.js` 在 CLI、Git 和 PR 三入口保留，同内容普通 JS 排版。真实 README，大小写通过仅指分组与 MD089，符号链接和坏基线通过。Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。暂存部分、错误回滚、大小写通过。仅 PR 本机模拟，未建真实 PR。回执见 [12psi 8.4](repositories.md#12psi-84-回执)。第 8 节四仓全部完成。
 
-- [ ] 8.4.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。验证大小写与 Git 忽略扫描。
-- [ ] 8.4.2 [修改] `.oxfmtrc.json`、`.vscode/settings.json` - 普通手写文件包括 tsconfig 原则上解除保护；保留第三方 `lab.js`。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
-- [ ] 8.4.3 [修改] `lint-staged.config.mjs`、`simple-git-hooks.mjs` - Markdown 大小写互斥且先 rumdl。钩子显式 `--config ./lint-staged.config.mjs --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。中文空格、部分暂存、错误阻断通过。
-- [ ] 8.4.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟通过，未建真实 PR。
-- [ ] 8.4.5 [验证] `README.md` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。核对第三方 `lab.js` 未被改写。根 `format` 与版本不改。
-- [ ] 8.4.6 [验证] `.github/workflows/format-check.yml`、`repositories.md`、`handoff.md` - 推送 12psi `dev`，确认实际 Actions 通过。回填回执后提交并推送 monorepo `dev`，等 CI 通过。写明第 8 节第一批完成后的进度。不加新 CI。不归档。1.8 仍为观察项。未检出 3 仓保持暂缓。
+仅在 8.3 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.mjs`。实际 PR 入口为 `.github/workflows/cloud-pr-prettier.yml`。保留第三方 `lab.js`。
+
+- [x] 8.4.1 [修改] `.rumdl.toml` - 配置 `fff6b3c`。已删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。大小写与 Git 忽略扫描已验证。大小写通过仅指分组和 MD089。
+- [x] 8.4.2 [核验] `.oxfmtrc.json`、`.vscode/settings.json` - 原 Oxfmt 保护、VS Code 与根命令仅核验未改。保留第三方 `lab.js`。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。根 `format` 与版本不改。
+- [x] 8.4.3 [修改] `lint-staged.config.mjs`、`simple-git-hooks.mjs` - 配置 `fff6b3c`。Markdown 大小写互斥且先 rumdl。钩子 `GIT_NOGLOB_PATHSPECS=1`，显式 `--config ./lint-staged.config.mjs --concurrent false`，已安装。仍未启用 commit-msg。暂存部分、错误回滚、大小写通过。大小写通过仅指分组和 MD089。
+- [x] 8.4.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - PR `dcc257e`。按核实后的精确路径原地修改，替换候选和暂存步骤。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。合成 `lab.js` 保留，同内容普通 JS 排版。符号链接和坏基线通过。仅 PR 本机模拟，未建真实 PR。
+- [x] 8.4.5 [验证] `README.md` - Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。真实 README。219 文本两轮零差异，生产构建后再排版通过。`lab.js` 真实哈希不变；合成 `lab.js` 在 CLI、Git 和 PR 三入口保留，同内容普通 JS 排版。大小写通过仅指分组与 MD089。根 `format` 与版本不改。
+- [x] 8.4.6 [验证] `.github/workflows/format-check.yml`、`repositories.md`、`handoff.md` - 已推送 12psi `dev`。[Actions](https://github.com/ruan-cat/12psi/actions/runs/50611220298) 成功。已回填回执。第 8 节四仓全部完成。原 16/19 迁移完成；收尾完成 8/16；本批 4/4；另外 8 仓未做。不加新 CI。不归档。1.8 仍为观察项。未检出 3 仓保持暂缓。
+
+### 8.5 本批钩子模板回归
+
+- [ ] 8.5.1 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/` - 将本批已验证的 `GIT_NOGLOB_PATHSPECS=1` 限定在 lint-staged 命令上，保留其他钩子和项目门禁。
+- [ ] 8.5.2 [验证] `tests/init-prettier-git-hooks/` - 用模板复现方括号文件名，确认相似文件不被连带暂存。核对回归、dev 工作流并在 `repositories.md` 补回执。
