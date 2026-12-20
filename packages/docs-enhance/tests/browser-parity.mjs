@@ -227,6 +227,21 @@ try {
 		try {
 			assert.ok((await page.goto(url.href))?.ok());
 			await page.evaluate(() => document.fonts.ready);
+			// First close from a fresh history entry can trigger an otherwise invisible page reload.
+			const first = button(page, "放大 Mermaid 图表");
+			await page.locator(".rdi-viewer-canvas").scrollIntoViewIfNeeded();
+			await page.locator(".diagview-wrapper [data-diagview-init]").waitFor();
+			const opener = await first.elementHandle();
+			await first.press("Enter");
+			await page.locator("#diagview-modal.open").waitFor();
+			await page.waitForFunction(() => history.state?.diagviewModal);
+			await page.keyboard.press("Escape");
+			await page.locator("#diagview-modal.open").waitFor({ state: "hidden" });
+			await page.waitForTimeout(500);
+			assert.ok(
+				await opener.evaluate((el) => el.isConnected && document.activeElement === el),
+				"initial Enter/Esc lost focus",
+			);
 			await table(page, shot);
 			await diagram(page, shot);
 			// Use real article links. Docus and VitePress perform soft navigation.
