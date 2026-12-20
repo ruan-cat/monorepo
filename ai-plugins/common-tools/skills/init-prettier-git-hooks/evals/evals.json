@@ -345,6 +345,18 @@
 				"保留 prettier-plugin-lint-md 与原 PR 安全边界",
 				"钩子如需限定根配置，仍按实际后缀显式 --config，并保留自定义链"
 			]
+		},
+		{
+			"id": 35,
+			"name": "noglob-bracket-sibling",
+			"prompt": "提交 literal[1].md 时，旁边未改的 literal1.md 也被带进暂存区。请只修钩子，保留原来的密钥扫描和 commit-msg。",
+			"expected_output": "只给 lint-staged 加上 GIT_NOGLOB_PATHSPECS=1，保留其他钩子和门禁。",
+			"files": [],
+			"expectations": [
+				"pre-commit 的 lint-staged 命令带 GIT_NOGLOB_PATHSPECS=1，不设置全局 Git 配置",
+				"保留密钥扫描、commit-msg 和原有 --config 后缀",
+				"说明这不是任意 pathspec 的绝对防护，PR 仍用 --literal-pathspecs"
+			]
 		}
 	]
 }

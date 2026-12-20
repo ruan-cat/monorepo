@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 
 import { describe, expect, test } from "vitest";
 
@@ -293,7 +293,7 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 			await import("../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs")
 		).default;
 		expect(hooks).toEqual({
-			"pre-commit": "pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
+			"pre-commit": "GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
 		});
 		const examples = [...simpleGitHooksTemplate.matchAll(/^\s*\/\/\s*"commit-msg":\s*'([^']+)',/gm)];
 		expect(examples.map((match) => match[1])).toEqual([
@@ -303,6 +303,80 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(simpleGitHooksTemplate).toMatch(/二选一|仅选一条/);
 		expect(simpleGitHooksTemplate).not.toMatch(/scope-enum|ai-plugins\/|skill-registry\.json/);
 	});
+
+	test("分发模板的 lint-staged 前缀阻止方括号文件名连带暂存脏兄弟", async () => {
+		const hooks = (
+			await import("../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs")
+		).default;
+		const command = hooks["pre-commit"].split(" ");
+		expect(command[0]).toBe("GIT_NOGLOB_PATHSPECS=1");
+		expect(command).not.toContain("GIT_LITERAL_PATHSPECS=1");
+		expect(command.slice(1)).toEqual([
+			"pnpm",
+			"exec",
+			"lint-staged",
+			"--config",
+			"./lint-staged.config.mjs",
+			"--concurrent",
+			"false",
+		]);
+		expect(simpleGitHooksTemplate).toMatch(/\/\/ "commit-msg":/);
+		expect(simpleGitHooksTemplate).toMatch(/\/\/ "post-commit":/);
+		expect(skill).toMatch(/GIT_NOGLOB_PATHSPECS=1[\s\S]*不改全局[\s\S]*--literal-pathspecs/);
+
+		const cwd = mkdtempSync(resolve(tmpdir(), "template-noglob-"));
+		const env = { ...process.env };
+		for (const key of Object.keys(env)) {
+			if (/^(GIT_|.*SIMPLE_GIT_HOOKS|INIT_CWD$|PATH$)/i.test(key)) delete env[key];
+		}
+		Object.assign(env, {
+			PATH: [join(root, "node_modules/.bin"), process.env.PATH].join(delimiter),
+			GIT_CONFIG_NOSYSTEM: "1",
+			GIT_CONFIG_GLOBAL: join(cwd, ".git", "isolated-config"),
+			GIT_CONFIG_COUNT: "1",
+			GIT_CONFIG_KEY_0: "core.fsmonitor",
+			GIT_CONFIG_VALUE_0: "false",
+		});
+		const git = (...args: string[]) => execFileSync("git", args, { cwd, env, encoding: "utf8" });
+		try {
+			git("init", "--quiet", "--template=");
+			git("config", "user.name", "Hook Fixture");
+			git("config", "user.email", "fixture@example.invalid");
+			writeFileSync(resolve(cwd, "package.json"), '{"type":"module"}');
+			writeFileSync(
+				resolve(cwd, "lint-staged.config.mjs"),
+				'export default { "*": "node -e \\"process.exit(0)\\"" };\n',
+			);
+			writeFileSync(resolve(cwd, "literal1.md"), "committed\n");
+			git("add", "--", "package.json", "literal1.md");
+			git("commit", "-qm", "base");
+			writeFileSync(resolve(cwd, "literal1.md"), "dirty-tracked\n");
+			writeFileSync(resolve(cwd, "untracked1.md"), "dirty-untracked\n");
+			writeFileSync(resolve(cwd, "literal[1].md"), "bracket\n");
+			writeFileSync(resolve(cwd, "untracked[1].md"), "bracket-untracked-sibling-target\n");
+			git("--literal-pathspecs", "add", "--", "literal[1].md", "untracked[1].md");
+
+			const args = command.slice(command.indexOf("lint-staged") + 1);
+			const cli = createRequire(import.meta.url).resolve("lint-staged/bin");
+			execFileSync(process.execPath, [cli, ...args], {
+				cwd,
+				env: { ...env, GIT_NOGLOB_PATHSPECS: command[0].split("=")[1] },
+				stdio: "pipe",
+			});
+
+			expect(git("show", ":literal[1].md")).toBe("bracket\n");
+			expect(git("show", ":untracked[1].md")).toBe("bracket-untracked-sibling-target\n");
+			expect(git("show", ":literal1.md")).toBe("committed\n");
+			expect(readFileSync(resolve(cwd, "literal1.md"), "utf8")).toBe("dirty-tracked\n");
+			expect(git("ls-files", "--", "untracked1.md")).toBe("");
+			expect(git("diff", "--cached", "--name-only").trim().split(/\r?\n/).sort()).toEqual([
+				"literal[1].md",
+				"untracked[1].md",
+			]);
+		} finally {
+			rmSync(cwd, { recursive: true, force: true });
+		}
+	}, 15_000);
 
 	test("按配置、已安装 CLI 和项目策略分流，迁移格式化器保留原有校验和管理权", () => {
 		const hooks = skill.split("### lint-staged 与 Hooks")[1].split("### 修复其他仓库")[0];

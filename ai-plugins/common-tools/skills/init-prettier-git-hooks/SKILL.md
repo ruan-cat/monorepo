@@ -137,7 +137,7 @@ export default {
 
 ### lint-staged 与 Hooks
 
-两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处写成 `pnpm exec lint-staged --config ./lint-staged.config.<实际后缀> --concurrent false`，按真实后缀调整，保留其他命令。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。Oxfmt 的 Markdown 暂存组覆盖 `.md` / `.markdown` 大小写，先 rumdl 再 Oxfmt。
+两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处写成 `GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.<实际后缀> --concurrent false`，按真实后缀调整，保留其他命令。该变量只作用于这次 lint-staged，不改全局 Git 配置。它关闭 Git 对 pathspec 的 glob，避免 `literal[1].md` 把相似兄弟文件带进暂存区；这不是任意 pathspec 的绝对防护。PR 工作流仍须使用 `--literal-pathspecs`。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。Oxfmt 的 Markdown 暂存组覆盖 `.md` / `.markdown` 大小写，先 rumdl 再 Oxfmt。
 
 Prettier 的 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。Prettier 与 Oxfmt 共用 [simple-git-hooks 模板](templates/simple-git-hooks.mjs)，默认只启用 `pre-commit`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。
 
@@ -149,7 +149,7 @@ Prettier 的 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --writ
 
 在获准的隔离仓库中用含空格的消息路径验证应通过和应拒绝的标题，对照预检与钩子结果。增强项目还要切换到同仓临时索引复验，核对原暂存内容和未暂存修改。区分配置已写入、隔离测试通过与实际安装生效。
 
-合并目标仓库的 `simple-git-hooks.mjs` 时，禁止用模板整文件覆盖。紧邻某个钩子键的注释里如果含有精确标记 `init-prettier:keep`，该键、命令字符串和这段注释必须原样保留。已有的 `pre-commit` 项目特化链（例如密钥扫描、lychee）按定点合并保留，不得重置成模板的单独 `pnpm exec lint-staged`。
+合并目标仓库的 `simple-git-hooks.mjs` 时，禁止用模板整文件覆盖。紧邻某个钩子键的注释里如果含有精确标记 `init-prettier:keep`，该键、命令字符串和这段注释必须原样保留。已有的 `pre-commit` 项目特化链（例如密钥扫描、lychee）按定点合并保留，不得重置成模板的单独 lint-staged 命令。
 
 `post-commit` 默认关闭。唯一可以写进模板或取消注释的恢复命令，是先执行 `git diff --ignore-cr-at-eol --quiet`，只有退出码 0 才把 index blob 写回工作区并 `git update-index --refresh`。不要用 `git restore --worktree` 做这件事：Git 认为文件干净时，restore 不会改掉盘上的 CRLF。无条件 `git restore --worktree` 会在提交后盖掉同一文件的未暂存内容。`init-prettier:keep` 不能保留这种无条件命令；发现时改成模板里注释掉的安全命令，并告诉用户旧命令已去掉。其他内容的 `init-prettier:keep` 钩子仍原样保留。
 
@@ -224,7 +224,7 @@ lychee 是 Markdown 仓库的断链门禁工具：离线模式只校验本地文
 
 ```js
 "pre-commit":
-	'lychee --config lychee.toml --no-progress "**/*.md" && pnpm exec lint-staged',
+	'lychee --config lychee.toml --no-progress "**/*.md" && GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged',
 ```
 
 链接检查排在格式化之前：prettier 会重排文档，放在它前面拿到的才是作者实际写进去的内容；且改标题导致的跨文件 `#锚点` 失效只有全仓扫描才能发现。修改后必须经用户授权，在主工作区执行本技能的 `scripts/install-simple-git-hooks.mjs` 使钩子生效。linked worktree 的跳过提示即使返回 0 也不代表已安装。
