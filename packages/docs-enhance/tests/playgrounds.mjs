@@ -36,6 +36,11 @@ for (const theme of requested.length ? requested : Object.keys(paths)) {
 			).body;
 			const article = body.querySelector(theme === "vitepress" ? ".vp-doc" : "article");
 			assert.ok(article, theme + "/" + page);
+			if (theme === "docus") {
+				assert.ok(article.hasAttribute("data-rdi-root"), "Docus SSR needs the CSS scope before hydration");
+				assert.equal(article.dataset.rdiTheme, "docus");
+				assert.equal(article.hasAttribute("data-rdi-ready"), false);
+			}
 			const blocks = [...article.querySelectorAll("table")];
 			assert.equal(blocks.length, tables);
 			const expected = source.replaceAll("\r\n", "\n").match(/(?:^\|.*\|$\n?)+/gm) ?? [];

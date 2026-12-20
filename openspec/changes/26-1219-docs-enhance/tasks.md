@@ -49,6 +49,8 @@
 
 首发 dev `da9eff4` 的三个正式域名已可访问。Dot 首轮核对了九页和 39 次文本复制，Docus 亮色正文表格中未悬停的链接只有 2.474:1。并发加载有间歇 429，低负荷重测通过，仍需跟进。各站入口和自动构建范围见 [部署说明](../../../demos/docs-enhance-content/README.md)。
 
+- [ ] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 首屏 HTML 保留静态主题标记，禁用 JS 时正文静态表格链接同样可辨；在三页产物中检查标记。
+
 ## 5. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

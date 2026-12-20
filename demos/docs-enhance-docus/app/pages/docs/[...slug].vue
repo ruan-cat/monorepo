@@ -25,14 +25,14 @@ const components = {
 	},
 };
 const article = ref();
-useDocsEnhance(article, { theme: "docus" });
+useDocsEnhance(article);
 </script>
 
 <template>
 	<UPage>
 		<UPageHeader :title="page.title" />
 		<UPageBody>
-			<article ref="article">
+			<article ref="article" data-rdi-root="" data-rdi-theme="docus">
 				<ContentRenderer :value="page" :components="components" />
 			</article>
 		</UPageBody>
