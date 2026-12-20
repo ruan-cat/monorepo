@@ -1,6 +1,6 @@
 # HUD 与 DSH 的本机双向消息实验
 
-Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。**实测**：Linux、HUD 0.7.11、DSH 0.3.0-rc.4，模型为仅绑定 loopback 的 200 ms 确定性模拟服务。两个会话、工作区、DSH home 和 HUD home 均在云端临时目录创建，未读取用户会话，没有真实外部认证。HUD 临时 Xvfb、解包依赖和 WebKit 沙箱限制见[统一采样](./2026-12-18-unified-measurement.md)。
+Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。**实测**：Linux、HUD 0.7.11、DSH 0.3.0-rc.4，模型为仅绑定 loopback 的 200 ms 确定性模拟服务。两个会话、工作区、DSH home 和 HUD home 均在云端临时目录创建，未读取用户会话，没有真实外部认证。HUD 临时 Xvfb、解包依赖和 WebKit 沙箱限制见 [统一采样](./2026-12-18-unified-measurement.md)。
 
 ## 投递和回信
 
@@ -12,7 +12,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。**实测**：Linux、HUD 0.7.
 
 另一次单独计时的成功往返，读取同一 DSH 主机事件时间戳：发送工具调用到接收 `user/message` **646 ms**，接收后到发起回信工具调用 **216 ms**，回信工具调用到发送会话收到 `user/message` **777 ms**，合计 **1639 ms**。n=1，含两次模拟模型工作及轮询等，不能据此计算 p50/p95 或声称性能收益。先前同机无 HUD 的 DSH 三会话模拟热轮 p50/p95 为 290/307 ms，但其测量边界是单次 prompt 至模型答案，任务、往返次数和条件不同，不能直接作 HUD 净增量比较。尚无同任务同口径的无 HUD 往返、阶段 CPU 和内存对照。
 
-最早的独立 MCP 探针没有客户端会话身份：调用 `send_message` 得到 `Agent HUD could not tell which session is calling, and it sends no anonymous messages.`，`delivered: false`。第一次 HUD 启动时未发现 DSH，`list_sessions` 为空；把实验 DSH CLI 加入隔离 HUD 的 PATH 后，官方插件签到，目标变为可达。两次失败分别说明身份和发现条件，不能靠伪造 sender 绕过。官方 [sender 与能力说明](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/docs/agent-messages.md#L238-L242) 与 [DSH 插件说明](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/docs/agent-messages.md#L139-L147)给出身份、签到和队列条件。Codex CLI 发送工具调用、Codex 主线唤醒、Pi 收发、故障重试与跨机链路本次未测。
+最早的独立 MCP 探针没有客户端会话身份：调用 `send_message` 得到 `Agent HUD could not tell which session is calling, and it sends no anonymous messages.`，`delivered: false`。第一次 HUD 启动时未发现 DSH，`list_sessions` 为空；把实验 DSH CLI 加入隔离 HUD 的 PATH 后，官方插件签到，目标变为可达。两次失败分别说明身份和发现条件，不能靠伪造 sender 绕过。官方 [sender 与能力说明](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/docs/agent-messages.md#L238-L242) 与 [DSH 插件说明](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/docs/agent-messages.md#L139-L147) 给出身份、签到和队列条件。Codex CLI 发送工具调用、Codex 主线唤醒、Pi 收发、故障重试与跨机链路本次未测。
 
 ## Codex app-server 空闲基线
 

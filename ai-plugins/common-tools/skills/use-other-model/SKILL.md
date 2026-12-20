@@ -43,7 +43,7 @@ metadata:
 | 「另开一个代理整理这份说明，我继续主线。」 | 按 [固定委托流程](references/quick-delegation.md) 限定一个一级代理，记下任务 ID 与回收方式。                                                                          |
 | 「这几组都是确定的替换，分给便宜模型跑。」 | 先列数量和型号，再按 [独立支线](references/independent-side-task.md) 及 [弱执行合同](references/weak-executor-contract.md) 分组；没有合适型号就停，不能继承高价模型。 |
 | 「只执行下面这条安装命令。」               | 按原命令和用户授权直接处理，技能安装可查 `install-skills`，不额外派单。                                                                                               |
-| 「用 Pi SDK 快速并发分类这三段文本。」 | 走 [Pi 纯文本快速委托](references/pi-batch.md)，每题独立，连续批次只复用进程。 |
+| 「用 Pi SDK 快速并发分类这三段文本。」     | 走 [Pi 纯文本快速委托](references/pi-batch.md)，每题独立，连续批次只复用进程。                                                                                        |
 | 「上次委托超时了，帮我看结果。」           | 先核对原任务和现有产物；未确认状态前不另启任务。                                                                                                                      |
 
 委托的授权只覆盖用户指定的工作。只问方案、只查模型或只核验结果，都不构成启动新代理、修改文件或发布的授权。用户点名宿主时走下文对应分支，不能把不同调用路径当成同一个已验证执行环境。
@@ -68,7 +68,7 @@ metadata:
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
 | 从外部委托 Cursor / Grok Build              | Grok Build CLI：`references/grok-build-cli.md`                         |
-| 点名 Pi SDK 快速委托或批量处理纯文本 | [Pi SDK](references/pi-batch.md) |
+| 点名 Pi SDK 快速委托或批量处理纯文本        | [Pi SDK](references/pi-batch.md)                                       |
 | 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
 | 方案 B 下，两路结果需互相质疑且窗口可见     | 「交互式 Claude 队伍」                                                 |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |

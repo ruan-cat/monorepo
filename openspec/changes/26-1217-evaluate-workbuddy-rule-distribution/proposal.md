@@ -22,4 +22,4 @@
 
 ## Impact
 
-未来可能涉及 `init-ai-md` 的 Magpie 文档和分发校验；如实测表明需要新增写入方，再单独设计其接入，不改项目规则或其他客户端。见[设计](design.md)、[验收](specs/instruction-authoring/spec.md)和[待办](tasks.md)。
+未来可能涉及 `init-ai-md` 的 Magpie 文档和分发校验；如实测表明需要新增写入方，再单独设计其接入，不改项目规则或其他客户端。见 [设计](design.md)、[验收](specs/instruction-authoring/spec.md) 和 [待办](tasks.md)。

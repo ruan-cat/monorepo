@@ -1,6 +1,6 @@
 # Pi 会话复用与新建实验脚本快照
 
-Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。以下是[本轮研究](./2026-12-20-pi-session-comparison.md)的代码快照，不是生产实现。运行会向喜鹊发送真实模型请求，需核实模型、费用、网络与现有授权。原有历史实验并非都保留可执行快照。
+Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。以下是 [本轮研究](./2026-12-20-pi-session-comparison.md) 的代码快照，不是生产实现。运行会向喜鹊发送真实模型请求，需核实模型、费用、网络与现有授权。原有历史实验并非都保留可执行快照。
 
 脚本假设 Linux、允许用户/PID/网络命名空间的 `bwrap`、Python `psutil`、Node 和本云硬编码的 `/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node`。在 `/workspace/session-study` 的独立临时目录安装 `@earendil-works/pi-coding-agent@1.8.0`，安装时不传真实凭据。模型代理需要当次环境 `MAGPIE_KEY` 和平台 HTTPS 代理及 CA。不要把真实 key 写入文件、参数或日志；实验程序仅向代理传递真实 key，worker 只收到随机本地认证值。
 

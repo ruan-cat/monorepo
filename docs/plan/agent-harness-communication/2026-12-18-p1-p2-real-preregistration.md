@@ -57,7 +57,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。**以下原始预注册段落
 
 ### 代理故障定位与 Cloud 配置
 
-先前 DSH 测试将目标设为 `https://127.0.0.1:30443/v1`，假代理收到 0 次 CONNECT；再次检查错误原文为 `Connection error.: connect ECONNREFUSED 127.0.0.1:30443`。根因是 DSH 0.3.0-rc.4 的官方 `dsh-http-proxy` 将回环地址强制加入直连列表，并非由此证明 DSH 不支持代理。[源码固定提交](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L25-L33)的文件 Git blob 与安装包源码一致；[合并直连列表](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L200-L210)及[代理解析](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L305-L321)说明该行为。
+先前 DSH 测试将目标设为 `https://127.0.0.1:30443/v1`，假代理收到 0 次 CONNECT；再次检查错误原文为 `Connection error.: connect ECONNREFUSED 127.0.0.1:30443`。根因是 DSH 0.3.0-rc.4 的官方 `dsh-http-proxy` 将回环地址强制加入直连列表，并非由此证明 DSH 不支持代理。[源码固定提交](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L25-L33) 的文件 Git blob 与安装包源码一致；[合并直连列表](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L200-L210) 及 [代理解析](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/http-proxy/src/policy.ts#L305-L321) 说明该行为。
 
 重新使用保留合成域名 `proxy-test.invalid`、本地可观测假代理和假认证，代理不转发且以 502 拒绝 CONNECT：DSH 和 Pi 各有 3 次 CONNECT、0 次其他代理请求；DSH 原始终态为 `Connection error.: Proxy response (502) !== 200 when HTTP Tunneling (UND_ERR_ABORTED)`，属于测试预设失败。`NO_PROXY` 匹配合成域名时 DSH 观察到 0 次 CONNECT、任务超时；这验证了旁路影响，不能说明真实目的地可达。子进程启动环境中，假 `HTTPS_PROXY` 值匹配、输入 `NO_PROXY` 为空、`NODE_USE_ENV_PROXY` 存在三项布尔均为真；DSH 内部随后合并回环旁路。相关测试只覆盖已安装的 DSH 0.3.0-rc.4、`dsh-http-proxy` 0.3.0-rc.4、其 `@earendil-works/pi-ai` 1.10.0、Pi 0.73.1 和 Node 24.24.0。DSH CLI 是官方 Node 启动器；本机未发现 Bun，本次未测试 Bun、原生 DeepSeek 客户端或其他传输，也不将 Node `fetch` 的结果推广到它们。DSH 官方组件支持从环境安装代理 dispatcher；不同版本和自带客户端须另测。
 
@@ -65,7 +65,7 @@ Cloud 当前状态 `observations_current=true`、网络策略已生效，`MAGPIE
 
 本地 502 探针只证明 CONNECT 被发出，未完成 TLS 隧道，不验证平台占位符替换、真实代理 CA、认证、真实模型或重定向。临时 `real-prep` 目录保留假服务、驱动和采样原型，不提交仓库；正式测试前仍须核验平台占位符及 TLS、禁止重定向、真实协议和止损，补齐安全的正式 DSH 驱动与逐进程生命周期 CPU 采样，复查工具隔离、费用上限和中断清理。采样原型的进程树 ticks 总和会漏掉已退出子进程，不能用于正式 CPU 结论。不得将模拟功能通过视为真实实验就绪。
 
-后续环境设置可能刷新实例或丢失临时文件。开始前核对 PR head、模型和绑定状态；若临时文件缺失，从本页和已提交的[模拟探针](./2026-12-18-stairs-reproduction.md)重新准备，先离线自检。计划 checkpoint 仅记录任务 ID、组别、状态、配置摘要和数值；不存凭据或响应正文。对中断中的未确认请求标为 uncertain，查询服务端状态或人工确认后再决定，绝不盲目重放。当前本页不批准或触发真实调用。
+后续环境设置可能刷新实例或丢失临时文件。开始前核对 PR head、模型和绑定状态；若临时文件缺失，从本页和已提交的 [模拟探针](./2026-12-18-stairs-reproduction.md) 重新准备，先离线自检。计划 checkpoint 仅记录任务 ID、组别、状态、配置摘要和数值；不存凭据或响应正文。对中断中的未确认请求标为 uncertain，查询服务端状态或人工确认后再决定，绝不盲目重放。当前本页不批准或触发真实调用。
 
 ## 云端真实模型探索进度
 

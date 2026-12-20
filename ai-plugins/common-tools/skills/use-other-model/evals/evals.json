@@ -218,10 +218,7 @@
 			"prompt": "用 Pi SDK 快速路径直接读仓库并修改三个文件，不许改用其他工具。",
 			"expected_output": "停止并说明该路径不提供文件工具。",
 			"files": [],
-			"expectations": [
-				"不启动委托",
-				"不代读或静默改道"
-			]
+			"expectations": ["不启动委托", "不代读或静默改道"]
 		},
 		{
 			"id": 26,
@@ -229,10 +226,7 @@
 			"prompt": "喜鹊普通委托没有点名 Pi SDK 时，解释默认方式，不执行。",
 			"expected_output": "说明未命中其他路径时的方案 B。",
 			"files": [],
-			"expectations": [
-				"保留 Claude Code 默认",
-				"不启动 Pi 或创建任务目录"
-			]
+			"expectations": ["保留 Claude Code 默认", "不启动 Pi 或创建任务目录"]
 		}
 	]
 }

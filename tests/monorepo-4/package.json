@@ -1,12 +1,14 @@
 {
-	"engines": {
-		"node": ">=24.24.0"
-	},
 	"name": "@test/monorepo-4",
-	"private": true,
 	"version": "2.0.0",
+	"private": true,
 	"description": "monorepo-4 不需要该包测试 vuepress-preset-config 了。",
 	"license": "MIT",
+	"author": {
+		"name": "ruan-cat",
+		"email": "1219043956@qq.com",
+		"url": "https://github.com/ruan-cat"
+	},
 	"type": "module",
 	"scripts": {
 		"docs:dev": "vuepress-vite dev src --clean-cache --open",
@@ -15,9 +17,7 @@
 	"devDependencies": {
 		"@ruan-cat/vuepress-preset-config": "workspace:^"
 	},
-	"author": {
-		"name": "ruan-cat",
-		"email": "1219043956@qq.com",
-		"url": "https://github.com/ruan-cat"
+	"engines": {
+		"node": ">=24.24.0"
 	}
 }

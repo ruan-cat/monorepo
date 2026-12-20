@@ -13,11 +13,11 @@ Agent：Codex Cloud `gpt-6.1-terra`；只读协作：4 个 `gpt-6.1-terra`，1 �
 | `send_message`               | JSON-RPC `-32602 Tool send_message not found`                                                   |
 | `send_message` 带 `reply_to` | 同样 `Tool send_message not found`，未能到达身份或回复校验                                      |
 
-以上是在干净且无历史缓存的 HOME 中，未伪造发送者；有旧缓存时工具列表可能不同，不代表宿主在线。MCP 加 app-channel engine 的两进程空闲 PSS **50.35 MiB**、近似 USS **50.22 MiB**、RSS **52.01 MiB**，一次采样。官方 `customize-agent-hud` skill 用于 HUD 界面定制，不是消息宿主；仅安装 skill 不会提供后台消息服务。[官方 MCP 文档](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/apps/mcp/README.md#L3-L39)解释 app-channel 和各自的用户开关；[缓存实现](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/platform/src/local_tools/mod.rs#L24-L38)说明为什么列出缓存工具不证明 app 在线。
+以上是在干净且无历史缓存的 HOME 中，未伪造发送者；有旧缓存时工具列表可能不同，不代表宿主在线。MCP 加 app-channel engine 的两进程空闲 PSS **50.35 MiB**、近似 USS **50.22 MiB**、RSS **52.01 MiB**，一次采样。官方 `customize-agent-hud` skill 用于 HUD 界面定制，不是消息宿主；仅安装 skill 不会提供后台消息服务。[官方 MCP 文档](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/apps/mcp/README.md#L3-L39) 解释 app-channel 和各自的用户开关；[缓存实现](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/platform/src/local_tools/mod.rs#L24-L38) 说明为什么列出缓存工具不证明 app 在线。
 
-官方独立开发 engine（不带 `--app-channel`）同样在无 DISPLAY 新 HOME 实测：`snapshot` 成功；`host_tools`、`list_sessions` 和 `send_message` 均返回 `... is not supported by the local runtime`；无 socket。空闲单进程 PSS **15.54 MiB**、近似 USS **15.48 MiB**、RSS **16.33 MiB**，一次采样。[入口源码](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/engine/src/main.rs#L9-L35)区分独立开发 Runtime 与纯 app-channel 转发；不能将开发 Runtime 等同可独立接管消息的官方 daemon。已有[桌面宿主双向成功](./2026-12-18-hud-roundtrip.md)是正对照；没有声称所有未来版本都不可能无头运行，也没有隐藏窗口或自动拉起 GUI。
+官方独立开发 engine（不带 `--app-channel`）同样在无 DISPLAY 新 HOME 实测：`snapshot` 成功；`host_tools`、`list_sessions` 和 `send_message` 均返回 `... is not supported by the local runtime`；无 socket。空闲单进程 PSS **15.54 MiB**、近似 USS **15.48 MiB**、RSS **16.33 MiB**，一次采样。[入口源码](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/engine/src/main.rs#L9-L35) 区分独立开发 Runtime 与纯 app-channel 转发；不能将开发 Runtime 等同可独立接管消息的官方 daemon。已有 [桌面宿主双向成功](./2026-12-18-hud-roundtrip.md) 是正对照；没有声称所有未来版本都不可能无头运行，也没有隐藏窗口或自动拉起 GUI。
 
-更正：同提交 MCP README 仍称 Windows named pipe 不可用，但[平台源码](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/platform/src/local_tools/mod.rs#L41-L49)已有 Windows 实现，[管道实现](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/platform/src/os/windows/pipe.rs#L27-L53)拒绝远程客户端。README 与源码不一致；Windows 实际行为未测，不应断言无实现或跨机可达。
+更正：同提交 MCP README 仍称 Windows named pipe 不可用，但 [平台源码](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/platform/src/local_tools/mod.rs#L41-L49) 已有 Windows 实现，[管道实现](https://github.com/jazzenchen/agent-hud-open/blob/b689554ebbc34ee82c805a0ea4ddd8305b78863b/src/crates/platform/src/os/windows/pipe.rs#L27-L53) 拒绝远程客户端。README 与源码不一致；Windows 实际行为未测，不应断言无实现或跨机可达。
 
 ## Pi SDK 与 DSH 阶梯
 
@@ -32,7 +32,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；只读协作：4 个 `gpt-6.1-terra`，1 �
 |    6 | 125.9-126.3 | 130.9-143.6     | 130.9-143.6        | 0.34-0.47      | 306.1-307.9  | 340.5-346.3      | 342.5-346.4         | 1.52-1.68       |
 |   12 | 125.2-126.8 | 152.8-154.7     | 152.8-154.7        | 0.58-0.62      | 305.3-309.6  | 362.2-365.7      | 365.2-367.7         | 2.74-2.77       |
 
-峰值采样的近似 USS 与同一行 PSS 在本次差不到 0.2 MiB；不是共享内存或 Windows Private Bytes 的等价物。五轮整批耗时 Pi 在 12 会话为约 5.24-6.18 秒、DSH 为约 2.74-2.79 秒（工作窗口），对应约 9.7-11.5 和 21.5-21.9 项/秒，含合成请求、无真实推理。Pi 12 会话两次运行各自 60 个样本的 p95 分别约 1247-1304 ms，DSH 分别约 774-872 ms；后续[单变量对照](./2026-12-18-pi-control-backlog.md)显示增大模拟器监听队列后 Pi p95 降至 288-296 ms；Pi 模拟服务的 Python HTTP 监听队列及瞬间连接可能构成瓶颈，且 DSH 用 HTTP 事件轮询，不能将差异归因于引擎。阶梯脚本为复用旧控制器将 `stop_30s` 和 `stop_60s` 的取样点也设成 1 秒，这两个原始字段标签无效；本报告只采用 1 秒数据。Pi 停工后只观察约 1 秒，`dispose` 随后调用并进程退出；DSH 会话未逐个释放，仅服务退出。先前统一实验有 1/30/60 秒采样，见[统一采样](./2026-12-18-unified-measurement.md)。
+峰值采样的近似 USS 与同一行 PSS 在本次差不到 0.2 MiB；不是共享内存或 Windows Private Bytes 的等价物。五轮整批耗时 Pi 在 12 会话为约 5.24-6.18 秒、DSH 为约 2.74-2.79 秒（工作窗口），对应约 9.7-11.5 和 21.5-21.9 项/秒，含合成请求、无真实推理。Pi 12 会话两次运行各自 60 个样本的 p95 分别约 1247-1304 ms，DSH 分别约 774-872 ms；后续 [单变量对照](./2026-12-18-pi-control-backlog.md) 显示增大模拟器监听队列后 Pi p95 降至 288-296 ms；Pi 模拟服务的 Python HTTP 监听队列及瞬间连接可能构成瓶颈，且 DSH 用 HTTP 事件轮询，不能将差异归因于引擎。阶梯脚本为复用旧控制器将 `stop_30s` 和 `stop_60s` 的取样点也设成 1 秒，这两个原始字段标签无效；本报告只采用 1 秒数据。Pi 停工后只观察约 1 秒，`dispose` 随后调用并进程退出；DSH 会话未逐个释放，仅服务退出。先前统一实验有 1/30/60 秒采样，见 [统一采样](./2026-12-18-unified-measurement.md)。
 
 ## DSH 控制与恢复
 
@@ -46,7 +46,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；只读协作：4 个 `gpt-6.1-terra`，1 �
 
 SDK 已有 session、流式事件、steer/followUp、abort、会话存储和工具扩展；DSH 已有 web RPC、会话队列、事件和插件。宿主仍须设计可信身份及权限、任务关联和路由、持久化策略、取消与重复执行语义、崩溃恢复、与 Codex 的可见回送以及监控。`SessionManager.inMemory()` 不跨进程恢复；`dispose` 不等同安全中断，运行中先 abort 并等待。要实现多租户安全、可靠持久队列、审计和多客户端接入时，持续补齐这些能力可能变成重造 harness，应停止扩展 demo 并比较已有 DSH 的维护成本。
 
-本次短任务下 Pi SDK 的本地进程私有驻留较低，适合内存优先的受控试验；DSH 原生会话、队列、重启后历史与 API 能降低部分集成工作，适合维护优先的候选。两者均未证明长期高负载、严格授权隔离或 Codex 端自动接回；[已有 HUD 双向实验](./2026-12-18-hud-roundtrip.md)只验证 DSH 到 DSH 本地模拟，默认替换仍 no-go。
+本次短任务下 Pi SDK 的本地进程私有驻留较低，适合内存优先的受控试验；DSH 原生会话、队列、重启后历史与 API 能降低部分集成工作，适合维护优先的候选。两者均未证明长期高负载、严格授权隔离或 Codex 端自动接回；[已有 HUD 双向实验](./2026-12-18-hud-roundtrip.md) 只验证 DSH 到 DSH 本地模拟，默认替换仍 no-go。
 
 [完整探针脚本与复现说明](./2026-12-18-stairs-reproduction.md)
 

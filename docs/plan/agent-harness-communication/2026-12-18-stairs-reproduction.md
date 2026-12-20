@@ -1,8 +1,8 @@
 # 本轮模拟探针复现
 
-Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。方法、结果和边界见[实验报告](./2026-12-18-headless-stairs.md)。这些是临时测试代码，替换工作区绝对路径后在隔离 HOME 运行；只能连接 loopback 模拟服务。不要使用真实凭据。`stairs-controller.py` 复用旧控制器，输出中 `stop_30s` 和 `stop_60s` 实际都取 1 秒附近的样本，不能把它们当作长期采样。SDK 的 warm 分位切片固定跳过前三条，在 1/6/12 会话档不等于严格去除首轮；正文只使用全样本分位。
+Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18。方法、结果和边界见 [实验报告](./2026-12-18-headless-stairs.md)。这些是临时测试代码，替换工作区绝对路径后在隔离 HOME 运行；只能连接 loopback 模拟服务。不要使用真实凭据。`stairs-controller.py` 复用旧控制器，输出中 `stop_30s` 和 `stop_60s` 实际都取 1 秒附近的样本，不能把它们当作长期采样。SDK 的 warm 分位切片固定跳过前三条，在 1/6/12 会话档不等于严格去除首轮；正文只使用全样本分位。
 
-阶梯复现先准备官方 npm 包，再运行 `python3 stairs-controller.py`；`isopi.mjs`、`isodsh.py` 的早期来源和 200 ms 模拟服务在[统一采样](./2026-12-18-unified-measurement.md)。控制器在本次运行时改名引用为 `stairs-pi.mjs` 和 `stairs-dsh.py`，如下所列。启动过程的 mock 输出聚合不按档重置；`peak_main` 是整个运行的峰值。
+阶梯复现先准备官方 npm 包，再运行 `python3 stairs-controller.py`；`isopi.mjs`、`isodsh.py` 的早期来源和 200 ms 模拟服务在 [统一采样](./2026-12-18-unified-measurement.md)。控制器在本次运行时改名引用为 `stairs-pi.mjs` 和 `stairs-dsh.py`，如下所列。启动过程的 mock 输出聚合不按档重置；`peak_main` 是整个运行的峰值。
 
 ## stairs-pi.mjs
 

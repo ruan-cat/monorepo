@@ -1,6 +1,6 @@
 # Pi 反向组序补证的复现材料
 
-Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。这些是[反向组序研究](./2026-12-20-pi-order-sensitivity.md)的脚本快照，不是生产代码。运行会向喜鹊发送真实请求并可能计费，执行前需自行确认授权、额度及环境。固定 Linux `/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node`、`bwrap` 用户/网络/PID 命名空间、Python `psutil` 和 Node。环境差异可能使脚本无法运行。
+Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。这些是 [反向组序研究](./2026-12-20-pi-order-sensitivity.md) 的脚本快照，不是生产代码。运行会向喜鹊发送真实请求并可能计费，执行前需自行确认授权、额度及环境。固定 Linux `/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node`、`bwrap` 用户/网络/PID 命名空间、Python `psutil` 和 Node。环境差异可能使脚本无法运行。
 
 在 `/workspace/order-study` 安装 `@earendil-works/pi-coding-agent@1.8.0`，安装时剥离密钥。把下方代码按标题保存，用当次平台配置的 `MAGPIE_KEY`、HTTPS 代理和 CA 运行 `python3 /workspace/order-study/run.py`。不要打印、保存或作为命令参数传递真实 key。代理只监听私有 Unix socket，指定主机和模型，禁重定向；worker 使用网络、PID 命名空间与私有 `/proc`，只接收随机本地认证值。代理进程仍继承平台的其他环境变量，不是完整的最小权限凭据隔离证明。
 

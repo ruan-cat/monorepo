@@ -1,6 +1,6 @@
 # 无凭据本地假模型的启动补测
 
-Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。这是[离线启动补测](./2026-12-20-claude-pi-cold.md)的安全可复制版本，只实现本地假模型和计时，不连接喜鹊，也不重放历史真实实验。历史[真实实验脚本快照](./2026-12-20-claude-pi-reproduction.md)存在 TCP 默认通配监听、原始输出和宿主 `/proc` 未隔离等风险，切勿直接照搬运行。
+Agent：Codex Cloud `gpt-6.1-terra`；2026-12-20。这是 [离线启动补测](./2026-12-20-claude-pi-cold.md) 的安全可复制版本，只实现本地假模型和计时，不连接喜鹊，也不重放历史真实实验。历史 [真实实验脚本快照](./2026-12-20-claude-pi-reproduction.md) 存在 TCP 默认通配监听、原始输出和宿主 `/proc` 未隔离等风险，切勿直接照搬运行。
 
 需 Linux、`bwrap` 用户和网络命名空间、Python 3、Node，以及示例代码中的 Node 可执行路径。在 `/workspace/cold-study` 安装固定版本 `@anthropic-ai/claude-code@2.1.353` 与 `@earendil-works/pi-coding-agent@1.8.0`，安装应使用无真实凭据的独立环境。把以下三段按标题保存到该目录，用 `env -i PATH="$PATH" HOME=/workspace/cold-study python3 /workspace/cold-study/cold.py` 运行。仅样本数字写入 `cold-results.json`。安装如需代理，请仅显式传入必要的代理与 CA 设置。
 
