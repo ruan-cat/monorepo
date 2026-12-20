@@ -1,6 +1,6 @@
 ## Context
 
-[原型差异](../../../demos/docs-interaction-prototype/DESIGN.md)与[浏览器能力调研](../../../docs/reports/2026-12-19-docs-enhance.md)。Fumadocs 的静态正文没有 JSX 事件，Vue 表格可能管理有状态单元格。VitePress 预设已有 Mermaid 组件。
+[原型差异](../../../demos/docs-interaction-prototype/DESIGN.md) 与 [浏览器能力调研](../../../docs/reports/2026-12-19-docs-enhance.md)。Fumadocs 的静态正文没有 JSX 事件，Vue 表格可能管理有状态单元格。VitePress 预设已有 Mermaid 组件。
 
 ## Goals / Non-Goals
 
@@ -11,12 +11,12 @@
 1. 参照 Floating UI 将浏览器逻辑与框架生命周期分开。根入口安全导入，/vue 与 /react 只引入本框架。原生自定义元素只拥有控件，正文保留 Light DOM，原生 dialog 放在正文作用域内。按根幂等安装与清理，路由变动由适配器刷新。
 2. 参照 Shiki 分开 Markdown-it 与 remark。源码从位置切片，保留换行和转义，不能获取时隐藏复制。只预览明确静态且没有活动控件的表格。编译器生成可信图，无法渲染保留围栏。宿主能继续提供图片与 DiagView，保留 Docus 严格回退与 QQ timeline。提取工具栏与导出时避免内联任意 SVG。
 3. VitePress 仅通过 markdown.config 内的 md.use 和主题生命周期接入，禁止 withDocsEnhance(config) 嵌套，也不覆盖已有 fence、路由和应用钩子。渲染插件按需启用，避免双重渲染。
-4. 显式组件变量优先，宿主适配器选择 --ui-*、--color-fd-*、--vp-c-*，缺失时使用本地亮暗回退。图片本身不继承父 CSS，预渲染双色与任意品牌换色分开验收。
+4. 显式组件变量优先，宿主适配器选择 --ui-_、--color-fd-_、--vp-c-*，缺失时使用本地亮暗回退。图片本身不继承父 CSS，预渲染双色与任意品牌换色分开验收。
 5. 同一份合成文章由三个真框架消费。无 JS 先查 HTML，程序检查通过再在 Dot 做浏览器矩阵。对打包 tarball 单独安装，确保无 monorepo 隐式依赖。
 
 ## 生产交付
 
-复用已有文档站的静态 Worker、自定义域名、dev 生产分支和关闭预览的约定。各站仅上传自己的输出目录。依次构建核心与目标站点，避免共享文章变化被站点缓存忽略。构建命令、监听范围与回退见[部署说明](../../../demos/docs-enhance-content/README.md)。生产验收使用公开域名，分别记录部署版本、浏览器结果和 Workers Builds 状态。
+复用已有文档站的静态 Worker、自定义域名、dev 生产分支和关闭预览的约定。各站仅上传自己的输出目录。依次构建核心与目标站点，避免共享文章变化被站点缓存忽略。构建命令、监听范围与回退见 [部署说明](../../../demos/docs-enhance-content/README.md)。生产验收使用公开域名，分别记录部署版本、浏览器结果和 Workers Builds 状态。
 
 ## Risks / Trade-offs
 

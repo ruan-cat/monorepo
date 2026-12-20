@@ -19,7 +19,7 @@
 - [x] [新增] demos/docs-enhance-docus/ - 构建实际 Nuxt Content 文章，核对 SSR 表格、原文与多图。
 - [x] [新增] demos/docs-enhance-fumadocs/ - 使用真实 Fumadocs 输出正文，核对 HTML、静态交互入口。
 - [x] [更新] pnpm-lock.yaml - 验证冻结安装及同一份打包产物供三站消费。
-- [x] [验证] demos/docs-enhance-*/ - 按下方[真实浏览器验收](#真实浏览器验收)逐站核对无 JS、窄屏、键盘、A→B→A、明暗主题、剪贴板与导出，附 Dot 截图和复验记录。
+- [x] [验证] demos/docs-enhance-*/ - 按下方 [真实浏览器验收](#真实浏览器验收) 逐站核对无 JS、窄屏、键盘、A→B→A、明暗主题、剪贴板与导出，附 Dot 截图和复验记录。
 
 - [x] [修复] demos/docs-enhance-fumadocs/build.mjs - 验证 CRLF 原文经 HTML 解析后不丢失回车。
 - [x] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 生成横向滚动容器，保留源码属性和 Vue 入口。实际触控归入浏览器验证。
@@ -51,16 +51,15 @@
 - [ ] [验证] Common/site - 私有环境验证 ProseTable 状态、严格模式回退和 DiagView。
 - [ ] [验证] QQ Bot Task/web - 私有环境验证静态正文换页、timeline 与 DiagView。
 
-
 ## 真实浏览器验收
 
 只使用同一提交的三站构建产物。先记录提交、浏览器版本、视口、页面路径、控制台错误和水合警告。每站在亮色、暗色下分别截取正文、表格全屏、Mermaid 查看器三个状态，桌面共 18 张原图。另在 390px 宽度复查长表、工具栏和查看器，保留窄屏证据。按站点、主题、状态、视口归档，附可重开的审核入口。
 
-| 站点 | 基础文章 | 压力文章 | 换页文章 | 结果 |
-| --- | --- | --- | --- | --- |
-| Docus | /docs | /docs/cases | /docs/navigation | Chromium 145 通过 |
-| Fumadocs | /index.html | /cases.html | /navigation.html | Chromium 145 通过 |
-| VitePress | / | /cases | /navigation | Chromium 145 通过 |
+| 站点      | 基础文章    | 压力文章    | 换页文章         | 结果              |
+| --------- | ----------- | ----------- | ---------------- | ----------------- |
+| Docus     | /docs       | /docs/cases | /docs/navigation | Chromium 145 通过 |
+| Fumadocs  | /index.html | /cases.html | /navigation.html | Chromium 145 通过 |
+| VitePress | /           | /cases      | /navigation      | Chromium 145 通过 |
 
 1. 自宿主切换主题，比较正文控件、弹窗、图形和导出文件。检查背景、前景、品牌色、边框的计算值与缺失回退。区分预渲染双色图与任意品牌色。
 2. 逐页核对 1、6、2 张表及 1、2、1 张成功图形。复制原文与源文件核对，实际读取 PNG 剪贴板并检查 PNG、SVG 下载及对应主题。时间线失败时应保留源码。
