@@ -42,14 +42,14 @@
 - [x] [新增] demos/docs-enhance-docus/wrangler.toml - 独立域名，检查根入口、站点 URL 和预渲染产物。
 - [x] [新增] demos/docs-enhance-fumadocs/wrangler.toml - 验证静态页面和相对链接。
 - [x] [新增] demos/docs-enhance-vitepress/wrangler.toml - 验证默认主题资源和深链接。
-- [ ] [验证] demos/docs-enhance-content/README.md - 从 dev 部署同一版本，在三个生产域名复跑 Dot 浏览器矩阵，记录证据。
-- [ ] [配置] demos/docs-enhance-*/wrangler.toml - Workers Builds 绑定 dev，按共享源和各站路径触发，核对云端配置与构建。
+- [x] [验证] demos/docs-enhance-content/README.md - 从 dev 部署同一版本，在三个生产域名复跑 Dot 浏览器矩阵，记录证据。
+- [x] [配置] demos/docs-enhance-*/wrangler.toml - Workers Builds 绑定 dev，按共享源和各站路径触发，核对云端配置与构建。
 
-- [ ] [修复] packages/docs-enhance/src/style.css - Docus 生产正文静态表格链接须达到 4.5:1，保留显式主色和键盘焦点，复测普通正文与弹窗。
+- [x] [修复] packages/docs-enhance/src/style.css - Docus 生产正文静态表格链接须达到 4.5:1，保留显式主色和键盘焦点，复测普通正文与弹窗。
 
-首发 dev `da9eff4` 的三个正式域名已可访问。Dot 首轮核对了九页和 39 次文本复制，Docus 亮色正文表格中未悬停的链接只有 2.474:1。并发加载有间歇 429，低负荷重测通过，仍需跟进。各站入口和自动构建范围见 [部署说明](../../../demos/docs-enhance-content/README.md)。
+- [x] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 首屏 HTML 保留静态主题标记，禁用 JS 时正文静态表格链接同样可辨；在三页产物中检查标记。
 
-- [ ] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 首屏 HTML 保留静态主题标记，禁用 JS 时正文静态表格链接同样可辨；在三页产物中检查标记。
+[生产部署与三轮公网验收记录](../../../docs/reports/2026-12-20-docs-enhance-production.md) 包含三个入口、版本及浏览器限制。Docus 禁用脚本时站头搜索仍不可用，正文增强验收不包含宿主搜索的无脚本实现。
 
 ## 5. 回接
 

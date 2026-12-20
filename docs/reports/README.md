@@ -7,3 +7,5 @@
 [Web Components 与现代 HTML 能力调研](2026-12-19-docs-enhance.md) 说明 #170 的选型、兼容边界及浏览器验收方法。当前进度以 [OpenSpec 任务](../../openspec/changes/26-1219-docs-enhance/tasks.md) 为准。
 
 [三站真实浏览器验收与实拍](2026-12-20-docs-enhance-browser.md) 记录 Dot 三轮 Chromium 验收、修复前后数据和三站明暗对照图。
+
+[Cloudflare Workers 生产部署与公网复验](2026-12-20-docs-enhance-production.md) 汇总生产入口、自动构建、Cloudflare 版本与 Dot 公开域名验收，和本地端口实测分开记录。
