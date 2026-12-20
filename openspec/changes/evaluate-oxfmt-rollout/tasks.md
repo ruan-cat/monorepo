@@ -1,6 +1,6 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。第 8 节 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi 已完成。第 9 节已完成 2/4，统一性收尾共 10/16，剩余 6 仓。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。第 8 节 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi 已完成。第 9 节已完成 3/4，统一性收尾共 11/16，剩余 5 仓。
 
 第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。第 8 节为统一性收尾第一批，验证规则延用第 7 节，不重复规格。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
@@ -407,3 +407,11 @@ flowchart TD
 - [x] 9.2.4 [修改] `.oxfmtrc.json` - 按生成文件名匹配根和嵌套路径，保留手写声明格式化。
 - [x] 9.2.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 工作流 `153554b`。检查比较基线，按 NUL 清单分批处理普通文件并按字面路径暂存。
 - [x] 9.2.6 [验证] `repositories.md` - 已推送 dev，[Actions](https://github.com/ruan-cat/09oa/actions/runs/50630992487) 成功。详见本仓回执。
+
+### 9.3 08mes
+
+- [x] 9.3.1 [修改] `.rumdl.toml` - 移除正向 include，保留 MD089、force-exclude 与显式保护，排除额外 Markdown 后缀。
+- [x] 9.3.2 [修改] `simple-git-hooks.mjs` - 配置 `000ea7d`。仅 lint-staged 调用设置 GIT_NOGLOB_PATHSPECS=1，指定根配置并串行执行。
+- [x] 9.3.3 [修改] `lint-staged.config.mjs` - 大小写互斥分组，Markdown 先 rumdl 后 Oxfmt。
+- [x] 9.3.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 工作流 `561e896`。检查比较基线，按 NUL 清单分批处理普通文件并按字面路径暂存。
+- [x] 9.3.5 [验证] `repositories.md` - 已推送 dev，[Actions](https://github.com/ruan-cat/08mes/actions/runs/50631671624) 成功。详见本仓回执。
