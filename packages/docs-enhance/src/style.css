@@ -365,3 +365,11 @@ html:has(.rdi-dialog[open]) {
 	position: sticky;
 	left: 0;
 }
+
+/* Keep thin flowchart connections visible after fitting to a phone viewport. */
+@media (max-width: 480px) {
+	[data-rdi-root] .diagview-wrapper svg .edge,
+	:root:has(.rdi-viewer-canvas) #diagview-modal svg .edge {
+		stroke-width: 2px;
+	}
+}
