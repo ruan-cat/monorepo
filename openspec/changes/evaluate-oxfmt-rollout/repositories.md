@@ -74,7 +74,7 @@
 
 ## 2026-12-20 当前进度
 
-登记 18 仓，另有表外 common。16 已交付（试点 2 + 正式 14：notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen、dfsw-assets-admin、stars-list、hzx10），本地可用 16，待迁 0 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。已完成正式仓均在 `dev`，包管理器为 pnpm 12.4.1。12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。1.8 仍为观察项。当前本机 16/16 交付 = 试点 2 + 正式 14。已逐一 `git ls-remote origin dev` 获取 16 仓当时远端 SHA 并读取每一份对应根 `package.json`，16/16 `scripts.format` 严格相同 `rumdl fmt --no-cache . && oxfmt --write .`，16/16 `devDependencies` oxfmt 0.82.0、rumdl 0.4.1。仅统一根，子包及专项命令按各自范围，11comm、10wms 子包历史差异保留。
+登记 18 仓，另有表外 common。16 已交付（试点 2 + 正式 14：notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen、dfsw-assets-admin、stars-list、hzx10），本地可用 16，待迁 0 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。已完成正式仓均在 `dev`，包管理器为 pnpm 12.4.1。12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。1.8 仍为观察项。当前本机 16/16 交付 = 试点 2 + 正式 14。已逐一 `git ls-remote origin dev` 获取 16 仓当时远端 SHA 并读取每一份对应根 `package.json`，16/16 `scripts.format` 严格相同 `rumdl fmt --no-cache . && oxfmt --write .`，16/16 `devDependencies` oxfmt 0.82.0、rumdl 0.4.1。仅统一根，子包及专项命令按各自范围，11comm、10wms 子包历史差异保留。第 7 节 7.1–7.5 已验收。本轮统一仅 4/16 试点（common、learn-nitro-starter-with-vercel、11comm、hzx10），剩余 12 仓未做统一性收尾。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
 
 共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中日志指向项目 oxfmt 0.82.0 与 rumdl 0.4.1，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断通过。已有 PR 流程保留触发；本机模拟含中文空格方括号、精确写回、无效基线失败退出，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。09oa 的 SHA、保存耗时、存量构成、基线故障与 CI 见回执。08mes 的 SHA、保存耗时、存量构成、构建结果与 CI 见回执。SmallAliceWeb 的 SHA、保存耗时、存量构成、构建结果、Vitest 基线故障、Actions 与部署见回执。learn-nitro-starter-with-vercel 的 SHA、保存耗时、存量构成、Nitro 两套构建与 Actions 见回执。eams-component-lib 的 SHA、保存耗时、MDC 修复、TS2322 基线与 Actions 见回执。gzpc-big-screen 的 SHA、保存耗时、Vite+ 入口核对、存量构成、保护文件、测试构建与 Actions 见回执。dfsw-assets-admin 的 SHA、保存耗时、存量构成、保护文件、TypeDoc 基线诊断与 Actions 见回执。stars-list 的 SHA、保存耗时、存量构成、生成文件保护、派生文档与 Actions 见回执。hzx10 的 SHA、保存耗时、Vite+ 入口核对、存量构成、16 页文案与生成图片、测试构建与 Actions 见回执。09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen、dfsw-assets-admin、stars-list 与 hzx10 另有 Sol 复核通过。
 
@@ -272,6 +272,8 @@
 
 ## monorepo 7.1 回执
 
+- 试点反馈修复 [256c3dd5](https://github.com/ruan-cat/monorepo/commit/256c3dd5) 将用户级重复键检查限定在保存动作，工作区仍严格校验。VS Code 用例增至 24 项，全部通过。[CI](https://github.com/ruan-cat/monorepo/actions/runs/50598020439) 和 [技能注册表](https://github.com/ruan-cat/monorepo/actions/runs/50598020474) 均通过。
+
 - 仓库 monorepo，2026-12-20，`dev`。OpenSpec 规划 [43fe6f33](https://github.com/ruan-cat/monorepo/commit/43fe6f33)，[CI](https://github.com/ruan-cat/monorepo/actions/runs/50595432944)。init-prettier-git-hooks [0cbe7ba5](https://github.com/ruan-cat/monorepo/commit/0cbe7ba5)，init-vscode [b0a17a8e](https://github.com/ruan-cat/monorepo/commit/b0a17a8e)。
 - 入口：rumdl 删除正向 `include`，保留 MD089 与 `force-exclude = true`，单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd。普通手写 tsconfig 移出默认忽略。Markdown 暂存大小写互斥。钩子显式 `--config ./lint-staged.config.mjs --concurrent false`。独立 Oxfmt PR 模板 NUL 分批每批最多 64 个路径，`--literal-pathspecs` 精确暂存。旧 Prettier 模板只核对未改。
 - VS Code：仅显式 `--user-settings` 读取继承；未指定、缺失或解析失败标待核。保留业务 lint，不改全局。
@@ -308,3 +310,13 @@
 - 下游：3944 跟踪文本只 1 文件变化，二轮稳定。
 - 远端：全量 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601022980) 和 [App CI](https://github.com/ruan-cat/11comm/actions/runs/50601023165) 通过。Sol 检出前导短横文件被解释为选项后，`6d53063a` 修复，最终 [Turbo CI](https://github.com/ruan-cat/11comm/actions/runs/50601332947) 成功。未建真实 PR。
 - 下一步：7.5 hzx10。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## hzx10 7.5 回执
+
+- 仓库 hzx10，2026-12-20，`dev`。配置 `21d0efc`，CI `f44e365`。
+- 入口：仅改 rumdl、`lint-staged.config.js` 大小写互斥组、`.github/workflows/cloud-pr-prettier.yml`。`.oxfmtrc`、Vite+、hooks、VS Code 仅核验。用户设置按显式文件读，保留原额外动作偏好。
+- 保存：Sol 实验 `docs/index.md` 显式 10 次 / 延迟后再显式同 CLI。直接用项目 Oxfmt 0.82.0、rumdl 0.4.1 无 vp 代理。
+- 暂存与 PR：Git 钩子和 vp staged 共用配置。`.MD` `.MARKDOWN` 与部分暂存、失败保护索引、暂存大小写互斥通过。PR 脚本模拟分批 2 次工具调用、符号链接、字面路径和坏基线零写入。未建真实 PR。
+- 下游：70 文本复跑零差异。5 普通、3 Git 忽略、9 额外后缀通过。pnpm check/test 45 通过/build/format 全过。16 页解析内容与图片路径一致。未部署。
+- 远端：[Actions](https://github.com/ruan-cat/hzx10/actions/runs/50602126154) 成功。未建真实 PR、未部署。
+- 下一步：第 7 节 7.1–7.5 全部完成。原 16/19 迁移完成；本轮统一仅 4/16 试点，剩余 12 未做统一性收尾；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。

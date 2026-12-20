@@ -261,7 +261,7 @@ flowchart TD
 - [x] 7.1.12 [修改] `ai-plugins/common-tools/skills/init-vscode/SKILL.md` - Oxfmt 分支指向上述保存目标、显式 `--user-settings` 读取与未指定待核。
 - [x] 7.1.13 [修改] `tests/init-vscode/cli.test.mjs` - 已补保存目标、显式 `--user-settings` 继承核对、未指定待核、业务 lint 与用户偏好保留的回归。
 - [x] 7.1.14 [修改] `tests/init-prettier-git-hooks/oxfmt-finish.test.ts` - 已补 rumdl 扫描、大小写排除、显式 lint-staged 互斥与 Oxfmt PR 候选回归。NUL 分批最多 64 路径，`--literal-pathspecs`；`docs/keep[1].md` 未误暂存 `docs/keep1.md`。
-- [x] 7.1.15 [验证] `tests/init-prettier-git-hooks/`、`tests/init-vscode/cli.test.mjs`、`tests/ruancat-skill-creator/` - hooks 27、vscode 20、Creator 10 通过。Astra 复核。Sol 真实暂存和 PR Bash 片段模拟。
+- [x] 7.1.15 [验证] `tests/init-prettier-git-hooks/`、`tests/init-vscode/cli.test.mjs`、`tests/ruancat-skill-creator/` - hooks 27、vscode 20、Creator 10 通过。Astra 复核。Sol 真实暂存和 PR Bash 片段模拟。 试点后追加 `256c3dd5`，VS Code 最终 24 项通过，见 7.1 回执。
 - [x] 7.1.16 [验证] `.github/workflows/ci.yaml` - 已推送 monorepo `dev`。[CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。未发版。
 - [x] 7.1.17 [记录] `repositories.md` - 已回填 7.1 回执。下一仓 7.2 common。
 
@@ -312,13 +312,15 @@ flowchart TD
 
 ### 7.5 hzx10
 
-仅在 7.4 的 `dev` CI 与回执完成后开始。只动根文件。当前根 `.rumdl.toml` 仍有正向 `include`；`.vscode/settings.json` 已是 `source.fixAll.rumdl = explicit` 且 `oxc.path.oxfmt` 为项目二进制；`simple-git-hooks.mjs` 已显式根配置与 `--concurrent false`；`lint-staged.config.js` 保留 `vp check --fix --no-fmt`。
+已完成。配置 `21d0efc`，CI `f44e365`。[Actions](https://github.com/ruan-cat/hzx10/actions/runs/50602126154) 成功。仅改 rumdl、`lint-staged.config.js` 大小写互斥组、`.github/workflows/cloud-pr-prettier.yml`。`.oxfmtrc`、Vite+、hooks、VS Code 仅核验。用户设置按显式文件读，保留原额外动作偏好。70 文本复跑零差异。未建真实 PR、未部署。回执见 [hzx10 7.5](repositories.md#hzx10-75-回执)。第 7 节 7.1–7.5 全部完成。本轮统一仅 4/16 试点，剩余 12 未做统一性收尾。
 
-- [ ] 7.5.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和 `public/slides/**` 等已证实排除，写入单条共享排除 glob。验证大小写与 Git 忽略扫描。
-- [ ] 7.5.2 [修改] `.oxfmtrc.json` - 保留 `pnpm-lock.yaml`、`public/slides/**`、`dist`、`node_modules`、`.wrangler`。普通手写文件包括 tsconfig 原则上不新增排除。
-- [ ] 7.5.3 [验证] `.vscode/settings.json` - 先验证 `source.fixAll.rumdl` 继承。已是 `explicit` 则保持。保留项目 `oxc.path.oxfmt`，不改全局。
-- [ ] 7.5.4 [验证] `lint-staged.config.js`、`simple-git-hooks.mjs`、`vite.config.mjs` - 保留 Vite+ lint。确认显式根配置、串行和 `commit-msg` 引号。Markdown `.md` / `.markdown` 大小写与 rumdl 顺序按 7.1 基线核对。
-- [ ] 7.5.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。
-- [ ] 7.5.6 [验证] `docs/index.md` - 隔离副本验证保存、CLI、暂存大小写互斥、`pnpm run check` 和 PR 本机模拟。根 `format` 与版本不改。
-- [ ] 7.5.7 [验证] `.github/workflows/format-check.yml` - 推送 `dev` 并确认实际 Actions 跑通。
-- [ ] 7.5.8 [记录] `repositories.md`、`handoff.md` - 回填 hzx10 回执，并写明第 7 节结果。1.8 仍为观察项。未检出 3 仓保持暂缓。不归档。
+仅在 7.4 的 `dev` CI 与回执完成后开始。只动根文件。根 `.rumdl.toml` 已按基线调整；`.vscode/settings.json` 已是 `source.fixAll.rumdl = explicit` 且 `oxc.path.oxfmt` 为项目二进制；`simple-git-hooks.mjs` 已显式根配置与 `--concurrent false`；`lint-staged.config.js` 保留 `vp check --fix --no-fmt`，本轮只改大小写互斥组。
+
+- [x] 7.5.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和 `public/slides/**` 等已证实排除，写入单条共享排除 glob。配置 `21d0efc`。5 普通、3 Git 忽略、9 额外后缀样本通过。验证大小写与 Git 忽略扫描。
+- [x] 7.5.2 [验证] `.oxfmtrc.json` - 已符合保留 `pnpm-lock.yaml`、`public/slides/**`、`dist`、`node_modules`、`.wrangler`，只核对未改。普通手写文件包括 tsconfig 未新增排除。
+- [x] 7.5.3 [验证] `.vscode/settings.json` - 用户设置按显式文件读取。`source.fixAll.rumdl` 已是 `explicit`，保持。保留项目 `oxc.path.oxfmt` 与原额外动作偏好，不改全局。直接用项目 Oxfmt 0.82.0、rumdl 0.4.1，无 vp 代理。
+- [x] 7.5.4 [修改] `lint-staged.config.js` - 仅改大小写互斥组，保留 Vite+ lint 与 `vp check --fix --no-fmt`。`simple-git-hooks.mjs`、`vite.config.mjs` 只核对：显式根配置、串行和 `commit-msg` 引号已符合。Git 钩子和 vp staged 共用配置。`.MD` `.MARKDOWN` 与部分暂存、失败保护索引、暂存大小写互斥通过。
+- [x] 7.5.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。PR 本机模拟分批 2 次工具调用、符号链接、字面路径和坏基线零写入通过，未建真实 PR。
+- [x] 7.5.6 [验证] `docs/index.md` - 隔离副本验证保存、CLI、暂存大小写互斥、`pnpm run check` 和 PR 本机模拟。Sol 实验 `docs/index.md` 显式 10 次 / 延迟后再显式同 CLI。直接用项目 Oxfmt 0.82.0、rumdl 0.4.1 无 vp 代理。Git 钩子和 vp staged 共用配置。`.MD` `.MARKDOWN` 与部分暂存、失败保护索引通过。PR 脚本模拟分批 2 次工具调用、符号链接、字面路径和坏基线零写入。70 文本复跑零差异。5 普通、3 Git 忽略、9 额外后缀通过。pnpm check/test 45 通过/build/format 全过。16 页解析内容与图片路径一致。根 `format` 与版本不改。未建真实 PR、未部署。
+- [x] 7.5.7 [验证] `.github/workflows/format-check.yml` - 已推送 `dev`。配置 `21d0efc`，CI `f44e365`。[Actions](https://github.com/ruan-cat/hzx10/actions/runs/50602126154) 成功。未建真实 PR、未部署。
+- [x] 7.5.8 [记录] `repositories.md`、`handoff.md` - 已回填 hzx10 7.5 回执，并写明第 7 节 7.1–7.5 全部完成。原 16/19 迁移完成；本轮统一仅 4/16 试点，剩余 12 未做统一性收尾。1.8 仍为观察项。未检出 3 仓保持暂缓。不归档。
