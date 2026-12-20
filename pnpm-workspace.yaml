@@ -10,11 +10,14 @@ packages:
 
 allowBuilds:
   "@parcel/watcher": true
+  # 三站静态构建已在忽略安装脚本的环境验证，保持这两个传递依赖的安装脚本关闭。
+  better-sqlite3: false
   core-js-pure: false
   esbuild: true
   # 依赖 postinstall 不看工作区类型，linked worktree 安装会改写共享钩子。安装只走 prepare。
   simple-git-hooks: false
   vitepress-carbon: true
+  vue-demi: false
   workerd: true
 
 # pnpm 12 不再从 .npmrc 读取设置项，由本文件接管（registry 除外，仍在 .npmrc）
