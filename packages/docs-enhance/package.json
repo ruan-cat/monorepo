@@ -24,6 +24,7 @@
 	},
 	"files": [
 		"THIRD-PARTY-NOTICES.md",
+		"docs/**/*.md",
 		"src",
 		"dist/**",
 		"tsconfig.json",

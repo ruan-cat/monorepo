@@ -1,55 +1,97 @@
 # @ruan-cat/docs-enhance
 
-实验中的 Markdown 表格和 Mermaid 增强包，尚未发布。先构建本包，再启动三个私有样例。
+为静态 Markdown 正文添加表格原文复制、全屏预览和中文 Mermaid 查看器。服务端先输出可阅读的表格、图像或代码块，浏览器在水合后添加交互。可以只接表格，保留站点已有的 Mermaid 渲染器。
 
-```sh
-pnpm --filter @ruan-cat/docs-enhance run build
-pnpm --filter @ruan-cat/docs-enhance run test
-pnpm --filter docs-enhance-vitepress run dev
-pnpm --filter docs-enhance-docus run dev
-pnpm --filter docs-enhance-fumadocs run dev
+**当前版本为工作区实验包，尚未发布到 npm。** [体验 Docus](https://docs-enhance-docus.ruan-cat.com/docs) · [体验 Fumadocs](https://docs-enhance-fumadocs.ruan-cat.com/) · [体验 VitePress](https://docs-enhance-vitepress.ruan-cat.com/)
+
+## 架构总览
+
+为什么同一份 Markdown 能在不同框架中保留原文，并在浏览器中提供相同的交互？
+
+```mermaid
+flowchart TD
+  subgraph buildTime ["构建与服务端渲染"]
+    source["可信静态 Markdown"] --> tablePlugin["表格插件保留原文"]
+    source -->|"按需"| mermaidPlugin["Mermaid 插件生成图片"]
+    tablePlugin --> html["可直接阅读的 HTML"]
+    mermaidPlugin --> html
+  end
+  subgraph browser ["浏览器"]
+    mount["框架适配器或手动挂载"] --> enhance["enhanceDocs 增强正文"]
+    theme["style.css 映射主题变量"] --> enhance
+    enhance --> tableUi["表格复制与全屏"]
+    enhance --> viewer["中文 DiagView 查看器"]
+  end
+  html -->|"正文就绪后"| mount
 ```
 
-每次只启动需要的站点。共用文章正式源在 [docs-enhance-content](../../demos/docs-enhance-content/)，dev/build 自动复制三篇到各自内容目录，修改源后重启。VitePress 和 Fumadocs 从 / 进入，Docus 从 /docs 进入。
+构建时用 markdown-it 或 remark 保留源码，避免从 HTML 反推表格的对齐符号和转义。没有 JavaScript 时仍能阅读正文。客户端只增强带标记的内容，有状态的表单和组件留给宿主处理。
 
-将上面三个站点的 dev 改成 build 后，在仓库根运行 `node packages/docs-enhance/tests/playgrounds.mjs`。只检查一个站点时追加 `vitepress`、`docus` 或 `fumadocs`。检查器读取生成的 HTML，比对原文并在模拟 DOM 内执行挂载和清理。焦点、剪贴板、主题和下载仍需真实浏览器验证。
+## 按你的站点选择接法
+
+| 当前站点             | 构建 Markdown 时                                                                            | 正文渲染后                                           |
+| -------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| VitePress            | 在已有的 `markdown.config` 注册表格插件，按需增加图表插件                                   | [主题挂载与换页清理](./docs/frameworks.md#vitepress) |
+| Docus / Nuxt Content | [配置 remarkPlugins](./docs/markdown.md#docus)                                              | [Vue 组合式函数与属性透传](./docs/frameworks.md#vue) |
+| Fumadocs 静态导出    | [配置 MDX 编译](./docs/markdown.md#fumadocs)                                                | [根入口操作静态正文](./docs/runtime.md#enhancedocs)  |
+| React 客户端组件     | [remark + GFM](./docs/markdown.md#remark)                                                   | [用文章键驱动 Hook](./docs/frameworks.md#react)      |
+| 自建静态站           | [markdown-it](./docs/markdown.md#markdown-it) 或 [remark](./docs/markdown.md#remark) 二选一 | [显式挂载和释放](./docs/runtime.md#enhancedocs)      |
 
 ## 最小接入
+
+在同一 pnpm 工作区的消费包中声明依赖，然后从仓库根目录执行 `pnpm install` 和 `pnpm --filter @ruan-cat/docs-enhance run build`。公开入口指向构建产物。其他仓库可在本包目录执行 `pnpm pack`，将生成的本地压缩包交给消费项目用 `pnpm add <压缩包路径>` 安装。
+
+```json
+{
+	"dependencies": {
+		"@ruan-cat/docs-enhance": "workspace:^"
+	}
+}
+```
+
+下面用一个带标记的 HTML 表格单独验证客户端，不要求 Vue、React 或 Markdown 解析器。把它放到支持 ESM 和 CSS 导入的应用页面中。实际文章由 [Markdown 插件](./docs/markdown.md) 自动生成这些属性。
+
+```html
+<article id="guide">
+	<table data-rdi-static data-rdi-source="| 阶段 | 状态 |&#10;| --- | --- |&#10;| 构建 | 通过 |">
+		<thead><tr><th>阶段</th><th>状态</th></tr></thead>
+		<tbody><tr><td>构建</td><td>通过</td></tr></tbody>
+	</table>
+</article>
+```
+
+在浏览器入口中，等正文就绪后执行以下代码。SSR 应用请放到客户端生命周期中。
 
 ```ts
 import { enhanceDocs } from "@ruan-cat/docs-enhance";
 import "@ruan-cat/docs-enhance/style.css";
 
-// 水合后挂载，切换文章前调用 dispose，正文更新后重新挂载。
-const dispose = enhanceDocs(article, { theme: "docus" });
+const article = document.querySelector<HTMLElement>("#guide");
+if (!article) throw new Error("未找到 guide 正文");
+const dispose = enhanceDocs(article);
+
+// 在移除或替换这篇文章前调用 dispose()。
 ```
 
-在已有 Markdown-it 的 config(md) 内执行 md.use(docsEnhance)，具名导出来自 /vitepress。主题用 mountDocs(article)，见 [配置](../../demos/docs-enhance-vitepress/.vitepress/config.ts) 和 [主题](../../demos/docs-enhance-vitepress/.vitepress/theme/index.ts)。保留原站 Mermaid 时只装表格插件。remark 使用 /remark 默认导出，要求 GFM 表格和源位置。仅对可信静态文章启用，动态单元格显式标记 data-rdi-live。
+表格上方应出现带图标的「复制表格」和「放大表格」。复制结果应保留 Markdown 分隔行。点击放大再按 Esc，焦点应回到原按钮。若只看到表格，先核对 [标记、生命周期与排查方法](./docs/runtime.md#排查)。
 
-可选 /markdown-it-mermaid 或 /remark-mermaid 需要 beautiful-mermaid，仅在构建期安装。失败保留代码块。图片需要允许 data: 的环境，严格 CSP 站点保留自己的渲染链路。工具栏与弹窗支持 --rdi-bg、--rdi-fg、--rdi-primary、--rdi-border 覆盖。首屏图片预设亮暗色。挂载后按需加载 DiagView 和 Panzoom，严格清洗内联 SVG，保留可折叠的 Mermaid 源码及复制入口。加载失败时保留图片和基础工具栏。
+## 公开入口速查
 
-## 原站交互验证
+| 导入路径                                                                       | 导出或用法                          | 何时使用                             |
+| ------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------ |
+| [`@ruan-cat/docs-enhance`](./docs/runtime.md#enhancedocs)                      | 具名 `enhanceDocs`、类型 `Options`  | 已有正文 DOM，在客户端按需增强       |
+| [`@ruan-cat/docs-enhance/style.css`](./docs/runtime.md#样式与主题)             | 全局导入一次                        | 工具栏、弹窗、焦点和主题变量         |
+| [`@ruan-cat/docs-enhance/vue`](./docs/frameworks.md#vue)                       | 具名 `useDocsEnhance`，返回刷新函数 | Vue 3 组件挂载与卸载                 |
+| [`@ruan-cat/docs-enhance/react`](./docs/frameworks.md#react)                   | 具名 `useDocsEnhance`，返回 `void`  | React 18 / 19 的客户端组件           |
+| [`@ruan-cat/docs-enhance/vitepress`](./docs/frameworks.md#vitepress)           | 具名 `docsEnhance`、`mountDocs`     | 分别接入 Markdown 配置、主题生命周期 |
+| [`@ruan-cat/docs-enhance/markdown-it`](./docs/markdown.md#markdown-it)         | 默认导出，传给 `md.use`             | 标记顶层表格并保留原文               |
+| [`@ruan-cat/docs-enhance/markdown-it-mermaid`](./docs/markdown.md#markdown-it) | 默认导出，传给 `md.use`             | 将 Mermaid 围栏转为亮暗图片          |
+| [`@ruan-cat/docs-enhance/remark`](./docs/markdown.md#remark)                   | 默认导出，传给 `processor.use`      | 从 GFM 表格的源码位置读取原文        |
+| [`@ruan-cat/docs-enhance/remark-mermaid`](./docs/markdown.md#remark)           | 默认导出，传给 `processor.use`      | 将顶层 Mermaid 节点转为图片段落      |
 
-### 当前提交的视觉回归
+各入口按需选用。使用 Vue 或 React 时由宿主提供相应框架。TypeScript 项目按需提供 `@types/react`、`@types/markdown-it`。两个 Mermaid 构建插件需要 `beautiful-mermaid`。使用本包的中文 DiagView 无需自行应用补丁。
 
-在仓库根目录执行以下命令。[视觉工作流](../../.github/workflows/docs-enhance-visual.yml) 使用同一套测试，独立于根 Vitest 项目。首次安装 Chromium 时，Linux 可追加 `--with-deps`。
+## 开发与验证
 
-```sh
-pnpm --filter @ruan-cat/docs-enhance exec playwright install --only-shell chromium
-pnpm --filter @ruan-cat/docs-enhance run build
-pnpm --filter "./demos/docs-enhance-*" --workspace-concurrency=2 run build
-node packages/docs-enhance/tests/playgrounds.mjs
-pnpm --filter @ruan-cat/docs-enhance run test:visual
-```
-
-[Vitest 用例](tests/visual/playgrounds.test.ts) 只启动本次构建的三个静态站点。每站覆盖 1440px 和 390px、亮暗主题。分别点击放大后按 Esc、按 Enter 放大后点击关闭。比较焦点按钮实拍与临时透明描边对照，四条直边各自超过 90% 的采样位置必须出现可辨像素变化。另检查图标、间距、位置、Mermaid 悬停工具栏与中文查看器，并在桌面执行完整交互脚本。
-
-截图默认保存在包内 `node_modules/.cache/docs-enhance-visual`，可用 `RDI_SHOTS` 指定独立目录。Actions 保留当前提交的截图与交互报告 7 天。检查失败时先按站点、宽度、主题比较 `before`、`escape`、`close` 和 `failure`。直边检测不覆盖圆角形状、所有配色和整页排版，仍需抽查原图。
-
-### 独立复验指定站点
-
-两站共用的中文补丁位于 [patches](patches/diagview@1.2.0.patch)，由 pnpm 在安装时应用到锁定版本的 DiagView。tsup 将修订后的 ESM 打入异步分块，消费方无需安装补丁。升级时核对 [第三方许可](THIRD-PARTY-NOTICES.md)、补丁和浏览器行为。不要在同一正文重复初始化宿主和包内查看器。
-
-在包含 Playwright Chromium 的环境中设置 `RDI_SHOTS` 为独立截图目录的绝对路径，执行 `node packages/docs-enhance/tests/browser-parity.mjs`。默认检查三个生产站；验证候选提交必须依次传入 Docus（含 /docs）、Fumadocs、VitePress 的基础页 URL。脚本检查实际图标尺寸、按钮间距、复制反馈、图面入口、搜索、菜单、旋转、演示和换页。另需人工核对亮暗截图、移动端和导出文件。
-
-/vue 提供 useDocsEnhance(ref, options)，返回换页后调用的 refresh。/react 提供 useDocsEnhance(ref, pageKey, options)，保持 options 引用稳定。纯静态正文直接使用根入口。当前范围与待办见 [OpenSpec](../../openspec/changes/26-1219-docs-enhance/tasks.md)。
+- [运行三个示例、Vitest 视觉测试与独立浏览器复验](./docs/testing.md)
+- [第三方组件和许可](./THIRD-PARTY-NOTICES.md)
