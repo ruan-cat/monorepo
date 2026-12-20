@@ -1,0 +1,110 @@
+[
+	{
+		"kind": "request",
+		"at": 1797746260612,
+		"number": 1,
+		"model": "auto/hy4flash-free",
+		"tools": [],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "request",
+		"at": 1797746260650,
+		"number": 2,
+		"model": "auto/hy4flash-free",
+		"tools": [],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "request",
+		"at": 1797746260652,
+		"number": 3,
+		"model": "auto/hy4flash-free",
+		"tools": [],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746262133,
+		"number": 2,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 29,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746262174,
+		"number": 3,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 29,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746262181,
+		"number": 1,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 29,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746262246,
+		"number": 2,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 80,
+			"output_tokens": 61,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 49
+			}
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746262293,
+		"number": 1,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 80,
+			"output_tokens": 62,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 50
+			}
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746262415,
+		"number": 3,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 80,
+			"output_tokens": 116,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 104
+			}
+		}
+	}
+]

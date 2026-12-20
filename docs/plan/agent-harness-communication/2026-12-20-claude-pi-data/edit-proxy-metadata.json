@@ -1,0 +1,320 @@
+[
+	{
+		"kind": "request",
+		"at": 1797746102225,
+		"number": 1,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "request",
+		"at": 1797746102254,
+		"number": 2,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "request",
+		"at": 1797746102255,
+		"number": 3,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746103568,
+		"number": 3,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 483,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746103806,
+		"number": 2,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 483,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746104046,
+		"number": 1,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 483,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746104149,
+		"number": 2,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 676,
+			"output_tokens": 102,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 84
+			}
+		}
+	},
+	{
+		"kind": "request",
+		"at": 1797746104175,
+		"number": 4,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746104335,
+		"number": 1,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 676,
+			"output_tokens": 121,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 103
+			}
+		}
+	},
+	{
+		"kind": "request",
+		"at": 1797746104350,
+		"number": 5,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746104905,
+		"number": 4,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 581,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746105027,
+		"number": 3,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 676,
+			"output_tokens": 455,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 437
+			}
+		}
+	},
+	{
+		"kind": "request",
+		"at": 1797746105038,
+		"number": 6,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746105100,
+		"number": 4,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 153,
+			"output_tokens": 51,
+			"cache_read_input_tokens": 640,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 7
+			}
+		}
+	},
+	{
+		"kind": "request",
+		"at": 1797746105118,
+		"number": 7,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746105320,
+		"number": 5,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 595,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746105475,
+		"number": 5,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 172,
+			"output_tokens": 66,
+			"cache_read_input_tokens": 640,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 22
+			}
+		}
+	},
+	{
+		"kind": "request",
+		"at": 1797746105492,
+		"number": 8,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746106115,
+		"number": 7,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 624,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746106159,
+		"number": 8,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 654,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746106233,
+		"number": 7,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 104,
+			"output_tokens": 30,
+			"cache_read_input_tokens": 768,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 12
+			}
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746106276,
+		"number": 6,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 938,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746106473,
+		"number": 6,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 505,
+			"output_tokens": 99,
+			"cache_read_input_tokens": 640,
+			"cache_creation_input_tokens": 0,
+			"output_tokens_details": {
+				"thinking_tokens": 55
+			}
+		}
+	},
+	{
+		"kind": "request",
+		"at": 1797746106485,
+		"number": 9,
+		"model": "auto/hy4flash-free",
+		"tools": ["read", "edit"],
+		"max_tokens": 1024
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746106486,
+		"number": 8,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 138,
+			"output_tokens": 56,
+			"cache_read_input_tokens": 768,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746107240,
+		"number": 9,
+		"type": "message_start",
+		"model": "group/auto-hy4flash-free",
+		"usage": {
+			"input_tokens": 1027,
+			"output_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation_input_tokens": 0
+		}
+	},
+	{
+		"kind": "response_meta",
+		"at": 1797746107399,
+		"number": 9,
+		"type": "message_delta",
+		"usage": {
+			"input_tokens": 184,
+			"output_tokens": 18,
+			"cache_read_input_tokens": 1088,
+			"cache_creation_input_tokens": 0
+		}
+	}
+]

@@ -1,0 +1,261 @@
+{
+	"results": [
+		{
+			"group": "B",
+			"mode": "edit",
+			"round": 1,
+			"batch_seconds": 7.500845388000016,
+			"start_wall": 1797746099.9653375,
+			"end_wall": 1797746107.4661844,
+			"ready_seconds": 1.9941638819999525,
+			"tasks": [
+				{
+					"id": "B-0-0-683592",
+					"ok": false,
+					"elapsed": 4.505079267,
+					"first": 4.175656645,
+					"tools": ["read", "edit"],
+					"usage": [
+						{
+							"input": 676,
+							"output": 121,
+							"cacheRead": 0,
+							"cacheWrite": 0,
+							"totalTokens": 797,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 103
+						},
+						{
+							"input": 172,
+							"output": 66,
+							"cacheRead": 640,
+							"cacheWrite": 0,
+							"totalTokens": 878,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 22
+						},
+						{
+							"input": 138,
+							"output": 56,
+							"cacheRead": 768,
+							"cacheWrite": 0,
+							"totalTokens": 962,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0
+						}
+					],
+					"model": "auto/hy4flash-free"
+				},
+				{
+					"id": "B-0-1-408106",
+					"ok": true,
+					"elapsed": 4.251567027999999,
+					"first": 4.132502777,
+					"tools": ["read", "edit"],
+					"usage": [
+						{
+							"input": 676,
+							"output": 102,
+							"cacheRead": 0,
+							"cacheWrite": 0,
+							"totalTokens": 778,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 84
+						},
+						{
+							"input": 153,
+							"output": 51,
+							"cacheRead": 640,
+							"cacheWrite": 0,
+							"totalTokens": 844,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 7
+						},
+						{
+							"input": 104,
+							"output": 30,
+							"cacheRead": 768,
+							"cacheWrite": 0,
+							"totalTokens": 902,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 12
+						}
+					],
+					"model": "auto/hy4flash-free"
+				},
+				{
+					"id": "B-0-2-337405",
+					"ok": true,
+					"elapsed": 5.416043467,
+					"first": 5.258549492,
+					"tools": ["read", "edit"],
+					"usage": [
+						{
+							"input": 676,
+							"output": 455,
+							"cacheRead": 0,
+							"cacheWrite": 0,
+							"totalTokens": 1131,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 437
+						},
+						{
+							"input": 505,
+							"output": 99,
+							"cacheRead": 640,
+							"cacheWrite": 0,
+							"totalTokens": 1244,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0,
+							"reasoning": 55
+						},
+						{
+							"input": 184,
+							"output": 18,
+							"cacheRead": 1088,
+							"cacheWrite": 0,
+							"totalTokens": 1290,
+							"cost": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0,
+								"total": 0,
+								"totalFromProvider": false
+							},
+							"cacheWrite1h": 0
+						}
+					],
+					"model": "auto/hy4flash-free"
+				}
+			]
+		}
+	],
+	"samples": [
+		{
+			"group": "B",
+			"time": 578.381649377,
+			"pss": 77745152,
+			"uss": 65335296,
+			"cpu": 1.1400000000000001,
+			"pids": [2040, 2041, 2048]
+		},
+		{
+			"group": "B",
+			"time": 579.385311338,
+			"pss": 128137216,
+			"uss": 114843648,
+			"cpu": 2.4,
+			"pids": [2040, 2041, 2048]
+		},
+		{
+			"group": "B",
+			"time": 580.388446111,
+			"pss": 145756160,
+			"uss": 131452928,
+			"cpu": 2.72,
+			"pids": [2040, 2041, 2048]
+		},
+		{
+			"group": "B",
+			"time": 581.397560071,
+			"pss": 153982976,
+			"uss": 138407936,
+			"cpu": 2.84,
+			"pids": [2040, 2041, 2048]
+		},
+		{
+			"group": "B",
+			"time": 582.400961709,
+			"pss": 155088896,
+			"uss": 139448320,
+			"cpu": 2.91,
+			"pids": [2040, 2041, 2048]
+		},
+		{
+			"group": "B",
+			"time": 583.404658219,
+			"pss": 155557888,
+			"uss": 139759616,
+			"cpu": 2.9499999999999997,
+			"pids": [2040, 2041, 2048]
+		},
+		{
+			"group": "B",
+			"time": 584.409868723,
+			"pss": 155975680,
+			"uss": 140070912,
+			"cpu": 2.99,
+			"pids": [2040, 2041, 2048]
+		}
+	],
+	"schedule": [
+		["edit", 0, ["B", "A", "C"]],
+		["edit", 1, ["B", "A", "C"]],
+		["edit", 2, ["A", "C", "B"]]
+	],
+	"failure": "B edit round 1 failed",
+	"idle_start": null
+}
