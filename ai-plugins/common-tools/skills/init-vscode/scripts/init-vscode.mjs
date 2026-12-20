@@ -321,6 +321,31 @@ const knownSaveActions = ["source.fixAll.eslint", "source.organizeImports"];
 const knownSaveActionSet = new Set(["source.fixAll.rumdl", ...knownSaveActions]);
 const codeActionEnums = new Set(["explicit", "always", "never", true, false]);
 
+function parseUserSettings(source) {
+	const errors = [];
+	const root = parseTree(source.replace(/^\uFEFF/, " "), errors, {
+		allowTrailingComma: true,
+	});
+	if (errors.length || root?.type !== "object") throw new Error();
+	let actions;
+	for (const property of root.children ?? []) {
+		const key = property.children?.[0];
+		if (key?.value !== "editor.codeActionsOnSave") continue;
+		if (actions) throw new Error();
+		actions = property.children[1];
+	}
+	if (actions) {
+		if (actions.type !== "object") throw new Error();
+		const keys = new Set();
+		for (const property of actions.children ?? []) {
+			const key = property.children?.[0]?.value;
+			if (keys.has(key)) throw new Error();
+			keys.add(key);
+		}
+	}
+	return actions ? { "editor.codeActionsOnSave": getNodeValue(actions) } : {};
+}
+
 function readUserSettings(explicit, warnings) {
 	if (!explicit) {
 		warnings.push("未指定 --user-settings，保存动作继承待核对。");
@@ -338,7 +363,7 @@ function readUserSettings(explicit, warnings) {
 		return { pending: true, value: undefined };
 	}
 	try {
-		return { pending: false, value: getNodeValue(parseDocument(snapshot.source, "user-settings.json")) };
+		return { pending: false, value: parseUserSettings(snapshot.source) };
 	} catch {
 		warnings.push("指定的用户级设置无法解析，保存动作继承待核对。");
 		return { pending: true, value: undefined };
@@ -387,8 +412,11 @@ function inspectFinish({ after, user, usesOxfmt, usesRumdl, nestingOnly, warning
 	const workspaceRumdl = publicEnum(workspaceActions["source.fixAll.rumdl"]);
 	const inheritedRumdl = user.pending ? "pending" : publicEnum(inheritedActions["source.fixAll.rumdl"]);
 	if (usesRumdl) {
+		const rumdlPending = workspaceRumdl === "pending" || inheritedRumdl === "pending";
 		warnings.push(
-			`已核对 source.fixAll.rumdl 继承：工作区 ${publicLabel(workspaceRumdl)}，用户级 ${publicLabel(inheritedRumdl)}，统一目标 explicit。`,
+			rumdlPending
+				? `source.fixAll.rumdl 继承待核对：工作区 ${publicLabel(workspaceRumdl)}，用户级 ${publicLabel(inheritedRumdl)}，统一目标 explicit。`
+				: `已核对 source.fixAll.rumdl 继承：工作区 ${publicLabel(workspaceRumdl)}，用户级 ${publicLabel(inheritedRumdl)}，统一目标 explicit。`,
 		);
 		if (
 			Object.hasOwn(workspaceActions, "source.fixAll.rumdl") &&

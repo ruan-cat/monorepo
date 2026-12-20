@@ -68,10 +68,10 @@ function parse(root, name) {
 	return config;
 }
 
-test("内置评测含 23 个用例，附件从 evals.json 所在目录解析", () => {
+test("内置评测含 24 个用例，附件从 evals.json 所在目录解析", () => {
 	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
 	assert.equal(skill_name, "init-vscode");
-	assert.equal(evals.length, 23);
+	assert.equal(evals.length, 24);
 	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
 	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
 	for (const item of evals) {
@@ -595,4 +595,119 @@ test("输出不泄漏未知保存键和自由值，并拒绝重复参数", (t) =
 		assert.equal(JSON.parse(rejected.stdout).status, "error");
 		assert.match(JSON.parse(rejected.stdout).message, /用法/);
 	}
+});
+
+function rumdlWorkspace(t) {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	writeFileSync(join(root, settings), "{}\n");
+	return root;
+}
+
+function assertNoCheckedPending(warnings) {
+	for (const warning of warnings) {
+		assert.equal(/已核对/.test(warning) && /待核/.test(warning), false, warning);
+	}
+}
+
+test("显式用户 JSONC 的无关重复键不阻断保存动作核对", (t) => {
+	const root = rumdlWorkspace(t);
+	const userFile = join(root, "user-settings.jsonc");
+	const duplicates = Array.from(
+		{ length: 13 },
+		(_, index) => `"unrelated.dup${index}": ${index},\n\t"unrelated.dup${index}": ${index + 1}`,
+	).join(",\n\t");
+	writeFileSync(
+		userFile,
+		`{
+	// synthetic user jsonc
+	${duplicates},
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit",
+		"source.fixAll.rumdl": "always",
+	},
+	"secret.user": "do-not-leak-dup-user",
+}
+`,
+	);
+	const plan = run(root, "plan", { userSettings: userFile });
+	const dumped = JSON.stringify(plan);
+	assert.equal(plan.finish.userSettings, "read");
+	assert.equal(plan.finish.inheritedRumdl, "always");
+	assert.ok(plan.finish.extraActions.includes("source.fixAll.eslint"));
+	assertNoCheckedPending(plan.warnings);
+	assert.match(JSON.stringify(plan.warnings), /已核对 source\.fixAll\.rumdl 继承/);
+	for (const leak of ["unrelated.dup0", "do-not-leak-dup-user", "secret.user"]) {
+		assert.equal(dumped.includes(leak), false, leak);
+	}
+});
+
+test("用户级动作键重复、对象不合法、根非对象或语法错误仍待核", (t) => {
+	const root = rumdlWorkspace(t);
+	const cases = [
+		[
+			"dup-action.jsonc",
+			`{
+	"editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+	"editor.codeActionsOnSave": { "source.fixAll.rumdl": "always" }
+}`,
+		],
+		[
+			"dup-child.jsonc",
+			`{
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit",
+		"source.fixAll.eslint": "never"
+	}
+}`,
+		],
+		["invalid-action.jsonc", `{ "editor.codeActionsOnSave": ["source.fixAll.eslint"] }`],
+		["root-array.jsonc", `[{ "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" } }]`],
+		["broken.jsonc", `{ "editor.codeActionsOnSave": {`],
+	];
+	for (const [name, source] of cases) {
+		const userFile = join(root, name);
+		writeFileSync(userFile, source);
+		const plan = run(root, "plan", { userSettings: userFile });
+		assert.equal(plan.finish.userSettings, "pending", name);
+		assert.equal(plan.finish.inheritedRumdl, "pending", name);
+		assert.match(JSON.stringify(plan.warnings), /无法解析|待核对/, name);
+		assertNoCheckedPending(plan.warnings);
+		assert.equal(JSON.stringify(plan).includes("source.fixAll.eslint"), false, name);
+	}
+});
+
+test("工作区 JSONC 重复键仍整文件阻断", (t) => {
+	const root = rumdlWorkspace(t);
+	writeFileSync(
+		join(root, settings),
+		`{
+	"files.eol": "\\n",
+	"files.eol": "\\r\\n"
+}`,
+	);
+	const result = run(root, "apply", { expectedExit: 1 });
+	assert.equal(result.status, "blocked");
+	assert.match(result.message, /重复键/);
+});
+
+test("未指定或枚举待核时警告不写成已核对", (t) => {
+	const root = rumdlWorkspace(t);
+	const skipped = run(root, "plan");
+	assert.equal(skipped.finish.userSettings, "pending");
+	assertNoCheckedPending(skipped.warnings);
+
+	const userFile = join(root, "user-settings.json");
+	writeFileSync(
+		userFile,
+		JSON.stringify({
+			"editor.codeActionsOnSave": { "source.fixAll.rumdl": "user-secret-rumdl" },
+		}),
+	);
+	const plan = run(root, "plan", { userSettings: userFile });
+	assert.equal(plan.finish.inheritedRumdl, "pending");
+	assertNoCheckedPending(plan.warnings);
+	assert.equal(JSON.stringify(plan).includes("user-secret-rumdl"), false);
 });

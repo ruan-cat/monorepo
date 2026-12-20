@@ -3,7 +3,7 @@
 ## Oxfmt 与 rumdl
 
 - 仅推荐和折叠时，脚本发现根 `.oxfmtrc.json`、`.oxfmtrc.jsonc` 或默认 Oxc 即推荐 `oxc.oxc-vscode`，不补 Prettier。根有 `.rumdl.toml` 或工作区启用 rumdl 时推荐 `rvben.rumdl`，显式关闭优先。已有推荐仅按授权移除。动态配置手工核对。推荐不会安装或启停扩展。只折叠时追加 `--nesting-only`，脚本不切换保存行为。
-- 已使用或获准切换 Oxfmt 后，脚本落地本条件分支：仅在明确给出 `--user-settings FILE` 时读取该文件，核对 `source.fixAll.rumdl` 的工作区与用户级继承，再把保存动作统一目标写成 `explicit`。未指定、文件缺失或解析失败时标为待核，不自动探测个人设置，绝不写用户文件。用户已有有效值保持不变。检查用户级 JS、TS、Vue、JSON、JSONC、YAML 等覆盖值时，也只使用这份显式文件。关闭旧格式化器前核对未覆盖语言。保留无关动作、必要业务 lint、用户导入偏好和全局 `files.autoSave`。`plan` / `verify` 只输出已知键和枚举，未知保存动作只计数，不得泄漏自由值，也不得无声删除 ESLint 或导入偏好。仅在要求关闭 ESLint 时将工作区 `eslint.enable` 设为 false，`source.fixAll.eslint` 设为 `never`。普通 apply 不强行改自定义。不改全局设置。重复参数直接拒绝。
+- 已使用或获准切换 Oxfmt 后，脚本落地本条件分支：仅在明确给出 `--user-settings FILE` 时读取该文件，核对 `source.fixAll.rumdl` 的工作区与用户级继承，再把保存动作统一目标写成 `explicit`。用户级只读路径只核对 `editor.codeActionsOnSave` 及其直接子键是否重复；无关重复键不阻断核对。语法错误、根非对象、动作对象不合法、动作或其直接键重复时标为待核。未指定、文件缺失或解析失败时标为待核，不自动探测个人设置，绝不写用户文件。用户已有有效值保持不变。检查用户级 JS、TS、Vue、JSON、JSONC、YAML 等覆盖值时，也只使用这份显式文件。关闭旧格式化器前核对未覆盖语言。保留无关动作、必要业务 lint、用户导入偏好和全局 `files.autoSave`。`plan` / `verify` 只输出已知键和枚举，未知保存动作只计数，不得泄漏自由值，也不得无声删除 ESLint 或导入偏好。仅在要求关闭 ESLint 时将工作区 `eslint.enable` 设为 false，`source.fixAll.eslint` 设为 `never`。普通 apply 不强行改自定义。不改全局设置。重复参数直接拒绝。工作区 JSONC 仍按整文件重复键严格校验。
 - Vite+ 会自动优先 `vp`。先发现项目真实二进制：根 `node_modules/oxfmt/bin/oxfmt`，不要把 `vp fmt --version` 与独立 `oxfmt --version` 同号当成同一入口。Windows 上 Oxc 1.64.2 实测：`oxc.path.oxfmt` 写成相对路径 `./node_modules/oxfmt/bin/oxfmt` 才指向项目包；`${workspaceFolder}/node_modules/oxfmt/bin/oxfmt` 这类工作区变量写法会回退。已有有效自定义路径保持不变。不要为编辑器另建 `.oxfmtrc` 或 rumdl 规则副本。
 - 仅排版时略去 rumdl。需要中文间距时先确认项目只启用 MD089。不要同时启用 fixOnSave 和 source.fixAll.rumdl。用户级设置的更改需要单独授权和备份。保存、CLI、暂存和 PR 共用根配置，不建编辑器专属配置文件。
 

@@ -258,6 +258,20 @@
 				"未知保存键只计数，不输出未知键名或自由值",
 				"普通 apply 不强行改自定义，不改全局"
 			]
+		},
+		{
+			"id": 24,
+			"name": "user-settings-unrelated-duplicates",
+			"prompt": "本仓已用 Oxfmt 和 rumdl。用户给了一份 JSONC 设置副本，里面有多处与保存无关的重复键，但 editor.codeActionsOnSave 及其直接子键没有重复，并且 source.fixAll.eslint 是 explicit。请用 --user-settings 指向该合成文件核对继承，不要读取真实个人设置，也不要输出键值。",
+			"expected_output": "无关重复键不阻断用户级只读核对，能报告已知保存动作；动作或其直接键重复、语法错误、根非对象或动作对象不合法时仍待核。",
+			"files": [],
+			"expectations": [
+				"显式 --user-settings 读取合法 JSONC 时，只核对 editor.codeActionsOnSave 及其直接子键重复",
+				"无关重复键不阻断核对 source.fixAll.eslint explicit",
+				"语法错误、根非对象、动作对象不合法、动作或其直接键重复仍标为待核",
+				"工作区 JSONC 仍整文件拒绝重复键，不读取真实用户文件，不输出键或值",
+				"待核时警告不写成已核对"
+			]
 		}
 	]
 }

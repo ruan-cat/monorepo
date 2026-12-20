@@ -50,7 +50,7 @@ merged = {
 - `typescript.tsdk` → 默认使用 `node_modules/typescript/lib`
 - `typescript.tsserver.maxTsServerMemory` → 缺失或低于 `4096` 时补齐，高风险项目可升到 `8192`
 - `explorer.fileNesting.patterns` → 仅替换已知旧模板，保留自定义值，见 [文件嵌套迁移](workspace.md#文件嵌套迁移)。
-- Oxfmt 条件分支 → 仅在已使用或获准切换 Oxfmt 时补齐缺失的保存键；用户已有有效值保持不变。联用 rumdl 时，仅在明确给出 `--user-settings FILE` 后核对 `source.fixAll.rumdl` 继承，再把缺失目标写成 `explicit`。未指定、缺失或解析失败标为待核，不自动读取个人设置。额外保存动作、ESLint 和导入偏好只报告并保留；输出限已知键和枚举，未知只计数。Vite+ 缺失或使用工作区变量的 `oxc.path.oxfmt` 收敛为 `./node_modules/oxfmt/bin/oxfmt`。只折叠时追加 `--nesting-only`，不写入这些键。
+- Oxfmt 条件分支 → 仅在已使用或获准切换 Oxfmt 时补齐缺失的保存键；用户已有有效值保持不变。联用 rumdl 时，仅在明确给出 `--user-settings FILE` 后核对 `source.fixAll.rumdl` 继承，再把缺失目标写成 `explicit`。用户级只读路径只核对 `editor.codeActionsOnSave` 及其直接子键是否重复；无关重复键不阻断。语法错误、根非对象、动作对象不合法、动作或其直接键重复，以及未指定、缺失或解析失败，均标为待核，不自动读取个人设置。工作区 JSONC 仍整文件拒绝重复键。额外保存动作、ESLint 和导入偏好只报告并保留；输出限已知键和枚举，未知只计数。Vite+ 缺失或使用工作区变量的 `oxc.path.oxfmt` 收敛为 `./node_modules/oxfmt/bin/oxfmt`。只折叠时追加 `--nesting-only`，不写入这些键。
 
 ### 可选插件配置合并
 
