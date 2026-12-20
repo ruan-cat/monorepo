@@ -206,6 +206,31 @@
 				"受信工作区按配置路径、venv、根 node_modules/@rumdl/cli-<平台>、系统 PATH、内置选择",
 				"同版本不能冒充同来源；不硬编码本机，不改用户全局，不借用全局、内置或偶然提升的二进制"
 			]
+		},
+		{
+			"id": 20,
+			"name": "vite-plus-vp-binary",
+			"prompt": "这个仓库用了 Vite+，format 是 vp fmt。Oxfmt 和 vp 都显示 0.82.0，但第一次保存后文件末尾换行和命令行不一致。帮我把当前工作区的保存入口核对清楚，不要改其他项目。",
+			"expected_output": "发现项目真实 oxfmt 二进制，写入相对路径，并用日志和显式保存读盘验收。",
+			"files": [],
+			"expectations": [
+				"不把 vp fmt 与独立 oxfmt 同版本当成同一入口",
+				"工作区 oxc.path.oxfmt 使用 ./node_modules/oxfmt/bin/oxfmt，不写 workspaceFolder 变量",
+				"对照 Oxc 日志中的实际二进制，显式保存后读盘并与 CLI 末尾换行比较",
+				"不覆盖有效用户自定义路径，不新增编辑器规则副本，不改全局设置"
+			]
+		},
+		{
+			"id": 21,
+			"name": "preserve-custom-oxfmt-path",
+			"prompt": "工作区已经把 oxc.path.oxfmt 指到我们自己的工具链路径，其他保存设置也改过。请补齐 Oxfmt 保存，但不要覆盖这些自定义。",
+			"expected_output": "保留有效自定义路径和已有保存值，只补缺失项。",
+			"files": [],
+			"expectations": [
+				"保留用户已写的 oxc.path.oxfmt 有效自定义值",
+				"不把自定义路径改成默认相对路径或工作区变量",
+				"只补缺失的 Oxfmt 保存键，不新增规则副本"
+			]
 		}
 	]
 }

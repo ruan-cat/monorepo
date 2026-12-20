@@ -50,6 +50,7 @@ merged = {
 - `typescript.tsdk` → 默认使用 `node_modules/typescript/lib`
 - `typescript.tsserver.maxTsServerMemory` → 缺失或低于 `4096` 时补齐，高风险项目可升到 `8192`
 - `explorer.fileNesting.patterns` → 仅替换已知旧模板，保留自定义值，见 [文件嵌套迁移](workspace.md#文件嵌套迁移)。
+- Oxfmt 条件分支 → 仅在已使用或获准切换 Oxfmt 时补齐缺失的保存键；用户已有有效值保持不变。Vite+ 缺失或使用工作区变量的 `oxc.path.oxfmt` 收敛为 `./node_modules/oxfmt/bin/oxfmt`。只折叠时追加 `--nesting-only`，不写入这些键。
 
 ### 可选插件配置合并
 

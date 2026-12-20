@@ -19,6 +19,21 @@ const policyKeys = new Set([
 	"typescript.tsdk",
 ]);
 const labels = [".vscode/settings.json", ".vscode/extensions.json"];
+const oxfmtBinary = "./node_modules/oxfmt/bin/oxfmt";
+const oxfmtSaveDefaults = {
+	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"editor.formatOnSave": true,
+	"editor.formatOnSaveMode": "file",
+	"oxc.enable.oxfmt": true,
+	"oxc.enable.oxlint": false,
+	"prettier.enable": false,
+};
+const rumdlSaveDefaults = {
+	"rumdl.enable": true,
+	"rumdl.lint.run": "onSave",
+	"rumdl.fixOnSave": false,
+};
+const oxfmtLanguages = ["markdown", "skill"];
 
 class Blocked extends Error {}
 
@@ -262,6 +277,95 @@ function fillSettings(source, defaults, name, warnings) {
 	return source;
 }
 
+function readPackageJson(root) {
+	const snapshot = readSnapshot(join(root, "package.json"));
+	if (!snapshot) return undefined;
+	try {
+		return JSON.parse(snapshot.source);
+	} catch {
+		return undefined;
+	}
+}
+
+function detectVitePlus(root) {
+	const pkg = readPackageJson(root);
+	if (pkg) {
+		for (const bag of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
+			if (pkg[bag]?.["vite-plus"] || pkg[bag]?.["@voidzero-dev/vite-plus"]) return true;
+		}
+		const scripts = Object.values(pkg.scripts ?? {}).join("\n");
+		if (/\bvp(?:\.cmd)?\s+fmt\b/.test(scripts) || /\bvite-plus\b/.test(scripts)) return true;
+	}
+	return Boolean(
+		lstat(join(root, "node_modules/vite-plus")) ||
+		lstat(join(root, "node_modules/.bin/vp")) ||
+		lstat(join(root, "node_modules/.bin/vp.cmd")),
+	);
+}
+
+function usesWorkspaceVariable(value) {
+	return (
+		typeof value === "string" &&
+		/^\$\{workspace(?:Folder|Root)\}\/node_modules\/(?:oxfmt\/bin\/oxfmt|\.bin\/oxfmt(?:\.cmd)?)$/.test(
+			value.replaceAll("\\", "/"),
+		)
+	);
+}
+
+function fillMissing(source, name, key, value) {
+	const root = parseDocument(source, name);
+	return childAt(root, [key]) ? source : setProperty(source, root, key, value);
+}
+
+function applyOxfmtBranch(source, name, { usesOxfmt, usesRumdl, vitePlus, warnings }) {
+	if (!usesOxfmt) return source;
+	for (const [key, value] of Object.entries(oxfmtSaveDefaults)) {
+		source = fillMissing(source, name, key, value);
+	}
+	for (const language of oxfmtLanguages) {
+		const key = `[${language}]`;
+		const root = parseDocument(source, name);
+		const existing = childAt(root, [key]);
+		if (!existing) {
+			source = setProperty(source, root, key, { "editor.defaultFormatter": "oxc.oxc-vscode" });
+			continue;
+		}
+		if (existing.type !== "object") {
+			warnings.push(`${key}: 已有非对象值，保留用户自定义。`);
+			continue;
+		}
+		if (!childAt(existing, ["editor.defaultFormatter"])) {
+			source = setProperty(source, existing, "editor.defaultFormatter", "oxc.oxc-vscode");
+		}
+	}
+	if (usesRumdl) {
+		for (const [key, value] of Object.entries(rumdlSaveDefaults)) {
+			source = fillMissing(source, name, key, value);
+		}
+		const root = parseDocument(source, name);
+		const actions = childAt(root, ["editor.codeActionsOnSave"]);
+		if (!actions) {
+			source = setProperty(source, root, "editor.codeActionsOnSave", { "source.fixAll.rumdl": "explicit" });
+		} else if (actions.type === "object" && !childAt(actions, ["source.fixAll.rumdl"])) {
+			source = setProperty(source, actions, "source.fixAll.rumdl", "explicit");
+		} else if (actions.type !== "object") {
+			warnings.push("editor.codeActionsOnSave: 已有非对象值，保留用户自定义。");
+		}
+	}
+	if (vitePlus) {
+		const root = parseDocument(source, name);
+		const existing = childAt(root, ["oxc.path.oxfmt"]);
+		if (!existing) {
+			source = setProperty(source, root, "oxc.path.oxfmt", oxfmtBinary);
+			warnings.push("检测到 Vite+，已将 oxc.path.oxfmt 指向项目 ./node_modules/oxfmt/bin/oxfmt。");
+		} else if (usesWorkspaceVariable(getNodeValue(existing))) {
+			source = setProperty(source, root, "oxc.path.oxfmt", oxfmtBinary);
+			warnings.push("oxc.path.oxfmt 的工作区变量写法会回退，已改为项目相对路径 ./node_modules/oxfmt/bin/oxfmt。");
+		}
+	}
+	return source;
+}
+
 function inspectMigration(settings, extensions, directory, keepLegacy, warnings) {
 	const entries = settings.children.map(({ children: [key, value] }) => [key.value, value]);
 	const legacy = entries.filter(([key]) => key.startsWith(legacyPrefix));
@@ -439,14 +543,19 @@ function run() {
 		guiRuntime: "pending",
 	};
 	try {
+		const nestingOnly = options.includes("--nesting-only");
+		const allowed = new Set(["--keep-legacy", "--nesting-only"]);
 		if (
 			!["check", "plan", "apply", "verify"].includes(command) ||
 			targetFlag !== "--target" ||
 			!target ||
 			target.startsWith("--") ||
-			options.length !== Number(keepLegacy)
+			options.some((option) => !allowed.has(option)) ||
+			new Set(options).size !== options.length
 		) {
-			throw new Error("用法: node init-vscode.mjs check|plan|apply|verify --target DIR [--keep-legacy]");
+			throw new Error(
+				"用法: node init-vscode.mjs check|plan|apply|verify --target DIR [--keep-legacy] [--nesting-only]",
+			);
 		}
 		const root = resolve(target);
 		checkTargetPath(root);
@@ -481,6 +590,9 @@ function run() {
 			current["editor.defaultFormatter"] === "oxc.oxc-vscode" ||
 			[".oxfmtrc.json", ".oxfmtrc.jsonc"].some((file) => lstat(join(root, file))?.isFile());
 		const usesRumdl = current["rumdl.enable"] ?? lstat(join(root, ".rumdl.toml"))?.isFile();
+		const vitePlus = detectVitePlus(root);
+		const oxfmtBinaryStat = lstat(join(root, "node_modules/oxfmt/bin/oxfmt"));
+		const hasOxfmtBinary = Boolean(oxfmtBinaryStat?.isFile());
 		const { migrations, manual, oldRecommended } = inspectMigration(
 			existingSettings,
 			existingExtensions,
@@ -503,6 +615,21 @@ function run() {
 		settings.result = settings.snapshot
 			? fillSettings(settings.snapshot.source, settings.defaults, settings.label, result.warnings)
 			: settings.template;
+		if (!nestingOnly) {
+			settings.result = applyOxfmtBranch(settings.result, settings.label, {
+				usesOxfmt,
+				usesRumdl,
+				vitePlus,
+				warnings: result.warnings,
+			});
+		}
+		if (vitePlus && usesOxfmt) {
+			result.warnings.push(
+				hasOxfmtBinary
+					? "Vite+ 已发现项目真实二进制 node_modules/oxfmt/bin/oxfmt，保存入口仍须用 Oxc 日志和显式保存读盘验收。"
+					: "Vite+ 未发现项目 node_modules/oxfmt/bin/oxfmt，不能把 vp fmt 与独立 oxfmt 同版本当成同一入口。",
+			);
+		}
 		for (const { key, replacement, duplicate } of migrations) {
 			const parsed = settingsRoot(settings.result);
 			const index = parsed.children.findIndex(({ children: [name] }) => name.value === key);
@@ -569,7 +696,7 @@ function run() {
 		}
 		result.warnings.push(
 			usesOxfmt
-				? "核对分语言默认格式化器、保存动作与 Oxfmt 排除规则。已有扩展推荐仅按明确授权移除。"
+				? "核对分语言默认格式化器、保存动作与 Oxfmt 排除规则。Vite+ 须发现真实 oxfmt 二进制，并以日志和显式保存验收。已有扩展推荐仅按明确授权移除。"
 				: "项目 Prettier JSONC override 与可选插件配置需要按项目情况人工核对。",
 		);
 	} catch (error) {

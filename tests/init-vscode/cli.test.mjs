@@ -37,10 +37,13 @@ function workspace(t, files = {}) {
 	return root;
 }
 
-function run(root, command, { expectedExit = 0, keepLegacy = false } = {}) {
+function run(root, command, { expectedExit = 0, keepLegacy = false, nestingOnly = false } = {}) {
 	const args = [script, command, "--target", root];
 	if (keepLegacy) {
 		args.push("--keep-legacy");
+	}
+	if (nestingOnly) {
+		args.push("--nesting-only");
 	}
 	const { status, stdout, stderr, error } = spawnSync(process.execPath, args, {
 		cwd: tmpdir(),
@@ -62,10 +65,10 @@ function parse(root, name) {
 	return config;
 }
 
-test("内置评测含 19 个用例，附件从 evals.json 所在目录解析", () => {
+test("内置评测含 21 个用例，附件从 evals.json 所在目录解析", () => {
 	const { skill_name, evals } = JSON.parse(readFileSync(evaluation, "utf8"));
 	assert.equal(skill_name, "init-vscode");
-	assert.equal(evals.length, 19);
+	assert.equal(evals.length, 21);
 	assert.equal(new Set(evals.map(({ id }) => id)).size, evals.length);
 	assert.equal(new Set(evals.map(({ name }) => name)).size, evals.length);
 	for (const item of evals) {
@@ -238,6 +241,8 @@ test("迁移示例用根配置处理高频提示词，关闭 Prettier 并保留�
 	}
 	assert.equal(config["rumdl.fixOnSave"], false);
 	assert.equal(config["editor.codeActionsOnSave"]["source.fixAll.rumdl"], "explicit");
+	assert.equal(config["oxc.path.oxfmt"], "./node_modules/oxfmt/bin/oxfmt");
+	assert.equal(String(config["oxc.path.oxfmt"]).includes("${workspaceFolder}"), false);
 	for (const key of ["files.autoSave", "oxc.fmt.configPath", "rumdl.configPath"]) {
 		assert.ok(!(key in config), key);
 	}
@@ -269,7 +274,9 @@ test("已有 Oxfmt 工作区增量折叠配置，保留自定义模式和注释�
 	const ids = parse(root, extensions).recommendations;
 	assert.ok(ids.includes("oxc.oxc-vscode") && ids.includes("rvben.rumdl"));
 	assert.ok(!ids.includes("dbaeumer.vscode-eslint") && !ids.includes("esbenp.prettier-vscode"));
-	assert.ok(!("prettier.enable" in parse(root, settings)));
+	assert.equal(parse(root, settings)["prettier.enable"], false);
+	assert.equal(parse(root, settings)["editor.defaultFormatter"], "oxc.oxc-vscode");
+	assert.equal(parse(root, settings)["[markdown]"]["editor.defaultFormatter"], "oxc.oxc-vscode");
 	assert.equal(run(root, "verify").status, "clean");
 	assert.equal(run(root, "apply").status, "clean");
 });
@@ -305,4 +312,106 @@ test("预览仅披露变动键与扩展差异，不写文件或泄露原值", (t
 	assert.ok(plan.preview.recommendations.added.includes(newTodo));
 	assert.equal(JSON.stringify(plan).includes("private-font"), false);
 	assert.equal(read(root, settings), original);
+});
+
+test("Vite+ 工作区写入项目 oxfmt 相对路径，保留有效自定义并纠正工作区变量", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(
+		join(root, "package.json"),
+		JSON.stringify({
+			devDependencies: { "vite-plus": "0.1.0", oxfmt: "0.82.0" },
+			scripts: { format: "vp fmt --write" },
+		}),
+	);
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	writeFileSync(join(root, settings), "{}\n");
+	run(root, "apply");
+	const configured = parse(root, settings);
+	assert.equal(configured["oxc.path.oxfmt"], "./node_modules/oxfmt/bin/oxfmt");
+	assert.equal(configured["prettier.enable"], false);
+	assert.equal(configured["rumdl.fixOnSave"], false);
+	assert.match(JSON.stringify(run(root, "plan")), /未发现项目 node_modules\/oxfmt\/bin\/oxfmt/);
+
+	mkdirSync(join(root, "node_modules/oxfmt/bin"), { recursive: true });
+	writeFileSync(join(root, "node_modules/oxfmt/bin/oxfmt"), "#!/usr/bin/env node\n");
+	assert.match(JSON.stringify(run(root, "plan")), /已发现项目真实二进制 node_modules\/oxfmt\/bin\/oxfmt/);
+
+	const custom = workspace(t);
+	mkdirSync(join(custom, ".vscode"));
+	writeFileSync(join(custom, "package.json"), JSON.stringify({ scripts: { format: "vp fmt" } }));
+	writeFileSync(join(custom, ".oxfmtrc.json"), "{}");
+	writeFileSync(
+		join(custom, settings),
+		JSON.stringify({ "oxc.path.oxfmt": "./tools/custom-oxfmt", "editor.formatOnSave": false }),
+	);
+	run(custom, "apply");
+	assert.equal(parse(custom, settings)["oxc.path.oxfmt"], "./tools/custom-oxfmt");
+	assert.equal(parse(custom, settings)["editor.formatOnSave"], false);
+	const customPath = "${workspaceFolder}/tools/custom-oxfmt";
+	writeFileSync(join(custom, settings), JSON.stringify({ "oxc.path.oxfmt": customPath }));
+	run(custom, "apply");
+	assert.equal(parse(custom, settings)["oxc.path.oxfmt"], customPath);
+
+	const variable = workspace(t);
+	mkdirSync(join(variable, ".vscode"));
+	writeFileSync(join(variable, "package.json"), JSON.stringify({ devDependencies: { "vite-plus": "0.1.0" } }));
+	writeFileSync(join(variable, ".oxfmtrc.json"), "{}");
+	writeFileSync(
+		join(variable, settings),
+		JSON.stringify({ "oxc.path.oxfmt": "${workspaceFolder}/node_modules/oxfmt/bin/oxfmt" }),
+	);
+	run(variable, "apply");
+	assert.equal(parse(variable, settings)["oxc.path.oxfmt"], "./node_modules/oxfmt/bin/oxfmt");
+});
+
+test("只折叠时追加 nesting-only，不写入 Oxfmt 保存键", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(
+		join(root, settings),
+		`{
+		"explorer.fileNesting.patterns": {
+			"package.json": "foo.*, lychee.toml, .oxfmtrc.json"
+		}
+	}`,
+	);
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, ".rumdl.toml"), '[global]\nenable = ["MD089"]');
+	run(root, "apply", { nestingOnly: true });
+	const configured = parse(root, settings);
+	assert.equal(
+		configured["explorer.fileNesting.patterns"]["package.json"],
+		"foo.*, lychee.toml, .oxfmtrc.json,.rumdl.toml",
+	);
+	assert.equal("prettier.enable" in configured, false);
+	assert.equal("editor.defaultFormatter" in configured, false);
+	assert.equal("oxc.path.oxfmt" in configured, false);
+	assert.equal(run(root, "verify", { nestingOnly: true }).status, "clean");
+});
+
+test("非 Vite+ 的 Oxfmt 工作区不强制写入 oxc.path.oxfmt", (t) => {
+	const root = workspace(t);
+	mkdirSync(join(root, ".vscode"));
+	writeFileSync(join(root, "package.json"), JSON.stringify({ devDependencies: { oxfmt: "0.82.0" } }));
+	writeFileSync(join(root, ".oxfmtrc.json"), "{}");
+	writeFileSync(join(root, settings), "{}\n");
+	run(root, "apply");
+	assert.equal("oxc.path.oxfmt" in parse(root, settings), false);
+	assert.equal(parse(root, settings)["prettier.enable"], false);
+});
+
+test("Vite+ 验收说明要求真实二进制、日志和显式保存，且不新增规则副本", () => {
+	const skill = readFileSync(new URL("SKILL.md", skillRoot), "utf8");
+	const guide = readFileSync(new URL("reference/workspace.md", skillRoot), "utf8");
+	for (const source of [skill, guide]) {
+		assert.match(source, /Vite\+/);
+		assert.match(source, /\.\/node_modules\/oxfmt\/bin\/oxfmt/);
+		assert.match(source, /workspaceFolder|工作区变量/);
+		assert.match(source, /显式保存/);
+	}
+	assert.match(guide, /Using server binary at/);
+	assert.match(skill, /不新增规则副本/);
+	assert.match(skill, /--nesting-only/);
 });

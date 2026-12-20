@@ -40,6 +40,11 @@
 			"id": "case-8",
 			"query": "命令行能排版，VS Code 保存却没反应，能看看这个工作区的 Oxc 启用状态吗？",
 			"should_trigger": true
+		},
+		{
+			"id": "case-9",
+			"query": "Vite+ 项目里 vp fmt 和 oxfmt 版本一样，但第一次保存末尾换行对不上。",
+			"should_trigger": true
 		}
 	]
 }

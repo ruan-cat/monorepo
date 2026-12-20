@@ -2,8 +2,9 @@
 
 ## Oxfmt 与 rumdl
 
-- 仅推荐和折叠时，脚本发现根 `.oxfmtrc.json`、`.oxfmtrc.jsonc` 或默认 Oxc 即推荐 `oxc.oxc-vscode`，不补 Prettier。根有 `.rumdl.toml` 或工作区启用 rumdl 时推荐 `rvben.rumdl`，显式关闭优先。已有推荐仅按授权移除。动态配置手工核对。推荐不会安装或启停扩展。
-- 获准切换后，在工作区显式写入 `"prettier.enable": false`，逐语言合并下方设置。检查用户级 JS、TS、Vue、JSON、JSONC、YAML 等覆盖值，关闭旧格式化器前核对未覆盖语言。保留无关动作和全局 `files.autoSave`。仅在要求关闭 ESLint 时将工作区 `eslint.enable` 设为 false，`source.fixAll.eslint` 设为 `never`。
+- 仅推荐和折叠时，脚本发现根 `.oxfmtrc.json`、`.oxfmtrc.jsonc` 或默认 Oxc 即推荐 `oxc.oxc-vscode`，不补 Prettier。根有 `.rumdl.toml` 或工作区启用 rumdl 时推荐 `rvben.rumdl`，显式关闭优先。已有推荐仅按授权移除。动态配置手工核对。推荐不会安装或启停扩展。只折叠时追加 `--nesting-only`，脚本不切换保存行为。
+- 已使用或获准切换 Oxfmt 后，脚本落地本条件分支：补齐下方保存设置，用户已有有效值保持不变。检查用户级 JS、TS、Vue、JSON、JSONC、YAML 等覆盖值，关闭旧格式化器前核对未覆盖语言。保留无关动作和全局 `files.autoSave`。仅在要求关闭 ESLint 时将工作区 `eslint.enable` 设为 false，`source.fixAll.eslint` 设为 `never`。
+- Vite+ 会自动优先 `vp`。先发现项目真实二进制：根 `node_modules/oxfmt/bin/oxfmt`，不要把 `vp fmt --version` 与独立 `oxfmt --version` 同号当成同一入口。Windows 上 Oxc 1.64.2 实测：`oxc.path.oxfmt` 写成相对路径 `./node_modules/oxfmt/bin/oxfmt` 才指向项目包；`${workspaceFolder}/node_modules/oxfmt/bin/oxfmt` 这类工作区变量写法会回退。已有有效自定义路径保持不变。不要为编辑器另建 `.oxfmtrc` 或 rumdl 规则副本。
 - 仅排版时略去 rumdl。需要中文间距时先确认项目只启用 MD089。不要同时启用 fixOnSave 和 source.fixAll.rumdl。用户级设置的更改需要单独授权和备份。保存、CLI、暂存和 PR 共用根配置，不建编辑器专属配置文件。
 
 ```jsonc
@@ -20,16 +21,17 @@
 	"rumdl.enable": true,
 	"rumdl.lint.run": "onSave",
 	"rumdl.fixOnSave": false,
-	"editor.codeActionsOnSave": { "source.fixAll.rumdl": "explicit" }
+	"editor.codeActionsOnSave": { "source.fixAll.rumdl": "explicit" },
+	"oxc.path.oxfmt": "./node_modules/oxfmt/bin/oxfmt"
 }
 ```
 
 ### 验收保存与实际来源
 
-1. 检查折叠、推荐、分语言默认值和排除项。获准实测后，在隔离副本中保留真实高频路径（如 `prompt/05.prompt.md`），主动加入多余空行和混排错误。按一次 Ctrl+S 后读盘，核对标题、间距、链接和围栏代码，再测普通 Markdown 和 SKILL.md 并与项目命令对照。不可因文件多或历史久排除 `*.prompt.md`。大批量排版获准后单独做 `style` 提交。
+1. 检查折叠、推荐、分语言默认值和排除项。获准实测后，在隔离副本中保留真实高频路径（如 `prompt/05.prompt.md`），主动加入多余空行和混排错误。按一次 Ctrl+S 后读盘，核对标题、间距、链接、围栏代码和文件末尾换行，再测普通 Markdown 和 SKILL.md 并与项目命令对照。不可因文件多或历史久排除 `*.prompt.md`。大批量排版获准后单独做 `style` 提交。
 2. 核对根 `devDependencies`、锁文件及 `pnpm exec oxfmt --version`。仅用 Oxfmt 时跳过所有 rumdl 步骤。启用 rumdl 时也查 `pnpm exec rumdl --version`。pnpm 12 项目在 `pnpm-workspace.yaml` 的 `publicHoistPattern` 中显式列出 `"@rumdl/cli-*"`。即使现有全量提升恰好让它可见，也要声明意图。根依赖的精确版本安装、提升与冻结复验交给 `init-prettier-git-hooks`。只读检查不安装、不改配置、不保存样本。
-3. 确认已保存手头工作后重载扩展宿主，对照 `Oxc (Fmt)` 的 `Using server binary at` 与 `rumdl Language Server` 的 `binary`。Oxc 应发现根 `node_modules/.bin/oxfmt`，其原生 `@oxfmt/binding-*` 由包自行解析。受信工作区的 rumdl 扩展依次查配置路径、项目虚拟环境、根 `node_modules/@rumdl/cli-<平台>`、系统 PATH 和内置版本。对照平台包的实际文件与 CLI，版本相同也须核对来源。
-4. 若命中外部路径或 `bundled-tools`，检查工作区信任、`rumdl.server.path`、虚拟环境、提升规则与可选依赖。不要硬编码本机路径或用全局安装遮掩问题。报告实际来源、缺口和未测项，复验前不能判定通过。
+3. 确认已保存手头工作后重载扩展宿主，对照 `Oxc (Fmt)` 的 `Using server binary at` 与 `rumdl Language Server` 的 `binary`。Oxc 应发现根 `node_modules/.bin/oxfmt` 或已指定的 `./node_modules/oxfmt/bin/oxfmt`，其原生 `@oxfmt/binding-*` 由包自行解析。Vite+ 项目还要对照日志是否落到 `vp` 自带格式化器。受信工作区的 rumdl 扩展依次查配置路径、项目虚拟环境、根 `node_modules/@rumdl/cli-<平台>`、系统 PATH 和内置版本。对照平台包的实际文件与 CLI，版本相同也须核对来源。
+4. 若命中外部路径、`vp` 或 `bundled-tools`，检查工作区信任、`oxc.path.oxfmt`、`rumdl.server.path`、虚拟环境、提升规则与可选依赖。不要硬编码本机路径或用全局安装遮掩问题。报告实际来源、缺口和未测项，复验前不能判定通过。显式保存后必须读盘，并与项目 CLI 再次排版的末尾换行对照。
 
 若 Ctrl+S 后连续空行仍在，先用同一文件的副本对照项目 Oxfmt 输出，并以读盘结果为准。rumdl 的 MD089 只处理间距，`0 issues` 无法证明 Oxfmt 已运行。检查当前窗口的 Oxc 启用状态、分语言默认值和 `Oxc (Fmt)` 启动日志，并核对 CLI 与实际路径是否为根 `node_modules/.bin/oxfmt`。全局禁用时只按授权在目标工作区启用并复测，不擅自切换其他项目，也不追加 Markdown 规则掩盖扩展未激活的问题。
 

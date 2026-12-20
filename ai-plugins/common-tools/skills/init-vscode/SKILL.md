@@ -21,14 +21,14 @@ metadata:
 
 先确定目标项目根目录（单体或 monorepo）。从技能根运行，`<项目>` 换成目标绝对路径。需要 Node.js 22+，无需给项目安装依赖。缺少运行条件时说明原因，不用正则或整文件重写代替 JSONC 编辑。
 
-1. **仅检查**运行 `node scripts/init-vscode.mjs check --target "<项目>"`，报告差异后结束。预览用 `plan`，同样不建目录。只改一项时用检查结果辅助定点编辑，禁止套用整套模板。
+1. **仅检查**运行 `node scripts/init-vscode.mjs check --target "<项目>"`，报告差异后结束。预览用 `plan`，同样不建目录。只改一项时用检查结果辅助定点编辑，禁止套用整套模板。只折叠时给上述命令追加 `--nesting-only`。
 2. **初始化或补齐**先用 `plan` 检查风险。查看 `preview` 的新增、修改和移除项，`migration` 的迁移清单以及 `warnings` 和 `manual`。`planned` 仅为预览，`applied` 已写入，`clean` 无差异。`drift`、`blocked`、`error` 都需要核实。发现旧扩展、旧命名空间、键绑定、激活异常或要求保留旧扩展，先走下方迁移分支。遇到解析失败、冲突或范围不明时暂停相关写入，报告具体位置。对已有 Vue Markdown、非 LF 提示影响，允许用户选择修复范围。明确拒绝某项时不要用全量应用覆盖，无法满足策略的项报告未收敛。
 3. **应用标准配置**运行 `node scripts/init-vscode.mjs apply --target "<项目>"`。范围仅限 `.vscode/extensions.json`、`.vscode/settings.json`。保留无关配置、分组注释及注释禁用项。普通对象深合并、数组去重、简单值用户优先。策略例外含强制 LF、Vue 仅 vue、索引上限、TypeScript、三层排除和旧嵌套迁移，详见 [合并规则](reference/merge-logic.md)。
 4. **复核**运行 `node scripts/init-vscode.mjs verify --target "<项目>"` 并看实际 diff。有偏差、阻塞或错误时核对现场，不盲目重跑。检查项目 Prettier、format 与 lint-staged 是否处理这两个文件。Oxfmt 走下方对应分支。涉及 Prettier 时按 [工作区专项处理](reference/workspace.md) 核验和补齐精确 JSONC override，保留已有插件和其他配置。只读或超出授权时仅给建议。
 
 ## 条件分支
 
-- **Oxfmt 与折叠**。「只把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下」只合并嵌套规则，不启用扩展。切换 Oxfmt 时按 [保存配置和验收](reference/workspace.md#oxfmt-与-rumdl) 关闭工作区 Prettier，实测 `*.prompt.md` 一次 Ctrl+S 并核对项目二进制来源。脚本只补推荐与折叠，不替用户切换保存行为。依赖和提交钩子交给 init-prettier-git-hooks。
+- **Oxfmt 与折叠**。「只把 .oxfmtrc.json 和 .rumdl.toml 折叠到 package.json 下」只合并嵌套规则，不启用扩展，也不切换保存行为；此时所有命令追加 `--nesting-only`。已使用或获准切换 Oxfmt 时，脚本按 [保存配置和验收](reference/workspace.md#oxfmt-与-rumdl) 落地条件分支：关闭工作区 Prettier、补齐分语言默认格式化器和保存动作。Vite+ 会自动优先 `vp`，必须发现项目真实 `oxfmt` 二进制；`vp fmt` 与独立 CLI 即使同报版本，首次保存仍可能出现末尾换行差异。Windows 上把 `oxc.path.oxfmt` 写成相对路径 `./node_modules/oxfmt/bin/oxfmt`，不要写 `${workspaceFolder}` 一类工作区变量。不覆盖有效用户自定义，不新增规则副本。验收看 `Oxc (Fmt)` 日志和一次显式保存读盘。依赖和提交钩子交给 init-prettier-git-hooks。
 
 - **替代迁移**先读 [映射、预检与回滚](reference/extension-replacement-migrations.md)。替换先于数组并集；未知扩展不推断。用户保留旧版时在所有命令追加 `--keep-legacy`，报告双推荐风险与迁移未完成。推荐变更不代表禁用或卸载。脚本不能替代 settings、命令、快捷键和运行时的迁移验收。
 - **Todo Tree** 再读 [激活与 ripgrep 事故](reference/2026-08-16-todo-tree-ripgrep-migration.md)。无效 subTagRegex 阻止迁移，检查多行、高亮、UTF-16、旧命令与显式路径，不复制 VS Code 私有二进制路径。用户设置与快捷键默认仅检查，改动前须明确授权、备份并记录回滚点。全局扩展安装、启停、卸载各自需要授权。
