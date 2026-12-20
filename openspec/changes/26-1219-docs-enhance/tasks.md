@@ -60,6 +60,9 @@
 - [ ] [验证] packages/docs-enhance/tests/browser-parity.mjs - 移植原站用例，在 Dot 对任务分支三站逐一实测表格图标尺寸、预览和查看器各项功能。
 - [ ] [验证] demos/docs-enhance-*/ - 部署后用 Dot 对比三站生产的原图、实际交互与两个来源站的基准，分别记录差异。
 
+- [ ] [修复] packages/docs-enhance/src/diagram.ts - 编译时移除外链字体导入，限定 SVG 调色板作用域；验证清洗后文字、箭头、边线与 PNG 可见。
+- [ ] [修复] packages/docs-enhance/src/enhance.mjs - DiagView 弹窗也隔离宿主搜索，验证 VitePress 短表右缘与工具栏对齐，跨页逐图激活懒加载。
+
 ## 6. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。

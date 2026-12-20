@@ -83,6 +83,15 @@ async function diagram(page, shot) {
 		await card.locator(".diagview-btn svg").evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).filter)),
 		["none", "none", "none"],
 	);
+	const paint = await card.evaluate((el) => ({
+		text: getComputedStyle(el.querySelector(".node text")).fill,
+		box: getComputedStyle(el.querySelector(".node rect")).fill,
+		line: getComputedStyle(el.querySelector(".edge")).stroke,
+		arrow: getComputedStyle(el.querySelector("marker polygon")).fill,
+	}));
+	assert.notEqual(paint.text, paint.box, "diagram text and node fill must differ");
+	assert.notEqual(paint.line, "none");
+	assert.notEqual(paint.arrow, "none");
 	await shot("diagram-controls");
 	const [file] = await Promise.all([page.waitForEvent("download"), button(card, "下载 PNG").click()]);
 	assert.match(file.suggestedFilename(), /\.png$/i);
@@ -96,6 +105,8 @@ async function diagram(page, shot) {
 	await preview.click();
 	const modal = page.locator("#diagview-modal.open");
 	await modal.waitFor();
+	await page.keyboard.press("Control+k");
+	assert.equal(await page.locator("dialog[open]").count(), 0);
 	const search = modal.getByRole("textbox", { name: "搜索图中节点" });
 	assert.equal(await search.getAttribute("placeholder"), "搜索图中节点…");
 	assert.equal(await modal.locator(".diagview-branding").isVisible(), false);
@@ -207,7 +218,11 @@ try {
 			await link.click();
 			await page.waitForURL((next) => next.pathname.replace(/\.html$/, "") === target);
 			await button(page, "复制表格").nth(5).waitFor();
-			await button(page, "放大 Mermaid 图表").nth(1).scrollIntoViewIfNeeded();
+			for (const idx of [0, 1]) {
+				const diagram = button(page, "放大 Mermaid 图表").nth(idx);
+				await diagram.scrollIntoViewIfNeeded();
+				await page.locator(".diagview-wrapper").nth(idx).waitFor();
+			}
 			await page.locator(".diagview-wrapper").nth(1).waitFor();
 			const ids = await page.locator(".diagview-wrapper marker[id]").evaluateAll((els) => els.map((el) => el.id));
 			assert.ok(ids.length && new Set(ids).size === ids.length);
