@@ -205,5 +205,5 @@ export default defineRuancatPresetTheme();
 
 - [快速开始](./guide/)：从安装、最小目录和第一份配置开始。
 - [配置](./config/)：设置站点信息、主题、侧边栏、特殊页面和内置插件。
-- [功能](./features/)：查看 Demo、Mermaid 与 Twoslash 的写法和限制。
+- [功能](./features/) 包含 Demo、Twoslash、[Mermaid 查看器](./features/mermaid.md) 和 [Markdown 表格增强](./features/markdown-table.md) 的可操作示例。
 - [常见问题](./faq/)：排查导入、编辑链接、Windows 路径和插件覆盖问题。

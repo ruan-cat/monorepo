@@ -26,6 +26,8 @@ import {
 
 /** @see https://vitepress-ext.leelaa.cn/Mermaid.html#扩展-md-插件 */
 import { MermaidPlugin } from "@leelaa/vitepress-plugin-extended";
+import { docsEnhance } from "@ruan-cat/docs-enhance/vitepress";
+import renderMermaid from "@ruan-cat/docs-enhance/markdown-it-mermaid";
 
 // https://vp.teek.top/guide/quickstart.html#teek-引入
 import { defineTeekConfig } from "vitepress-theme-teek/config";
@@ -151,16 +153,6 @@ const defaultUserConfig: UserConfig<DefaultTheme.Config> = {
 	},
 
 	markdown: {
-		config(md) {
-			md.use(vitepressDemoPlugin);
-
-			// @ts-ignore
-			MermaidPlugin(md);
-
-			// @ts-ignore
-			md.use(copyOrDownloadAsMarkdownButtons);
-		},
-
 		codeTransformers: [
 			// @ts-ignore FIXME: 这里出现奇怪的类型报错 屏蔽了
 			transformerTwoslash(),
@@ -194,6 +186,25 @@ export function setUserConfig(
 ): UserConfig<DefaultTheme.Config> {
 	/** 最终的用户数据 */
 	const resUserConfig = merge({}, cloneDeep(defaultUserConfig), isUndefined(config) ? {} : config);
+
+	const markdown = resUserConfig.markdown;
+	if (markdown && typeof markdown === "object") {
+		const userConfig = markdown.config;
+		const features = extraConfig?.docsEnhance;
+		const mode = features === false ? "legacy" : (features?.mermaid ?? "auto");
+		markdown.config = function (md) {
+			md.use(vitepressDemoPlugin);
+			// VitePress 1.6 内置的 MarkdownIt 声明与 @types/markdown-it 的 utils 不一致。
+			const engine = md as unknown as Parameters<typeof docsEnhance>[0];
+			if (features !== false && features?.table !== false) engine.use(docsEnhance);
+			// fence 按注册的逆序处理。增强插件仅在渲染失败时委托旧组件。
+			if (mode !== false) MermaidPlugin(engine);
+			if (mode === "auto") engine.use(renderMermaid);
+			// @ts-ignore 保留原有 LLMS 插件的类型兼容处理。
+			md.use(copyOrDownloadAsMarkdownButtons);
+			return userConfig?.call(this, md);
+		};
+	}
 
 	// 处理提示词导航栏
 	handlePrompts(resUserConfig);

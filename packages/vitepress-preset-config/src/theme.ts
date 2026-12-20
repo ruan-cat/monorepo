@@ -1,5 +1,8 @@
 // https://vitepress.dev/guide/custom-theme
 import type { Theme, EnhanceAppContext } from "vitepress";
+import { onContentUpdated, useRouter } from "vitepress";
+import { onBeforeUnmount } from "vue";
+import { mountDocs } from "@ruan-cat/docs-enhance/vitepress";
 
 /**
  * 警告 将全部的样式集中在专门的文件内 在tsup内被打包出去
@@ -20,6 +23,7 @@ import CopyOrDownloadAsMarkdownButtons from "vitepress-plugin-llms/vitepress-com
 // https://vp.teek.top/guide/quickstart.html#teek-引入
 import Teek from "vitepress-theme-teek";
 import "vitepress-theme-teek/index.css";
+import "@ruan-cat/docs-enhance/style.css";
 
 // https://vp.teek.top/guide/styles-plus.html#样式增强
 // 文章一级标题渐变色
@@ -71,9 +75,60 @@ function defaultEnhanceAppPreset({ app, router, siteData }: EnhanceAppContext) {
 	// app.component("VitepressDemoPlaceholder", VitepressDemoPlaceholder);
 }
 
+/** 仅在正文更换时重新挂载。DiagView 退出时会回退一条同页历史记录。 */
+function setupDocsEnhance() {
+	if (typeof window === "undefined") return;
+	const router = useRouter();
+	const previous = router.onBeforePageLoad;
+	// VitePress 的 popstate 会按 cleanUrls 增删 .html，并把目录首页规范化。
+	const pageKey = (url: URL) =>
+		url.origin + url.pathname.replace(/(^|\/)index(\.html)?$/, "$1").replace(/\.html$/, "") + url.search;
+	let currentPage: string | undefined;
+	let content: Element | null = null;
+	let dispose: (() => void) | undefined;
+
+	const beforeLoad = async (href: string) => {
+		if ((await previous?.call(router, href)) === false) return false;
+		const trigger = document.activeElement;
+		if (
+			content?.isConnected &&
+			currentPage === pageKey(new URL(href, location.href)) &&
+			trigger?.closest(".rdi-diagram, #diagview-modal")
+		) {
+			const url = location.href;
+			if (location.hash && trigger instanceof HTMLElement && trigger.closest(".rdi-diagram")) {
+				requestAnimationFrame(() => {
+					if (trigger.isConnected && location.href === url && document.activeElement?.matches(":target")) {
+						trigger.focus({ preventScroll: true });
+					}
+				});
+			}
+			return false;
+		}
+	};
+	router.onBeforePageLoad = beforeLoad;
+	onContentUpdated(() => {
+		const article = document.querySelector<HTMLElement>(".vp-doc");
+		const next = article?.querySelector("[data-rdi-source]") ?? null;
+		if (next && next === content) return;
+		dispose?.();
+		content = next;
+		currentPage = pageKey(new URL(location.href));
+		dispose = article && next ? mountDocs(article) : undefined;
+	});
+	onBeforeUnmount(() => {
+		dispose?.();
+		if (router.onBeforePageLoad === beforeLoad) router.onBeforePageLoad = previous;
+	});
+}
+
 /** 默认主题配置 */
 export const defaultTheme = {
 	extends: Teek,
+	setup() {
+		(Teek as Theme).setup?.();
+		setupDocsEnhance();
+	},
 	// 有疑惑 根据和 teek 作者的沟通 这个配置可以不写
 	// Layout: Teek.Layout,
 	enhanceApp({ app, router, siteData }: EnhanceAppContext) {
@@ -93,6 +148,5 @@ export function defineRuancatPresetTheme(params?: DefineRuancatPresetThemeParams
 			// 执行用户传入的回调函数
 			params?.enhanceAppCallBack?.({ app, router, siteData });
 		},
-		// setup() {},
 	} satisfies Theme;
 }

@@ -87,7 +87,7 @@ export default config;
 ## 预设默认提供
 
 - **站点体验**：Teek 主题、中文界面文本、本地搜索、首页导航和 GitHub 社交链接。
-- **Markdown 能力**：Demo、Mermaid、Twoslash、行号、数学公式，以及中文容器标题。
+- **Markdown 能力**：Demo、[Mermaid 查看器](https://vitepress-preset.ruan-cat.com/features/mermaid)、[表格复制与全屏](https://vitepress-preset.ruan-cat.com/features/markdown-table)、Twoslash、行号、数学公式，以及中文容器标题。已有自定义渲染器时可按 [扩展配置](https://vitepress-preset.ruan-cat.com/config/extra-config#文档增强) 单独关闭或回退。
 - **文档结构**：按一级标题和 `frontmatter.order` 生成折叠式侧边栏；`prompts/` 与 `CHANGELOG.md` 使用独立的导航与侧边栏逻辑。
 - **扩展插件**：LLM 文档索引、Git 变更日志与 Markdown 变更日志区块默认开启，并可通过第二个参数关闭或配置。
 

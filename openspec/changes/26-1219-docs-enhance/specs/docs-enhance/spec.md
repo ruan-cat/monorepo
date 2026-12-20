@@ -14,6 +14,25 @@
 - **WHEN** VitePress 通过 md.use 和主题钩子接入
 - **THEN** 无需包装顶层配置，原有插件和 Mermaid 组件仍可用
 
+### Requirement: VitePress 预设展示与兼容
+
+预设 SHALL 提供 Markdown 表格和 Mermaid 的可交互功能页，保留已有组件和宿主自定义钩子。
+
+#### Scenario: 围栏只渲染一次
+
+- **WHEN** 默认预设遇到受支持的 Mermaid、仅旧版支持的语法和普通代码
+- **THEN** 分别使用 docs-enhance、旧 Mermaid 组件和原代码渲染器，同一围栏不重复渲染
+
+#### Scenario: 宿主保留控制权
+
+- **WHEN** 用户设置 Markdown 回调、选择旧版或自行处理围栏，并注册应用回调
+- **THEN** 保留用户设置，回调不重复执行，显式 Mermaid 组件仍可使用
+
+#### Scenario: 预设站的表格与图表实测
+
+- **WHEN** 浏览两个功能页，在亮暗及窄屏下打开并退出预览，或切页后返回
+- **THEN** 表格复制原文，宽表可滚动，动态内容不提供静态放大，焦点框完整，中文查看器和工具栏不重复
+
 ### Requirement: 可读正文和可逆增强
 
 系统 SHALL 在无脚本时保留正文，在挂载后为每个目标提供一组可用操作。

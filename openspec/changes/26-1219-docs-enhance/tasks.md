@@ -77,7 +77,24 @@
 
 ## 6. 回接
 
-- [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
+### 当前执行约定
+
+试点已结束。PR #170–175 均已合入，原试点分支已退役，保留根包 4.1.0 的历史基线。后续在 `dev` 上迭代，先核对远端和共享工作区，保持线性历史。沿用本 change，变更要求时同步更新本清单、设计与对应场景。以后续用户明确指令为准。
+
+按可独立验收的文件分工，优先委托 Grok Build 实施，主代理复核差异与交付。重型构建与浏览器验证优先放在 Dot 云电脑或 Codex Cloud，生产页面用 Dot 浏览器，优先 Terra 执行、Astra 独立审图。只回传版本、结论、失败步骤和证据入口，完整日志与截图留在产物中。先验证候选，再核对 dev CI、Workers 和实际 HTTPS 页面。分别记录脚本和视觉结果，避免把三站演示通过当成预设站或私有站已回接。
+
+### VitePress 预设
+
+- [x] [接入] packages/vitepress-preset-config/src/config.mts - 组合 Markdown 插件与用户回调，支持旧渲染、禁用及静态表格增强。
+- [x] [展示] packages/vitepress-preset-config/src/docs/features/mermaid.md - 保留原示例和旧链接，增加中文查看器与旧语法回退实测。
+- [x] [展示] packages/vitepress-preset-config/src/docs/features/markdown-table.md - 展示复制、全屏、宽表与动态内容边界。
+- [x] [回归] packages/vitepress-preset-config/src/docs/tests/docs-enhance.test.ts - 检查渲染唯一性、回退、表格原文与用户覆盖。
+- [x] [回归] packages/vitepress-preset-config/src/docs/tests/theme-enhance.test.ts - 验证应用注册、Teek 初始化、路由钩子、同页焦点和换文清理。路径别名用例修复前失败，修复后包测试 14/14。
+- [x] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
+- [ ] [验证] packages/vitepress-preset-config/wrangler.toml - 核对 dev 构建并由 Dot 在预设站生产域名复验两页，检查节点身份及关闭后的焦点。
+
+### 私有站点
+
 - [ ] [验证] Common/site - 私有环境验证 ProseTable 状态、严格模式回退和 DiagView。
 - [ ] [验证] QQ Bot Task/web - 私有环境验证静态正文换页、timeline 与 DiagView。
 
@@ -97,5 +114,14 @@
 4. 优先由 Dot 内置 Astra 子代理独立审图和复测，按实际可用性记录。每个缺陷附最短复现、修复前后提交和同条件对照图。修复后在 Dot 重跑受影响场景和三站基础回归。缺失证据保留未勾选。
 
 ## 验证记录
+
+### 预设回接
+
+- 基线 `7cc4f1c5`。旧版 Mermaid 由客户端 Vue 组件渲染，已有源码、缩放、全屏和 SVG 下载。旧站无逐表增强，已有 Popper 和水合异常，复验区分新增错误与历史错误。
+- Dot 候选 01 通过 52/60。打开首图再按 Esc，稳定后焦点落在 BODY。追踪确认页面地址无扩展名，VitePress 守卫收到带 `.html` 的路径，原节点因误判换页被替换。比较时规范化扩展名及目录首页，保留源站与查询参数，继续执行已有守卫。
+
+- Dot 候选 02（附件 `VP-RDI-CAND-02.zip`）在 Linux 通过预设 Vitest 14/14、Chromium 60/60，Astra High 独立焦点复验 14/14 并审图。同页退出保留原节点，换页与锚点正常，未新增告警。常规类型检查通过，额外严格检查仍有既有 `src/config/teek.ts` 的 `TkMessage` 隐式 any。
+
+### 三个演示站
 
 [完整程序验证与剩余边界](../../../docs/reports/2026-12-19-docs-enhance.md#程序验证记录)。[Dot 三轮实拍与测量](../../../docs/reports/2026-12-20-docs-enhance-browser.md) 覆盖公开样例。真实接入方仍需各自验证。

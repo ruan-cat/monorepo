@@ -25,6 +25,29 @@ const config = setUserConfig(
 );
 ```
 
+## 文档增强
+
+同时使用预设的 `setUserConfig` 和 [主题入口](./site-and-theme.md#使用预设主题) 后默认启用 [表格增强](../features/markdown-table.md) 和 [Mermaid 查看器](../features/mermaid.md)。无需再注册同一套插件。仅对可信的静态文档启用，静态图需要站点允许 `data:` 图片。
+
+```ts
+import { setUserConfig } from "@ruan-cat/vitepress-preset-config/config";
+
+export default setUserConfig(
+	{ markdown: { lineNumbers: false } },
+	{ docsEnhance: { table: true, mermaid: "auto" } },
+);
+```
+
+| 第二个参数中的设置                   | 行为                                                               |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `docsEnhance: { mermaid: "auto" }`   | 默认先生成静态双色图，失败时交给旧组件。普通围栏保持原渲染         |
+| `docsEnhance: { mermaid: "legacy" }` | 保留旧版 Mermaid 组件的渲染和工具栏，表格仍增强                    |
+| `docsEnhance: { mermaid: false }`    | 不接管 Mermaid 围栏，可在自己的 `markdown.config` 中注册其他渲染器 |
+| `docsEnhance: { table: false }`      | 保留普通 Markdown 表格，图表按默认方案渲染                         |
+| `docsEnhance: false`                 | 关闭两项新增强，保留旧版 Mermaid 组件渲染                          |
+
+预设先安装内置插件，随后调用用户的 `markdown.config(md)` 一次。自行改写 `md.renderer.rules.fence` 时，保留前一个处理器并转发不匹配的语言。若使用自己的 Mermaid 插件，推荐设置 `mermaid: false`。显式使用的 `<Mermaid>` 全局组件仍可用。
+
 ## 内置插件
 
 下列插件默认均会启用。传入配置对象可调整选项，传入 `false` 可关闭：

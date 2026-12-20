@@ -16,6 +16,14 @@ export type TeekConfigOptions = NonNullable<Parameters<typeof defineTeekConfig>[
  * 目前主要用于精细化配置 vitepress 的插件
  */
 export interface ExtraConfig {
+	/** 设为 false 保留旧版 Mermaid 并关闭表格增强。 */
+	docsEnhance?:
+		| false
+		| {
+				table?: boolean;
+				/** 默认先尝试静态渲染，失败时交给原有 Mermaid 组件。 */
+				mermaid?: "auto" | "legacy" | false;
+		  };
 	/**
 	 * 即 vite 的 plugins
 	 * @description
