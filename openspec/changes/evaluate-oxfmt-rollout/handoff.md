@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。第 7 节 7.1 技能与测试已验收：monorepo 两技能已推 `dev`，OpenSpec [43fe6f33](https://github.com/ruan-cat/monorepo/commit/43fe6f33) 的 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50595432944)，以及技能提交 [0cbe7ba5](https://github.com/ruan-cat/monorepo/commit/0cbe7ba5)、[b0a17a8e](https://github.com/ruan-cat/monorepo/commit/b0a17a8e) 对应 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。未发版。下一仓 common（7.2）。1.8 仍为观察项。不归档。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
+**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。第 7 节 7.1 技能与测试已验收：monorepo 两技能已推 `dev`，OpenSpec [43fe6f33](https://github.com/ruan-cat/monorepo/commit/43fe6f33) 的 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50595432944)，以及技能提交 [0cbe7ba5](https://github.com/ruan-cat/monorepo/commit/0cbe7ba5)、[b0a17a8e](https://github.com/ruan-cat/monorepo/commit/b0a17a8e) 对应 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。7.1 补充修复 init-vscode [256c3dd5](https://github.com/ruan-cat/monorepo/commit/256c3dd5) 只核对保存键重复，24 测试和 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50598020439)、[Registry](https://github.com/ruan-cat/monorepo/actions/runs/50598020474) 成功。未发版。7.2 common 已验收：配置 `ae98d9f`，CI `db43c12`，`style` `5bda303`（仅 4 份 HumanLayer 旧文档）。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。下一仓 learn-nitro-starter-with-vercel（7.3）。1.8 仍为观察项。不归档。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
 
 **SmallAliceWeb 交付边界**　`dev` 推送已触发三个现有 Cloudflare Worker 上传与部署。四个站点实际 GET 200，仅基本可达性。证据见回执。`main` 未动，非 `main` 发版。
 
@@ -85,9 +85,9 @@ flowchart TD
     hzxCfg --> hzxStyle["从干净基线全量排版并单独提交 style"]
     hzxStyle --> stop(["已推送 dev · 对应 Actions 通过"])
     stop --> nextCand["本地待迁 0 · 仅剩未检出三仓"]
-    nextCand --> unify["第 7 节统一性收尾试点 · 技能已验收，下一仓 common"]
+    nextCand --> unify["第 7 节统一性收尾试点 · 7.2 common 已验收，下一仓 Nitro"]
     unify --> skillPilot["7.1 技能与 tests"]
-    skillPilot --> commonUnify["7.2 common"]
+    skillPilot --> commonUnify["7.2 common 已验收"]
     commonUnify --> nitroUnify["7.3 learn-nitro-starter-with-vercel"]
     nitroUnify --> commUnify["7.4 11comm"]
     commUnify --> hzxUnify["7.5 hzx10"]

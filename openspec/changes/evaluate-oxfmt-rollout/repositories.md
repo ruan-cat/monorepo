@@ -278,3 +278,13 @@
 - 测试：hooks 27、vscode 20、Creator 10 通过。Astra 复核。Sol 真实暂存和 PR Bash 片段模拟。`docs/keep[1].md` 未误暂存 `docs/keep1.md`。
 - 远端：只推 `dev`，[CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。未发版。
 - 下一步：7.2 common。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## common 7.2 回执
+
+- 仓库 common，2026-12-20，`dev`。配置 `ae98d9f`，CI `db43c12`，存量 `style` `5bda303`（仅 4 份 HumanLayer 旧文档）。
+- 入口：解除 tsconfig 泛排除，收紧 Memorix 快照/镜像及链接报告路径。用户级 ESLint explicit 已核对，项目 never 和导入偏好保留，rumdl explicit 已一致，settings 仅验证。`lint-staged.config.mjs`、`simple-git-hooks.mjs` 保留密钥→链接→串行暂存和人格同步。
+- 保存：Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。延迟再显式、项目来源、`.local` 保护通过。
+- 暂存与 PR：暂存大小写互斥、失败阻断通过。PR 本机模拟特殊路径、符号链接、坏基线、误暂存通过，未建真实 PR。
+- 下游：1534 跟踪文本两轮零差异。5 普通、3 Git 忽略、9 额外后缀样本通过。
+- 远端：根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。
+- 下一步：7.3 learn-nitro-starter-with-vercel。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。

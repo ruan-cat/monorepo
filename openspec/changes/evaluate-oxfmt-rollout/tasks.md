@@ -267,16 +267,18 @@ flowchart TD
 
 ### 7.2 common
 
+已完成。配置 `ae98d9f`，CI `db43c12`，存量 `style` `5bda303`（仅 4 份 HumanLayer 旧文档）。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。1534 跟踪文本两轮零差异。Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。回执见 [common 7.2](repositories.md#common-72-回执)。7.3 从 learn-nitro-starter-with-vercel 开始。
+
 仅在 7.1 的 `dev` CI 与回执完成后开始。先核对 common 的 Git 根和实际相对路径。只动根文件。
 
-- [ ] 7.2.1 [修改] `.rumdl.toml` - 按 7.1 基线删除正向 `include`，保留 MD089 与 `force-exclude = true`，写入单条共享排除 glob。已证实生成物按 Markdown 类型保留。验证 Git 忽略文件、普通 `.md` 与 `.MDX` 大小写。
-- [ ] 7.2.2 [修改] `.oxfmtrc.json` - 已证实生成物和第三方按适用类型保留；普通手写文件包括 tsconfig 原则上解除。有证据冲突则保留并记录。
-- [ ] 7.2.3 [修改] `.vscode/settings.json` - 先验证 `source.fixAll.rumdl` 继承，再统一为 `explicit`。保留 `eslint`、导入偏好和无关设置，不改全局。
-- [ ] 7.2.4 [修改] 根实际 `lint-staged.config` 与 `simple-git-hooks.mjs` - 显式 `--config ./lint-staged.config.<实际后缀> --concurrent false`。`commit-msg` 参数保持引号。保留密钥扫描、Lychee 等专属门禁。
-- [ ] 7.2.5 [修改] `.github/workflows/cloud-pr-prettier.yml` 或该仓实际 PR 工作流 - 按独立 Oxfmt 模板统一普通文件候选与安全写回。无该入口时说明原因并调整任务。
-- [ ] 7.2.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、Git 忽略扫描、大小写排除和 PR 本机模拟。根 `format` 与版本保持原值。
-- [ ] 7.2.7 [验证] 该仓实际 `dev` CI - 推送 `dev` 并确认实际 Actions 跑通。
-- [ ] 7.2.8 [记录] `repositories.md` - 回填 common 回执。未完成 CI 或回执前不进入 7.3。
+- [x] 7.2.1 [修改] `.rumdl.toml` - 按 7.1 基线删除正向 `include`，保留 MD089 与 `force-exclude = true`，写入单条共享排除 glob。已证实生成物按 Markdown 类型保留。5 普通、3 Git 忽略、9 额外后缀样本通过。
+- [x] 7.2.2 [修改] `.oxfmtrc.json` - 解除 tsconfig 泛排除，收紧 Memorix 快照/镜像及链接报告路径。已证实生成物和第三方按适用类型保留。
+- [x] 7.2.3 [验证] `.vscode/settings.json` - 用户级 ESLint explicit 已核对，项目 never 和导入偏好保留，rumdl explicit 已一致，settings 仅验证。不改全局。
+- [x] 7.2.4 [修改] `lint-staged.config.mjs`、`simple-git-hooks.mjs` - 显式 `--config ./lint-staged.config.mjs --concurrent false`。`commit-msg` 参数保持引号。保留密钥→链接→串行暂存和人格同步。
+- [x] 7.2.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按独立 Oxfmt 模板统一普通文件候选与安全写回。PR 本机模拟特殊路径、符号链接、坏基线、误暂存通过，未建真实 PR。
+- [x] 7.2.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、Git 忽略扫描、大小写排除和 PR 本机模拟。Sol 合成 Markdown 10 次保存中位 / 最慢 45.1 / 118.6 ms。延迟再显式、项目来源、`.local` 保护、暂存/失败阻断、大小写、PR 模拟特殊路径/符号链接/坏基线/误暂存均通过。1534 跟踪文本两轮零差异。根 `format` 与版本保持原值。
+- [x] 7.2.7 [验证] 该仓实际 `dev` CI - 已推送 `dev`。根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功，无新 CI。配置 `ae98d9f`，CI `db43c12`，`style` `5bda303`。
+- [x] 7.2.8 [记录] `repositories.md` - 已回填 common 7.2 回执。下一仓 7.3 learn-nitro-starter-with-vercel。
 
 ### 7.3 learn-nitro-starter-with-vercel
 
