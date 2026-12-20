@@ -91,6 +91,28 @@ async function diagram(page, shot) {
 		await card.locator(".diagview-btn svg").evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).filter)),
 		["none", "none", "none"],
 	);
+	// Accept CSS Color 4 / oklch values, and measure the resolved icon stroke against the host surface.
+	const ratios = await card.locator(".diagview-btn svg").evaluateAll((nodes) => {
+		const ctx = document.createElement("canvas").getContext("2d");
+		const luminance = (color) => {
+			ctx.fillStyle = color;
+			ctx.fillRect(0, 0, 1, 1);
+			const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+				.map((c) => c / 255)
+				.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		return nodes.map((el) => {
+			const style = getComputedStyle(el);
+			const fg = luminance(style.color);
+			const bg = luminance(style.getPropertyValue("--dv-page-bg"));
+			return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+		});
+	});
+	assert.ok(
+		ratios.every((value) => value >= 3),
+		"toolbar contrast " + ratios.join(", "),
+	);
 	const paint = await card.evaluate((el) => ({
 		text: getComputedStyle(el.querySelector(".node text")).fill,
 		box: getComputedStyle(el.querySelector(".node rect")).fill,
