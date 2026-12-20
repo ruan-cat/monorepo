@@ -97,10 +97,12 @@
 ### 第四站持续视觉回归
 
 - [x] [回归] packages/docs-enhance/tests/visual/preset.test.ts - 真实 Teek 预设站检查带后缀与无后缀路由、同文锚点、Esc 稳定还焦、新旧 Mermaid 唯一渲染及表格换页。
-- [ ] [集成] .github/workflows/docs-enhance-visual.yml - 构建同一提交的预设站并保留三站原用例，核验 dev 实际运行及四站证据。
+- [x] [集成] .github/workflows/docs-enhance-visual.yml - 构建同一提交的预设站并保留三站原用例，核验 dev 实际运行及四站证据。
 - [x] [验证] packages/docs-enhance/docs/testing.md - 同步复跑命令，记录 Dot 候选、故障注入和云端执行结果。
 
 Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、移除旧时间线回退、移除第二张增强画布时分别失败。先逐图滚入触发延迟初始化，再对齐 Teek 目录锚点。在进入页面和打开图前分别记录 URL，退出后比较完整地址与原节点身份。
+
+提交 `a5387301` 的 [dev 四站工作流](https://github.com/ruan-cat/monorepo/actions/runs/50639645604) 已通过。组件单测 9/9、预设测试 14/14、浏览器用例 17/17（原 13 项和预设 4 项）。[截图附件](https://github.com/ruan-cat/monorepo/actions/runs/50639645604/artifacts/17371039537) 保留 7 天，134 张中预设占 40 张。后续查看最新运行的 `preset-*` 原图与 Vitest 日志，`parity.json` 仅覆盖原三站脚本。
 
 ### 私有站点
 
