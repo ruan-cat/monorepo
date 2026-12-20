@@ -50,6 +50,14 @@ async function table(page, shot) {
 		];
 	});
 	assert.deepEqual(geometry.map(Math.round), [106, 106, 40, 40, 8, 8, 8]);
+	const edge = await page.evaluate(() => {
+		const table = document.querySelector("table[data-rdi-source]");
+		return (
+			table.querySelector("thead tr th:last-child").getBoundingClientRect().right -
+			document.querySelector('[data-rdi-action="open"]').getBoundingClientRect().right
+		);
+	});
+	assert.ok(Math.abs(edge) <= 2, "visible table edge vs toolbar: " + edge);
 	await shot("table-controls");
 	const source = await page.locator("table[data-rdi-source]").getAttribute("data-rdi-source");
 	assert.match(source, /\[示例\]\(https:\/\/example\.com\/\)/);
@@ -101,6 +109,8 @@ async function diagram(page, shot) {
 	const code = page.locator("details[open] pre").filter({ hasText: "flowchart LR" });
 	await code.waitFor();
 	assert.match(await code.innerText(), /A\[来源\] --> B\[渲染\]/);
+	await button(page, "复制 Mermaid 源码").click();
+	assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await code.innerText());
 	await summary.click();
 	await preview.click();
 	const modal = page.locator("#diagview-modal.open");
@@ -223,11 +233,18 @@ try {
 				await diagram.scrollIntoViewIfNeeded();
 				await page.locator(".diagview-wrapper").nth(idx).waitFor();
 			}
-			await page.locator(".diagview-wrapper").nth(1).waitFor();
+			assert.equal(await page.locator(".diagview-wrapper").count(), 2);
 			const ids = await page.locator(".diagview-wrapper marker[id]").evaluateAll((els) => els.map((el) => el.id));
 			assert.ok(ids.length && new Set(ids).size === ids.length);
 			await page.goBack();
 			await page.waitForURL(url.href);
+			// The router updates the address before the previous article has left the DOM.
+			await page.locator('table[data-rdi-source*="example.com"]').waitFor();
+			await page.waitForFunction(
+				() =>
+					document.querySelectorAll(".rdi-viewer-canvas").length === 1 &&
+					document.querySelector(".rdi-viewer-canvas .node")?.textContent.includes("来源"),
+			);
 			await button(page, "放大 Mermaid 图表").scrollIntoViewIfNeeded();
 			await page.locator(".diagview-wrapper").waitFor();
 			assert.equal(await button(page, "复制表格").count(), 1);
