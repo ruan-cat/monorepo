@@ -16,7 +16,11 @@ export default defineNuxtConfig({
 		},
 	},
 	fonts: { providers: { google: false, googleicons: false, bunny: false, fontshare: false, fontsource: false } },
-	site: { url: process.env.NUXT_PUBLIC_SITE_URL || "http://localhost:3000" },
+	site: {
+		url:
+			process.env.NUXT_PUBLIC_SITE_URL ||
+			(process.env.NODE_ENV === "production" ? "https://docs-enhance-docus.ruan-cat.com" : "http://localhost:3000"),
+	},
 	ogImage: { enabled: false },
 	routeRules: { "/": { redirect: "/docs" } },
 	nitro: { prerender: { routes: ["/docs", "/docs/cases", "/docs/navigation"] } },

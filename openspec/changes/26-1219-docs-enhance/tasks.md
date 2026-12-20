@@ -36,7 +36,16 @@
 - [x] [修复] packages/docs-enhance/src/style.css - 单独核对预览表格中链接自身的键盘焦点轮廓。
 - [x] [修复] packages/docs-enhance/src/diagram.ts - 明暗时序图消息文字提高对比度，检查导出的颜色。
 
-## 4. 回接
+## 4. Workers 生产验证
+
+- [ ] [修复] .github/workflows/ci.yaml - 保留原有测试范围，用 tests 专用配置避免加载无关项目。
+- [ ] [新增] demos/docs-enhance-docus/wrangler.toml - 独立域名，检查根入口、站点 URL 和预渲染产物。
+- [ ] [新增] demos/docs-enhance-fumadocs/wrangler.toml - 验证静态页面和相对链接。
+- [ ] [新增] demos/docs-enhance-vitepress/wrangler.toml - 验证默认主题资源和深链接。
+- [ ] [验证] demos/docs-enhance-content/README.md - 从 dev 部署同一版本，在三个生产域名复跑 Dot 浏览器矩阵，记录证据。
+- [ ] [配置] demos/docs-enhance-*/wrangler.toml - Workers Builds 绑定 dev，按共享源和各站路径触发，核对云端配置与构建。
+
+## 5. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
 - [ ] [验证] Common/site - 私有环境验证 ProseTable 状态、严格模式回退和 DiagView。

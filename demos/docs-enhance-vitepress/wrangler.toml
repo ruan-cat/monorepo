@@ -1,0 +1,13 @@
+name = "docs-enhance-vitepress"
+compatibility_date = "2026-11-23"
+preview_urls = false
+workers_dev = false
+
+[assets]
+directory = "./.vitepress/dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+[[routes]]
+pattern = "docs-enhance-vitepress.ruan-cat.com"
+custom_domain = true
