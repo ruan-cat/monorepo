@@ -5,6 +5,8 @@ on:
   pull_request:
     paths: &visual-paths
       - "packages/docs-enhance/**"
+      - "packages/vitepress-preset-config/**"
+      - "packages/utils/**"
       - "demos/docs-enhance-*/**"
       - ".github/workflows/docs-enhance-visual.yml"
       - ".github/actions/setup-monorepo/**"
@@ -25,7 +27,7 @@ concurrency:
 
 jobs:
   visual:
-    name: Chromium · Docus / Fumadocs / VitePress
+    name: Chromium · Docus / Fumadocs / VitePress / VitePress Preset
     # Playwright 1.58.2 has no chromium-headless-shell target for Ubuntu 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -47,10 +49,16 @@ jobs:
         run: |
           pnpm --filter "./demos/docs-enhance-*" --workspace-concurrency=2 run build
           node packages/docs-enhance/tests/playgrounds.mjs
-      - name: Vitest 运行真实浏览器交互与像素断言
+      - name: 构建第四站 VitePress 预设并检查用户配置与渲染回退
+        run: |
+          pnpm --filter @ruan-cat/utils run build
+          pnpm --filter @ruan-cat/vitepress-preset-config run build
+          pnpm --dir packages/vitepress-preset-config exec vitest run
+          pnpm --filter @ruan-cat/vitepress-preset-config run build:docs
+      - name: Vitest 运行四站真实浏览器交互与像素断言
         env:
           RDI_SHOTS: ${{ runner.temp }}/docs-enhance-visual
-        run: pnpm --filter @ruan-cat/docs-enhance run test:visual
+        run: pnpm --filter @ruan-cat/docs-enhance run test:visual --reporter=verbose
       - name: 保留截图及原站交互报告
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6

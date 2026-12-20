@@ -94,6 +94,14 @@
 - [x] [验证] packages/vitepress-preset-config/wrangler.toml - 核对 dev 构建并由 Dot 在预设站生产域名复验两页，检查节点身份及关闭后的焦点。
 - [x] [修复] packages/utils/package.json - 工具包文档相对导入预设源码，单独构建时也需解析和构建 docs-enhance。核对 Turbo 依赖图与独立 Workers 构建。
 
+### 第四站持续视觉回归
+
+- [x] [回归] packages/docs-enhance/tests/visual/preset.test.ts - 真实 Teek 预设站检查带后缀与无后缀路由、同文锚点、Esc 稳定还焦、新旧 Mermaid 唯一渲染及表格换页。
+- [ ] [集成] .github/workflows/docs-enhance-visual.yml - 构建同一提交的预设站并保留三站原用例，核验 dev 实际运行及四站证据。
+- [x] [验证] packages/docs-enhance/docs/testing.md - 同步复跑命令，记录 Dot 候选、故障注入和云端执行结果。
+
+Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、移除旧时间线回退、移除第二张增强画布时分别失败。先逐图滚入触发延迟初始化，再对齐 Teek 目录锚点。在进入页面和打开图前分别记录 URL，退出后比较完整地址与原节点身份。
+
 ### 私有站点
 
 - [ ] [验证] Common/site - 私有环境验证 ProseTable 状态、严格模式回退和 DiagView。

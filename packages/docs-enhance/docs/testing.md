@@ -29,10 +29,20 @@ pnpm --filter @ruan-cat/docs-enhance exec playwright install --only-shell chromi
 pnpm --filter @ruan-cat/docs-enhance run build
 pnpm --filter "./demos/docs-enhance-*" --workspace-concurrency=2 run build
 node packages/docs-enhance/tests/playgrounds.mjs
+pnpm --filter @ruan-cat/utils run build
+pnpm --filter @ruan-cat/vitepress-preset-config run build
+pnpm --dir packages/vitepress-preset-config exec vitest run
+pnpm --filter @ruan-cat/vitepress-preset-config run build:docs
 pnpm --filter @ruan-cat/docs-enhance run test:visual
 ```
 
-[Vitest 用例](https://github.com/ruan-cat/monorepo/blob/dev/packages/docs-enhance/tests/visual/playgrounds.test.ts) 只启动本次构建的三个静态站点。每站覆盖 1440px 和 390px、亮暗主题。分别点击放大后按 Esc、按 Enter 放大后点击关闭。比较焦点按钮实拍与临时透明描边对照，四条直边各自超过 90% 的采样位置必须出现可辨像素变化。另检查图标、间距、位置、Mermaid 悬停工具栏与中文查看器，并在桌面执行完整交互脚本。
+四个消费场景共用同一工作流，测试只访问当前提交生成的本地站点。每站覆盖 1440px 和 390px、亮暗主题。三个 Playground 和真实预设站使用不同的页面与选择器。
+
+- [三个 Playground](https://github.com/ruan-cat/monorepo/blob/dev/packages/docs-enhance/tests/visual/playgrounds.test.ts) 分别点击放大后按 Esc、按 Enter 放大后点击关闭。另检查图标、间距、位置、Mermaid 悬停工具栏与中文查看器，并在桌面执行完整交互脚本。
+- [VitePress 预设站](https://github.com/ruan-cat/monorepo/blob/dev/packages/docs-enhance/tests/visual/preset.test.ts) 直接打开 `/features/mermaid` 和 `/features/mermaid.html#渲染效果`。流程图、时序图各有一个增强画布，旧组件必须绘制时间线的内容 SVG。Enter 打开查看器后按 Esc，等待历史回退和页面稳定，检查 URL、原节点身份与焦点。通过正文链接进入表格页，检查动态表格勾选与复制、静态表格全屏与还焦，再返回图表页检查重复挂载。
+- [共用像素检查](https://github.com/ruan-cat/monorepo/blob/dev/packages/docs-enhance/tests/visual/browser.ts) 比较焦点按钮实拍与临时透明描边对照，四条直边各自超过 90% 的采样位置必须出现可辨像素变化。
+
+仅复跑预设站时，完成上面的组件库、工具包与预设站构建后，执行 `pnpm --filter @ruan-cat/docs-enhance run test:visual preset.test.ts`。排查时先查 `preset-宽度-主题` 开头的截图。若仅无后缀页面还焦失败，对比浏览器路径与路由守卫收到的路径，留意 VitePress 自动增删的 `.html`。若旧时间线缺失，检查旧组件注册与 Markdown 围栏的回退顺序。
 
 截图默认保存在包内 `node_modules/.cache/docs-enhance-visual`，可用 `RDI_SHOTS` 指定独立目录。Actions 保留当前提交的截图与交互报告 7 天。检查失败时先按站点、宽度、主题比较 `before`、`escape`、`close` 和 `failure`。直边检测不覆盖圆角形状、所有配色和整页排版，仍需抽查原图。
 

@@ -102,7 +102,12 @@
 
 ### Requirement: 跨宿主验收
 
-项目 SHALL 维护 Docus、Fumadocs、VitePress 三个独立私有 playground 与两个来源站点的回接记录。
+项目 SHALL 在同一视觉工作流中检查 Docus、Fumadocs、VitePress 三个独立 playground 和 VitePress 预设文档站，另外维护两个私有来源站点的回接记录。
+
+#### Scenario: 预设站持续回归
+
+- **WHEN** 增强包、预设包或构建依赖变化触发视觉工作流
+- **THEN** 对当前提交的预设站执行亮暗、桌面与窄屏检查，验证无后缀及 .html 页面、锚点与 Esc 后原节点还焦，增强图和旧时间线分别只渲染一次，换页后表格可用，失败保留截图
 
 #### Scenario: 公开样例验证
 
