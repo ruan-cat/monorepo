@@ -74,9 +74,9 @@
 
 ## 2026-12-20 当前进度
 
-登记 18 仓，另有表外 common。12 已交付（试点 2 + 正式 10：notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib），本地可用 16，待迁 4 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。已完成正式仓均在 `dev`，包管理器为 pnpm 12.4.1。上批 12psi、11comm、10wms 已交付；本批 09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。本批顺序 09oa、08mes、SmallAliceWeb。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。后续顺序 gzpc-big-screen、dfsw-assets-admin、stars-list、hzx10。1.8 仍为观察项。
+登记 18 仓，另有表外 common。13 已交付（试点 2 + 正式 11：notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen），本地可用 16，待迁 3 仓，未检出 3 仓。「14 仓待迁」是 12 月 15 日历史计数。本表只记仓库名和状态，不抄本机地址，不写私人简历细节。已完成正式仓均在 `dev`，包管理器为 pnpm 12.4.1。上批 12psi、11comm、10wms 已交付；本批 09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI。resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。本批顺序 09oa、08mes、SmallAliceWeb。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。后续候选 dfsw-assets-admin、stars-list、hzx10。1.8 仍为观察项。下批尤其 hzx10 做入口核对，不添加编辑器独立规则。
 
-共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中日志指向项目 oxfmt 0.82.0 与 rumdl 0.4.1，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断通过。已有 PR 流程保留触发；本机模拟含中文空格方括号、精确写回、无效基线失败退出，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。09oa 的 SHA、保存耗时、存量构成、基线故障与 CI 见回执。08mes 的 SHA、保存耗时、存量构成、构建结果与 CI 见回执。SmallAliceWeb 的 SHA、保存耗时、存量构成、构建结果、Vitest 基线故障、Actions 与部署见回执。learn-nitro-starter-with-vercel 的 SHA、保存耗时、存量构成、Nitro 两套构建与 Actions 见回执。eams-component-lib 的 SHA、保存耗时、MDC 修复、TS2322 基线与 Actions 见回执。09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel 与 eams-component-lib 另有 Sol 复核通过。
+共同验收：pnpm 12.4.1 冻结安装通过。Oxfmt 0.82.0、rumdl 0.4.1、仅 MD089。根显式开发依赖和平台包提升。隔离 VS Code 中日志指向项目 oxfmt 0.82.0 与 rumdl 0.4.1，Prettier 未注册。真实样本副本用 VS Code 显式保存命令，等价 Ctrl+S，不是物理按键。延迟自动保存后再保存；读盘及 CLI 再次排版字节一致。中文空格、部分暂存、错误阻断通过。已有 PR 流程保留触发；本机模拟含中文空格方括号、精确写回、无效基线失败退出，这不是真实 PR 事件。独立 `style` 前干净，二次全量差异哈希一致，最终复跑零差异。09oa 的 SHA、保存耗时、存量构成、基线故障与 CI 见回执。08mes 的 SHA、保存耗时、存量构成、构建结果与 CI 见回执。SmallAliceWeb 的 SHA、保存耗时、存量构成、构建结果、Vitest 基线故障、Actions 与部署见回执。learn-nitro-starter-with-vercel 的 SHA、保存耗时、存量构成、Nitro 两套构建与 Actions 见回执。eams-component-lib 的 SHA、保存耗时、MDC 修复、TS2322 基线与 Actions 见回执。gzpc-big-screen 的 SHA、保存耗时、Vite+ 入口核对、存量构成、保护文件、测试构建与 Actions 见回执。09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib 与 gzpc-big-screen 另有 Sol 复核通过。
 
 | 序号 | 仓库                            | 状态         | 要点                                                                                                                                                                                                                                                                 |
 | ---: | ------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -93,14 +93,14 @@
 |   11 | mall-nuxt                       | 未检出       | 暂缓。                                                                                                                                                                                                                                                               |
 |   12 | learn-nitro-starter-with-vercel | 已完成       | `style` `2b78334`。基线 `67c2ecb` 与 `main` 一致。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/learn-nitro-starter-with-vercel/actions/runs/50577580833)。见 [learn-nitro-starter-with-vercel 回执](#learn-nitro-starter-with-vercel-回执)。 |
 |   13 | eams-component-lib              | 已完成       | `style` `8b2f780`。从 `main` `a785002` 新建 `dev`，`main` 未变。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/eams-component-lib/actions/runs/50579454155)。见 [eams-component-lib 回执](#eams-component-lib-回执)。                          |
-|   14 | gzpc-big-screen                 | 待后续决定   | 后续顺序第一仓。有根 `.prettierignore`。                                                                                                                                                                                                                             |
-|   15 | dfsw-assets-admin               | 待后续决定   | 后续顺序第二仓。根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                    |
-|   16 | stars-list                      | 待后续决定   | 后续顺序第三仓。根目录无 `.prettierignore`。                                                                                                                                                                                                                         |
-|   17 | hzx10                           | 待后续决定   | 后续顺序第四仓。根 `format` 为 `vp fmt --write`。根目录无 `.prettierignore`。                                                                                                                                                                                        |
+|   14 | gzpc-big-screen                 | 已完成       | `style` `b0c08ec`。基线 `dee9141`，`main` 未动。`dev` 推送及对应 Actions 通过，[Actions](https://github.com/ruan-cat/gzpc-big-screen/actions/runs/50581472223)。见 [gzpc-big-screen 回执](#gzpc-big-screen-回执)。                                                   |
+|   15 | dfsw-assets-admin               | 待后续决定   | 后续候选第一仓。根目录无 `.prettierignore`。暂存入口为 `lint-staged.config.mjs`。                                                                                                                                                                                    |
+|   16 | stars-list                      | 待后续决定   | 后续候选第二仓。根目录无 `.prettierignore`。                                                                                                                                                                                                                         |
+|   17 | hzx10                           | 待后续决定   | 后续候选第三仓。根 `format` 为 `vp fmt --write`。根目录无 `.prettierignore`。下批尤其核对入口。                                                                                                                                                                      |
 |   18 | rm-monorepo                     | 未检出       | 暂缓。                                                                                                                                                                                                                                                               |
 |    — | common                          | 已试点，表外 | 不重复迁移。                                                                                                                                                                                                                                                         |
 
-2026-12-15 盘点表与 2026-12-19 快照保留为历史。notes、resume、12psi、11comm、10wms、09oa、08mes 的完成状态以本节矩阵和回执为准。SmallAliceWeb 的完成状态以本节矩阵和回执为准。learn-nitro-starter-with-vercel 的完成状态以本节矩阵和回执为准。eams-component-lib 的完成状态以本节矩阵和回执为准。
+2026-12-15 盘点表与 2026-12-19 快照保留为历史。notes、resume、12psi、11comm、10wms、09oa、08mes 的完成状态以本节矩阵和回执为准。SmallAliceWeb 的完成状态以本节矩阵和回执为准。learn-nitro-starter-with-vercel 的完成状态以本节矩阵和回执为准。eams-component-lib 的完成状态以本节矩阵和回执为准。gzpc-big-screen 的完成状态以本节矩阵和回执为准。
 
 ## notes 回执
 
@@ -215,6 +215,17 @@
 - 存量：`style` 20 项。Sol 独立验收。
 - 远端：已推送 `dev`，对应 Actions 通过，见 [Actions](https://github.com/ruan-cat/eams-component-lib/actions/runs/50579454155)。没有建测试 PR。未做整站部署。
 - 回退：先独立撤回 `style`，配置另回退。未实操。边界：本机 PR 模拟不等于云端 PR；TS2322 基线保持原样；未做整站部署。
+
+## gzpc-big-screen 回执
+
+- 仓库 gzpc-big-screen，2026-12-20，`dev`。预检基线 `dee9141`，`main` 未动。配置 `5bf9215`，CI `ee77db5`，生成文件保护 `3418ad3`，存量 `style` `b0c08ec`。
+- 入口：根 Oxfmt / rumdl、保存、暂存、CI、已有 PR 工作流。根精确 oxfmt 0.82.0、rumdl 0.4.1 显式提升。冻结安装。真实编辑器项目来源。Windows Vite+ 自动选择 `vp`，虽同报 0.82.0，首次保存与 CLI 末尾换行有差异；工作区指定 `oxc.path.oxfmt` 为 `./node_modules/oxfmt/bin/oxfmt` 复测通过。下批尤其 hzx10 做入口核对，不添加编辑器独立规则。
+- 保存：隔离真实文件显式保存。中位 / 最慢 70.7 / 88.7 ms。显式十次 CLI 一致。延迟自动落盘后再显式一致。
+- 暂存与 PR：中文空格、部分暂存、无关文件保护、错误阻断通过。PR 提取脚本本机模拟和坏基线通过，未建真实 PR。
+- 下游：隔离预检。174 份 Markdown，609 个 Oxfmt 文件。全量两轮零新增差异。保护第三方 Draco JS 与实际生成的 `legacy/src/auto-imports.d.ts`；Draco README 参与。`format` → `build:legacy` → `format` 各步与预检哈希一致。对照 342 源码中抽取的文案、属性与数值和 218 项资源无变化。串行 7 套 273 测试通过。依赖包、一期、二期、legacy 构建及二期 vue-tsc 通过。未做浏览器视觉验收。
+- 存量：`style` 129 项。Sol 独立验收。
+- 远端：已推送 `dev`，对应 Actions 通过，见 [Actions](https://github.com/ruan-cat/gzpc-big-screen/actions/runs/50581472223)。没有建测试 PR。未做浏览器视觉验收。
+- 回退：先独立撤回 `style`，配置另回退。未实操。边界：本机 PR 模拟不等于云端 PR；未做浏览器视觉验收。
 
 ## 逐仓回执模板
 
