@@ -26,7 +26,8 @@ concurrency:
 jobs:
   visual:
     name: Chromium · Docus / Fumadocs / VitePress
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 has no chromium-headless-shell target for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -52,7 +53,7 @@ jobs:
         run: pnpm --filter @ruan-cat/docs-enhance run test:visual
       - name: 保留截图及原站交互报告
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: docs-enhance-visual-${{ github.sha }}
           path: ${{ runner.temp }}/docs-enhance-visual
