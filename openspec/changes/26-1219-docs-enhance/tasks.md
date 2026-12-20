@@ -91,8 +91,8 @@
 - [x] [回归] packages/vitepress-preset-config/src/docs/tests/docs-enhance.test.ts - 检查渲染唯一性、回退、表格原文与用户覆盖。
 - [x] [回归] packages/vitepress-preset-config/src/docs/tests/theme-enhance.test.ts - 验证应用注册、Teek 初始化、路由钩子、同页焦点和换文清理。路径别名用例修复前失败，修复后包测试 14/14。
 - [x] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
-- [ ] [验证] packages/vitepress-preset-config/wrangler.toml - 核对 dev 构建并由 Dot 在预设站生产域名复验两页，检查节点身份及关闭后的焦点。
-- [ ] [修复] packages/utils/package.json - 工具包文档相对导入预设源码，单独构建时也需解析和构建 docs-enhance。核对 Turbo 依赖图与独立 Workers 构建。
+- [x] [验证] packages/vitepress-preset-config/wrangler.toml - 核对 dev 构建并由 Dot 在预设站生产域名复验两页，检查节点身份及关闭后的焦点。
+- [x] [修复] packages/utils/package.json - 工具包文档相对导入预设源码，单独构建时也需解析和构建 docs-enhance。核对 Turbo 依赖图与独立 Workers 构建。
 
 ### 私有站点
 
@@ -122,6 +122,11 @@
 - Dot 候选 01 通过 52/60。打开首图再按 Esc，稳定后焦点落在 BODY。追踪确认页面地址无扩展名，VitePress 守卫收到带 `.html` 的路径，原节点因误判换页被替换。比较时规范化扩展名及目录首页，保留源站与查询参数，继续执行已有守卫。
 
 - Dot 候选 02（附件 `VP-RDI-CAND-02.zip`）在 Linux 通过预设 Vitest 14/14、Chromium 60/60，Astra High 独立焦点复验 14/14 并审图。同页退出保留原节点，换页与锚点正常，未新增告警。常规类型检查通过，额外严格检查仍有既有 `src/config/teek.ts` 的 `TkMessage` 隐式 any。
+
+- 生产 `b5d8ce25`（附件 `VP-RDI-PROD-B5D8CE25.zip`）。Dot Terra High 在 [Mermaid](https://vitepress-preset.ruan-cat.com/features/mermaid) 与 [Markdown 表格](https://vitepress-preset.ruan-cat.com/features/markdown-table) 通过 56/56，390px 触屏补测 6/6。两张增强图、一张旧时间线，三表仅两张允许全屏。锚点退出保留原节点，勾选状态和四边焦点框正常。Astra High 审图，首次独立加载有两组超时，Terra 同条件通过。
+- `b5d8ce25` 的预设站构建成功，但工具包独立构建报 `Cannot find package '@ruan-cat/docs-enhance'`。提交 `642c7eff` 给工具包补上文档开发依赖后，Turbo 依赖图包含增强包构建，工具包与预设站在内的 10 个 Workers Builds 全部通过。[常规 CI](https://github.com/ruan-cat/monorepo/actions/runs/50630666513) 与 [三个演示站视觉回归](https://github.com/ruan-cat/monorepo/actions/runs/50630666519) 通过，后者为单测 9/9 和视觉用例 13/13。
+
+- Dot 附件 `VP-RDI-PROD-642C.zip`。Astra High 独立复验 1440px 暗色、390px 亮色共 4/4，图面与表格均还焦。首次两组卡在 Mermaid 页的 DOMContentLoaded，尚未开始交互断言。复跑约 8.6 秒已完成 Esc 还焦时该事件仍未触发。后续记录页面加载与控件可操作两个时间点，保留加载延迟问题。
 
 ### 三个演示站
 
