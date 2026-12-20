@@ -105,6 +105,7 @@
 	outline-offset: 2px;
 }
 
+[data-rdi-root][data-rdi-theme="docus"] table[data-rdi-static][data-rdi-source] a:focus-visible,
 [data-rdi-root] .rdi-dialog .rdi-viewport a:focus-visible {
 	outline: 2px solid var(--rdi-fg, var(--rdi-default-fg));
 	outline-offset: 2px;
@@ -130,6 +131,7 @@
 	border: 1px solid var(--rdi-border, var(--rdi-default-border));
 }
 
+[data-rdi-root][data-rdi-theme="docus"] table[data-rdi-static][data-rdi-source] a,
 [data-rdi-root] :is(.rdi-inline, .rdi-viewport) a {
 	color: var(--rdi-primary, var(--rdi-readable, var(--rdi-default-primary)));
 }
