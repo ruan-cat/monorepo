@@ -1,6 +1,6 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节 7.1 技能与测试已验收，7.2–7.5 未勾选。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。
 
 第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
@@ -282,16 +282,18 @@ flowchart TD
 
 ### 7.3 learn-nitro-starter-with-vercel
 
-仅在 7.2 的 `dev` CI 与回执完成后开始。当前根文件已核：`.rumdl.toml` 仍有正向 `include`；`.vscode/settings.json` 已是 `source.fixAll.rumdl = explicit`；`simple-git-hooks.mjs` 已显式 `--config ./lint-staged.config.js --concurrent false` 且 `commit-msg` 带引号；PR 候选仍是扩展名列表，且缺 html、vue、toml。
+已完成。根 rumdl/暂存 `f133995`，PR `49f4524`。[Actions](https://github.com/ruan-cat/learn-nitro-starter-with-vercel/actions/runs/50599852926) 成功。仅改 `.rumdl.toml`、`lint-staged.config.js`、`.github/workflows/cloud-pr-prettier.yml`。`.oxfmtrc.json`、保存、Lychee 和 hooks 声明已符合，只核对。62 跟踪文本两轮零差异。未部署，未建真实 PR。回执见 [learn-nitro-starter-with-vercel 7.3](repositories.md#learn-nitro-starter-with-vercel-73-回执)。7.4 从 11comm 开始。
 
-- [ ] 7.3.1 [修改] `.rumdl.toml` - 删除 `include = ["**/*.md", "**/*.markdown"]`，保留 MD089、`force-exclude = true` 和现有 `dist`、`node_modules`、`.output`、`.nitro` 排除，写入单条共享排除 glob。验证大小写与 Git 忽略扫描。
-- [ ] 7.3.2 [修改] `.oxfmtrc.json` - 保留锁文件、`dist`、`node_modules`、`.output`、`.nitro`、`.vercel`、`.wrangler`。普通手写文件包括 tsconfig 原则上不新增排除。
-- [ ] 7.3.3 [验证] `.vscode/settings.json` - 先验证 `source.fixAll.rumdl` 继承。已是 `explicit` 则保持；缺项再补。保留 lychee 折叠，不改全局。
-- [ ] 7.3.4 [验证] `lint-staged.config.js`、`simple-git-hooks.mjs` - 确认显式根配置、`--concurrent false`、`commit-msg` 引号和 lychee 门禁仍在。Markdown 大小写与 rumdl 顺序按 7.1 基线核对。
-- [ ] 7.3.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt `--no-error-on-unmatched-pattern` 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留 NUL、坏基线、同仓权限、精确暂存和安全写回。
-- [ ] 7.3.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥和 PR 本机模拟。根 `format` 与 oxfmt 0.82.0、rumdl 0.4.1 不改。
-- [ ] 7.3.7 [验证] `.github/workflows/format-check.yml` - 推送 `dev` 并确认实际 Actions 跑通。
-- [ ] 7.3.8 [记录] `repositories.md` - 回填 learn-nitro-starter-with-vercel 回执。未完成 CI 或回执前不进入 7.4。
+仅在 7.2 的 `dev` CI 与回执完成后开始。先核对 Git 根和实际相对路径。只动根文件。
+
+- [x] 7.3.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和现有 `dist`、`node_modules`、`.output`、`.nitro` 排除，写入单条共享排除 glob。根 rumdl/暂存 `f133995`。5 普通、3 Git 忽略、9 额外后缀样本通过。
+- [x] 7.3.2 [验证] `.oxfmtrc.json` - 已符合锁文件、`dist`、`node_modules`、`.output`、`.nitro`、`.vercel`、`.wrangler` 保护，只核对未改。普通手写文件包括 tsconfig 未新增排除。
+- [x] 7.3.3 [验证] `.vscode/settings.json` - 保存声明已符合，`source.fixAll.rumdl = explicit` 只核对。保留 lychee 折叠，不改全局。
+- [x] 7.3.4 [修改] `lint-staged.config.js` - 根暂存 `f133995`。Markdown 大小写互斥与 rumdl 顺序按 7.1 基线落地。`simple-git-hooks.mjs` 显式根配置、`--concurrent false`、`commit-msg` 引号和 lychee 门禁已符合，只核对。
+- [x] 7.3.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - PR `49f4524`。候选改为普通文件，由 Oxfmt `--no-error-on-unmatched-pattern` 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。PR 本机模拟合成 `index.html` / `.rumdl.toml` / `lychee.toml` / Vue、特殊路径与脏兄弟、链接跳过和坏基线无写通过，未建真实 PR。
+- [x] 7.3.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥和 PR 本机模拟。Sol 实测 10 次显式保存、延迟再显式、仓内来源、真实暂存和 PR 本机脚本合成 `index.html` / `.rumdl.toml` / `lychee.toml` / Vue、部分暂存、失败回滚、大小写、特殊路径与脏兄弟、链接跳过和坏基线无写均通过。62 跟踪文本两轮零差异。5 普通、3 Git 忽略、9 额外后缀。Vercel 和 Cloudflare 预设构建、再格式均通过。根 `format` 与 oxfmt 0.82.0、rumdl 0.4.1 不改。未部署，未建真实 PR。
+- [x] 7.3.7 [验证] `.github/workflows/format-check.yml` - 已推送 `dev`。[Actions](https://github.com/ruan-cat/learn-nitro-starter-with-vercel/actions/runs/50599852926) 成功。根 rumdl/暂存 `f133995`，PR `49f4524`。未部署，未建真实 PR。
+- [x] 7.3.8 [记录] `repositories.md` - 已回填 learn-nitro-starter-with-vercel 7.3 回执。下一仓 7.4 11comm。
 
 ### 7.4 11comm
 

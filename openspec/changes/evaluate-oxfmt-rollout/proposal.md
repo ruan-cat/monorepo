@@ -13,7 +13,7 @@
 - 推广 Oxfmt 的 package.json 字段排序，保留 scripts 与条件导出的手写顺序，复用唯一的 format 入口。使用 rumdl 的 pnpm 12 项目显式提升 `@rumdl/cli-*`。
 - 完整迁移包含配置与存量。先提交配置、获得干净基线，再单独处理存量，详见 [实施设计](design.md) 和 [任务清单](tasks.md)。
 - 已迁移工作区显式禁用 Prettier 格式化，移除无调用方的旧依赖和配置。保留仍被测试、生成器等使用的包，不改变其他项目或个人全局设置。
-- 第 7 节统一性收尾试点：先改 `init-prettier-git-hooks`、`init-vscode` 与 `tests/`，再串行 common、learn-nitro-starter-with-vercel、11comm、hzx10。根 `format` 字面量和版本不改。rumdl 删除会盖掉 Git 文件规则的正向 include，保留 MD089 和 `force-exclude = true`，用单条共享 glob 排除额外 Markdown 后缀并验证大小写。保存动作统一为 `source.fixAll.rumdl = explicit`，先验证继承。钩子显式根配置并串行。独立 Oxfmt PR 模板用普通文件候选。每仓 `dev` CI 和回执完成后再进入下一仓。本轮新增任务全部未勾选。不归档，不发版。
+- 第 7 节统一性收尾试点：先改 `init-prettier-git-hooks`、`init-vscode` 与 `tests/`，再串行 common、learn-nitro-starter-with-vercel、11comm、hzx10。根 `format` 字面量和版本不改。rumdl 删除会盖掉 Git 文件规则的正向 include，保留 MD089 和 `force-exclude = true`，用单条共享 glob 排除额外 Markdown 后缀并验证大小写。保存动作统一为 `source.fixAll.rumdl = explicit`，先验证继承。钩子显式根配置并串行。独立 Oxfmt PR 模板用普通文件候选。每仓 `dev` CI 和回执完成后再进入下一仓。以 tasks.md 第 7 节勾选和逐仓回执为准。不归档，不发版。
 
 ## Capabilities
 

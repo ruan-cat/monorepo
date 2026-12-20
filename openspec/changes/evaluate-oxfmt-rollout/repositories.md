@@ -288,3 +288,13 @@
 - 下游：1534 跟踪文本两轮零差异。5 普通、3 Git 忽略、9 额外后缀样本通过。
 - 远端：根配置未命中 push 路径，按 SHA 手动触发已有 [文档站视觉测试](https://github.com/ruan-cat/common/actions/runs/50597913260) 成功。 随后新增只读 `.github/workflows/format-check.yml`，`dev` 提交 `abdb7de` 已通过 [Format check](https://github.com/ruan-cat/common/actions/runs/50599016123)，未改部署和分支保护。
 - 下一步：7.3 learn-nitro-starter-with-vercel。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## learn-nitro-starter-with-vercel 7.3 回执
+
+- 仓库 learn-nitro-starter-with-vercel，2026-12-20，`dev`。根 rumdl/暂存 `f133995`，PR `49f4524`。
+- 入口：仅改 `.rumdl.toml`、`lint-staged.config.js`、`.github/workflows/cloud-pr-prettier.yml`。`.oxfmtrc.json`、保存、Lychee 和 hooks 声明已符合，只核对。
+- 保存：Sol 实测 10 次显式保存，延迟再显式，仓内来源通过。
+- 暂存与 PR：真实暂存和 PR 本机脚本合成 `index.html` / `.rumdl.toml` / `lychee.toml` / Vue。部分暂存、失败回滚、大小写互斥、特殊路径与脏兄弟、链接跳过和坏基线无写均通过。未建真实 PR。
+- 下游：62 跟踪文本两轮零差异。5 普通、3 Git 忽略、9 额外后缀。Vercel 和 Cloudflare 预设构建、再格式均通过。未部署。
+- 远端：[Actions](https://github.com/ruan-cat/learn-nitro-starter-with-vercel/actions/runs/50599852926) 成功。未部署，未建真实 PR。
+- 下一步：7.4 11comm。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。

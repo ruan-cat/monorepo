@@ -2,7 +2,7 @@
 
 ## Context
 
-[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes、resume、12psi、11comm 与 10wms；09oa、08mes、SmallAliceWeb 已交付。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。第 7 节统一性收尾试点尚未开始，顺序为技能与测试、common、learn-nitro-starter-with-vercel、11comm、hzx10。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
+[交接页](handoff.md) 记录了已完成的验证和当前进度。按 [候选表](repositories.md) 执行，先看 [验收规格](specs/repository-formatting-rollout/spec.md)。人工保存优先。完整迁移含存量。上批做到 notes、resume、12psi、11comm 与 10wms；09oa、08mes、SmallAliceWeb 已交付。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。第 7 节统一性收尾试点的顺序为技能与测试、common、learn-nitro-starter-with-vercel、11comm、hzx10。monorepo 保存推广计划。OpenSpec 的本仓写入范围不能自动扩到其他 Git 根。
 
 ## Goals / Non-Goals
 
