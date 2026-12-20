@@ -33,3 +33,16 @@ export function svgImageUrl(svg: unknown) {
 	if (typeof svg !== "string" || !/^\s*<svg(?:\s|>)/i.test(svg)) return null;
 	return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
+
+// Strict SVG sanitization drops a whole stylesheet containing a remote font import.
+// Keep the renderer palette, scoped to this diagram (never style the host's SVG icons).
+export function prepareSvg(svg: string) {
+	if (svg.startsWith('<svg class="rdi-graph"')) return svg;
+	return svg.replace("<svg ", '<svg class="rdi-graph" ').replace(/<style>[\s\S]*?<\/style>/, (style) =>
+		style
+			.replace(/@import url\([^)]+\);/g, "")
+			.replace("svg {", ".rdi-graph {")
+			.replace("text {", ".rdi-graph text {")
+			.replace(".mono {", ".rdi-graph .mono {"),
+	);
+}

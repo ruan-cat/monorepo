@@ -1,3 +1,5 @@
+import { prepareSvg } from "./contract";
+
 // DiagView wraps its target in place. Give it a private subtree, never the framework's image or article.
 const selector = ".rdi-viewer-canvas";
 let pending;
@@ -21,7 +23,7 @@ function cleanImage(image, viewer) {
 	const prefix = "data:image/svg+xml;charset=utf-8,";
 	if (!image?.src.startsWith(prefix)) return;
 	const raw = decodeURIComponent(image.src.slice(prefix.length));
-	const parsed = new DOMParser().parseFromString(raw, "image/svg+xml").documentElement;
+	const parsed = new DOMParser().parseFromString(prepareSvg(raw), "image/svg+xml").documentElement;
 	if (parsed.localName !== "svg") return;
 	const svg = viewer.utils.sanitizeSVG(parsed, "strict");
 	if (!(svg instanceof SVGSVGElement)) return;

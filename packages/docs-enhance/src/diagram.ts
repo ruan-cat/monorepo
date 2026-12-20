@@ -1,5 +1,5 @@
 import { renderMermaidSVG } from "beautiful-mermaid";
-import { svgImageUrl } from "./contract";
+import { prepareSvg, svgImageUrl } from "./contract";
 
 // beautiful-mermaid can return an empty canvas instead of throwing for unsupported IDs.
 function hasRenderableSvgRoot(svg: string) {
@@ -15,18 +15,6 @@ function hasRenderableSvgRoot(svg: string) {
 		.split(/[\s,]+/)
 		.map(Number);
 	return width > 0 && height > 0;
-}
-
-// Strict SVG sanitization drops a whole stylesheet containing a remote font import.
-// Keep the renderer palette, scoped to this diagram (never style the host's SVG icons).
-function prepareSvg(svg: string) {
-	return svg.replace("<svg ", '<svg class="rdi-graph" ').replace(/<style>[\s\S]*?<\/style>/, (style) =>
-		style
-			.replace(/@import url\([^)]+\);/g, "")
-			.replace("svg {", ".rdi-graph {")
-			.replace("text {", ".rdi-graph text {")
-			.replace(".mono {", ".rdi-graph .mono {"),
-	);
 }
 
 /** Only use for trusted build inputs. Never inject renderer output into HTML. */
