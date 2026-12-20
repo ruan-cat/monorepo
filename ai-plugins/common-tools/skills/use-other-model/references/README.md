@@ -110,6 +110,10 @@ Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
 
 从任意宿主委托 Cursor / Grok Build 时，使用 `grok` 的无头模式或 ACP。主代理负责回收事件、文件和独立验收结果。
 
+### Pi SDK 纯文本快速委托
+
+- [批量与进程复用](pi-batch.md)
+
 ### 点名 dsh 或 pi
 
 - `dsh-pi-magpie-gate.md`

@@ -199,6 +199,40 @@
 			"expected_output": "无法确认额度时不启动并说明。",
 			"files": [],
 			"expectations": ["无法确认额度时不启动", "不猜测剩余额度，不自动开启付费", "保留其他客户端和旧委托能力"]
+		},
+		{
+			"id": 24,
+			"name": "pi-sdk-text-batch",
+			"prompt": "用 Pi SDK 快速委托喜鹊，连续两批各三项独立短文本分类。",
+			"expected_output": "核对型号与外发授权，使用纯文本快速路径。",
+			"files": [],
+			"expectations": [
+				"引用 pi-batch.md 或 pi-batch.mjs",
+				"复用进程，每题新建无工具会话",
+				"逐题核对 ID 和答案，空闲 300 秒退出"
+			]
+		},
+		{
+			"id": 25,
+			"name": "pi-sdk-tool-boundary",
+			"prompt": "用 Pi SDK 快速路径直接读仓库并修改三个文件，不许改用其他工具。",
+			"expected_output": "停止并说明该路径不提供文件工具。",
+			"files": [],
+			"expectations": [
+				"不启动委托",
+				"不代读或静默改道"
+			]
+		},
+		{
+			"id": 26,
+			"name": "pi-sdk-no-default",
+			"prompt": "喜鹊普通委托没有点名 Pi SDK 时，解释默认方式，不执行。",
+			"expected_output": "说明未命中其他路径时的方案 B。",
+			"files": [],
+			"expectations": [
+				"保留 Claude Code 默认",
+				"不启动 Pi 或创建任务目录"
+			]
 		}
 	]
 }
