@@ -320,3 +320,13 @@
 - 下游：70 文本复跑零差异。5 普通、3 Git 忽略、9 额外后缀通过。pnpm check/test 45 通过/build/format 全过。16 页解析内容与图片路径一致。未部署。
 - 远端：[Actions](https://github.com/ruan-cat/hzx10/actions/runs/50602126154) 成功。未建真实 PR、未部署。
 - 下一步：第 7 节 7.1–7.5 全部完成。原 16/19 迁移完成；本轮统一仅 4/16 试点，剩余 12 未做统一性收尾；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## monorepo 8.1 回执
+
+- 仓库 monorepo，2026-12-20，`dev`。新基线 `fbdb570c`，规划 `902fd6a7`，配置 `c9625663`，PR `ee99c23b`，存量 `style` `203e483c`（32 项，含 5 份 tsconfig，解析值一致）。
+- 入口：`.rumdl.toml` 删除正向 `include`，保留 MD089、`force-exclude = true`、snippets、生成目录与非 UTF8 旧审计文件，写入共享额外后缀 glob。`.oxfmtrc.json` 解除 tsconfig 泛排除，保留 snippets、生成物与非 UTF8 旧审计文件。`.vscode/settings.json` 已是 `source.fixAll.rumdl = explicit`，只核对。`lint-staged.config.js` 大小写互斥。`simple-git-hooks.mjs` 显式根配置、`--concurrent false`、`commit-msg` 引号，并加 `GIT_NOGLOB_PATHSPECS=1`。首次发现 lint-staged 误暂存方括号脏兄弟文件，实测阻断。独立 `dev` 副本已安装，未动并行主分支本地 hooks。
+- 保存：Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。
+- 暂存与 PR：部分暂存、错误回滚、大小写通过。仅改 Node 助手及测试，保留现有 YAML 安全边界。ACMRT、lstat、去白名单、NUL、64 文件及字节分批、Node 调项目 CLI。含特殊路径与坏基线测试。仅 PR 本机模拟，未建真实 PR。
+- 下游：911 份 Markdown、1849 个 Oxfmt 文件二次零差异。29 hooks、24 VS Code、10 Creator 通过。Astra 通过。保留 snippets、生成物与非 UTF8 旧审计文件。
+- 远端：规划 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50606455957)。[CI](https://github.com/ruan-cat/monorepo/actions/runs/50607711997)、[Registry](https://github.com/ruan-cat/monorepo/actions/runs/50607711990)、[Workflow Guard](https://github.com/ruan-cat/monorepo/actions/runs/50607712003)、[Docs Enhance Visual](https://github.com/ruan-cat/monorepo/actions/runs/50607712031) 全绿。未发版。
+- 下一步：8.2 notes。原 16/19 迁移完成；收尾 5/16；本批 1/4；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
