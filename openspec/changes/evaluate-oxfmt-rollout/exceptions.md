@@ -41,7 +41,7 @@
 第 10 节 PR 工作流先排除非普通文件，再检查索引和剩余候选。无候选即退出。此检查防止安装时产生的已有改动被夹带提交，不检测安装时已消失或变为符号链接的路径。将来调整候选来源、安装顺序或暂存逻辑时，重测脏索引、被改写候选、相似路径和空集合。
 
 - **SmallAliceWeb**。`drill-docx/**` 是独立仓，`docs/docx/**` 是转换输出，两者由根 Oxfmt、rumdl 和 PR 显式保护。Oxfmt 和 PR 还排除锁文件、`patches/**`，目前仅有两份 .patch，新增 Markdown 须复核 rumdl。RAG 定时任务没有专属排除。`scripts/build-doc-in-vercel/cleaners.ts` 仍用 Prettier API 做转换，不参与编辑器保存。独立仓合并、生成目录改手写或转换器退役时重验普通与生成样本、依赖包及文档站构建和转换等价，再移除相应保护。 [10.1 回执](repositories.md#smallaliceweb-101-回执)
-- **gzpc-big-screen**。根 Oxfmt 保护第三方 Draco JS 与实际生成的 `legacy/src/auto-imports.d.ts`，Draco README 参与。Windows 上 `vp` 同报 0.82.0，但曾造成首次保存末尾换行漂移，`.vscode/settings.json` 指定 `./node_modules/oxfmt/bin/oxfmt` 后一致。更换编辑器入口须重验首存、延迟后显式保存及 CLI 字节等价；生成边界改动须复验 `format` → `build:legacy` → `format`、分期构建及资源语义。Draco JS 精确 glob 待核。[迁移回执](repositories.md#gzpc-big-screen-回执)
+- **gzpc-big-screen**。根 `.oxfmtrc.json` 用 `apps/gzpc-phase2-three/public/draco/**/*.js` 保护第三方运行时，README 仍参与。`legacy/src/auto-imports.d.ts` 由构建再生。仅在停止上游同步或生成、证明可安全格式化后缩小保护，复验显式路径与构建后重排。Windows 上 `vp` 曾出现首存换行差异，`.vscode/settings.json` 的 `oxc.path.oxfmt` 直指 `./node_modules/oxfmt/bin/oxfmt`。升级 Vite+ 或扩展后，移除覆盖做对照，默认入口与 CLI 同源且首存、延迟后显式均一致才撤销。 [10.2 回执](repositories.md#gzpc-big-screen-102-回执)
 - **dfsw-assets-admin**。根配置保护确认的分发 JS、`impt.js` 模板和生成目录，精确 glob 与模板消费者待核。子包及专项命令保持作用范围。三个 `SingleImage*.vue` 已用 Vue 注释外框修复解析，源文保留。撤掉实物保护前重跑脚本加载、模板、VuePress 与管理端 `build:prod`，检查构建前后文件漂移。[迁移回执](repositories.md#dfsw-assets-admin-回执)
 - **stars-list**。保护 `docs/topics/*.md`、`docs/index.md`、两份 TODO JSON 和仓库清单，由生成链负责。JSON 及清单精确路径待核。变更保护需先验证生成器归属；隔离设 `GENERATE_DERIVED_DOCS=true`，对比生成前后 213 份 topics、两份 TODO 哈希和 schema，再构建 VitePress `/stars-list/`。历史 184 份跟踪快照与生成结果不同，迁移基线同样存在。[迁移回执](repositories.md#stars-list-回执)
 

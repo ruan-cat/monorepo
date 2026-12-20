@@ -1,8 +1,8 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20 · 迁移 16/19，统一性收尾 13/16。** 先读 [差异及失效条件](exceptions.md)，再核对 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [验收摘要](#统一性收尾验收摘要)。
+**2026-12-20 · 迁移 16/19，统一性收尾 14/16。** 先读 [差异及失效条件](exceptions.md)，再核对 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [验收摘要](#统一性收尾验收摘要)。
 
-- 第 10 节第三批已完成 SmallAliceWeb。本批待处理 gzpc-big-screen、dfsw-assets-admin、stars-list。
+- 第 10 节第三批已完成 SmallAliceWeb、gzpc-big-screen。本批待处理 dfsw-assets-admin、stars-list。
 - monorepo、notes、resume 和 12psi 已在 lint-staged 入口局部设置 `GIT_NOGLOB_PATHSPECS=1`。模板已同步至 `dev`，未发版。前四个试点的已安装钩子仍需分别核对。
 - 大写 Markdown 后缀已进入 MD089 分组，Oxfmt 0.82.0 跳过这些后缀。不要将分组命中当成两阶段都已执行。
 - 11comm-app、mall-nuxt、rm-monorepo 尚未检出。common 的 1.8 继续观察，变更未归档。
@@ -103,7 +103,7 @@ flowchart TD
     resumeUnify --> psiUnify["8.4 12psi 已验收"]
     psiUnify --> batch8done["第 8 节四仓全部完成"]
     batch8done --> batch9["第 9 节第二批 · 4/4，收尾 12/16"]
-    batch9 --> batch10["第 10 节第三批 · 1/4，收尾 13/16"]
+    batch9 --> batch10["第 10 节第三批 · 2/4，收尾 14/16"]
     style stop stroke:#059669,stroke-width:4px
     style unify stroke:#d97706,stroke-width:4px
     style batch8 stroke:#059669,stroke-width:4px
