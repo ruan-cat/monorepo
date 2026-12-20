@@ -1,8 +1,8 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20 · 迁移 16/19，统一性收尾 11/16。** 第 7 节四仓试点与第 8 节第一批已完成。先看 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [本批摘要](#统一性收尾验收摘要)。
+**2026-12-20 · 迁移 16/19，统一性收尾 12/16。** 第 7 节试点及第 8、9 节两批整改已完成。先看 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [本批摘要](#统一性收尾验收摘要)。
 
-- 第 9 节已完成 10wms、09oa、08mes。本批待处理 eams-component-lib。其余待收尾仓库为 SmallAliceWeb、gzpc-big-screen、dfsw-assets-admin、stars-list。
+- 第 9 节已完成 10wms、09oa、08mes、eams-component-lib。第二批完成。其余待收尾仓库为 SmallAliceWeb、gzpc-big-screen、dfsw-assets-admin、stars-list。
 - monorepo、notes、resume 和 12psi 已在 lint-staged 入口局部设置 `GIT_NOGLOB_PATHSPECS=1`。模板已同步至 `dev`，未发版。前四个试点的已安装钩子仍需分别核对。
 - 大写 Markdown 后缀已进入 MD089 分组，Oxfmt 0.82.0 跳过这些后缀。不要将分组命中当成两阶段都已执行。
 - 11comm-app、mall-nuxt、rm-monorepo 尚未检出。common 的 1.8 继续观察，变更未归档。
@@ -102,7 +102,7 @@ flowchart TD
     notesUnify --> resumeUnify["8.3 resume 已验收"]
     resumeUnify --> psiUnify["8.4 12psi 已验收"]
     psiUnify --> batch8done["第 8 节四仓全部完成"]
-    batch8done --> batch9["第 9 节第二批 · 3/4，收尾 11/16"]
+    batch8done --> batch9["第 9 节第二批 · 4/4，收尾 12/16"]
     style stop stroke:#059669,stroke-width:4px
     style unify stroke:#d97706,stroke-width:4px
     style batch8 stroke:#059669,stroke-width:4px
@@ -165,3 +165,5 @@ notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms�
 - 8.3 resume 已验收：基线 `3d3f1a7`，配置 `141c599`，PR `b1b3456`，[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。hooks 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 按模板替换候选和暂存步骤。VS Code 已符合，只验收。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。编辑器、暂存和 PR 仅在同路径合成内容夹具验证。大小写通过仅指分组和 MD089。未部署。仅 PR 本机模拟，未建真实 PR。
 - 8.4 12psi 已验收：基线 `7324f99`，配置 `fff6b3c`，PR `dcc257e`，[Actions](https://github.com/ruan-cat/12psi/actions/runs/50611220298) 成功。实改 `.rumdl.toml`、`lint-staged.config.mjs`、`simple-git-hooks.mjs`、`.github/workflows/cloud-pr-prettier.yml`（替换候选和暂存步骤）。原 Oxfmt 保护、VS Code 与根命令仅核验。`GIT_NOGLOB_PATHSPECS=1` 钩子已装，仍未启用 commit-msg。219 文本两轮零差异，生产构建后再排版通过，`lab.js` 真实哈希不变。合成 `lab.js` 在 CLI、Git 和 PR 三入口保留，同内容普通 JS 排版。真实 README，大小写通过仅指分组与 MD089，符号链接和坏基线通过。Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。暂存部分、错误回滚、大小写通过。仅 PR 本机模拟，未建真实 PR。
 - 8.5 分发模板通过已跟踪及未跟踪相似路径回归，详见 [8.5 回执](repositories.md#钩子模板-85-回执)。
+- 第 9 节四仓沿用根格式化命令和项目工具版本。PR 工作流内容一致，钩子仅在 lint-staged 调用上设置字面路径变量。保留 10wms 的框架参考目录、09oa 的生成声明边界、08mes 的 ESLint 业务规则和 eams-component-lib 的精细过滤。详见 [第二批回执](repositories.md#10wms-91-回执)。
+- 业务验证仍有既有问题。10wms 侧栏测试两项失败，09oa 构建和 Vitest 启动失败，eams-component-lib 构建退出成功但保留两条类型诊断。08mes 未实测编辑器内的 ESLint 修复。四仓均验证了隔离 VS Code 显式保存与延迟后再显式保存，未改全局自动保存。
