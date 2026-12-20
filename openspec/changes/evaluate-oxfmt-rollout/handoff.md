@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
+**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。第 7 节统一性收尾试点已写入任务，尚未执行。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
 
 **SmallAliceWeb 交付边界**　`dev` 推送已触发三个现有 Cloudflare Worker 上传与部署。四个站点实际 GET 200，仅基本可达性。证据见回执。`main` 未动，非 `main` 发版。
 
@@ -85,7 +85,14 @@ flowchart TD
     hzxCfg --> hzxStyle["从干净基线全量排版并单独提交 style"]
     hzxStyle --> stop(["已推送 dev · 对应 Actions 通过"])
     stop --> nextCand["本地待迁 0 · 仅剩未检出三仓"]
+    nextCand --> unify["第 7 节统一性收尾试点 · 未开始"]
+    unify --> skillPilot["7.1 技能与 tests"]
+    skillPilot --> commonUnify["7.2 common"]
+    commonUnify --> nitroUnify["7.3 learn-nitro-starter-with-vercel"]
+    nitroUnify --> commUnify["7.4 11comm"]
+    commUnify --> hzxUnify["7.5 hzx10"]
     style stop stroke:#059669,stroke-width:4px
+    style unify stroke:#d97706,stroke-width:4px
 ```
 
 按 [候选仓库](repositories.md) 和 [任务清单](tasks.md) 查阅。notes、resume、12psi、11comm、10wms、09oa、08mes、SmallAliceWeb、learn-nitro-starter-with-vercel、eams-component-lib、gzpc-big-screen、dfsw-assets-admin、stars-list 与 hzx10 均已先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通。notes 与 11comm 复用已有 `dev` CI；resume、12psi、10wms、09oa 与 08mes 新增只读格式检查。SmallAliceWeb 远端证据见回执。learn-nitro-starter-with-vercel 远端证据见回执。eams-component-lib 远端证据见回执。gzpc-big-screen 远端证据见回执。dfsw-assets-admin 远端证据见回执。stars-list 远端证据见回执。hzx10 远端证据见回执。未检出仓库保持暂缓。最近完成的批次为 dfsw-assets-admin、stars-list、hzx10。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。
@@ -130,4 +137,4 @@ notes 保存耗时：首页首存 / 十次中位 / 最慢为 72 / 26.5 / 43 ms�
 
 ## 在新会话继续
 
-新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。09oa、08mes、SmallAliceWeb 已结束。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一批无本地待迁。不归档。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。
+新会话先核对 Git 根、分支和 [逐仓回执](repositories.md)，读 [提案](proposal.md)、[设计](design.md)、[验收规格](specs/repository-formatting-rollout/spec.md) 和 [任务](tasks.md)。09oa、08mes、SmallAliceWeb 已结束。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付。不要重复处理已完成的存量，未解决的保存故障独立跟踪。1.8 仍为观察项。下一批无本地待迁。第 7 节从 7.1 技能与 `tests/` 开始，随后 common、learn-nitro-starter-with-vercel、11comm、hzx10。每仓 `dev` CI 和回执完成后再进入下一仓。本轮新增任务全部未勾选。不归档，不发版。未检出的 11comm-app、mall-nuxt、rm-monorepo 保持暂缓。

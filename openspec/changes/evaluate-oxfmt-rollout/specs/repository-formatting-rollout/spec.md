@@ -86,3 +86,39 @@
 - **WHEN** 全量处理产生差异
 - **THEN** 核对保护路径、语义、项目检查和幂等性。通过后将本批纯格式变化合为一个独立 `style` 提交，失败则中止扩批并给出该仓回退点
 - **AND** 成功、失败或中断均清理自建临时产物并解除协调，未完成项目保留真实状态
+
+### Requirement: 统一性收尾保持根入口与扫描边界
+
+本轮收尾 SHALL 保持根 `format` 字面量与已锁定工具版本不变，只调整根配置、保存、暂存和 PR 候选边界。子包保持原样。
+
+#### Scenario: rumdl 目录扫描尊重 Git 文件规则
+
+- **WHEN** 目标仓根 `.rumdl.toml` 进入统一性收尾
+- **THEN** 删除会盖掉 Git 文件规则的正向 `include`，保留 MD089 和 `force-exclude = true`
+- **AND** 用单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd，大小写样本均被排除
+- **AND** `.gitignore` 负责扫描。已证实生成物和第三方按适用文件类型在 rumdl 与 Oxfmt 两侧显式保护。普通手写文件包括 tsconfig 原则上解除保护；有证据冲突则保留并记录
+
+#### Scenario: 保存动作先验证继承再统一
+
+- **WHEN** 工作区保存配置进入统一性收尾
+- **THEN** 先验证 `source.fixAll.rumdl` 的继承结果，再统一为 `explicit`
+- **AND** 保留必要业务 lint 与用户导入偏好，不改全局设置
+
+#### Scenario: 暂存与提交消息入口显式且串行
+
+- **WHEN** 根钩子执行暂存格式化或提交消息校验
+- **THEN** lint-staged 显式使用 `--config ./lint-staged.config.<实际后缀> --concurrent false`
+- **AND** `commit-msg` 的消息文件参数带引号，既有专属门禁保持有效
+
+#### Scenario: Oxfmt PR 使用普通文件候选
+
+- **WHEN** 同仓 PR 自动排版处理变更文件
+- **THEN** 候选为普通文件，由 `oxfmt --no-error-on-unmatched-pattern` 判断是否支持
+- **AND** Markdown `.md` / `.markdown` 大小写一致且先 rumdl。链接与非普通文件被跳过
+- **AND** NUL 路径、坏基线早失败、同仓权限、精确暂存和安全写回保持原边界。旧 Prettier 分支继续可用
+
+#### Scenario: 收尾试点逐仓验收
+
+- **WHEN** 执行第 7 节统一性收尾试点
+- **THEN** 先完成技能 `init-prettier-git-hooks`、`init-vscode` 与 `tests/`，再串行 common、learn-nitro-starter-with-vercel、11comm、hzx10
+- **AND** 每仓推送 `dev`、确认实际 Actions 并回填回执后，才进入下一仓。本轮新增任务在完成前保持未勾选
