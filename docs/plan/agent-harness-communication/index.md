@@ -4,6 +4,7 @@ Agent：Codex Cloud `gpt-6.1-terra`；2026-12-18；本轮只读协作 6 个 `gpt
 
 场景：2026-12-24 后无 Grok 的假设，Windows 三条 Codex 主线并发委托远程低价模型，未来 Linux/Dot 分开验证。首要指标是内存。结论暂为 **no-go 默认替换**：源码可证明多会话能力的部分边界，尚无跨机 HUD、Windows A/B 和足够的并发测量证明收益。
 
+- [Pi SDK 最小文件会话与空闲退出示例](./2026-12-20-pi-minimal-host.md)
 - [Pi 空闲退出和文件会话恢复云端试验](./2026-12-20-pi-idle-exit.md)
 - [原 HUD 成本推导、阈值和 Windows 采样](./2026-12-18-hud-cost.md)
 - [DSH 并发与通信](./2026-12-18-dsh.md)
