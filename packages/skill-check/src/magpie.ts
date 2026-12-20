@@ -226,6 +226,23 @@ export function createMagpieRunner({
 	const defaults = [
 		...new Set([primary, safeModelId(config.fallbackModel), safeModelId(config.fallbackModel2)]),
 	].filter((model): model is string => !!model);
+	let channelCooldown = Promise.resolve();
+	const waitForChannelCooldown = async () => {
+		while (budget.canDispatch()) {
+			const current = channelCooldown;
+			await current;
+			if (channelCooldown === current) return;
+		}
+	};
+	const shareChannelCooldown = (ms: number) => {
+		const waiting = sleep(ms);
+		const previous = channelCooldown;
+		channelCooldown = Promise.all([previous, waiting]).then(
+			() => undefined,
+			() => undefined,
+		);
+		return waiting;
+	};
 
 	return {
 		async run<T>(request: ModelRequest<T>): Promise<ModelRun<T>> {
@@ -257,6 +274,7 @@ export function createMagpieRunner({
 						: payload.system;
 					const body = JSON.stringify({ ...payload, system });
 					const inputEstimate = Buffer.byteLength(body, "utf8");
+					await waitForChannelCooldown();
 					const lease = await budget.reserve(inputEstimate);
 					if (typeof lease === "string") return fail(lease);
 					const controller = new AbortController();
@@ -274,21 +292,31 @@ export function createMagpieRunner({
 					const attempt = await Promise.race([
 						timeout,
 						(async (): Promise<Attempt> => {
-							let allowed: boolean;
-							try {
-								allowed = await request.authorize({
-									channel: MAGPIE_ORIGIN,
-									model,
-									purpose: request.purpose,
-									derivative: request.derivative,
-								});
-							} catch {
-								return { reason: "policy-denied" };
+							for (;;) {
+								if (controller.signal.aborted || budget.remainingMs === 0) return { reason: "time-limit" };
+								if (!budget.canDispatch()) return { reason: "channel-paused" };
+								await waitForChannelCooldown();
+								if (controller.signal.aborted || budget.remainingMs === 0) return { reason: "time-limit" };
+								if (!budget.canDispatch()) return { reason: "channel-paused" };
+								const cooling = channelCooldown;
+								let allowed: boolean;
+								try {
+									allowed = await request.authorize({
+										channel: MAGPIE_ORIGIN,
+										model,
+										purpose: request.purpose,
+										derivative: request.derivative,
+									});
+								} catch {
+									return { reason: "policy-denied" };
+								}
+								if (controller.signal.aborted || budget.remainingMs === 0) return { reason: "time-limit" };
+								if (!budget.canDispatch()) return { reason: "channel-paused" };
+								if (channelCooldown !== cooling) continue;
+								if (!allowed) return { reason: "policy-denied" };
+								dispatched = true;
+								break;
 							}
-							if (!allowed) return { reason: "policy-denied" };
-							if (controller.signal.aborted || budget.remainingMs === 0) return { reason: "time-limit" };
-							if (!budget.canDispatch()) return { reason: "channel-paused" };
-							dispatched = true;
 							try {
 								const response = await send(`${MAGPIE_ORIGIN}/v1/messages`, {
 									method: "POST",
@@ -334,6 +362,17 @@ export function createMagpieRunner({
 						return fail(lastFailure);
 					}
 					budget.recordChannelAttempt("failure");
+					if (lastFailure === "rate-limited") {
+						const wait = Math.max(500 * 2 ** retry, attempt.retryAfterMs ?? 0);
+						if (!budget.canDispatch()) return fail(budget.remainingMs > 0 ? "channel-paused" : "time-limit");
+						if (wait >= budget.remainingMs) {
+							budget.recordChannelAttempt("pause");
+							return fail("time-limit");
+						}
+						await shareChannelCooldown(wait);
+						if (retry === 2) break;
+						continue;
+					}
 					if (retry === 2) break;
 					const wait = Math.max(500 * 2 ** retry, attempt.retryAfterMs ?? 0);
 					if (!budget.canDispatch()) return fail(budget.remainingMs > 0 ? "channel-paused" : "time-limit");

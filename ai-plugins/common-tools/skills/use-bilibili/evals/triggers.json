@@ -1,0 +1,80 @@
+{
+	"skill_name": "use-bilibili",
+	"cases": [
+		{
+			"id": "notes-zh",
+			"query": "在这个仓库把这条 b23.tv 链接整理成带时间戳的学习笔记。",
+			"should_trigger": true
+		},
+		{
+			"id": "notes-en",
+			"query": "Turn this Bilibili video link into study notes in this repository, with sources and timestamps.",
+			"should_trigger": true
+		},
+		{
+			"id": "learn-zh",
+			"query": "帮我看懂发给你的这条 B 站链接讲了什么。",
+			"should_trigger": true
+		},
+		{
+			"id": "summarize-en",
+			"query": "Summarize the tutorial at this b23.tv link for me so I can learn its main steps.",
+			"should_trigger": true
+		},
+		{
+			"id": "compare-zh",
+			"query": "在 B 站找三个同题教程，比较它们的实现和适用范围。",
+			"should_trigger": true
+		},
+		{
+			"id": "audience-en",
+			"query": "Use this Bilibili link to investigate what viewers complain about in the comments and replies.",
+			"should_trigger": true
+		},
+		{
+			"id": "unrelated-zh",
+			"query": "把我写好的 Markdown 笔记调整得更通顺。",
+			"should_trigger": false
+		},
+		{
+			"id": "research-discovery-zh",
+			"query": "找三条 B 站上讲构建缓存的教程，对比它们的方案。",
+			"should_trigger": true
+		},
+		{
+			"id": "research-audience-en",
+			"query": "Analyze viewer feedback on this Bilibili video, including how replies change the meaning of top-level comments.",
+			"should_trigger": true
+		},
+		{
+			"id": "research-visual-zh",
+			"query": "拆解这条 B 站视频的转场和字幕如何引导视线。",
+			"should_trigger": true
+		},
+		{
+			"id": "research-market-en",
+			"query": "Use these Bilibili videos to explore product opportunities and show which comments support each hypothesis.",
+			"should_trigger": true
+		},
+		{
+			"id": "research-notes-zh",
+			"query": "在 common 仓库把这个 b23.tv 链接整理成带时间戳的学习笔记。",
+			"should_trigger": true
+		},
+		{
+			"id": "research-notes-en",
+			"query": "Save study notes from this Bilibili video link in the common repository.",
+			"should_trigger": true
+		},
+		{
+			"id": "research-unrelated-en",
+			"query": "Edit my existing Markdown outline without looking at any video.",
+			"should_trigger": false
+		},
+		{
+			"id": "transcribe",
+			"query": "只转写这个 BV 号的完整台词，不要总结。",
+			"should_trigger": true
+		}
+	]
+}

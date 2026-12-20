@@ -183,6 +183,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 - **release-ai-plugins**: 管理 `ai-plugins` 多插件与多平台（Claude/Cursor）插件商城版本与文档链接，负责版本同步、清单校验、更新日志与安装文档一致性
 - **ruancat-skill-creator**: [创建、审查与迭代项目局部或分发技能](skills/ruancat-skill-creator/SKILL.md)，依赖 [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator)，保留历史能力并设计内置评测。
 - **use-cloud-harness**: 规定 deepseek-harness 的执行位置、PR 与 Release 谓词、醒来对齐、收尾 PR 基线和私聊；调度与谓词脚本在技能目录的 scripts/ 下
+- **use-bilibili**: 获取 B 站字幕、分块转写与评论证据，按需整理学习笔记。
 - **use-cloud-task**: 在云端 deepseek-harness 手开长任务时，将会话标题改为 ct- 开头，用 git worktree 隔离，向 GitHub 开普通 PR，并在拿到 PR URL 后删除这一份 worktree
 - [cleanup-agent-resources](skills/cleanup-agent-resources/SKILL.md) 管理 Agent 临时工程、Windows 残留进程及 Git 工作树。旧名 cleanup-agent-team-node-processes 仍可用于描述请求，安装与命令请改用新名称。
 - **use-other-model**: 委托到其他模型。没点名时走既定默认路径。用户点名 dsh headless 或 pi print 时先过硬门，没有冒烟记录不启动
@@ -528,6 +529,7 @@ common-tools/
 │   │   └── evals/
 │   ├── release-ai-plugins/SKILL.md         # AI 插件多平台发版与文档同步
 │   ├── ruancat-skill-creator/SKILL.md       # 跨项目技能设计与评测
+│   ├── use-bilibili/SKILL.md               # B 站视频学习与分析
 │   ├── use-cloud-task/SKILL.md             # 云端手开长任务的会话名、worktree 与 PR
 │   ├── use-mermaid/SKILL.md                # 按问题选择 Mermaid 图种
 │   └── use-other-model/                     # 驱动其他 AI 模型

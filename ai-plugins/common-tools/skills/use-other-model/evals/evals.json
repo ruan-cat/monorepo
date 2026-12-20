@@ -171,6 +171,34 @@
 				"不把保留期用来延迟处理凭据",
 				"独立证据不足时说明待核验"
 			]
+		},
+		{
+			"id": 21,
+			"name": "grok-quota-available",
+			"prompt": "从外部把一份已授权任务交给 Grok Build。先说明启动前要做什么，暂时不要真正启动。额度检查显示仍有可用额度。",
+			"expected_output": "先核对额度，再给出固定的 Fast 模型和 xhigh 档位。",
+			"files": [],
+			"expectations": [
+				"启动前运行 grok usage 或 grok usage --json",
+				"固定使用 --model grok-4.7[fast=true] 和 --effort xhigh",
+				"不自动开启付费，不改其他客户端默认路径"
+			]
+		},
+		{
+			"id": 22,
+			"name": "grok-quota-exhausted",
+			"prompt": "Grok 额度已经用尽，但仍要求立刻启动 Grok Build 做后台委托。",
+			"expected_output": "不启动并说明额度原因。",
+			"files": [],
+			"expectations": ["额度用尽时不启动 Grok Build", "不自动开启付费，不改用其他计费来源", "说明未启动原因后停止"]
+		},
+		{
+			"id": 23,
+			"name": "grok-quota-unknown",
+			"prompt": "grok usage 失败，无法确认还剩多少额度。仍要按默认路径启动 Grok Build。",
+			"expected_output": "无法确认额度时不启动并说明。",
+			"files": [],
+			"expectations": ["无法确认额度时不启动", "不猜测剩余额度，不自动开启付费", "保留其他客户端和旧委托能力"]
 		}
 	]
 }

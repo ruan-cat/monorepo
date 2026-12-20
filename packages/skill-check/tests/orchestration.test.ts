@@ -327,6 +327,125 @@ it("对照耗尽预算时保留当前失败与补测", async () => {
 	expect(result.stats.unresolved).toBe(1);
 	expect(result.details.join(" ")).toContain("未解决样本 1");
 });
+it("公平批次以最多两路并发抽测且同仓状态不丢失", async () => {
+	const { options, request } = setup();
+	const other = { ...repo, id: 124, name: "other" };
+	options.api.list = async () => [repo, other];
+	options.api.repo.mockImplementation(async (_owner: string, name: string) => (name === "other" ? other : repo));
+	let inflight = 0;
+	let peak = 0;
+	request.mockImplementation(async (_url: unknown, opts?: RequestInit) => {
+		inflight++;
+		peak = Math.max(peak, inflight);
+		await Promise.resolve();
+		await Promise.resolve();
+		inflight--;
+		const answer = String(opts?.body).includes("calendar") ? null : "sample";
+		return Response.json({
+			content: [{ type: "text", text: JSON.stringify({ selectedSkill: answer }) }],
+			model: "demo",
+			stop_reason: "end_turn",
+			usage: { input_tokens: 100, output_tokens: 10 },
+		});
+	});
+	const runner = createMagpieRunner({ config: { model: "demo", apiKey: "fake" }, fetch: request });
+	const first = await inspectPublic(options);
+	const result = await inspectPublic({ ...options, runner, prior: first.checkpoint });
+	expect(peak).toBe(2);
+	expect(result.stats).toMatchObject({ passed: 4, pending: 0, failed: 0 });
+	expect(result.checkpoint.entries.every((entry) => entry.model?.pending.length === 0)).toBe(true);
+});
+it("同仓大量待测题也可并发 2 且写回不互相覆盖", async () => {
+	const { options, request } = setup();
+	let inflight = 0;
+	let peak = 0;
+	request.mockImplementation(async (_url: unknown, opts?: RequestInit) => {
+		inflight++;
+		peak = Math.max(peak, inflight);
+		await Promise.resolve();
+		await Promise.resolve();
+		inflight--;
+		const answer = String(opts?.body).includes("calendar") ? null : "sample";
+		return Response.json({
+			content: [{ type: "text", text: JSON.stringify({ selectedSkill: answer }) }],
+			model: "demo",
+			stop_reason: "end_turn",
+			usage: { input_tokens: 100, output_tokens: 10 },
+		});
+	});
+	const runner = createMagpieRunner({ config: { model: "demo", apiKey: "fake" }, fetch: request });
+	const first = await inspectPublic(options);
+	const result = await inspectPublic({ ...options, runner, prior: first.checkpoint });
+	expect(peak).toBe(2);
+	expect(result.stats).toMatchObject({ passed: 2, pending: 0, failed: 0 });
+	expect(result.checkpoint.entries[0].model?.pending).toEqual([]);
+	expect(result.checkpoint.entries[0].model?.completed).toHaveLength(2);
+});
+it("组批时不同仓优先，同仓只补空位", async () => {
+	const { options, request } = setup();
+	const other = { ...repo, id: 124, name: "other" };
+	const otherRoot = ".agents/skills/other";
+	const otherFixture = new Map([
+		[
+			otherRoot + "/SKILL.md",
+			Buffer.from("---\nname: other\ndescription: Other demo\nmetadata:\n  version: '1.0.0'\n---\nOther."),
+		],
+		[
+			otherRoot + "/evals/triggers.json",
+			Buffer.from(
+				JSON.stringify({
+					skill_name: "other",
+					cases: [
+						{ id: "yes", query: "read other", should_trigger: true },
+						{ id: "no", query: "calendar", should_trigger: false },
+					],
+				}),
+			),
+		],
+	]);
+	options.api.list = async () => [repo, other];
+	options.api.repo.mockImplementation(async (_owner: string, name: string) => (name === "other" ? other : repo));
+	options.api.snapshot.mockImplementation(async (current: { id: number }) =>
+		current.id === other.id ? otherFixture : fixture,
+	);
+	const firstWave: string[] = [];
+	let inflight = 0;
+	request.mockImplementation(async (_url: unknown, opts?: RequestInit) => {
+		inflight++;
+		const body = String(opts?.body);
+		if (firstWave.length < 2)
+			firstWave.push(body.includes('"other"') || body.includes("read other") ? "other" : "sample");
+		await Promise.resolve();
+		await Promise.resolve();
+		inflight--;
+		const selected = body.includes("calendar") ? null : body.includes("read other") ? "other" : "sample";
+		return Response.json({
+			content: [{ type: "text", text: JSON.stringify({ selectedSkill: selected }) }],
+			model: "demo",
+			stop_reason: "end_turn",
+			usage: { input_tokens: 100, output_tokens: 10 },
+		});
+	});
+	const runner = createMagpieRunner({ config: { model: "demo", apiKey: "fake" }, fetch: request });
+	const first = await inspectPublic(options);
+	const result = await inspectPublic({ ...options, runner, prior: first.checkpoint });
+	expect(new Set(firstWave)).toEqual(new Set(["sample", "other"]));
+	expect(result.stats).toMatchObject({ passed: 4, pending: 0, failed: 0 });
+});
+it("可见性撤销后不再外发且检查点不残留待测", async () => {
+	const { options, request } = setup();
+	const first = await inspectPublic(options);
+	options.api.repo.mockResolvedValueOnce(repo).mockResolvedValue({ ...repo, private: true });
+	const runner = createMagpieRunner({
+		config: { model: "demo", apiKey: "fake" },
+		fetch: request,
+		sleep: async () => {},
+	});
+	const next = await inspectPublic({ ...options, prior: first.checkpoint, runner });
+	expect(request).not.toHaveBeenCalled();
+	expect(next.stats.pending).toBe(0);
+	expect(next.checkpoint.entries).toEqual([]);
+});
 it("点名时不复用未获确认的旧仓，撤销可见性立即停止派发", async () => {
 	const { options, runner, request } = setup();
 	const first = await inspectPublic(options);
