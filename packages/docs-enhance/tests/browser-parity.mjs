@@ -248,9 +248,14 @@ try {
 				await page.waitForURL((next) => Boolean(next.hash));
 				const anchor = page.url();
 				const target = await first.elementHandle();
-				await first.press("Enter");
+				await page.waitForTimeout(550);
+				for (let n = 0; n < 24 && !(await target.evaluate((el) => el === document.activeElement)); n++)
+					await page.keyboard.press("Tab");
+				assert.ok(await target.evaluate((el) => el === document.activeElement), "Tab must reach the actual diagram");
+				await page.keyboard.press("Enter");
 				await page.locator("#diagview-modal.open").waitFor();
 				await page.waitForFunction(() => history.state?.diagviewModal);
+				await page.waitForTimeout(450);
 				await page.keyboard.press("Escape");
 				await page.locator("#diagview-modal.open").waitFor({ state: "hidden" });
 				await page.waitForTimeout(550);

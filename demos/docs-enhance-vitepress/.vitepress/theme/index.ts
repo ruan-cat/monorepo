@@ -19,8 +19,20 @@ export default {
 				mountedContent?.isConnected &&
 				mountedPage === pageKey(new URL(href, location.href)) &&
 				document.activeElement?.closest(".rdi-diagram, #diagview-modal")
-			)
+			) {
+				// After popstate Chromium may focus the fragment heading. Restore only that
+				// transition, never steal focus from a control the user moved to.
+				const trigger = document.activeElement;
+				const url = location.href;
+				if (location.hash && trigger instanceof HTMLElement && trigger.closest(".rdi-diagram")) {
+					requestAnimationFrame(() => {
+						if (trigger.isConnected && location.href === url && document.activeElement?.matches(":target")) {
+							trigger.focus({ preventScroll: true });
+						}
+					});
+				}
 				return false;
+			}
 			return previousBeforePageLoad?.(href);
 		};
 		router.onBeforePageLoad = guardSameDocument;
