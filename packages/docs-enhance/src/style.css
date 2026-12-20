@@ -349,3 +349,16 @@ html:has(.rdi-dialog[open]) {
 	--dv-header-bg: transparent;
 	--dv-border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
+.rdi-table-scroll {
+	overflow-x: auto;
+	max-width: 100%;
+}
+[data-rdi-root] .rdi-table-scroll > table[data-rdi-source] {
+	display: table;
+	width: 100%;
+	margin-top: 0;
+}
+[data-rdi-root] rc-doc-toolbar[data-kind="table"] {
+	position: sticky;
+	left: 0;
+}

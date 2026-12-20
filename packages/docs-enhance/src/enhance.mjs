@@ -143,7 +143,7 @@ export function enhanceDocs(root, { labels = {}, copy = writeClipboard } = {}) {
 		"keydown",
 		(event) => {
 			if (
-				dialog.open &&
+				(dialog.open || doc.querySelector("#diagview-modal.open")) &&
 				event.key.toLowerCase() === "k" &&
 				event.ctrlKey !== event.metaKey &&
 				!event.altKey &&
