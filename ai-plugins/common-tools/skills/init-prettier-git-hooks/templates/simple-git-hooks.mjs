@@ -12,7 +12,8 @@ export default {
 	 * @see https://juejin.cn/post/7381372081915166739#heading-8
 	 * @see https://fabric.modyqyw.top/zh-Hans/guide/git/commitlint.html#%E6%95%B4%E5%90%88-simple-git-hooks
 	 */
-	"pre-commit": "pnpm exec lint-staged",
+	// 按目标仓库实际根配置后缀调整 .mjs / .js / .cjs。子包有意分工时不要强制全仓使用这一条。
+	"pre-commit": "pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
 	// Prettier 与 Oxfmt 共用。已有命令原样保留。项目已有有效配置和本地 CLI，且获准新增校验时才按策略二选一。
 	// 普通项目沿用自己的配置和警告级别。
 	// "commit-msg": 'pnpm exec commitlint --edit "${1}"',

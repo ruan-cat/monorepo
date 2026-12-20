@@ -69,6 +69,8 @@ Prettier 沿用下文原流程。Oxfmt 按 [Oxfmt 与可选中文间距](referen
 - `templates/simple-git-hooks.mjs`
 - `templates/cloud-pr-prettier.yml`（必须安装的 GitHub PR 云端格式化工作流）
 
+Oxfmt 分支改用 `templates/oxfmtrc.json`、`templates/rumdl.toml.example`、`templates/lint-staged.oxfmt.mjs` 和独立的 `templates/cloud-pr-oxfmt.yml`，不把 Prettier 循环体留在 Oxfmt 工作流里。旧 Prettier 分支继续使用上面的 Prettier 模板。
+
 按条件注入的链接门禁模板（见第 7 节，仅在 markdown 密集型项目安装）：
 
 - `templates/lychee.toml`（离线断链检查配置）
@@ -135,7 +137,7 @@ export default {
 
 ### lint-staged 与 Hooks
 
-两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处用 `--config ./lint-staged.config.js` 指向实际根文件，按真实后缀调整，保留其他命令。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。
+两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处写成 `pnpm exec lint-staged --config ./lint-staged.config.<实际后缀> --concurrent false`，按真实后缀调整，保留其他命令。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。Oxfmt 的 Markdown 暂存组覆盖 `.md` / `.markdown` 大小写，先 rumdl 再 Oxfmt。
 
 Prettier 的 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。Prettier 与 Oxfmt 共用 [simple-git-hooks 模板](templates/simple-git-hooks.mjs)，默认只启用 `pre-commit`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。
 
@@ -184,7 +186,7 @@ git status --short
 
 ## 6. GitHub PR 云端格式化（完整初始化必装）
 
-完整初始化必须包含 PR 格式化流程。目标项目 `.github/workflows/` 缺少对应流程时才复制 `templates/cloud-pr-prettier.yml`。已有流程定点合并，保留按实际暂存文件查询提交范围、查询失败即停止和机器人新旧标题防重等定制逻辑。不得用通用模板覆盖。
+完整初始化必须包含 PR 格式化流程。Prettier 项目在目标 `.github/workflows/` 缺少对应流程时才复制 `templates/cloud-pr-prettier.yml`。Oxfmt 项目改复制独立的 `templates/cloud-pr-oxfmt.yml`：普通文件作候选，Markdown `.md` / `.markdown` 大小写一致且先 rumdl，其余交给 `oxfmt --write --no-error-on-unmatched-pattern`；跳过链接与非普通文件；`git diff -z` 直接落盘；坏基线早失败。已有流程定点合并，保留按实际暂存文件查询提交范围、查询失败即停止和机器人新旧标题防重等定制逻辑。不得用通用模板覆盖。旧 Prettier 分支原样保留。
 
 决定格式化之后，必须在已检出的 PR head 上执行 `pnpm install --frozen-lockfile`，不得依赖 `setup-js` 的 `auto-install`。fork PR，以及 head 已经是本工作流自己的格式化提交时，在安装前退出。该工作流必须满足以下边界：
 
@@ -192,7 +194,7 @@ git status --short
 2. 仅当 PR head 仓库等于当前仓库时允许提交和推送。`ready_for_review` 用 `github.event.pull_request.head.repo.full_name == github.repository` 跳过 job；`workflow_dispatch` 用 `gh pr view` 的 `isCrossRepository` 在安装前退出。fork PR 不能把不受信任的代码与写权限放进写回路径。
 3. 不得引用目标仓库的本地 composite action 或 monorepo 专用初始化动作。环境初始化按 sxzz `setup-js` 的可迁移顺序执行：checkout PR head → `pnpm/action-setup` → `actions/setup-node`（Node 版本、pnpm cache）→ `pnpm install`。默认使用 `--frozen-lockfile`；没有 lockfile 或项目明确要求例外时，才由项目维护者显式关闭。
 4. 工作流应从 `package.json#packageManager` 或仓库现有配置识别 Node/pnpm 版本；不要把某个 monorepo 的私有包名、filter、脚本或 action 路径写进通用模板。Action 版本应固定到已审查的版本（生产仓库优先使用不可变 SHA，并保留版本注释）。
-5. 只取得 `base.sha...head` 之间的可格式化文件，逐个调用项目本地 `pnpm exec prettier --experimental-cli --no-parallel --write`；不得格式化整个仓库，也不得把 lockfile、生成物或用户未修改文件加入提交。
+5. 只取得 `base.sha...head` 之间的可格式化文件。Prettier 分支逐个调用项目本地 `pnpm exec prettier --experimental-cli --no-parallel --write`。Oxfmt 分支按独立模板处理普通文件：Markdown 先 rumdl，其余调用 `pnpm exec oxfmt --write --no-error-on-unmatched-pattern`。不得格式化整个仓库，也不得把 lockfile、生成物或用户未修改文件加入提交。
 6. 格式化后先对精确文件列表执行 `git diff --cached --check`。没有变化时不提交；有变化时使用 `github-actions[bot]` 身份提交，并只推送 PR head 分支。`permissions` 至少显式声明 `contents: write`、`pull-requests: read`，并保持 job 级同仓库条件。
 
 通用模板和安全/可迁移性说明见 [references/pr-workflow.md](references/pr-workflow.md)。

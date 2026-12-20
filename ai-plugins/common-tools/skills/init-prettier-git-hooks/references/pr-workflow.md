@@ -6,7 +6,7 @@ sxzz 系列 Node 项目的可复用 `setup-js` composite action 将环境初始�
 
 ## 推荐工作流
 
-完整初始化必须包含 PR 格式化流程及依赖安装步骤。仅在目标项目缺少该流程时，将 [工作流模板](../templates/cloud-pr-prettier.yml) 复制到 `.github/workflows/`。已有定制流程只合并缺失的步骤，保留基于暂存文件的范围查询、查询失败即停止和机器人新旧标题防重。仅切换格式化器时只替换格式化步骤。
+完整初始化必须包含 PR 格式化流程及依赖安装步骤。Prettier 项目仅在缺少该流程时，将 [Prettier 工作流模板](../templates/cloud-pr-prettier.yml) 复制到 `.github/workflows/`。Oxfmt 项目改用 [独立 Oxfmt 模板](../templates/cloud-pr-oxfmt.yml)：普通文件作候选，由 `oxfmt --write --no-error-on-unmatched-pattern` 判断是否支持；Markdown `.md` / `.markdown` 大小写一致且先 rumdl；跳过链接与非普通文件；`git diff --name-only -z` 直接落盘以传播错误；坏基线早失败。已有定制流程只合并缺失的步骤，保留基于暂存文件的范围查询、查询失败即停止和机器人新旧标题防重。仅切换格式化器时换成对应独立模板的格式化步骤，不要继续改 Prettier 循环体。
 
 模板只在 `ready_for_review` 和带 PR 编号的 `workflow_dispatch` 上运行。决定格式化之后，在同仓 PR head 上执行 `pnpm install --frozen-lockfile`，只对同仓 PR 写回。不监听 `opened`、`synchronize`、`reopened`。fork PR 不进入写回。`pull_request_target` 不得作为替代方案，因为它会把目标分支权限暴露给不受信任的 PR 代码。
 
@@ -20,7 +20,7 @@ sxzz 系列 Node 项目的可复用 `setup-js` composite action 将环境初始�
 
 ## 差异格式化与写回
 
-工作流应使用 `git diff --name-only -z "$BASE_SHA...HEAD"` 获取 PR 新增/修改文件，再按扩展名筛选并逐个运行本地 Prettier。NUL 分隔读取是为了保留空格和非 ASCII 文件名。格式化文件列表必须同时用于 `git add`、`git diff --cached --check` 和变更判断；禁止使用 `git add .` 吞入无关文件。
+Prettier 工作流应使用 `git diff --name-only -z "$BASE_SHA...HEAD"` 获取 PR 新增/修改文件，再按扩展名筛选并逐个运行本地 Prettier。Oxfmt 工作流同样用 NUL 列表，但把 `git diff -z` 直接写入临时文件，确认命令失败会中止；候选是普通文件，跳过符号链接和非普通文件，显式路径加 `--` 且不再二次 glob。NUL 分隔读取是为了保留空格、中文、括号和通配符文件名。格式化文件列表必须同时用于 `git add`、`git diff --cached --check` 和变更判断；禁止使用 `git add .` 吞入无关文件。
 
 提交前必须确认：
 

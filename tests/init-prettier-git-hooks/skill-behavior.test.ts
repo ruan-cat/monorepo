@@ -54,6 +54,7 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(readdirSync(templateRoot).sort()).toEqual([
 			".editorconfig",
 			".gitattributes",
+			"cloud-pr-oxfmt.yml",
 			"cloud-pr-prettier.yml",
 			"link-check.yml",
 			"lint-staged.config.mjs",
@@ -291,7 +292,9 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		const hooks = (
 			await import("../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs")
 		).default;
-		expect(hooks).toEqual({ "pre-commit": "pnpm exec lint-staged" });
+		expect(hooks).toEqual({
+			"pre-commit": "pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
+		});
 		const examples = [...simpleGitHooksTemplate.matchAll(/^\s*\/\/\s*"commit-msg":\s*'([^']+)',/gm)];
 		expect(examples.map((match) => match[1])).toEqual([
 			'pnpm exec commitlint --edit "${1}"',

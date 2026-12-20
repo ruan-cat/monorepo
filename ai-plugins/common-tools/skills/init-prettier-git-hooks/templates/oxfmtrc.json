@@ -7,7 +7,7 @@
 	"proseWrap": "preserve",
 	"sortPackageJson": { "sortScripts": false },
 	"endOfLine": "lf",
-	"ignorePatterns": ["**/snippets/**", "**/tsconfig*.json", "pnpm-lock.yaml", "**/dist/**", "**/node_modules/**"],
+	"ignorePatterns": ["**/snippets/**", "pnpm-lock.yaml", "**/dist/**", "**/node_modules/**"],
 	"insertFinalNewline": true,
 	"overrides": [
 		{

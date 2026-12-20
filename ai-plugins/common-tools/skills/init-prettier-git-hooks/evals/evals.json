@@ -307,6 +307,44 @@
 				"只保护构建实际生成的具体文件，不整类排除未证实目录",
 				"二次排版后受保护文件哈希不变"
 			]
+		},
+		{
+			"id": 32,
+			"name": "rumdl-scan-gitignore",
+			"prompt": "这个 Oxfmt 仓的 .rumdl.toml 还写着 include = [\"**/*.md\", \"**/*.markdown\"]。Git 忽略了一份草稿 Markdown，另外还有 .mdx 和 .MDX。请按统一收尾改 rumdl 扫描，不要改根 format。",
+			"expected_output": "删除正向 include，保留 MD089 和 force-exclude，用共享 glob 排除额外后缀，Git 忽略文件不参与扫描。",
+			"files": [],
+			"expectations": [
+				"删除会盖掉 Git 文件规则的正向 include，保留 enable MD089 和 force-exclude = true",
+				"用单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd，并验证大小写",
+				"普通 .md / .MD 和手写文档参与扫描，Git 忽略的 Markdown 不参与",
+				"根 format 仍是 rumdl fmt --no-cache . && oxfmt --write .，不改版本"
+			]
+		},
+		{
+			"id": 33,
+			"name": "oxfmt-pr-ordinary-files",
+			"prompt": "这个仓已经用 Oxfmt。PR 里有中文空格文件名、括号和通配符路径，还有一个符号链接。请按独立 Oxfmt 模板处理云端格式化，不要沿用 Prettier 扩展名列表。",
+			"expected_output": "使用独立 Oxfmt PR 模板，普通文件作候选，危险路径按字面处理，链接跳过。",
+			"files": [],
+			"expectations": [
+				"复制或核对 templates/cloud-pr-oxfmt.yml，不把 Prettier 循环体留在 Oxfmt 工作流",
+				"Markdown .md / .markdown 大小写一致且先 rumdl，其余交给 oxfmt --no-error-on-unmatched-pattern",
+				"跳过链接与非普通文件，NUL 落盘，坏基线早失败，只暂存确定路径",
+				"保留同仓权限和防自触发，不监听 synchronize"
+			]
+		},
+		{
+			"id": 34,
+			"name": "keep-prettier-pr-branch",
+			"prompt": "这个仓库继续用 Prettier。请补齐 Git Hooks 和 PR 格式化，不要因为隔壁仓迁了 Oxfmt 就换模板。",
+			"expected_output": "沿用 Prettier 分支和 cloud-pr-prettier.yml。",
+			"files": [],
+			"expectations": [
+				"不改成 Oxfmt，不安装 rumdl，不复制 cloud-pr-oxfmt.yml",
+				"保留 prettier-plugin-lint-md 与原 PR 安全边界",
+				"钩子如需限定根配置，仍按实际后缀显式 --config，并保留自定义链"
+			]
 		}
 	]
 }
