@@ -67,7 +67,7 @@
 
 - [ ] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 先点击右侧目录锚点再 Enter／Esc，确保锚点不变、图面节点与焦点保留，真实换页与分享仍可用。
 
-- [ ] [修复] packages/docs-enhance/src/style.css - 恢复来源站浅色图标混色，验证三枚图标和图表连线实际可辨，无描边滤镜。
+- [ ] [修复] packages/docs-enhance/src/style.css - 恢复来源站浅色图标混色，验证三枚图标和图表连线实际可辨，无描边滤镜。另测 390px 图面和查看器箭杆，导出 PNG 也必须有完整连线。
 
 ## 6. 回接
 
