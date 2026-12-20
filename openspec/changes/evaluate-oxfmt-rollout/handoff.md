@@ -1,6 +1,6 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
-**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。第 7 节统一性收尾试点已写入任务，尚未执行。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
+**2026-12-20，本机 16 个仓库均已交付。** 其中 2 个试点、14 个正式推广仓。按 18 个登记仓库加表外 common 统计，整体完成 16/19。其余 3 个仓库 11comm-app、mall-nuxt、rm-monorepo 尚未检出。最近完成 dfsw-assets-admin、stars-list、hzx10。第 7 节 7.1 技能与测试已验收：monorepo 两技能已推 `dev`，OpenSpec [43fe6f33](https://github.com/ruan-cat/monorepo/commit/43fe6f33) 的 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50595432944)，以及技能提交 [0cbe7ba5](https://github.com/ruan-cat/monorepo/commit/0cbe7ba5)、[b0a17a8e](https://github.com/ruan-cat/monorepo/commit/b0a17a8e) 对应 [CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。未发版。下一仓 common（7.2）。1.8 仍为观察项。不归档。详见 [当前矩阵与逐仓回执](repositories.md) 和 [任务清单](tasks.md)。
 
 **SmallAliceWeb 交付边界**　`dev` 推送已触发三个现有 Cloudflare Worker 上传与部署。四个站点实际 GET 200，仅基本可达性。证据见回执。`main` 未动，非 `main` 发版。
 
@@ -85,7 +85,7 @@ flowchart TD
     hzxCfg --> hzxStyle["从干净基线全量排版并单独提交 style"]
     hzxStyle --> stop(["已推送 dev · 对应 Actions 通过"])
     stop --> nextCand["本地待迁 0 · 仅剩未检出三仓"]
-    nextCand --> unify["第 7 节统一性收尾试点 · 未开始"]
+    nextCand --> unify["第 7 节统一性收尾试点 · 技能已验收，下一仓 common"]
     unify --> skillPilot["7.1 技能与 tests"]
     skillPilot --> commonUnify["7.2 common"]
     commonUnify --> nitroUnify["7.3 learn-nitro-starter-with-vercel"]

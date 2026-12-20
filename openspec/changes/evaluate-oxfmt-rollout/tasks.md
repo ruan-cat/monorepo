@@ -1,6 +1,6 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
-**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节是本轮统一性收尾试点，新增任务全部未勾选。
+**2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节 7.1 技能与测试已验收，7.2–7.5 未勾选。
 
 第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
 
@@ -245,25 +245,25 @@ flowchart TD
 
 ### 7.1 技能与测试
 
-试点。先改 monorepo 内两技能和 `tests/`，验证通过并完成该仓 `dev` CI 与回执后，才进入 7.2。
+已完成。monorepo 内两技能和对应测试已验收。OpenSpec 规划 [43fe6f33](https://github.com/ruan-cat/monorepo/commit/43fe6f33)，[CI](https://github.com/ruan-cat/monorepo/actions/runs/50595432944)。init-prettier-git-hooks [0cbe7ba5](https://github.com/ruan-cat/monorepo/commit/0cbe7ba5)，init-vscode [b0a17a8e](https://github.com/ruan-cat/monorepo/commit/b0a17a8e)。[CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。只推 `dev`，未发版。回执见 [monorepo 7.1](repositories.md#monorepo-71-回执)。7.2 从 common 开始。
 
-- [ ] 7.1.1 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/rumdl.toml.example` - 删除正向 `include`，保留 `enable = ["MD089"]` 和 `force-exclude = true`，写入单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd。用 `.md`、`.MD`、`.mdx`、`.MDX` 和 Git 忽略文件验证大小写与扫描边界。
-- [ ] 7.1.2 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/oxfmtrc.json` - 普通手写 `tsconfig*.json` 原则上移出默认忽略；锁文件、生成物和第三方按适用类型保留。有证据冲突则保留并记录。
-- [ ] 7.1.3 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/lint-staged.oxfmt.mjs` - Markdown 组覆盖 `.md` / `.markdown` 大小写，先 rumdl 再 Oxfmt；其余普通文件只跑 `oxfmt --write --no-error-on-unmatched-pattern`。保留互斥任务。
-- [ ] 7.1.4 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs` - `pre-commit` 改为显式 `pnpm exec lint-staged --config ./lint-staged.config.<实际后缀> --concurrent false`。已有 `commit-msg` 示例保持 `"${1}"` 引号。不新增门禁。
-- [ ] 7.1.5 [新增] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/cloud-pr-oxfmt.yml` - 独立 Oxfmt PR 模板。普通文件作候选，跳过链接与非普通文件，NUL 读路径，坏基线早失败，同仓权限，精确暂存，安全写回。Markdown `.md` / `.markdown` 大小写一致且先 rumdl，其余交给 `oxfmt --write --no-error-on-unmatched-pattern`。
-- [ ] 7.1.6 [核验] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/cloud-pr-prettier.yml` - 旧 Prettier 分支原样保留，只核对其仍可独立使用。
-- [ ] 7.1.7 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 同步 rumdl 扫描、双保护、tsconfig、显式 lint-staged 配置与独立 Oxfmt PR 模板。根 `format` 字面量和版本示例不改。
-- [ ] 7.1.8 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/pr-workflow.md` - Oxfmt 路线改指向独立模板；Prettier 参考保留。
-- [ ] 7.1.9 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/SKILL.md` - 钩子与 PR 入口改为显式根配置、`--concurrent false` 和独立 Oxfmt 模板。旧 Prettier 分支保留。
-- [ ] 7.1.10 [修改] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 保存动作统一目标为 `source.fixAll.rumdl = explicit`，写明先验证继承。保留必要业务 lint 与用户导入偏好，不改全局。
-- [ ] 7.1.11 [修改] `ai-plugins/common-tools/skills/init-vscode/scripts/init-vscode.mjs` - 工作区写入同一保存目标；已有有效值和用户导入偏好保持。先验证继承再落盘。
-- [ ] 7.1.12 [修改] `ai-plugins/common-tools/skills/init-vscode/SKILL.md` - Oxfmt 分支指向上述保存目标与继承核对。
-- [ ] 7.1.13 [修改] `tests/init-vscode/cli.test.mjs` - 补保存目标、继承核对和用户偏好保留的回归。
-- [ ] 7.1.14 [修改] `tests/init-prettier-git-hooks/` - 补 rumdl 扫描、大小写排除、显式 lint-staged 与 Oxfmt PR 候选回归。无对应文件时说明原因并调整任务，不制造空文件。
-- [ ] 7.1.15 [验证] `tests/` - 运行上述实际测试，记录通过项与未覆盖项。
-- [ ] 7.1.16 [验证] `.github/workflows/ci.yaml` - 推送 monorepo `dev` 并确认实际 Actions 跑通。
-- [ ] 7.1.17 [记录] `repositories.md` - 回填 7.1 回执。未完成 CI 或回执前不进入 7.2。
+- [x] 7.1.1 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/rumdl.toml.example` - 删除正向 `include`，保留 `enable = ["MD089"]` 和 `force-exclude = true`，写入单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd。`.md`、`.MD`、`.mdx`、`.MDX` 和 Git 忽略文件已验证大小写与扫描边界。
+- [x] 7.1.2 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/oxfmtrc.json` - 普通手写 `tsconfig*.json` 已移出默认忽略；锁文件、生成物和第三方按适用类型保留。
+- [x] 7.1.3 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/lint-staged.oxfmt.mjs` - Markdown 组覆盖 `.md` / `.markdown` 大小写，先 rumdl 再 Oxfmt；其余普通文件只跑 `oxfmt --write --no-error-on-unmatched-pattern`。互斥任务保留。
+- [x] 7.1.4 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs` - `pre-commit` 改为显式 `pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false`。已有 `commit-msg` 示例保持 `"${1}"` 引号。未新增门禁。
+- [x] 7.1.5 [新增] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/cloud-pr-oxfmt.yml` - 独立 Oxfmt PR 模板。普通文件作候选，跳过链接与非普通文件，NUL 分批每批最多 64 个路径，坏基线早失败，同仓权限，`--literal-pathspecs` 精确暂存，安全写回。Markdown `.md` / `.markdown` 大小写一致且先 rumdl，其余交给 `oxfmt --write --no-error-on-unmatched-pattern`。测试中 `docs/keep[1].md` 未误暂存 `docs/keep1.md`。
+- [x] 7.1.6 [核验] `ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/cloud-pr-prettier.yml` - 旧 Prettier 分支原样保留，只核对其仍可独立使用，未改模板。
+- [x] 7.1.7 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 已同步 rumdl 扫描、双保护、tsconfig、显式 lint-staged 配置与独立 Oxfmt PR 模板。根 `format` 字面量和版本示例未改。
+- [x] 7.1.8 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/pr-workflow.md` - Oxfmt 路线已指向独立模板；Prettier 参考保留。
+- [x] 7.1.9 [修改] `ai-plugins/common-tools/skills/init-prettier-git-hooks/SKILL.md` - 钩子与 PR 入口改为显式根配置、`--concurrent false` 和独立 Oxfmt 模板。旧 Prettier 分支保留。
+- [x] 7.1.10 [修改] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 保存动作统一目标为 `source.fixAll.rumdl = explicit`。仅显式 `--user-settings` 读取并核对继承；未指定、缺失或解析失败标待核。保留必要业务 lint 与用户导入偏好，不改全局。
+- [x] 7.1.11 [修改] `ai-plugins/common-tools/skills/init-vscode/scripts/init-vscode.mjs` - 工作区写入同一保存目标；已有有效值和用户导入偏好保持。仅显式 `--user-settings` 读取后再落盘；未指定待核，不自动探测个人设置。
+- [x] 7.1.12 [修改] `ai-plugins/common-tools/skills/init-vscode/SKILL.md` - Oxfmt 分支指向上述保存目标、显式 `--user-settings` 读取与未指定待核。
+- [x] 7.1.13 [修改] `tests/init-vscode/cli.test.mjs` - 已补保存目标、显式 `--user-settings` 继承核对、未指定待核、业务 lint 与用户偏好保留的回归。
+- [x] 7.1.14 [修改] `tests/init-prettier-git-hooks/oxfmt-finish.test.ts` - 已补 rumdl 扫描、大小写排除、显式 lint-staged 互斥与 Oxfmt PR 候选回归。NUL 分批最多 64 路径，`--literal-pathspecs`；`docs/keep[1].md` 未误暂存 `docs/keep1.md`。
+- [x] 7.1.15 [验证] `tests/init-prettier-git-hooks/`、`tests/init-vscode/cli.test.mjs`、`tests/ruancat-skill-creator/` - hooks 27、vscode 20、Creator 10 通过。Astra 复核。Sol 真实暂存和 PR Bash 片段模拟。
+- [x] 7.1.16 [验证] `.github/workflows/ci.yaml` - 已推送 monorepo `dev`。[CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。未发版。
+- [x] 7.1.17 [记录] `repositories.md` - 已回填 7.1 回执。下一仓 7.2 common。
 
 ### 7.2 common
 
@@ -274,7 +274,7 @@ flowchart TD
 - [ ] 7.2.3 [修改] `.vscode/settings.json` - 先验证 `source.fixAll.rumdl` 继承，再统一为 `explicit`。保留 `eslint`、导入偏好和无关设置，不改全局。
 - [ ] 7.2.4 [修改] 根实际 `lint-staged.config` 与 `simple-git-hooks.mjs` - 显式 `--config ./lint-staged.config.<实际后缀> --concurrent false`。`commit-msg` 参数保持引号。保留密钥扫描、Lychee 等专属门禁。
 - [ ] 7.2.5 [修改] `.github/workflows/cloud-pr-prettier.yml` 或该仓实际 PR 工作流 - 按独立 Oxfmt 模板统一普通文件候选与安全写回。无该入口时说明原因并调整任务。
-- [ ] 7.2.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存、Git 忽略扫描和大小写排除。根 `format` 与版本保持原值。
+- [ ] 7.2.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、Git 忽略扫描、大小写排除和 PR 本机模拟。根 `format` 与版本保持原值。
 - [ ] 7.2.7 [验证] 该仓实际 `dev` CI - 推送 `dev` 并确认实际 Actions 跑通。
 - [ ] 7.2.8 [记录] `repositories.md` - 回填 common 回执。未完成 CI 或回执前不进入 7.3。
 
@@ -287,7 +287,7 @@ flowchart TD
 - [ ] 7.3.3 [验证] `.vscode/settings.json` - 先验证 `source.fixAll.rumdl` 继承。已是 `explicit` 则保持；缺项再补。保留 lychee 折叠，不改全局。
 - [ ] 7.3.4 [验证] `lint-staged.config.js`、`simple-git-hooks.mjs` - 确认显式根配置、`--concurrent false`、`commit-msg` 引号和 lychee 门禁仍在。Markdown 大小写与 rumdl 顺序按 7.1 基线核对。
 - [ ] 7.3.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt `--no-error-on-unmatched-pattern` 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留 NUL、坏基线、同仓权限、精确暂存和安全写回。
-- [ ] 7.3.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存和 PR 本机模拟。根 `format` 与 oxfmt 0.82.0、rumdl 0.4.1 不改。
+- [ ] 7.3.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥和 PR 本机模拟。根 `format` 与 oxfmt 0.82.0、rumdl 0.4.1 不改。
 - [ ] 7.3.7 [验证] `.github/workflows/format-check.yml` - 推送 `dev` 并确认实际 Actions 跑通。
 - [ ] 7.3.8 [记录] `repositories.md` - 回填 learn-nitro-starter-with-vercel 回执。未完成 CI 或回执前不进入 7.4。
 
@@ -300,7 +300,7 @@ flowchart TD
 - [ ] 7.4.3 [修改] `.vscode/settings.json` - 先读实际文件并验证继承，再统一 `source.fixAll.rumdl = explicit`。保留 `eslint=explicit`、`organizeImports=never` 和用户导入偏好，不改全局。
 - [ ] 7.4.4 [验证] `lint-staged.config.js`、`simple-git-hooks.mjs` - 保留 App 文件级 oxlint 与 ESLint。确认显式根配置、串行和 `commit-msg` 引号。Markdown 大小写按 7.1 基线核对。
 - [ ] 7.4.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。
-- [ ] 7.4.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存、App 检查链和保护路径。根 `format` 与版本不改。子包脚本原样。
+- [ ] 7.4.6 [验证] `README.md` - 隔离副本验证保存、CLI、暂存大小写互斥、App 检查链、保护路径和 PR 本机模拟。根 `format` 与版本不改。子包脚本原样。
 - [ ] 7.4.7 [验证] `.github/workflows/ci.yaml`、`.github/workflows/app-ci.yml` - 推送 `dev` 并确认实际 Actions 跑通。
 - [ ] 7.4.8 [记录] `repositories.md` - 回填 11comm 回执。未完成 CI 或回执前不进入 7.5。
 
@@ -313,6 +313,6 @@ flowchart TD
 - [ ] 7.5.3 [验证] `.vscode/settings.json` - 先验证 `source.fixAll.rumdl` 继承。已是 `explicit` 则保持。保留项目 `oxc.path.oxfmt`，不改全局。
 - [ ] 7.5.4 [验证] `lint-staged.config.js`、`simple-git-hooks.mjs`、`vite.config.mjs` - 保留 Vite+ lint。确认显式根配置、串行和 `commit-msg` 引号。Markdown `.md` / `.markdown` 大小写与 rumdl 顺序按 7.1 基线核对。
 - [ ] 7.5.5 [修改] `.github/workflows/cloud-pr-prettier.yml` - 候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接与非普通文件。保留现有安全写回。
-- [ ] 7.5.6 [验证] `docs/index.md` - 隔离副本验证保存、CLI、暂存、`pnpm run check` 和 PR 本机模拟。根 `format` 与版本不改。
+- [ ] 7.5.6 [验证] `docs/index.md` - 隔离副本验证保存、CLI、暂存大小写互斥、`pnpm run check` 和 PR 本机模拟。根 `format` 与版本不改。
 - [ ] 7.5.7 [验证] `.github/workflows/format-check.yml` - 推送 `dev` 并确认实际 Actions 跑通。
 - [ ] 7.5.8 [记录] `repositories.md`、`handoff.md` - 回填 hzx10 回执，并写明第 7 节结果。1.8 仍为观察项。未检出 3 仓保持暂缓。不归档。

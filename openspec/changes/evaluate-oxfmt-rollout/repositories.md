@@ -269,3 +269,12 @@
 - 配置提交、工具与扩展版本、冻结安装、保存实测、命令行对照、部分暂存、PR 结果或待验原因
 - 是否已做存量、干净基线 SHA、变化文件数、保护文件哈希、语义与项目检查、再次检查、独立格式提交
 - 远端与 CI 链接、临时 PR 和分支结局、现场清理及解除通知、回退提交、遗留问题和下一步
+
+## monorepo 7.1 回执
+
+- 仓库 monorepo，2026-12-20，`dev`。OpenSpec 规划 [43fe6f33](https://github.com/ruan-cat/monorepo/commit/43fe6f33)，[CI](https://github.com/ruan-cat/monorepo/actions/runs/50595432944)。init-prettier-git-hooks [0cbe7ba5](https://github.com/ruan-cat/monorepo/commit/0cbe7ba5)，init-vscode [b0a17a8e](https://github.com/ruan-cat/monorepo/commit/b0a17a8e)。
+- 入口：rumdl 删除正向 `include`，保留 MD089 与 `force-exclude = true`，单条共享 glob 排除 mdx、mdown、mkd、mkdn、mdwn、rmd、qmd。普通手写 tsconfig 移出默认忽略。Markdown 暂存大小写互斥。钩子显式 `--config ./lint-staged.config.mjs --concurrent false`。独立 Oxfmt PR 模板 NUL 分批每批最多 64 个路径，`--literal-pathspecs` 精确暂存。旧 Prettier 模板只核对未改。
+- VS Code：仅显式 `--user-settings` 读取继承；未指定、缺失或解析失败标待核。保留业务 lint，不改全局。
+- 测试：hooks 27、vscode 20、Creator 10 通过。Astra 复核。Sol 真实暂存和 PR Bash 片段模拟。`docs/keep[1].md` 未误暂存 `docs/keep1.md`。
+- 远端：只推 `dev`，[CI](https://github.com/ruan-cat/monorepo/actions/runs/50596493819) 与 [Registry](https://github.com/ruan-cat/monorepo/actions/runs/50596493834) 通过。未发版。
+- 下一步：7.2 common。原 16/19 迁移完成；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
