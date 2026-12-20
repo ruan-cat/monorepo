@@ -55,19 +55,21 @@
 
 此前的检查只证明简化版能运行。下列各项以两站实际页面、原有用例和用户截图为基准，不能用原型通过记录代替。
 
-- [ ] [修复] packages/docs-enhance/src/index.ts - 对照两站恢复表格图文按钮、按钮内成功与失败反馈、全屏关闭图标及间距。
-- [ ] [修复] packages/docs-enhance/src/enhance.mjs - 恢复中文 DiagView 浮动工具栏、点击与键盘进入、查看源码及复制，保留 SSR 和释放行为。
-- [ ] [验证] packages/docs-enhance/tests/browser-parity.mjs - 移植原站用例，在 Dot 对任务分支三站逐一实测表格图标尺寸、预览和查看器各项功能。
-- [ ] [验证] demos/docs-enhance-*/ - 部署后用 Dot 对比三站生产的原图、实际交互与两个来源站的基准，分别记录差异。
+- [x] [修复] packages/docs-enhance/src/index.ts - 对照两站恢复表格图文按钮、按钮内成功与失败反馈、全屏关闭图标及间距。
+- [x] [修复] packages/docs-enhance/src/enhance.mjs - 恢复中文 DiagView 浮动工具栏、点击与键盘进入、查看源码及复制，保留 SSR 和释放行为。
+- [x] [验证] packages/docs-enhance/tests/browser-parity.mjs - 移植原站用例，在 Dot 对任务分支三站逐一实测表格图标尺寸、预览和查看器各项功能。
+- [x] [验证] demos/docs-enhance-*/ - 部署后用 Dot 对比三站生产的原图、实际交互与两个来源站的基准，分别记录差异。
 
-- [ ] [修复] packages/docs-enhance/src/diagram.ts - 编译时移除外链字体导入，限定 SVG 调色板作用域；验证清洗后文字、箭头、边线与 PNG 可见。
-- [ ] [修复] packages/docs-enhance/src/enhance.mjs - DiagView 弹窗也隔离宿主搜索，验证 VitePress 短表右缘与工具栏对齐，跨页逐图激活懒加载。
+- [x] [修复] packages/docs-enhance/src/diagram.ts - 编译时移除外链字体导入，限定 SVG 调色板作用域；验证清洗后文字、箭头、边线与 PNG 可见。
+- [x] [修复] packages/docs-enhance/src/enhance.mjs - DiagView 弹窗也隔离宿主搜索，验证 VitePress 短表右缘与工具栏对齐，跨页逐图激活懒加载。
 
-- [ ] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 查看器关闭回退同路径历史时，保留原图面节点和键盘焦点。验证稳定后焦点而非仅关闭瞬时。
+- [x] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 查看器关闭回退同路径历史时，保留原图面节点和键盘焦点。验证稳定后焦点而非仅关闭瞬时。
 
-- [ ] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 先点击右侧目录锚点再 Enter／Esc，确保锚点不变、图面节点与焦点保留，真实换页与分享仍可用。
+- [x] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 先点击右侧目录锚点再 Enter／Esc，确保锚点不变、图面节点与焦点保留，真实换页与分享仍可用。
 
-- [ ] [修复] packages/docs-enhance/src/style.css - 恢复来源站浅色图标混色，验证三枚图标和图表连线实际可辨，无描边滤镜。另测 390px 图面和查看器箭杆，导出 PNG 也必须有完整连线。
+- [x] [修复] packages/docs-enhance/src/style.css - 恢复来源站浅色图标混色，验证三枚图标和图表连线实际可辨，无描边滤镜。另测 390px 图面和查看器箭杆，导出 PNG 也必须有完整连线。
+
+[原站交互对照、各版证据与限制](../../../docs/reports/2026-12-20-docs-enhance-parity.md)。旧版图片弹窗的通过记录不能代替这一节。
 
 ## 6. 回接
 

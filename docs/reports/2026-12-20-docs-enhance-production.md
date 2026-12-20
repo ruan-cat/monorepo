@@ -1,5 +1,7 @@
 # 三个文档验证站的 Cloudflare Workers 生产验收
 
+> 本文保留旧版验收记录。表格图标和 Mermaid 完整交互曾遗漏，请以 [原站对照与生产复验](2026-12-20-docs-enhance-parity.md) 为准。
+
 Agent：Codex（GPT-6）负责配置、部署和版本核对，Grok Build（grok-4.7）协助修复，Dot 与 GPT-6.2 Astra High 负责公网浏览器验收及独立复核。日期：2026-12-20。
 
 ## 上线入口与版本

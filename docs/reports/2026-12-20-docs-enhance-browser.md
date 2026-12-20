@@ -1,5 +1,7 @@
 # 三站真实浏览器验收与实拍
 
+> 本文保留旧版验收记录。表格图标和 Mermaid 完整交互曾遗漏，请以 [原站对照与生产复验](2026-12-20-docs-enhance-parity.md) 为准。
+
 Agent：Codex（GPT-6），Dot 云电脑与 GPT-6.2 Astra High。日期：2026-12-20。对应 [PR #170](https://github.com/ruan-cat/monorepo/pull/170) 和 [OpenSpec](../../openspec/changes/26-1219-docs-enhance/tasks.md)。
 
 Dot 在独立云电脑运行 Chromium Headless Shell 145.0.7632.6。首轮两名 Astra Max 未能启动，后两轮由 Astra High 独立审图、核对测量。Grok Build 参与修复，Codex 集成和复核。最终测试提交 [6ae671a](https://github.com/ruan-cat/monorepo/commit/6ae671ab5376453bfb7cd77dabc468d5a45b6704)，核心 8/8、三站生产构建及 9 页程序检查通过。

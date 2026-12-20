@@ -4,6 +4,8 @@
 
 ## 跨框架文档增强
 
+[原站交互恢复与生产复验](2026-12-20-docs-enhance-parity.md) 是当前图标、浮动工具栏、完整查看器和焦点回归的验收入口。以下旧报告记录当时的简化实现。
+
 [Web Components 与现代 HTML 能力调研](2026-12-19-docs-enhance.md) 说明 #170 的选型、兼容边界及浏览器验收方法。当前进度以 [OpenSpec 任务](../../openspec/changes/26-1219-docs-enhance/tasks.md) 为准。
 
 [三站真实浏览器验收与实拍](2026-12-20-docs-enhance-browser.md) 记录 Dot 三轮 Chromium 验收、修复前后数据和三站明暗对照图。
