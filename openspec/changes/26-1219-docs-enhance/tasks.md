@@ -51,7 +51,16 @@
 
 [生产部署与三轮公网验收记录](../../../docs/reports/2026-12-20-docs-enhance-production.md) 包含三个入口、版本及浏览器限制。Docus 禁用脚本时站头搜索仍不可用，正文增强验收不包含宿主搜索的无脚本实现。
 
-## 5. 回接
+## 5. 原站交互对照（用户验收退回）
+
+此前的检查只证明简化版能运行。下列各项以两站实际页面、原有用例和用户截图为基准，不能用原型通过记录代替。
+
+- [ ] [修复] packages/docs-enhance/src/index.ts - 对照两站恢复表格图文按钮、按钮内成功与失败反馈、全屏关闭图标及间距。
+- [ ] [修复] packages/docs-enhance/src/enhance.mjs - 恢复中文 DiagView 浮动工具栏、点击与键盘进入、查看源码及复制，保留 SSR 和释放行为。
+- [ ] [验证] packages/docs-enhance/tests/browser-parity.mjs - 移植原站用例，在 Dot 对任务分支三站逐一实测表格图标尺寸、预览和查看器各项功能。
+- [ ] [验证] demos/docs-enhance-*/ - 部署后用 Dot 对比三站生产的原图、实际交互与两个来源站的基准，分别记录差异。
+
+## 6. 回接
 
 - [ ] [验证] packages/vitepress-preset-config/src/theme.ts - 保留原 Mermaid 和用户钩子，确认预设接入无冲突。
 - [ ] [验证] Common/site - 私有环境验证 ProseTable 状态、严格模式回退和 DiagView。

@@ -26,6 +26,12 @@ const dispose = enhanceDocs(article, { theme: "docus" });
 
 在已有 Markdown-it 的 config(md) 内执行 md.use(docsEnhance)，具名导出来自 /vitepress。主题用 mountDocs(article)，见 [配置](../../demos/docs-enhance-vitepress/.vitepress/config.ts) 和 [主题](../../demos/docs-enhance-vitepress/.vitepress/theme/index.ts)。保留原站 Mermaid 时只装表格插件。remark 使用 /remark 默认导出，要求 GFM 表格和源位置。仅对可信静态文章启用，动态单元格显式标记 data-rdi-live。
 
-可选 /markdown-it-mermaid 或 /remark-mermaid 需要 beautiful-mermaid，仅在构建期安装。失败保留代码块。图片需要允许 data: 的环境，严格 CSP 站点保留自己的渲染链路。工具栏与弹窗支持 --rdi-bg、--rdi-fg、--rdi-primary、--rdi-border 覆盖。SVG 本体仅预设亮暗色。
+可选 /markdown-it-mermaid 或 /remark-mermaid 需要 beautiful-mermaid，仅在构建期安装。失败保留代码块。图片需要允许 data: 的环境，严格 CSP 站点保留自己的渲染链路。工具栏与弹窗支持 --rdi-bg、--rdi-fg、--rdi-primary、--rdi-border 覆盖。首屏图片预设亮暗色。挂载后按需加载 DiagView 和 Panzoom，严格清洗内联 SVG，保留可折叠的 Mermaid 源码及复制入口。加载失败时保留图片和基础工具栏。
+
+## 原站交互验证
+
+两站共用的中文补丁位于 [patches](patches/diagview@1.2.0.patch)，由 pnpm 在安装时应用到锁定版本的 DiagView。tsup 将修订后的 ESM 打入异步分块，消费方无需安装补丁。升级时核对 [第三方许可](THIRD-PARTY-NOTICES.md)、补丁和浏览器行为。不要在同一正文重复初始化宿主和包内查看器。
+
+在包含 Playwright Chromium 的环境中设置 `RDI_SHOTS` 为独立截图目录的绝对路径，执行 `node packages/docs-enhance/tests/browser-parity.mjs`。默认检查三个生产站；验证候选提交必须依次传入 Docus（含 /docs）、Fumadocs、VitePress 的基础页 URL。脚本检查实际图标尺寸、按钮间距、复制反馈、图面入口、搜索、菜单、旋转、演示和换页。另需人工核对亮暗截图、移动端和导出文件。
 
 /vue 提供 useDocsEnhance(ref, options)，返回换页后调用的 refresh。/react 提供 useDocsEnhance(ref, pageKey, options)，保持 options 引用稳定。纯静态正文直接使用根入口。当前范围与待办见 [OpenSpec](../../openspec/changes/26-1219-docs-enhance/tasks.md)。

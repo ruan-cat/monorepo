@@ -1,0 +1,595 @@
+diff --git a/dist/esm/index-DQRtvqbH.js b/dist/esm/index-DQRtvqbH.js
+index 3b4c240039c8864a69e9e46700b8c34367690d43..3986f3f54719019b3e4dc9e3aa7274112ec3c360 100644
+--- a/dist/esm/index-DQRtvqbH.js
++++ b/dist/esm/index-DQRtvqbH.js
+@@ -3860,3 +3860,3 @@
+     effectivePreserveStyles = false;
+-    showInfoToast("Large diagram: Performance optimizations applied");
++    showInfoToast("图表较大，已启用性能优化");
+   }
+@@ -3905,3 +3905,3 @@
+   if (!clone) {
+-    showErrorToast("Diagram blocked", "File size exceeds security limits");
++    showErrorToast("无法打开图表", "文件大小超出限制");
+     return null;
+@@ -4462,3 +4462,3 @@
+     console.warn("DiagView: Panzoom library not found. Zoom/pan disabled.");
+-    showInfoToast("Zoom/pan requires Panzoom library");
++    showInfoToast("缩放和平移组件尚未加载");
+     return null;
+@@ -4504,3 +4504,3 @@
+     console.error("DiagView: Failed to initialize Panzoom", error);
+-    showErrorToast("Zoom initialization failed");
++    showErrorToast("缩放初始化失败");
+     return null;
+@@ -5003,3 +5003,3 @@
+   keys: ["Esc"],
+-  desc: "Close help, search or menu, then the viewer"
++  desc: "依次关闭帮助、搜索、菜单和查看器"
+ }, {
+@@ -5006,3 +5006,3 @@
+-  keys: ["Space", "0"],
+-  desc: "Reset / Fit to screen"
++  keys: ["空格", "0"],
++  desc: "重置缩放，适应屏幕"
+ }, {
+@@ -5009,3 +5009,3 @@
+   keys: ["F"],
+-  desc: "Open search"
++  desc: "搜索节点"
+ }, {
+@@ -5012,3 +5012,3 @@
+   keys: ["Enter"],
+-  desc: "Next search match"
++  desc: "下一个匹配项"
+ }, {
+@@ -5016,3 +5016,3 @@
+   combo: true,
+-  desc: "Previous search match"
++  desc: "上一个匹配项"
+ }, {
+@@ -5019,3 +5019,3 @@
+   keys: ["T"],
+-  desc: "Toggle text select (copy SVG labels)"
++  desc: "切换文字选择，复制节点文字"
+ }, {
+@@ -5022,3 +5022,3 @@
+   keys: ["R"],
+-  desc: "Rotate 90° clockwise"
++  desc: "顺时针旋转 90°"
+ }, {
+@@ -5025,3 +5025,3 @@
+   keys: ["M"],
+-  desc: "Meeting mode (laser pointer)"
++  desc: "演示模式（激光笔）"
+ }, {
+@@ -5028,3 +5028,3 @@
+   keys: ["L"],
+-  desc: "Copy share link"
++  desc: "复制分享链接"
+ }, {
+@@ -5031,3 +5031,3 @@
+   keys: ["+", "="],
+-  desc: "Zoom in"
++  desc: "放大"
+ }, {
+@@ -5034,3 +5034,3 @@
+   keys: ["-", "_"],
+-  desc: "Zoom out"
++  desc: "缩小"
+ }, {
+@@ -5037,3 +5037,3 @@
+   keys: ["↑", "↓", "←", "→"],
+-  desc: "Pan diagram"
++  desc: "平移图表"
+ }, {
+@@ -5040,2 +5040,2 @@
+-  keys: ["Shift", "Arrows"],
++  keys: ["Shift", "方向键"],
+   combo: true,
+@@ -5042,2 +5042,2 @@
+-  desc: "Fast pan"
++  desc: "快速平移"
+ }, {
+@@ -5044,3 +5044,3 @@
+   keys: ["?"],
+-  desc: "Show or hide this help"
++  desc: "显示或隐藏快捷键帮助"
+ }];
+@@ -5153,3 +5153,3 @@
+   var titleSpan = document.createElement("span");
+-  titleSpan.textContent = "Keyboard Shortcuts";
++  titleSpan.textContent = "键盘快捷键";
+   var closeBtn = document.createElement("button");
+@@ -5156,3 +5156,3 @@
+   closeBtn.className = "diagview-help-close";
+-  closeBtn.setAttribute("aria-label", "Close help");
++  closeBtn.setAttribute("aria-label", "关闭帮助");
+   closeBtn.setAttribute("type", "button");
+@@ -5785,3 +5785,3 @@
+   var svg = getDiagramSvg(sourceElement);
+-  if (!svg) showErrorToast("No diagram found");
++  if (!svg) showErrorToast("未找到图表");
+   return svg;
+@@ -6029,4 +6029,4 @@
+     bg = _detectTheme.bg;
+-  var light = getContrastRatio(bg, "#fff") >= getContrastRatio(bg, "#000") ? ", or pick Light," : "";
+-  return "Turn on Readable" + light + " and export again.";
++  var light = getContrastRatio(bg, "#fff") >= getContrastRatio(bg, "#000") ? "或切换为浅色画布" : "";
++  return "请启用增强对比" + light + "后重新导出。";
+ }
+@@ -6100,3 +6100,3 @@
+     _ref$kind = _ref.kind,
+-    kind = _ref$kind === void 0 ? "image" : _ref$kind,
++    kind = _ref$kind === void 0 ? "图片" : _ref$kind,
+     _ref$warn = _ref.warn,
+@@ -6105,5 +6105,5 @@
+   if (linked && !silent) {
+-    var images = linked === 1 ? "1 linked image was" : linked + " linked images were";
+-    var done = message.replace(/!$/, "") + ", but " + images + " left out";
+-    return showWarningToast(advice ? done + " and some labels are hard to read on this background. " + advice : done + ". Only embedded images can go into " + kind + " files.");
++    var images = linked === 1 ? "1 张外链图片" : linked + " 张外链图片";
++    var done = message.replace(/!$/, "") + "，有 " + images + "未导出";
++    return showWarningToast(advice ? done + "，部分文字与背景对比度不足。" + advice : done + "。仅嵌入的图片可以导出到 " + kind + " 文件中。");
+   }
+@@ -6110,3 +6110,3 @@
+   if (advice) {
+-    return showWarningToast(message.replace(/!$/, "") + ", but some labels are hard to read on this background. " + advice);
++    return showWarningToast(message.replace(/!$/, "") + "，部分文字与背景对比度不足。" + advice);
+   }
+@@ -6292,3 +6292,3 @@
+     var originalSvg = getDiagramSvg(sourceElement);
+-    if (!originalSvg) throw new Error("No SVG found");
++    if (!originalSvg) throw new Error("未找到 SVG 图表");
+     var style = window.getComputedStyle(originalSvg);
+@@ -6433,3 +6433,3 @@
+       downloadSVG(yield serializeSVGAsync(svg), filename);
+-      showSaved("SVG saved", {
++      showSaved("已保存 SVG", {
+         faint: prepared.faint,
+@@ -6439,3 +6439,3 @@
+     } catch (e) {
+-      showErrorToast("SVG Failed", e.message);
++      showErrorToast("SVG 导出失败", e.message);
+     }
+@@ -6487,3 +6487,3 @@
+     var originalSvg = getDiagramSvg(sourceElement);
+-    if (!originalSvg) return showErrorToast("No SVG found");
++    if (!originalSvg) return showErrorToast("未找到 SVG 图表");
+     // Started before the first await, as Copy Image does
+@@ -6522,3 +6522,3 @@
+       if (copied) {
+-        showSuccessToast("SVG Code copied to clipboard!");
++        showSuccessToast("已复制 SVG 源码");
+       } else {
+@@ -6525,3 +6525,3 @@
+         downloadSVG(data, options.filename || generateFilename(originalSvg, sourceElement));
+-        showSuccessToast("SVG downloaded (Clipboard unavailable)");
++        showSuccessToast("剪贴板不可用，已下载 SVG");
+       }
+@@ -6529,3 +6529,3 @@
+     } catch (e) {
+-      showErrorToast("Copy SVG Failed", e.message);
++      showErrorToast("复制 SVG 失败", e.message);
+     } finally {
+@@ -6630,2 +6630,2 @@
+       }
+-      var label = (transparent ? "Transparent " : "") + (isWebP ? "WebP" : isJpeg ? "JPEG" : "PNG");
++      var label = (transparent ? "透明背景 " : "") + (isWebP ? "WebP" : isJpeg ? "JPEG" : "PNG");
+@@ -6634,3 +6634,3 @@
+       if (isJpeg && transparent) {
+-        label = "Transparent PNG";
++        label = "透明背景 PNG";
+         mime = "image/png";
+@@ -6638,3 +6638,3 @@
+         if (!silent) {
+-          showWarningToast("JPEGs don't support transparency. Switched to Transparent PNG for you.");
++          showWarningToast("JPEG 不支持透明背景，已切换为透明 PNG。");
+         }
+@@ -6641,3 +6641,3 @@
+       } else if (!silent) {
+-        showProgressToast("Processing " + label + "...");
++        showProgressToast("正在处理 " + label + "...");
+       }
+@@ -6678,3 +6678,3 @@
+             setTimeout(() => URL.revokeObjectURL(url), TIMING.CLEANUP_DELAY);
+-            showSaved(label + " downloaded (Clipboard unavailable)", found);
++            showSaved(label + " 已下载（剪贴板不可用）", found);
+           };
+@@ -6682,3 +6682,3 @@
+           // A denied write gets the download
+-          if (clip && (yield finishCopy(clip, mime, blob))) showSaved("Copied to clipboard!", found);else downloadInstead();
++          if (clip && (yield finishCopy(clip, mime, blob))) showSaved("已复制图片", found);else downloadInstead();
+         } else {
+@@ -6691,3 +6691,3 @@
+           found.warn = noWebP;
+-          showSaved(noWebP ? "This browser cannot make WebP, so it saved a " + made : made + " saved", found);
++          showSaved(noWebP ? "当前浏览器不支持导出 WebP，已改为保存 " + made : made + " 已保存", found);
+         }
+@@ -6712,3 +6712,3 @@
+       if (foreign && (e.name === "SecurityError" || (_e$message = e.message) != null && _e$message.includes("tainted"))) {
+-        showErrorToast("Export blocked by cross-origin image", "An image or resource from another site blocked canvas export. " + "Use SVG export instead, or ensure external images have CORS headers (Access-Control-Allow-Origin: *).");
++        showErrorToast("跨域图片阻止了导出", "图表含有受跨域限制的外部资源。" + "请尝试导出 SVG，或检查外部图片的跨域设置。");
+       } else {
+@@ -6715,2 +6715,2 @@
+-        showErrorToast("Export Failed", e.message);
++        showErrorToast("导出失败", e.message);
+       }
+@@ -6851,3 +6851,3 @@
+     try {
+-      showProgressToast("Generating PDF...");
++      showProgressToast("正在生成 PDF…");
+       var pdfUrl = state.config.pdfLibraryUrl;
+@@ -6861,3 +6861,3 @@
+       if (!window.jspdf) {
+-        showWarningToast("PDF engine unavailable, falling back to PNG...");
++        showWarningToast("PDF 组件不可用，正在改为导出 PNG…");
+         yield exportToPNG(sourceElement, {
+@@ -6870,3 +6870,3 @@
+       if (transparent) {
+-        showWarningToast("PDF format does not support transparency. Using background color.");
++        showWarningToast("PDF 不支持透明背景，已使用画布背景色。");
+       }
+@@ -6890,3 +6890,3 @@
+       pdf.save(filename + ".pdf");
+-      showSaved("PDF saved", {
++      showSaved("已保存 PDF", {
+         linked,
+@@ -6898,3 +6898,3 @@
+     } catch (e) {
+-      if (!(e != null && e.dvReported)) showErrorToast("PDF Failed", e.message);
++      if (!(e != null && e.dvReported)) showErrorToast("PDF 导出失败", e.message);
+     }
+@@ -6925,3 +6925,3 @@
+     if (!svg) {
+-      showErrorToast("No diagram found");
++      showErrorToast("未找到图表");
+       return false;
+@@ -7245,3 +7245,3 @@
+   fab.id = "dv-toggle";
+-  fab.setAttribute("aria-label", "Toggle menu");
++  fab.setAttribute("aria-label", "切换图表菜单");
+   fab.setAttribute("aria-expanded", "false");
+@@ -7268,3 +7268,3 @@
+   zoomLbl.className = "dv-menu-lbl";
+-  zoomLbl.textContent = "Zoom";
++  zoomLbl.textContent = "缩放";
+   zoomSec.appendChild(zoomLbl);
+@@ -7275,4 +7275,4 @@
+   zoomOutBtn.id = "dv-zoomout";
+-  zoomOutBtn.title = "Zoom Out (-)";
+-  zoomOutBtn.setAttribute("aria-label", "Zoom out");
++  zoomOutBtn.title = "缩小（-）";
++  zoomOutBtn.setAttribute("aria-label", "缩小");
+   zoomOutBtn.textContent = "−";
+@@ -7285,4 +7285,4 @@
+   zoomInBtn.id = "dv-zoomin";
+-  zoomInBtn.title = "Zoom In (+)";
+-  zoomInBtn.setAttribute("aria-label", "Zoom in");
++  zoomInBtn.title = "放大（+）";
++  zoomInBtn.setAttribute("aria-label", "放大");
+   zoomInBtn.textContent = "+";
+@@ -7291,4 +7291,4 @@
+   resetBtn.id = "dv-reset";
+-  resetBtn.title = "Reset/Fit (Space)";
+-  resetBtn.setAttribute("aria-label", "Reset zoom");
++  resetBtn.title = "适应屏幕（空格）";
++  resetBtn.setAttribute("aria-label", "重置缩放");
+   resetBtn.insertAdjacentHTML("afterbegin", ICONS.reset);
+@@ -7308,3 +7308,3 @@
+   themeLbl.className = "dv-menu-lbl";
+-  themeLbl.textContent = "Canvas Theme";
++  themeLbl.textContent = "画布主题";
+   var modeGroup = document.createElement("div");
+@@ -7311,3 +7311,3 @@
+   modeGroup.className = "dv-theme-modes";
+-  var modes = [["☀️", "Light", "light"], ["🌙", "Dark", "dark"], ["🖥️", "Auto", "auto"]];
++  var modes = [["☀️", "浅色", "light"], ["🌙", "深色", "dark"], ["🖥️", "跟随站点", "auto"]];
+   modes.forEach(_ref => {
+@@ -7335,3 +7335,3 @@
+   customWrapper.className = "dv-swatch-btn dv-swatch-custom";
+-  customWrapper.title = "Custom Color Picker";
++  customWrapper.title = "自定义画布颜色";
+   customWrapper.textContent = "🎨";
+@@ -7341,3 +7341,3 @@
+   customInput.className = "dv-custom-color-input";
+-  customInput.setAttribute("aria-label", "Custom colour");
++  customInput.setAttribute("aria-label", "自定义颜色");
+   customInput.oninput = e => {
+@@ -7350,3 +7350,3 @@
+   var swatches = [{
+-    name: "White",
++    name: "白色",
+     color: "#ffffff"
+@@ -7353,3 +7353,3 @@
+   }, {
+-    name: "Dark Slate",
++    name: "深灰",
+     color: "#0b0f19"
+@@ -7356,3 +7356,3 @@
+   }, {
+-    name: "Navy",
++    name: "藏青",
+     color: "#0f172a"
+@@ -7359,3 +7359,3 @@
+   }, {
+-    name: "Charcoal",
++    name: "炭灰",
+     color: "#1e293b"
+@@ -7379,3 +7379,3 @@
+   textLbl.className = "dv-menu-lbl";
+-  textLbl.textContent = "Text Colours";
++  textLbl.textContent = "文字颜色";
+   var textGroup = document.createElement("div");
+@@ -7383,3 +7383,3 @@
+   var textModes = [{
+-    label: "Original",
++    label: "原色",
+     mode: "original",
+@@ -7386,2 +7386,2 @@
+-    title: "Colours as the author drew them"
++    title: "保留图表原始配色"
+   }, {
+@@ -7388,2 +7388,2 @@
+-    label: "Readable",
++    label: "增强对比",
+     mode: "readable",
+@@ -7390,2 +7390,2 @@
+-    title: "Recolour text that is hard to read on this canvas"
++    title: "提高文字与画布的对比度"
+   }];
+@@ -7442,3 +7442,3 @@
+   expLbl.className = "dv-menu-lbl dv-menu-lbl--row";
+-  expLbl.textContent = "Export";
++  expLbl.textContent = "导出";
+   var transLabel = document.createElement("label");
+@@ -7450,3 +7450,3 @@
+   transLabel.appendChild(transChk);
+-  transLabel.appendChild(document.createTextNode("Transparent"));
++  transLabel.appendChild(document.createTextNode("透明背景"));
+   expLbl.appendChild(transLabel);
+@@ -7456,21 +7456,21 @@
+   [{
+-    label: "PNG",
++    label: "无损图片", format: "PNG",
+     action: "png"
+   }, {
+-    label: "JPEG",
++    label: "压缩图片", format: "JPEG",
+     action: "jpeg"
+   }, {
+-    label: "SVG",
++    label: "矢量图", format: "SVG",
+     action: "svg"
+   }, {
+-    label: "Copy SVG",
++    label: "复制源码", format: "SVG",
+     action: "copy-svg"
+   }, {
+-    label: "WebP",
++    label: "网页图片", format: "WebP",
+     action: "webp"
+   }, {
+-    label: "PDF",
++    label: "文档", format: "PDF",
+     action: "pdf"
+   }, {
+-    label: "Copy Image",
++    label: "复制图片",
+     action: "copy"
+@@ -7481,2 +7481,6 @@
+     btn.textContent = item.label;
++    if (item.format) {
++      btn.title = item.label + "（" + item.format + "）";
++      btn.setAttribute("aria-label", btn.title);
++    }
+     expGrid.appendChild(btn);
+@@ -7491,3 +7495,3 @@
+           btn.classList.add("disabled");
+-          btn.title = "Not available with transparent background";
++          btn.title = "此格式不支持透明背景";
+         } else {
+@@ -7495,3 +7499,3 @@
+           btn.classList.remove("disabled");
+-          btn.removeAttribute("title");
++          btn.title = btn.getAttribute("aria-label");
+         }
+@@ -7513,3 +7513,3 @@
+   toolsLbl.className = "dv-menu-lbl";
+-  toolsLbl.textContent = "Tools";
++  toolsLbl.textContent = "工具";
+   var toolsContainer = document.createElement("div");
+@@ -7611,3 +7611,3 @@
+     icon: ICONS.share,
+-    label: "Share Link",
++    label: "分享链接",
+     shortcut: "L",
+@@ -7617,3 +7617,3 @@
+     icon: ICONS.rotate,
+-    label: "Rotate 90°",
++    label: "旋转 90°",
+     shortcut: "R",
+@@ -7623,3 +7623,3 @@
+     icon: ICONS.laser,
+-    label: "Meeting Mode",
++    label: "演示模式",
+     shortcut: "M",
+@@ -8037,3 +8037,3 @@
+   modal.setAttribute("aria-modal", "true");
+-  modal.setAttribute("aria-label", "Diagram viewer");
++  modal.setAttribute("aria-label", "图表查看器");
+   modal.tabIndex = -1; // Allows silent focus capture
+@@ -8045,3 +8045,3 @@
+   instructions.hidden = true;
+-  instructions.textContent = "Use arrow keys to pan, plus and minus to zoom, Space to reset.";
++  instructions.textContent = "用方向键平移，加减键缩放，空格键重置。";
+   modal.appendChild(instructions);
+@@ -8168,3 +8168,3 @@
+         // A callout above the menu button. Working with the diagram closes it.
+-        showMenuHint("Having visibility issues?\nChange the canvas theme from the menu ☰", viewport);
++        showMenuHint("看不清图表？\n可在右下角菜单中切换画布主题", viewport);
+       }
+@@ -8517,3 +8517,3 @@
+   searchIconBtn.className = "dv-icon-btn";
+-  searchIconBtn.setAttribute("aria-label", "Search diagram");
++  searchIconBtn.setAttribute("aria-label", "搜索图表");
+   searchIconBtn.setAttribute("aria-expanded", "false");
+@@ -8524,3 +8524,3 @@
+   textSelectMobileBtn.className = "dv-icon-btn dv-hide-on-search";
+-  textSelectMobileBtn.setAttribute("aria-label", "Toggle text select to copy SVG node labels");
++  textSelectMobileBtn.setAttribute("aria-label", "切换文字选择，复制节点文字");
+   textSelectMobileBtn.setAttribute("aria-pressed", "false");
+@@ -8550,3 +8550,3 @@
+   searchBackBtn.className = "diagview-search-back";
+-  searchBackBtn.setAttribute("aria-label", "Exit search");
++  searchBackBtn.setAttribute("aria-label", "退出搜索");
+   searchBackBtn.setAttribute("type", "button");
+@@ -8568,3 +8568,3 @@
+   searchInput.className = "diagview-search-input";
+-  searchInput.placeholder = "Search nodes...";
++  searchInput.placeholder = "搜索图中节点…";
+   // A placeholder alone is a weak name. Some screen readers drop it once
+@@ -8571,3 +8571,3 @@
+   // the box holds text.
+-  searchInput.setAttribute("aria-label", "Search nodes");
++  searchInput.setAttribute("aria-label", "搜索图中节点");
+   searchInput.autocomplete = "off";
+@@ -8579,3 +8579,3 @@
+   searchClear.className = "diagview-search-clear";
+-  searchClear.setAttribute("aria-label", "Clear search");
++  searchClear.setAttribute("aria-label", "清空搜索");
+   searchClear.setAttribute("type", "button");
+@@ -8598,3 +8598,3 @@
+   shortcutHint.className = "diagview-shortcut-hint";
+-  shortcutHint.appendChild(document.createTextNode("Press "));
++  shortcutHint.appendChild(document.createTextNode("按 "));
+   var kbd = document.createElement("kbd");
+@@ -8602,3 +8602,3 @@
+   shortcutHint.appendChild(kbd);
+-  shortcutHint.appendChild(document.createTextNode(" for shortcuts"));
++  shortcutHint.appendChild(document.createTextNode(" 查看快捷键"));
+   topbar.appendChild(shortcutHint);
+@@ -8607,3 +8607,3 @@
+   textSelectDesktopBtn.className = "dv-text-select-btn";
+-  textSelectDesktopBtn.setAttribute("aria-label", "Toggle text select to copy SVG node labels");
++  textSelectDesktopBtn.setAttribute("aria-label", "切换文字选择，复制节点文字");
+   textSelectDesktopBtn.setAttribute("aria-pressed", "false");
+@@ -8610,3 +8610,3 @@
+   textSelectDesktopBtn.setAttribute("type", "button");
+-  textSelectDesktopBtn.setAttribute("data-tooltip", "Text select to copy SVG labels (T)");
++  textSelectDesktopBtn.setAttribute("data-tooltip", "选择并复制节点文字（T）");
+   setSVGContent(textSelectDesktopBtn, ICONS.textSelect);
+@@ -8616,4 +8616,4 @@
+   closeBtn.id = "diagview-close";
+-  closeBtn.title = "Close (Esc)";
+-  closeBtn.setAttribute("aria-label", "Close fullscreen");
++  closeBtn.title = "关闭（Esc）";
++  closeBtn.setAttribute("aria-label", "退出全屏");
+   closeBtn.setAttribute("type", "button");
+@@ -8724,3 +8724,3 @@
+       if (m != null && m.showToast) {
+-        m.showToast(on ? "Text select ON, drag to copy" : "Text select OFF", on ? "success" : "info", null, "textSelect");
++        m.showToast(on ? "已开启文字选择，拖动选中文字后可复制" : "已关闭文字选择", on ? "success" : "info", null, "textSelect");
+       }
+@@ -8913,4 +8913,4 @@
+   // Detect specific error type
+-  var errorTitle = "Diagram Error";
+-  var errorMessage = "This diagram could not be rendered properly.";
++  var errorTitle = "图表错误";
++  var errorMessage = "无法正常绘制此图。";
+   var reason = readErrorReason(svg);
+@@ -8917,4 +8917,4 @@
+   if (!svg) {
+-    errorTitle = "No Diagram Found";
+-    errorMessage = "No SVG content was found in this container.";
++    errorTitle = "未找到图表";
++    errorMessage = "未找到 SVG 图表。";
+   } else {
+@@ -8923,4 +8923,4 @@
+     if (textContent.includes("syntax error")) {
+-      errorTitle = "Syntax Error";
+-      errorMessage = "There's a syntax error in the diagram code.";
++      errorTitle = "语法错误";
++      errorMessage = "图表代码存在语法错误。";
+     } else if (textContent.includes("parse error")) {
+@@ -8927,3 +8927,3 @@
+-      errorTitle = "Parse Error";
+-      errorMessage = "The diagram code could not be parsed.";
++      errorTitle = "解析失败";
++      errorMessage = "无法解析图表代码。";
+     }
+@@ -9247,3 +9247,3 @@
+   label.className = "diagview-label";
+-  label.textContent = title.toUpperCase() || "DIAGRAM";
++  label.textContent = title.toUpperCase() || "图表";
+   // A title still cut after two lines shows whole, as the page wrote it, on
+@@ -9257,3 +9257,3 @@
+     action: "copy",
+-    title: "Copy to clipboard"
++    title: "复制图片"
+   }, getIcon("copy", ICONS.copy, styleClass), {
+@@ -9263,3 +9263,3 @@
+     action: "download",
+-    title: "Download PNG"
++    title: "下载 PNG"
+   }, getIcon("download", ICONS.dl, styleClass), {
+@@ -9269,3 +9269,3 @@
+     action: "fullscreen",
+-    title: "Open fullscreen"
++    title: "全屏查看"
+   }, getIcon("fullscreen", ICONS.fs, styleClass), {
+@@ -9616,3 +9616,3 @@
+     if (!link) {
+-      showErrorToast("Cannot generate share link");
++      showErrorToast("无法生成分享链接");
+       return;
+@@ -9624,3 +9624,3 @@
+         yield navigator.clipboard.writeText(link);
+-        showSuccessToast("Share link copied!");
++        showSuccessToast("已复制分享链接");
+         return;
+@@ -9655,3 +9655,3 @@
+     if (copied) {
+-      showSuccessToast("Share link copied!");
++      showSuccessToast("已复制分享链接");
+     } else {
+@@ -9658,2 +9658,2 @@
+-      showErrorToast("Failed to copy share link");
++      showErrorToast("复制分享链接失败");
+     }
+diff --git a/dist/esm/meeting-mode-CRggO9ZH.js b/dist/esm/meeting-mode-CRggO9ZH.js
+index b2c764829e06e8c76922616e553be6055218db05..f131e7c14033a32d91a65fd201902ab2d0748efc 100644
+--- a/dist/esm/meeting-mode-CRggO9ZH.js
++++ b/dist/esm/meeting-mode-CRggO9ZH.js
+@@ -60,3 +60,3 @@
+   }
+-  showSuccessToast("Meeting mode ON - Laser pointer active");
++  showSuccessToast("已开启演示模式和激光笔");
+ }
+@@ -83,3 +83,3 @@
+   if (laser) laser.style.display = "none";
+-  if (!silent) showSuccessToast("Meeting mode OFF");
++  if (!silent) showSuccessToast("已退出演示模式");
+ }
+diff --git a/dist/esm/rotate-BKuV5_l3.js b/dist/esm/rotate-BKuV5_l3.js
+index 283dfead905947cc64b3ffc9e54b82b8d35d708f..697b039f178968c61caa7aea2c08b5ca8e1fb170 100644
+--- a/dist/esm/rotate-BKuV5_l3.js
++++ b/dist/esm/rotate-BKuV5_l3.js
+@@ -184,2 +184,2 @@
+   }
+-  showSuccessToast("Rotated " + state.rotationAngle + "\xB0");
++  showSuccessToast("已旋转 " + state.rotationAngle + "\xB0");
+diff --git a/dist/esm/search-D2yFoiLw.js b/dist/esm/search-D2yFoiLw.js
+index 883e208f297f55a72957038929d0a7f34c5b3924..4837eabb56c1663e46ddc28977d58d29dc03368e 100644
+--- a/dist/esm/search-D2yFoiLw.js
++++ b/dist/esm/search-D2yFoiLw.js
+@@ -423,3 +423,3 @@
+   var statusEl = document.getElementById("diagview-search-status");
+-  if (statusEl) statusEl.textContent = "Match " + (i + 1) + " of " + n;
++  if (statusEl) statusEl.textContent = "第 " + (i + 1) + " 个，共 " + n + " 个匹配节点";
+ }
+@@ -525,3 +525,3 @@
+     if (statusEl) {
+-      statusEl.textContent = count > 0 ? count + " match" + (count === 1 ? "" : "es") + " found" : "No matches found";
++      statusEl.textContent = count > 0 ? "找到 " + count + " 个匹配节点" : "未找到匹配的节点";
+     }

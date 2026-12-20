@@ -1,3 +1,5 @@
+import { actionIcon } from "./icons.mjs";
+import { upgradeDiagrams } from "./viewer.mjs";
 import { writeClipboard } from "./clipboard.mjs";
 import { labels as defaults, zoomStep } from "./contract";
 import { currentSvg, downloadFile, pngFromSvg } from "./diagram-export.mjs";
@@ -21,6 +23,7 @@ export function enhanceDocs(root, { labels = {}, copy = writeClipboard } = {}) {
 	const title = doc.createElement("strong");
 	const actions = doc.createElement("div");
 	const close = button(text.close, dismiss);
+	close.prepend(actionIcon(doc, "close"));
 	const status = doc.createElement("span");
 	status.setAttribute("role", "status");
 	status.className = "rdi-status";
@@ -81,12 +84,15 @@ export function enhanceDocs(root, { labels = {}, copy = writeClipboard } = {}) {
 		frame.before(toolbar);
 	}
 
+	if (typeof window !== "undefined" && win === window && [...frames.values()].some(isDiagram)) {
+		extras.push(upgradeDiagrams(root, frames, isDiagram, text, signal));
+	}
+
 	let opener,
 		motion,
 		exiting = false,
 		zoom = 100,
 		kind;
-	let sequence = 0;
 	const busy = new WeakSet();
 
 	function button(label, handler) {
@@ -98,17 +104,31 @@ export function enhanceDocs(root, { labels = {}, copy = writeClipboard } = {}) {
 		return element;
 	}
 
+	const feedback = new Map();
+	function showFeedback(trigger, message) {
+		const caption = trigger.querySelector("[data-copy-label]");
+		if (!caption) return;
+		const label = trigger.closest("rc-doc-toolbar").dataset.kind === "diagram" ? text.copyDiagram : text.copyTable;
+		win.clearTimeout(feedback.get(trigger));
+		caption.textContent = message;
+		feedback.set(
+			trigger,
+			win.setTimeout(() => {
+				caption.textContent = label;
+				feedback.delete(trigger);
+			}, 3000),
+		);
+	}
 	async function copyText(value, trigger) {
 		if (!value || busy.has(trigger)) return;
 		busy.add(trigger);
 		trigger.setAttribute("aria-busy", "true");
-		const request = ++sequence;
 		status.textContent = "";
 		try {
 			await copy(value, doc);
-			if (!signal.aborted && sequence === request) status.textContent = text.copied;
+			if (!signal.aborted) showFeedback(trigger, text.copied);
 		} catch {
-			if (!signal.aborted && sequence === request) status.textContent = text.copyFailed;
+			if (!signal.aborted) showFeedback(trigger, text.copyFailed);
 		} finally {
 			busy.delete(trigger);
 			trigger.removeAttribute("aria-busy");
@@ -315,6 +335,8 @@ export function enhanceDocs(root, { labels = {}, copy = writeClipboard } = {}) {
 	function dispose() {
 		if (signal.aborted) return;
 		controller.abort();
+		for (const timer of feedback.values()) win.clearTimeout(timer);
+		feedback.clear();
 		for (const toolbar of frames.keys()) toolbar.remove();
 		frames.clear();
 		for (const clean of extras) clean();

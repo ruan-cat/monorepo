@@ -2,6 +2,7 @@ export const labels = Object.freeze({
 	copyTable: "复制表格",
 	openTable: "放大表格",
 	tableTitle: "全屏表格",
+	viewSource: "查看 Mermaid 源码",
 	copyDiagram: "复制 Mermaid 源码",
 	openDiagram: "放大 Mermaid 图表",
 	diagramTitle: "图表查看器",

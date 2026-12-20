@@ -8,6 +8,9 @@ packages:
   - learn-create-compoents-lib/*
   - configs-package/*
 
+patchedDependencies:
+  diagview@1.2.0: packages/docs-enhance/patches/diagview@1.2.0.patch
+
 allowBuilds:
   "@parcel/watcher": true
   # 三站静态构建已在忽略安装脚本的环境验证，保持这两个传递依赖的安装脚本关闭。
