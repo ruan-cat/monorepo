@@ -340,3 +340,14 @@
 - 下游：1043 跟踪文本隔离两轮零差异，无需 style。
 - 远端：[Actions](https://github.com/ruan-cat/notes/actions/runs/50608944259) 成功。未建真实 PR。
 - 下一步：8.3 resume。原 16/19 迁移完成；收尾 6/16；本批 2/4；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+
+## resume 8.3 回执
+
+- 仓库 resume，2026-12-20，`dev`。基线 `3d3f1a7`，配置 `141c599`，PR `b1b3456`。
+- 入口：`.rumdl.toml` 移除正向 include，使用统一后缀排除。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，按模板替换候选处理段。VS Code 已符合，只验收。公开事实未单列 `.rumdl.toml` 改动。
+- 保存：Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。编辑器仅在同路径合成内容夹具验证。
+- 暂存与 PR：暂存部分、错误回滚、大小写通过。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。仅 PR 本机模拟，未建真实 PR。
+- 下游：本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。未部署。
+- 远端：[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。未建真实 PR。未部署。
+- 下一步：8.4 12psi。原 16/19 迁移完成；收尾 7/16；本批 3/4；11comm-app、mall-nuxt、rm-monorepo 未检出；1.8 观察中；不归档。
+- 二进制保护边界：暂存组主动过滤。PR 对普通文件调用 Oxfmt，由其跳过不支持的类型。六种合成二进制与 TOML 混合传入时，二进制字节均未变化。

@@ -358,14 +358,16 @@ flowchart TD
 
 ### 8.3 resume
 
-仅在 8.2 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。先用 `.github/workflows/cloud-pr-prettier.y*ml` 核实实际文件名，再按精确路径原地修改；本 change 既有记录为 `.github/workflows/cloud-pr-prettier.yml`。继续保护 PDF、DOCX 及其他二进制，暂存避开二进制。公开记录只写路径和结构结论。
+已完成。基线 `3d3f1a7`。配置 `141c599`，PR `b1b3456`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。`.oxfmtrc.json` 去冗余二进制清单，保留 `dist` 等。`lint-staged.config.js` 阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。`simple-git-hooks` 前缀 `GIT_NOGLOB_PATHSPECS=1`、显式根配置串行及消息路径引号，已安装。既有 `.github/workflows/cloud-pr-prettier.yml` 核心与模板一致，只核对。VS Code 已符合，只验收。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。编辑器、暂存和 PR 仅在同路径合成内容夹具验证。大小写通过仅指分组和 MD089。方括号、失败回滚、跳链接通过。未部署。仅 PR 本机模拟，未建真实 PR。公开记录只写路径和结构结论。回执见 [resume 8.3](repositories.md#resume-83-回执)。8.4 从 12psi 开始。
 
-- [ ] 8.3.1 [修改] `.rumdl.toml` - 删除正向 `include`，保留 MD089、`force-exclude = true` 和已证实排除，写入单条共享额外后缀 glob。验证大小写与 Git 忽略扫描。
-- [ ] 8.3.2 [修改] `.oxfmtrc.json`、`.vscode/settings.json` - 普通手写文件包括 tsconfig 原则上解除保护；继续保护 `dist`、PDF、DOCX 及其他二进制。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
-- [ ] 8.3.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - Markdown 大小写互斥且先 rumdl。暂存继续避开二进制。钩子显式 `--config ./lint-staged.config.js --concurrent false`。`commit-msg` 参数加引号。保留已有业务门禁。中文空格、部分暂存、错误阻断通过。
-- [ ] 8.3.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - 按核实后的精确路径原地修改。候选改为普通文件，由 Oxfmt 判断支持。Markdown 大小写一致且先 rumdl。跳过链接、非普通文件和二进制。保留现有安全写回。PR 本机模拟通过，未建真实 PR。
-- [ ] 8.3.5 [验证] `src/content/resume.md`、`简历/历史简历存档/` - 隔离副本验证保存、CLI、部分暂存、错误阻断和 PR 本机模拟。核对已跟踪 PDF 等二进制字节不被改写。复验 HTML、PDF、DOCX 的结构与语义。根 `format` 与版本不改。
-- [ ] 8.3.6 [验证] `.github/workflows/format-check.yml`、`repositories.md` - 推送 resume `dev`，确认实际 Actions 通过。回填回执后提交并推送 monorepo `dev`，等 CI 通过。不加新 CI。下一仓 8.4 12psi。
+仅在 8.2 的 `dev` CI 与回执完成后开始。先核对该仓 Git 根和实际相对路径。暂存配置为 `lint-staged.config.js`。实际 PR 入口为既有 `.github/workflows/cloud-pr-prettier.yml`。继续保护 PDF、DOCX 及其他二进制，暂存避开二进制。公开记录只写路径和结构结论。
+
+- [x] 8.3.1 [修改] `.rumdl.toml` - 删除正向 include，保留 MD089 和 force-exclude，补共享的额外后缀排除。大小写通过仅指分组和 MD089。
+- [x] 8.3.2 [修改] `.oxfmtrc.json` - 配置 `141c599`。去冗余二进制清单，保留 `dist`、PDF、DOCX 及其他二进制。 `.vscode/settings.json` 已符合，只验收。保存目标保持 `source.fixAll.rumdl = explicit`。不改全局。
+- [x] 8.3.3 [修改] `lint-staged.config.js`、`simple-git-hooks.mjs` - 配置 `141c599`。阻止二进制含混合大小写，新增文本候选 TOML 与 JSONC。钩子前缀 `GIT_NOGLOB_PATHSPECS=1`，显式根配置、串行及消息路径引号，已安装。暂存部分、错误回滚、大小写、方括号通过。大小写通过仅指分组和 MD089。
+- [x] 8.3.4 [修改] `.github/workflows/cloud-pr-prettier.yml` - PR `b1b3456`。原地替换候选和批处理段，NUL 字面暂存与模板一致。跳过链接通过。仅 PR 本机模拟，未建真实 PR。
+- [x] 8.3.5 [验证] `src/content/resume.md`、`简历/历史简历存档/` - 编辑器、暂存和 PR 仅在同路径合成内容夹具验证。Sol 真实 Windows 隔离 VS Code 十次 Ctrl+S 和延迟后显式保存与 CLI 一致，日志确认项目工具来源。本机 41 测试、typecheck、build HTML PDF DOCX PNG、构建后 format 通过。155 份受跟踪文档和媒体哈希不变。无 style。根 `format` 与版本不改。未部署。
+- [x] 8.3.6 [验证] `.github/workflows/format-check.yml`、`repositories.md` - 已推送 resume `dev`。[Actions](https://github.com/ruan-cat/resume/actions/runs/50610067697) 成功。已回填回执。不加新 CI。未建真实 PR。未部署。下一仓 8.4 12psi。
 
 ### 8.4 12psi
 
