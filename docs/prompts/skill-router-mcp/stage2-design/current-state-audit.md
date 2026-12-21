@@ -198,7 +198,7 @@ Git commit / push
 
 ### 7.2 Worker Runtime 更新
 
-当前 `packages/skill-router-mcp/README.md` 明确把生�� deployment authority 定义为：
+当前 `packages/skill-router-mcp/README.md` 明确把生产 deployment authority 定义为：
 
 ```text
 Cloudflare Workers Builds Git Integration
