@@ -1,3 +1,12 @@
+## 当前进度（2026-12-21）
+
+组件库、VitePress 预设回接、四站视觉回归和 npm 发布已完成。仅剩 [两个私有站点](#私有站点) 的正式回接与实测。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
+
+- [x] [发布] packages/docs-enhance/package.json - 手动首发 0.1.0 后，已通过 Changesets 和 GitHub Actions OIDC 发布 [0.2.0](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.0)。
+- [x] [发布] packages/vitepress-preset-config/package.json - 已发布 [3.3.0](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.0)，实际 tarball 中对增强包的依赖为 `^0.2.0`。
+
+[发布 PR #176](https://github.com/ruan-cat/monorepo/pull/176) 通过 rebase 合入 `059868a0`。[发布工作流](https://github.com/ruan-cat/monorepo/actions/runs/50732397354) 成功，已核对两包的 npm latest、下载产物 SHA-512 和 Git 标签。[发布后四站回归](https://github.com/ruan-cat/monorepo/actions/runs/50732837496) 通过组件单测 9/9、预设测试 14/14、浏览器用例 17/17。以上结果不覆盖私有站。
+
 ## 1. 试点
 
 - [x] [新增] packages/docs-enhance/src/markdown-it.ts - 用转义、对齐和 CRLF 表格验证原文。
@@ -106,8 +115,8 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 
 ### 私有站点
 
-- [ ] [验证] Common/site - 私有环境验证 ProseTable 状态、严格模式回退和 DiagView。
-- [ ] [验证] QQ Bot Task/web - 私有环境验证静态正文换页、timeline 与 DiagView。
+- [ ] [验证] Common/site - 用 npm 正式包回接 Docus，对照原站测试验证 ProseTable 状态、严格模式回退和 DiagView。
+- [ ] [验证] QQ Bot Task/web - 用 npm 正式包回接 Fumadocs，对照原站测试验证静态 MDX 换页、SSR、timeline 与 DiagView。
 
 ## 真实浏览器验收
 
