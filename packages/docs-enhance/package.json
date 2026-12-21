@@ -1,6 +1,6 @@
 {
 	"name": "@ruan-cat/docs-enhance",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "跨框架 Markdown 表格和 Mermaid 交互增强",
 	"keywords": [
 		"markdown",
