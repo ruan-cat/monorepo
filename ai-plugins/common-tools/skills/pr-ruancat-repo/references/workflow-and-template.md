@@ -228,12 +228,12 @@ PR 合并完成后，及时清理分支：
 
 ### A10. 临时工作目录规范与 per-repo 差异化
 
-脚本自动化模式使用 `batch-pr-<YYYY-MM-DD>/` 作为强制工作目录，所有产物全部写入此目录。
+脚本自动化模式使用 `batch-pr-<YY-MMDD>/` 作为强制工作目录，所有产物全部写入此目录。
 
 #### 目录结构
 
 ```plain
-batch-pr-<YYYY-MM-DD>/
+batch-pr-<YY-MMDD>/
 ├── batch-pr.ts                # 定制化可执行脚本
 ├── pr-config.json             # 仓库清单
 ├── pr-body.md                 # PR 正文（默认）

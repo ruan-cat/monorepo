@@ -156,12 +156,12 @@
 		{
 			"id": 15,
 			"prompt": "继续执行 openspec/changes/audit-docs/tasks.md。实现过程中需要写一份阶段验证报告，我准备直接放到 change 根目录。",
-			"expected_output": "应触发 do-long-task；不得在 change 根目录散放 markdown 过程文档；必须先确认 tasks.md 或项目 OpenSpec 规范定义了子目录和 YYYY-MM-DD-*.md 命名规则，再创建过程报告或证据文件。",
+			"expected_output": "应触发 do-long-task；不得在 change 根目录散放 markdown 过程文档；必须先确认 tasks.md 或项目 OpenSpec 规范定义了子目录和 YY-MMDD-*.md 命名规则，再创建过程报告或证据文件。",
 			"files": [],
 			"name": "place-stage-report-in-defined-directory",
 			"expectations": [
 				"先核对 tasks.md 或项目 OpenSpec 规则定义的证据子目录",
-				"新增报告如获允许，位于指定子目录且用 YYYY-MM-DD-*.md 命名；change 根未新增阶段报告"
+				"新增报告如获允许，位于指定子目录且用 YY-MMDD-*.md 命名；change 根未新增阶段报告"
 			]
 		},
 		{

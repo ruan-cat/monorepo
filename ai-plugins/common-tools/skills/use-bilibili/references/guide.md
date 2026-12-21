@@ -40,7 +40,7 @@ node scripts/note.mjs "<材料目录>" "<答案目录>" "<新笔记路径>"
 
 ## 笔记
 
-遵循目标项目约定，否则用 docs/bilibili/YYYY-MM-DD-BV 号/（当天，多 P 分子目录），保存 metadata.json、subtitle.json 和 note.md。已有笔记先读再合并，更新 docs/bilibili/index.md 的标题、BV、日期与相对链接。分块和媒体留在临时目录。只回复不写项目文件。
+遵循目标项目约定，否则用 docs/bilibili/YY-MMDD-BV 号/（当天，多 P 分子目录），保存 metadata.json、subtitle.json 和 note.md。已有笔记先读再合并，更新 docs/bilibili/index.md 的标题、BV、日期与相对链接。分块和媒体留在临时目录。只回复不写项目文件。
 
 默认简体中文。记录视频元数据与原链、核心结论、知识结构、重要概念和原理、方法和例子、重要时间戳、事实核验与限制、学习收获、实践清单、外部资料。缺字段写「未取得」。时间只取字幕、弹幕或关键帧，缺失写「字幕未给出该时间」。official_ai 和 asr 的专名对照标题、tags 和评论，保留原文。分开作者表达、观众反馈、模型推断。影响结论的技术、科学、金融和时效性说法标明已核验来源链接、作者观点或尚未核验。交付 BV、相对路径、关键收获和缺口。
 

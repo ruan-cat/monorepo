@@ -26,7 +26,7 @@
 - 新建或更新 `agent-progress.md` / `agent-findings.md` 前，先确定唯一 change 根目录并扫描错位文件；发现错位时先警告并迁移或合并到对应 active/archive change。
 - 进度和验证结果写入根目录 `agent-progress.md`，只保留 checkpoint、当前状态、验证摘要和证据索引。
 - 失败路径、风险、已排除方案和连续失败写入根目录 `agent-findings.md`，只保留核心痛点、禁止重复路径和索引。
-- 过程报告、进度文档、调研文档若要保存在 change 内，必须先由 `tasks.md` 或项目 OpenSpec 规范定义子目录，并使用 `YYYY-MM-DD-*.md` 命名；禁止在 change 根目录散放 markdown。
+- 过程报告、进度文档、调研文档若要保存在 change 内，必须先由 `tasks.md` 或项目 OpenSpec 规范定义子目录，并使用 `YY-MMDD-*.md` 命名；禁止在 change 根目录散放 markdown。
 - 当 `agent-progress.md` 或 `agent-findings.md` 过长时，压缩为当前状态、核心痛点、待办和索引；详情放入已定义的日期化证据文件。
 - 只有实现完成、验收满足、验证通过或替代验证已记录，且没有未解决 CRITICAL 问题时，才能勾选 `[x]`。
 - 只有遇到权限问题、破坏性风险、需求冲突、产品决策问题，或连续 3 次同类失败时，才暂停请求用户介入。
@@ -71,7 +71,7 @@ OpenSpec 执行模式用于真正推进 OpenSpec 长任务。
 5. 运行相关测试、lint、typecheck、OpenSpec validate 或替代验证。
 6. 把进度、文件变化和验证结果写入规范 change 根目录的 `agent-progress.md`。
 7. 把失败路径、风险和不能重复走的方案写入规范 change 根目录的 `agent-findings.md`。
-8. 若需要保存过程报告、调研记录或证据文档，先确认落点由 `tasks.md` 或项目 OpenSpec 规范定义，且文件名为 `YYYY-MM-DD-*.md`。
+8. 若需要保存过程报告、调研记录或证据文档，先确认落点由 `tasks.md` 或项目 OpenSpec 规范定义，且文件名为 `YY-MMDD-*.md`。
 9. 满足完成条件后，才把 task 勾选为 `[x]`。
 10. 进入下一个 task 前，重新读取文件状态。
 

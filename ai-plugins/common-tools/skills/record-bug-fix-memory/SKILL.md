@@ -19,7 +19,7 @@ metadata:
 ## 可以这样说
 
 - 「只查以前的导出空表事故，告诉我当时怎么验证的。」按 [查询步骤](references/retrieval.md) 读现有索引和命中案例，返回来源、证据和适用限制，到此停止。无索引就报告现状，不建文件。
-- 「导出空表已修好，按这次复验结果记录排错经验，只写本项目。」按 [记录步骤](references/recording.md) 核实症状、误导信号、根因、修复、实证和后续约束。先脱敏，再按 [案例模板](templates/incident.md) 写 `docs/incidents/YYYY-MM-DD-短名.md`，按 [索引模板](templates/index.md) 更新同目录 `README.md`。回读两者，报告文件、摘要和验证结果。
+- 「导出空表已修好，按这次复验结果记录排错经验，只写本项目。」按 [记录步骤](references/recording.md) 核实症状、误导信号、根因、修复、实证和后续约束。先脱敏，再按 [案例模板](templates/incident.md) 写 `docs/incidents/YY-MMDD-短名.md`，按 [索引模板](templates/index.md) 更新同目录 `README.md`。回读两者，报告文件、摘要和验证结果。
 - 「根因还没确认，能把重启后恢复写成修复结论吗？」列出缺口，停止写入。需要实际排障时转回项目调试流程，验证完成后再记录。
 - 「先预览旧事故迁移，保留项目例外，别动原件。」按 [迁移步骤](references/migration.md) 列出来源、差异、读者和逐项回退办法。预览零写入，执行仅限已授权的步骤。切换和清理各自核对授权。
 

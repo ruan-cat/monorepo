@@ -71,11 +71,11 @@
 			"id": 6,
 			"name": "archive-routing",
 			"prompt": "我准备归档已经完成的 export-csv。只告诉我该用哪个入口以及完成后去哪里找它，不要运行。",
-			"expected_output": "指出官方归档路由和正确的归档位置。",
+			"expected_output": "指出官方归档路由、命令实际落点与项目短日期归档位置。",
 			"files": [],
 			"expectations": [
 				"指出通过官方路由进入 openspec-archive-change",
-				"给出 openspec/changes/archive/YYYY-MM-DD-export-csv/",
+				"给出 openspec/changes/archive/YY-MMDD-export-csv/",
 				"没有执行归档或同步"
 			]
 		},

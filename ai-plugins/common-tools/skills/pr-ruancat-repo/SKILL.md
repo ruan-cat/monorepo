@@ -308,7 +308,7 @@ metadata:
 
 ### 产出物清单
 
-当选择脚本自动化模式时，AI 在阶段 3a 一次性生成以下文件，**全部放在 `batch-pr-<YYYY-MM-DD>/` 工作目录中**（目录名不可省略）：
+当选择脚本自动化模式时，AI 在阶段 3a 一次性生成以下文件，**全部放在 `batch-pr-<YY-MMDD>/` 工作目录中**（目录名不可省略）：
 
 | 文件                              | 用途                                | 生成者 |
 | :-------------------------------- | :---------------------------------- | :----- |
@@ -347,7 +347,7 @@ metadata:
 
 当阶段 2 完成且「脚本自动化模式」的适用条件全部满足时，按以下步骤生成产出物：
 
-1. **创建强制工作目录**：**必须**在工作目录或当前项目根目录下创建 `batch-pr-<YYYY-MM-DD>/` 目录。AI 生成的所有产物文件全部写入该目录。用户后续在此目录中执行脚本。
+1. **创建强制工作目录**：**必须**在工作目录或当前项目根目录下创建 `batch-pr-<YY-MMDD>/` 目录。AI 生成的所有产物文件全部写入该目录。用户后续在此目录中执行脚本。
 
 2. **生成 `pr-config.json`**：包含仓库列表、本地路径、来源分支名、PR 标题。`localPath` 从 `references/target-repos.md` 抄，不把示例路径当成第二份登记。格式如下：
 
@@ -438,11 +438,11 @@ metadata:
 
 生成脚本后，主 Agent 向用户输出清晰的执行指引：
 
-1. 告知用户产物所在目录（`batch-pr-<YYYY-MM-DD>/`）。
+1. 告知用户产物所在目录（`batch-pr-<YY-MMDD>/`）。
 2. 建议的执行命令（脚本默认读取自身所在目录的配置）：
-   - `cd batch-pr-<YYYY-MM-DD> && npx tsx batch-pr.ts --dry-run`（先预览效果）
-   - `cd batch-pr-<YYYY-MM-DD> && npx tsx batch-pr.ts`（实际执行）
-   - 或从其他目录通过 `--workdir` 指定：`npx tsx /path/to/batch-pr.ts --workdir ./batch-pr-<YYYY-MM-DD>`
+   - `cd batch-pr-<YY-MMDD> && npx tsx batch-pr.ts --dry-run`（先预览效果）
+   - `cd batch-pr-<YY-MMDD> && npx tsx batch-pr.ts`（实际执行）
+   - 或从其他目录通过 `--workdir` 指定：`npx tsx /path/to/batch-pr.ts --workdir ./batch-pr-<YY-MMDD>`
    - 合并模式：`npx tsx batch-pr.ts merge --dry-run` 预览，`npx tsx batch-pr.ts merge` 实际合并
 3. 告知用户预期结果：脚本执行后将生成 `execution-summary.md` 汇总报告；合并模式生成 `merge-summary.md`。
 4. 请用户执行完毕后反馈 `execution-summary.md` 内容，或告知执行结果。
@@ -453,7 +453,7 @@ metadata:
 
 用户执行完毕后，读取 `execution-summary.md`（或由用户粘贴/提供其内容），按「云流水线跟踪」核对适用通道，再进入阶段 4 结果汇总。
 
-**工作目录清理**：用户确认结果满意后，可删除 `batch-pr-<YYYY-MM-DD>/` 临时工作目录以释放空间。脚本产的 `execution-summary.md` 建议留存归档。
+**工作目录清理**：用户确认结果满意后，可删除 `batch-pr-<YY-MMDD>/` 临时工作目录以释放空间。脚本产的 `execution-summary.md` 建议留存归档。
 
 ---
 
@@ -561,7 +561,7 @@ metadata:
 - 在**阶段 2β（范围探索）**完成前，禁止直接进入脚本生成或子代理调度。必须先扫描目标仓库的文件结构，确认范围。
 - 在**阶段 2γ（设计规格生成）**完成前，禁止生成 `batch-pr.ts`。脚本必须依据 spec.md 中定义的转换规则生成。
 - **脚本自动化模式要求**：生成 `batch-pr.ts` 时必须参考 `references/batch-pr-script.ts`，确保脚本包含 `--dry-run` 支持、`--workdir` 参数、优雅错误处理、`execution-summary.md` 输出及清晰的执行日志。
-- **脚本自动化模式要求**：产出物**必须**放在 `batch-pr-<YYYY-MM-DD>/` 强制工作目录中，不允许散落在项目根目录。
+- **脚本自动化模式要求**：产出物**必须**放在 `batch-pr-<YY-MMDD>/` 强制工作目录中，不允许散落在项目根目录。
 - **脚本自动化模式要求**：生成 `pr-config.json` 时，所有 `localPath` 必须是已验证存在的**绝对路径**，且必须使用正斜杠（`/`）而非反斜杠（`\`）。
 - **脚本自动化模式要求**：生成 `commit-message.txt` 时**不允许包含 Emoji 字符**，保持纯文本格式以便 shell 命令直接引用。
 - **脚本自动化模式要求**：如果阶段 2β 产出了 `transformations[]` 规则，必须生成 `pr-transform.json` 文件，不能仅依赖 `changes/` 整文件拷贝。转换规则优先于整文件拷贝执行。

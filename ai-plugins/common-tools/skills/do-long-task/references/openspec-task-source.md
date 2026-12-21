@@ -85,7 +85,7 @@ OpenSpec change 根目录不是报告目录。若执行中需要保存过程报�
 
 - 落点必须由当前 change 的 `tasks.md` 或项目 OpenSpec 规范明确指定。
 - 文件必须位于指定子目录中，不能直接散放在 change 根目录。
-- Markdown 文件名使用 `YYYY-MM-DD-*.md`，便于按时间检索和归档。
+- Markdown 文件名使用 `YY-MMDD-*.md`，便于按时间检索和归档。
 - `agent-progress.md` 与 `agent-findings.md` 只写摘要、checkpoint、核心风险和证据索引；不要承载完整长报告。
 - 若 `tasks.md` 没有定义过程文档落点，先补写任务或请项目规范明确，再创建文档。
 

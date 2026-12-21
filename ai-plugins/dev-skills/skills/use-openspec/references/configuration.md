@@ -82,4 +82,4 @@ openspec status --change <name> --json
 openspec schemas
 ```
 
-完成的 change 在 `openspec/changes/archive/YYYY-MM-DD-<name>/`。
+完成的 change 存放在 `openspec/changes/archive/YY-MMDD-<name>/`。官方归档命令若生成长日期目录，先核对实际落点和目标冲突，再将日期前缀缩为两位年份和四位月日（如 `2026-1-5` 转为 `26-0105`），同步引用并复查归档内容。目标已存在时停止，不合并目录。

@@ -91,7 +91,7 @@
 - 先确定唯一 active/archive change 根目录；`agent-progress.md` / `agent-findings.md` 只能位于该目录。
 - 启动、恢复和完成前扫描工作区内的 `agent-progress.md` / `agent-findings.md`；发现仓库根目录、reports、skill 目录等错位文件时，先警告并迁移/合并到对应 active/archive change，无法唯一归属就暂停询问。
 - 不移动、不重命名、不日期化 `proposal.md`、`design.md`、`tasks.md`、`specs/*/spec.md`、`agent-progress.md`、`agent-findings.md`。
-- change 根目录禁止散放过程报告、进度文档、调研或验证报告；需要保存时，先由 `tasks.md` 或项目规范定义子目录，文件名用 `YYYY-MM-DD-*.md`。
+- change 根目录禁止散放过程报告、进度文档、调研或验证报告；需要保存时，先由 `tasks.md` 或项目规范定义子目录，文件名用 `YY-MMDD-*.md`。
 - `agent-progress.md` 写进展、验证和 checkpoint；`agent-findings.md` 写失败路径、风险、已排除方案和连续失败。
 - `agent-progress.md` / `agent-findings.md` 只做摘要索引；过长时压缩为当前状态、核心痛点、待办和索引，详情放到指定证据文件。
 - 修改后运行相关测试、lint、typecheck 或 `<验证命令>`。
