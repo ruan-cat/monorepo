@@ -17,6 +17,8 @@
 
 ## npm 包发版
 
+在第 3 步推进 `main` 前，逐包核对 npm 包名和可信发布配置。首次发布或缺少匹配配置的包先走 [人工首发与可信发布登记](#人工首发与可信发布登记)，已有匹配配置的包继续下列流程。
+
 1. **编写 Changeset**。生成更新日志或发版日志即写变更集。确认涉及的包，未指定 major、minor 或 patch 时用问题框确认等级。执行 `pnpm changeset:add --empty`，将新文件改名为 `.changeset/YYYY-MM-DD-英文短横线名.md`。YAML 每包一行，如 `"@ruan-cat/utils": patch`。正文只用有序列表，不加标题。major 写清破坏性变更与迁移方式，minor、patch 各写简短列表。
 2. **分类提交并推送 dev**。按 `git-commit` 核对本次代码和变更集，检查暂存差异、待推送提交及授权，推送后比对本地和远端 dev 的 SHA。
 3. **推进 main**。先 `pnpm git:fetch`，确认本地 main 与 origin/main 一致、main 是 dev 的祖先且新增历史无合并提交。在干净的 dev 上执行 `pnpm git:dev-2-main`（会切到 main 并使用 `--follow-tags`，有未授权标签时改用 `git -c push.followTags=false push origin dev:main`）。分叉时先处理 rebase 和冲突，不强推。用 `git ls-remote origin refs/heads/main refs/heads/dev` 确认两端指向同一发布提交。
@@ -26,9 +28,68 @@
 7. **同步并停在 dev**。确认工作区干净且无人并行操作后，执行 `pnpm git:main-2-dev`。该命令重新获取远端 main，只将本地 dev 快进到 origin/main，不推进本地 main，不推送。若有已跟踪文件改动或 dev 有独立提交，命令会停止。用 `git status -sb` 和 `git log --left-right --oneline dev...origin/main` 排查，不自动 stash、重写历史或强推。完整发版收尾另在授权范围内将本地 main 快进到 origin/main，确认 origin/dev 可快进后执行 `git push --no-follow-tags origin dev:dev`，核对本地和远端 main、dev 四个 SHA 一致，最终停在 dev。
 8. **删除本次远端临时分支**。确认 PR 已合并、分支未被新 PR 复用且仍指向第 4 步记录的 SHA，执行 `git push --no-follow-tags --force-with-lease=refs/heads/changeset-release/main:<已审核的headRefOid> origin :refs/heads/changeset-release/main`。用 `git ls-remote --heads origin refs/heads/changeset-release/main` 确认查询成功且无输出。已自动删除则只验收，分支已复用或 SHA 变化时禁止删除并说明。缺少删除授权时列为待办，不能宣称已收尾。
 
+### 人工首发与可信发布登记
+
+```mermaid
+flowchart TD
+  packageExists{"包已在 npm 存在？"}
+  trustReady{"当前登记状态？"}
+  resolve["由维护者核对现有配置"]
+  subgraph human ["维护者在本机操作"]
+    firstPublish["构建、预检和发布首版"]
+    registerTrust["登记并核对 OIDC"]
+  end
+  subgraph agent ["Agent 在授权范围内续跑"]
+    resume["继续 Changesets 八步"]
+    verify["核对流水线和 npm 产物"]
+  end
+  packageExists -->|"否"| firstPublish
+  packageExists -->|"是"| trustReady
+  firstPublish --> trustReady
+  trustReady -->|"缺失"| registerTrust
+  trustReady -->|"匹配"| resume
+  trustReady -->|"不匹配或过期"| resolve
+  registerTrust -->|"人工确认完成"| resume
+  resume --> verify
+```
+
+1. **Agent 发版前检查。** 逐包用 `npm view "<包名>" versions --json --registry=https://registry.npmjs.org/` 查询官方仓库。确认包从未发布时，选定首发提交和起始版本，核对包目录中的 `name`、`version`、`repository.url` 和发布文件。包已存在时，跳过首发，仅核对当前版本和已有可信发布配置。遇到权限、网络或配置冲突时，先核实原因再继续。
+2. **维护者在本机登录并首发。** 使用已启用 2FA、对目标 scope 和包有发布及设置权限的 npm 账号，亲自在浏览器里完成通行密钥或 2FA 验证。`npm trust` 需要 npm `>=11.15.0`。下面是 `@ruan-cat/docs-enhance@0.1.0` 的历史操作，复用时从本仓根目录开始，替换目标包和路径，逐条确认结果。先登录并确认 `whoami` 显示预期账号。[npm trust 官方文档](https://docs.npmjs.com/cli/v11/commands/npm-trust/)
+
+   ```powershell
+   npm login --registry=https://registry.npmjs.org/
+   npm whoami --registry=https://registry.npmjs.org/
+   Set-Location "packages\docs-enhance"
+   pnpm run build
+   npm publish --dry-run --access public --registry=https://registry.npmjs.org/
+   ```
+
+   `npm publish` 读取当前目录的包。核对 dry run 中的包名、版本和文件，确认构建成功且首发已获授权，再单独执行发布并核对 `latest` 指向首发版本。
+
+   ```powershell
+   npm publish --access public --registry=https://registry.npmjs.org/
+   npm view "@ruan-cat/docs-enhance" dist-tags --json --registry=https://registry.npmjs.org/
+   ```
+
+3. **维护者逐包登记可信发布。** 显式传入包名时，`npm trust` 可从任意目录执行。先用下方对应包的 `list` 命令查看配置，已有匹配配置时直接复用。缺少配置时才运行 `github` 命令，创建后再执行 `list`，核对 `ruan-cat/monorepo`、`release.yml` 和直接发布权限。`--file` 只填文件名 `release.yml`，实际路径为 `.github/workflows/release.yml`。`--yes` 仅确认命令行提示，浏览器验证由维护者完成。已有条目不匹配或已过期时，先交维护者检查，额外确认后才能替换。
+
+   ```powershell
+   npm trust github "@ruan-cat/docs-enhance" --repo ruan-cat/monorepo --file release.yml --allow-publish --yes --registry=https://registry.npmjs.org/
+   npm trust list "@ruan-cat/docs-enhance" --json --registry=https://registry.npmjs.org/
+   npm trust list "@ruan-cat/vitepress-preset-config" --json --registry=https://registry.npmjs.org/
+   ```
+
+   历史示例中，`@ruan-cat/vitepress-preset-config` 已发布且已有配置，只查询，跳过首发和创建。新登记须在两天内完成一次成功的 OIDC 发布才能绑定到仓库，安排续跑时同时核对 runner、`id-token: write` 权限和工作流文件名。[npm 可信发布与登记期限](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)
+
+4. **交回 Agent 续跑。** 维护者只回报首发包名、精确版本、`latest`、登记目标及权限，报错时提供脱敏摘要。密码、通行密钥、PIN、验证码、认证网址、token 和 `.npmrc` 留在本机。Agent 复查官方仓库、当前分支、尚未消费的变更集及下一个版本，再从八步中尚未完成的一步继续。第 4、5 步都按对应 `main` 提交核对运行日志，发布后按下文验收，并完成已获授权的分支同步与临时分支收尾。
+
+   用 `gh run view <运行号> --log` 核对发布包及认证方式，并用 `npm view "<包名>@<版本>" dist.attestations --json --registry=https://registry.npmjs.org/` 查看来源证明入口，核对其中的工作流、提交和运行号。当前工作流仍配置 `NPM_TOKEN`，应按每次运行的日志和来源证明判断认证方式。缺少证据时，验收只记录自动发布成功。[npm 来源证明](https://docs.npmjs.com/trusted-publishers/#automatic-provenance-generation)
+
+   历史示例随后由 Changesets 通过 OIDC 发布 `@ruan-cat/docs-enhance@0.2.0` 和 `@ruan-cat/vitepress-preset-config@3.3.0`。发布日志明确记录使用可信发布，两个版本的 npm 来源证明均指向同一次 `release.yml` 运行和提交 `059868a0`。[GitHub Actions 发布记录](https://github.com/ruan-cat/monorepo/actions/runs/50732397354)
+
 ### npm 标签与验收
 
-[Changesets 配置](../.changeset/config.json) 的 `access: public` 决定公开访问。普通发布包不固定 `publishConfig.tag`。新包按本仓惯例先在本机用 `npm publish --access public` 首发正式版，再为该包配置可信发布。后续 Changesets 正式发布使用 `latest`。预发布或维护旧版本时由当次发布流程显式指定目标标签。
+[Changesets 配置](../.changeset/config.json) 的 `access: public` 决定公开访问。普通发布包不固定 `publishConfig.tag`。人工首发和后续 Changesets 正式发布均使用 `latest`。预发布或维护旧版本时由当次发布流程显式指定目标标签。
 
 用 `npm view <包名>@<版本> version dist.integrity dist.tarball --registry=https://registry.npmjs.org` 核对精确版本和产物，再用 `npm view <包名> dist-tags --json --registry=https://registry.npmjs.org` 核对目标标签。短暂 404 先重查，标签不符先排查，勿直接重复发布。此工作流不派发后续部署或同步 GitHub Release。
 
