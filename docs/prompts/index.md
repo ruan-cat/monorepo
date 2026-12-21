@@ -330,4 +330,15 @@ packages\domains\package.json 子包：
 增加 qq-bot-task.ruan-cat.com 这个域名。
 这些域名用 cloudflare worker 完成部署的。
 
-## 018 <!-- TODO: -->
+## 019 <!-- TODO: --> 统一的文档增强功能的组件库制作
+
+具体生产环境验证页面：
+https://common.ruan-cat.com/one-use/2026-12-17-humanlayer-skills-research/01-architecture
+https://qq-bot-task.ruan-cat.com/g/562437955/554273139/2026-12-08/20261208-010916-568344
+
+demo 测试页面的生产环境页面：
+https://docs-enhance-vitepress.ruan-cat.com/
+https://docs-enhance-fumadocs.ruan-cat.com/cases
+https://docs-enhance-docus.ruan-cat.com/docs/cases
+
+## 020 <!-- TODO: -->
