@@ -8,7 +8,8 @@ import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 
 const repo = "ruan-cat/monorepo";
-const machine = "D:/store/WorkBuddy/2026-6-30-common/.agents/skills/use-vps/scripts/update-main-skills.ps1";
+const commonRoot = "D:/code/ruan-cat/common";
+const machine = commonRoot + "/.agents/skills/use-vps/scripts/update-main-skills.ps1";
 const execute = promisify(execFile);
 
 async function run(bin, args, timeout = 60000) {
@@ -115,6 +116,10 @@ async function runRelease(sha, apply, io) {
 	await git("merge-base", "--is-ancestor", main, sha);
 	io.syncMain(sha, main, false, "dev", false);
 	check(io.existsSync(machine), "找不到主力机更新脚本");
+	check(
+		(await git("-C", commonRoot, "remote", "get-url", "origin")) === "https://github.com/ruan-cat/common.git",
+		"主力机更新脚本不属于预期的 common 仓库",
+	);
 	const library = resolve(homedir(), ".config/magpie/library.json");
 	const configured = io.existsSync(library);
 	async function desktopStopped() {

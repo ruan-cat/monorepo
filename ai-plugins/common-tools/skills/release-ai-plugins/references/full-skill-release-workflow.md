@@ -26,9 +26,9 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
 
 ## 自动执行顺序和异常规则
 
-主力机固定更新命令如下。
+预检确认主力机 common 仓库的 origin 为 `https://github.com/ruan-cat/common.git` 后，使用以下固定更新命令。
 
-`powershell -NoProfile -ExecutionPolicy Bypass -File D:\store\WorkBuddy\2026-6-30-common\.agents\skills\use-vps\scripts\update-main-skills.ps1`
+`powershell -NoProfile -ExecutionPolicy Bypass -File D:\code\ruan-cat\common\.agents\skills\use-vps\scripts\update-main-skills.ps1`
 
 1. **定位仓库**：本机的 `ruan-cat/monorepo`，多数在 `D:\code\ruan-cat\monorepo`。找不到就停止。此后工作目录都是这个仓库，在 `dev` 上改和推。
 2. **发布**。只改本次要维护的技能。版本、CHANGELOG、Registry 和技能目录按 `release-ai-plugins` 验收。手工核对时在仓库根运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check`，失败则停止。提交按 `git-commit`，经上述预检后再 push 到 `dev`。与本次技能发布无关的脏文件不纳入。

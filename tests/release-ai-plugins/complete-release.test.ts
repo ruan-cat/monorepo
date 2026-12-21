@@ -16,7 +16,8 @@ function fixture(fault = "") {
 		log: (...a: unknown[]) => logs.push(a.join(" ")),
 		delay: async () => {},
 		existsSync: (s: string) =>
-			s.endsWith("update-main-skills.ps1") ||
+			(s === "D:/code/ruan-cat/common/.agents/skills/use-vps/scripts/update-main-skills.ps1" &&
+				fault !== "missingScript") ||
 			(s.endsWith("library.json") && fault !== "unconfigured") ||
 			(fault !== "noEntry" && /[\\/]init-ai-md[\\/]/.test(s)),
 		withSyncLock: (task: () => Promise<void>) => task(),
@@ -40,6 +41,9 @@ function fixture(fault = "") {
 				return { code: 1, out: "", err: fault };
 			}
 			let out = "";
+			if (line === "-C D:/code/ruan-cat/common remote get-url origin" && fault !== "wrongCommon") {
+				out = "https://github.com/ruan-cat/common.git";
+			}
 			let code = 0;
 			if (line.includes("Get-Process -Name magpie")) out = fault === "running" ? "running" : "stopped";
 			if (line.startsWith("rev-parse " + sha + ":")) out = sha;
@@ -105,6 +109,11 @@ function fixture(fault = "") {
 }
 
 describe("完整技能发布", () => {
+	test.each(["missingScript", "wrongCommon"])("%s 拒绝运行主力机更新", async (fault) => {
+		const f = fixture(fault);
+		await expect(f.start()).rejects.toThrow(/主力机更新脚本/);
+		expect(f.calls.join("\n")).not.toMatch(/git push|skills add|powershell.*update-main-skills/);
+	});
 	test("默认预检没有写入", async () => {
 		const f = fixture();
 		await f.start(false);
