@@ -6,7 +6,7 @@
 
 核对对象：
 
-- 一期设计：`docs/prompts/release-ai-plugins/2026-8-11-make-Skill-Router-MCP-for-ChatGPT-web/**`
+- 一期设计：`docs/prompts/release-ai-plugins/26-0811-make-Skill-Router-MCP-for-ChatGPT-web/**`
 - 当前实现：`packages/skill-router-mcp/**`
 - 当前 CI：`.github/workflows/skill-router-mcp.yml`
 - 当前 Worker 配置：`packages/skill-router-mcp/wrangler.toml`
@@ -198,7 +198,7 @@ Git commit / push
 
 ### 7.2 Worker Runtime 更新
 
-当前 `packages/skill-router-mcp/README.md` 明确把生�� deployment authority 定义为：
+当前 `packages/skill-router-mcp/README.md` 明确把生�� deployment authority 定义为：
 
 ```text
 Cloudflare Workers Builds Git Integration

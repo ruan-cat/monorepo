@@ -101,7 +101,7 @@ pnpm -F @ruan-cat/cf-build-notifier exec wrangler deploy --dry-run
 
 ### T6 文档与记忆收尾
 
-- `docs/plan/26-1018-cf-build-notifier/2026-10-18-cf-build-notifier-nitro-alignment-report.md`：实施报告（改动清单 + 验证日志 + R1 验证结论）
+- `docs/plan/26-1018-cf-build-notifier/26-1018-cf-build-notifier-nitro-alignment-report.md`：实施报告（改动清单 + 验证日志 + R1 验证结论）
 - `.workbuddy/memory/2026-10-18.md` 追加
 - memorix long-term add：wrangler.toml 合并机制、`cf builds workers get` 巡检模式、`--external-script-id` 不是 worker name 的坑
 
