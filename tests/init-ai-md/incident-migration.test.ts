@@ -255,8 +255,8 @@ describe("事故迁移隔离演练", () => {
 
 test("只读核对仓内现存索引与案例，双布局时逐份比较原摘要和字节", () => {
 	const names = compare(resolve(import.meta.dirname, "../.."), {
-		file: "2026-08-12-turbo-cache-output-and-package-closure.md",
-		report: "2026-08-12-monorepo-ci-build-cache-and-package-closure-incident.md",
+		file: "26-0812-turbo-cache-output-and-package-closure.md",
+		report: "26-0812-monorepo-ci-build-cache-and-package-closure-incident.md",
 	});
 	expect(names.length).toBeGreaterThan(0);
 });

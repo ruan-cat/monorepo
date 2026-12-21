@@ -149,7 +149,7 @@ use-other-model/
 │   ├── code-templates.md
 │   ├── technical-reports.md
 │   └── reports/
-│       └── 2026-12-11-windows-deepseek-flash-cli-snapshot.md
+│       └── 26-1211-windows-deepseek-flash-cli-snapshot.md
 └── scripts/
     ├── smoke-opencode-provider.ps1
     ├── smoke-opencode.ps1

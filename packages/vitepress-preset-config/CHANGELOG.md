@@ -94,7 +94,7 @@
   9. **新增 `getSourceDirRelativePathFromCwd()` 导出函数**：计算 VitePress 源目录相对于 `process.cwd()` 的路径，用于 `vitepress-sidebar` 的 `documentRootPath` 配置。在 Windows 环境下自动将反斜杠转换为正斜杠，避免路径拼接错误。
   10. **导出 `defaultSidebarOptions` 和 `getMergeSidebarOptions()`**：将侧边栏默认配置和合并函数从 `config.mts` 的模块作用域提升为 `multi-sidebar.ts` 的命名导出，便于外部模块复用统一的侧边栏配置。
   11. **新增 5 个单元测试**：在 `src/docs/tests/multi-sidebar.test.ts` 中新增 5 个 vitest 测试用例，覆盖了 `setupMultiSidebar()` 在有 prompts + CHANGELOG、仅 prompts、仅 CHANGELOG、都没有、以及多次 setter 赋值等场景下的 getter/setter 拦截行为。
-  12. **新增多侧边栏实现事故复盘报告**：在 `src/docs/lesson/2026-02-14-multi-sidebar-bug-report.md` 中记录了四轮复盘，涵盖路径重复拼接、赋值覆盖、路由前缀缺失等问题的根因分析与经验教训。
+  12. **新增多侧边栏实现事故复盘报告**：在 `src/docs/lesson/26-0214-multi-sidebar-bug-report.md` 中记录了四轮复盘，涵盖路径重复拼接、赋值覆盖、路由前缀缺失等问题的根因分析与经验教训。
 
 ## 2.14.0
 

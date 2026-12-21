@@ -38,7 +38,7 @@
 
 ## Goals / Non-Goals
 
-常规项目只选择现有格式化方案和提交策略，升级时不用再请模型重写命令。验收以相同输入的退出码、暂存 blob、未暂存内容和实际钩子为准。不改变编辑器、整仓格式化、PR 工作流、技能名解析或 CI 门禁。遵守 [过度设计复盘](../../../docs/incidents/2026-08-10-init-prettier-git-hooks-overengineering.md)，不做配置扫描迁移器、插件框架、仓库名映射或自动修复服务。
+常规项目只选择现有格式化方案和提交策略，升级时不用再请模型重写命令。验收以相同输入的退出码、暂存 blob、未暂存内容和实际钩子为准。不改变编辑器、整仓格式化、PR 工作流、技能名解析或 CI 门禁。遵守 [过度设计复盘](../../../docs/incidents/26-0810-init-prettier-git-hooks-overengineering.md)，不做配置扫描迁移器、插件框架、仓库名映射或自动修复服务。
 
 ## Decisions
 
@@ -70,7 +70,7 @@ export { prettier as default } from "@ruan-cat/git-hooks-config/lint-staged";
 ### 安装、升级和回退
 
 - 选择 `configs-package/git-hooks-config`，遵循 [package-linter](../../../.agents/skills/package-linter/SKILL.md)。预设导入无副作用，包不设消费方写入型生命周期。安装 bin 直接可运行，不能要求先构建整个 workspace。只调用目标根已安装的 simple-git-hooks。技能原脚本继续支持未接入的环境，禁止复制脚本或依赖全局技能目录。保留已有 prepare 的其他步骤和先后顺序。
-- 按 [Git hooks 文档](https://git-scm.com/docs/githooks) 确认实际 hooks 路径。首次写入先列出可能新增、覆盖、删除的钩子，核对旧版本预期及现场内容。未管理钩子以 `preserveUnused` 保护并验证，同名手工修改、管理器冲突、自定义路径、归属不明时停止。不能只靠文件头认领。未获准安装时连可能触发 prepare 的依赖更新也先隔离。linked worktree 默认跳过且明示未安装，bare 特例仅限既有单任务显式授权。见 [共享安装事故](../../../docs/incidents/2026-12-02-post-commit-worktree-shared-hooks.md)。
+- 按 [Git hooks 文档](https://git-scm.com/docs/githooks) 确认实际 hooks 路径。首次写入先列出可能新增、覆盖、删除的钩子，核对旧版本预期及现场内容。未管理钩子以 `preserveUnused` 保护并验证，同名手工修改、管理器冲突、自定义路径、归属不明时停止。不能只靠文件头认领。未获准安装时连可能触发 prepare 的依赖更新也先隔离。linked worktree 默认跳过且明示未安装，bare 特例仅限既有单任务显式授权。见 [共享安装事故](../../../docs/incidents/26-1202-post-commit-worktree-shared-hooks.md)。
 - 消费仓精确固定包版本，仓内使用 `workspace:^`。升级前保存旧包、锁文件、局部配置与实际钩子的差异依据，隔离重放新旧两版。仅暂存任务变更且安装脚本内容一致时不重装。命令变化先核对旧内容，再获准在主工作区安装一次并回读。第二轮相同输入不写文件。离线、CLI 缺失、版本不支持或现场改变均停止，报告到达的阶段。不得静默回退到 npx。
 - 安装失败先冻结后续批次。只回退本次写入且仍与本次结果一致的文件，恢复原版本和锁文件，必要时恢复受管钩子及权限后复验。遇并发改动保留现场，不强制覆盖。临时证据放本次专用临时目录，完成后清理。用户文件、索引、其他 hooks 和 stash 均不作批量操作。
 

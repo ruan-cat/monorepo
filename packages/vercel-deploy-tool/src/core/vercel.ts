@@ -16,7 +16,7 @@ import { VERCEL_NULL_CONFIG_PATH } from "../utils/vercel-null-config";
  *   - 50.5.0  执行 `vercel deployment ls --format json` 正常输出 JSON
  * 故将下限对齐到 50.5.0，确保清理功能所需 CLI 能力可用。
  *
- * 设计依据见：src/docs/superpower/2026-09-09-cleanup-old-deployments-design.md
+ * 设计依据见：src/docs/superpower/26-0909-cleanup-old-deployments-design.md
  */
 export const MIN_VERCEL_CLI_VERSION = "50.5.0";
 

@@ -1,6 +1,6 @@
 {
 	"name": "@ruan-cat-monorepo/root",
-	"version": "4.0.0",
+	"version": "4.1.1",
 	"private": true,
 	"description": "这是单仓架构项目的根目录。",
 	"license": "ISC",

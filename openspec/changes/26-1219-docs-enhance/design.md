@@ -1,6 +1,6 @@
 ## Context
 
-[原型差异](../../../demos/docs-interaction-prototype/DESIGN.md) 与 [浏览器能力调研](../../../docs/reports/2026-12-19-docs-enhance.md)。Fumadocs 的静态正文没有 JSX 事件，Vue 表格可能管理有状态单元格。VitePress 预设已有 Mermaid 组件。
+[原型差异](../../../demos/docs-interaction-prototype/DESIGN.md) 与 [浏览器能力调研](../../../docs/reports/26-1219-docs-enhance.md)。Fumadocs 的静态正文没有 JSX 事件，Vue 表格可能管理有状态单元格。VitePress 预设已有 Mermaid 组件。
 
 ## Goals / Non-Goals
 

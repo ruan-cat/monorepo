@@ -3108,7 +3108,7 @@ Stop Event
 
 ### References
 
-- 详细分析：`docs/reports/2025-11-19-stop-hooks-failure-analysis.md`
+- 详细分析：`docs/reports/25-1119-stop-hooks-failure-analysis.md`
 - 修复脚本：
   - `packages/claude-notifier/src/scripts/remove-task.ts`（新增）
   - `scripts/task-complete-notifier.sh`（修改）
@@ -3938,7 +3938,7 @@ Stop              ──→  task-complete-notifier.sh
 
 ### References
 
-- 设计文档：`docs/reports/2025-11-04-claude-code-conversation-context-improvement.md`
+- 设计文档：`docs/reports/25-1104-claude-code-conversation-context-improvement.md`
 - 核心脚本：`scripts/transcript-reader.js`, `scripts/user-prompt-logger.sh`
 - 改进的 Stop 钩子：`scripts/task-complete-notifier.sh`
 

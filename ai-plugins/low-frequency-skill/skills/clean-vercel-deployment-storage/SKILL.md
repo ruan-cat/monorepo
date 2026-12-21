@@ -45,6 +45,6 @@ metadata:
 
 - [references/tool-landscape.md](./references/tool-landscape.md)：MCP/CLI/API 三通道边界与 CLI 两个坑的根因。
 - [references/rest-api-playbook.md](./references/rest-api-playbook.md)：端点速查、retention 合法值、token 获取、平台保留例外、30 天恢复期。
-- [references/incident-2026-09-08.md](./references/incident-2026-09-08.md)：845→27 实战复盘与凭据失效事故。
+- [references/incident-26-0908.md](./references/incident-26-0908.md)：845→27 实战复盘与凭据失效事故。
 
 当前执行以本页的保留、授权和验证条件为准。复盘和手册中的「保留最新 1 个 production」描述当时的做法。

@@ -591,8 +591,8 @@ tsx "$MONOREPO_ROOT/packages/claude-notifier/src/scripts/remove-task.ts" "$PROJE
 
 详见：
 
-- [Stop Hooks 故障深度分析报告](../../docs/reports/2025-11-19-stop-hooks-failure-analysis.md)
-- [v0.8.0 发布报告](../../docs/reports/2025-11-19-common-tools-v0.8.0-release.md)
+- [Stop Hooks 故障深度分析报告](../../docs/reports/25-1119-stop-hooks-failure-analysis.md)
+- [v0.8.0 发布报告](../../docs/reports/25-1119-common-tools-v0.8.0-release.md)
 
 ## License
 

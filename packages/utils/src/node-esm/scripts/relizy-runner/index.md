@@ -91,7 +91,7 @@ PR #53 的修复方式，是先把 `relative(...)` 的结果做成 POSIX 风格�
 
 ## 为什么当前还有留存的必要性？
 
-基于 `docs/reports/2026-04-14-relizy-canary-initial-independent-release-test.md` 的实测结果，截至 **2026-04-15**，这里还不能把 `relizy-runner` 直接写成“已经彻底过时，可以删除”。
+基于 `docs/reports/26-0414-relizy-canary-initial-independent-release-test.md` 的实测结果，截至 **2026-04-15**，这里还不能把 `relizy-runner` 直接写成“已经彻底过时，可以删除”。
 
 那份报告的测试条件不是口头推测，而是一套明确的 A/B 矩阵：
 
@@ -127,7 +127,7 @@ PR #53 的修复方式，是先把 `relative(...)` 的结果做成 POSIX 风格�
 
 ## 这份报告对本文的直接影响
 
-`docs/reports/2026-04-14-relizy-canary-initial-independent-release-test.md` 给本文带来的，不是“runner 被证明永远必要”，而是更克制的三条结论：
+`docs/reports/26-0414-relizy-canary-initial-independent-release-test.md` 给本文带来的，不是“runner 被证明永远必要”，而是更克制的三条结论：
 
 1. **不能只因为 PR #58 已合并，就把本文里的兼容说明全部删除。**
 2. **不能把 `1.3.0-canary.a8967ef.0` 误写成“已经足以替代 runner 的版本”。**

@@ -17,7 +17,7 @@ describe("clean-vercel-deployment-storage 技能契约", () => {
 	});
 
 	test("C2: 三份 references 全部存在", () => {
-		for (const f of ["tool-landscape.md", "rest-api-playbook.md", "incident-2026-09-08.md"]) {
+		for (const f of ["tool-landscape.md", "rest-api-playbook.md", "incident-26-0908.md"]) {
 			expect(existsSync(skill("references", f)), `missing ${f}`).toBe(true);
 		}
 	});
@@ -37,7 +37,7 @@ describe("clean-vercel-deployment-storage 技能契约", () => {
 			"SKILL.md",
 			"references/tool-landscape.md",
 			"references/rest-api-playbook.md",
-			"references/incident-2026-09-08.md",
+			"references/incident-26-0908.md",
 		]) {
 			const text = readFileSync(skill(f), "utf8");
 			expect(text.includes("C:\\Users") || text.includes("D:\\code"), `${f} 疑似内部路径泄漏`).toBe(false);

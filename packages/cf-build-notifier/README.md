@@ -124,4 +124,4 @@ cf queues subscriptions create --dry-run \
 - Miniflare 本地环境不支持 queue consumer，消费链路只能真机验证
 - 通知 Worker 自身构建失败时，旧版本仍在运行并消费事件，链路不断
 - restricted binding 只能发送到 `allowed_destination_addresses` 内的地址；更换收件邮箱需先完成目标地址验证再同步 wrangler.toml
-- 方案调研与证据链：`docs/plan/2026-10-18-cf-build-notifier/2026-10-18-cloudflare-workers-builds-failure-notification.md`
+- 方案调研与证据链：`docs/plan/26-1018-cf-build-notifier/26-1018-cloudflare-workers-builds-failure-notification.md`

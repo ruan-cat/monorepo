@@ -120,10 +120,10 @@ Vitest 4 本身也已经把旧 workspace 配置迁向 projects；因此更没有
 现在时间过了很久了，我想让你看看一个非常具有破坏性的变更，我们整个项目的基础设施可以完成统一的升级么？
 我们的 vite 可以到 vite8 么？vitest 可以到 vitest4 么？
 
-## 010 <!-- 已完成 codex正在做 --> 阅读 2026-8-11-make-Skill-Router-MCP-for-ChatGPT-web 上下文并制作任务工件
+## 010 <!-- 已完成 codex正在做 --> 阅读 26-0811-make-Skill-Router-MCP-for-ChatGPT-web 上下文并制作任务工件
 
-`docs\prompts\release-ai-plugins\2026-8-11-make-Skill-Router-MCP-for-ChatGPT-web` 目录全都是已经设计好的东西，全都是已经设计好任务提示词。你直接拿来用就行，我相信大多数的实施细节和边缘问题都已经写清楚了。
-但是我要求你，按照严格的 do-long-task 技能 ，新建一个独立的长任务。我相信这个云 MCP 制作任务，是一个很困难的任务。是需要你长期完成的任务，因此我要求你在保留这些必要的 `docs\prompts\release-ai-plugins\2026-8-11-make-Skill-Router-MCP-for-ChatGPT-web` 上下文的同时，制作一个基于 do-long-task 的长任务执行工件。便于我随时根据实际 token 供应情况，做出任务中断与任务恢复。
+`docs\prompts\release-ai-plugins\26-0811-make-Skill-Router-MCP-for-ChatGPT-web` 目录全都是已经设计好的东西，全都是已经设计好任务提示词。你直接拿来用就行，我相信大多数的实施细节和边缘问题都已经写清楚了。
+但是我要求你，按照严格的 do-long-task 技能 ，新建一个独立的长任务。我相信这个云 MCP 制作任务，是一个很困难的任务。是需要你长期完成的任务，因此我要求你在保留这些必要的 `docs\prompts\release-ai-plugins\26-0811-make-Skill-Router-MCP-for-ChatGPT-web` 上下文的同时，制作一个基于 do-long-task 的长任务执行工件。便于我随时根据实际 token 供应情况，做出任务中断与任务恢复。
 
 ## 011 <!-- 已完成 ZCode 夜间额度正在做 --> 2026-8-13 执行长任务 vite8-vitest4-foundation-upgrade
 
@@ -172,7 +172,7 @@ Cloudflare 官方明确要求 Workers Builds API 使用 `User-scoped API token`�
 
 <!-- 放弃询问 -->
 
-我有几个疑问，云 MCP 用的是 cloudflare worker 的额度么？如果我给这个 cloudflare worker 绑定了自己的域名，请问会不会高强度占用域名的 cloudflare CDN 代理流量呢？这个额度大概多少，能支撑的多大规模，多少人的高强度使用呢？我需要对这个云 MCP 的性能承担能力有个底。请你在 `docs\prompts\release-ai-plugins\2026-8-11-make-Skill-Router-MCP-for-ChatGPT-web` 目录内，新建专门的报告文件夹，编写一个报告，说明清楚这个云 MCP 能提供的额度情况。
+我有几个疑问，云 MCP 用的是 cloudflare worker 的额度么？如果我给这个 cloudflare worker 绑定了自己的域名，请问会不会高强度占用域名的 cloudflare CDN 代理流量呢？这个额度大概多少，能支撑的多大规模，多少人的高强度使用呢？我需要对这个云 MCP 的性能承担能力有个底。请你在 `docs\prompts\release-ai-plugins\26-0811-make-Skill-Router-MCP-for-ChatGPT-web` 目录内，新建专门的报告文件夹，编写一个报告，说明清楚这个云 MCP 能提供的额度情况。
 
 ---
 
@@ -198,7 +198,7 @@ Cloudflare 官方明确要求 Workers Builds API 使用 `User-scoped API token`�
 2. 你的指导 skills 参考资料包括： `init-prettier-git-hooks` ，用 `skill-router-mcp` 这款云 MCP 来查询 `init-prettier-git-hooks` 技能寻求清晰的 prettier 参考。
 3. 你的工作目标是 `https://github.com/ruan-cat/monorepo/tree/dev` ，注意清楚 pr 目标分支是 dev 分支。
 4. 你的 pr 稿的 title 标题应该使用 git-commit 技能的要求来编写合适的标题。
-5. 我现在需要你在 `docs\plan\2026-8-15-cloud-ci-prettier` 目录设计一个完整的 spec 和 plan 落地规划文档。
+5. 我现在需要你在 `docs\plan\26-0815-cloud-ci-prettier` 目录设计一个完整的 spec 和 plan 落地规划文档。
 6. 然后你直接新建一个合适的 github workflow 文件，完成我需要交给你的任务： 即补全 pr 流程时缺乏的基于修改的 prettier 流程。
 7. 这款新的 github workflow 应该是要基于 pr 作为触发器来执行的。只有 pr 才能调度触发这款 github workflow。
 8. 最后告诉我需要我完成审核审批的主 pr 编号，和中途产生的 origin 云分支名称，告诉我哪些 origin branch 属于主工作分支，哪些是需要我介入删除的临时云分支。
@@ -285,7 +285,7 @@ CI 的 vitest 用 html reporter，失败摘要不进 Actions 日志，排障只�
 7. 在本项目的根 README.md 内，简单的写清楚我们做的这个重大破坏性变更决策。
 8. 根 package.json 的版本号做出升级。这个改动太重要了，值得被记录本版号。做 major 大版本。
 
-在 openspec 内，新建 2026-11-22-not-use-vercel-deploy 这个 openspec 长任务。新建任务后，再和我沟通商量如何落地。
+在 openspec 内，新建 26-1122-not-use-vercel-deploy 这个 openspec 长任务。新建任务后，再和我沟通商量如何落地。
 
 ### 2026-11-23
 

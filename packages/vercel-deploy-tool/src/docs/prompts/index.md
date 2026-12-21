@@ -32,7 +32,7 @@ order: 8000
 
 ---
 
-我认同 `packages\vercel-deploy-tool\src\docs\superpower\2026-09-09-cleanup-old-deployments-design.md` 和 `packages\vercel-deploy-tool\src\docs\superpower\2026-09-09-cleanup-old-deployments-plan.md` ，请你继续。
+我认同 `packages\vercel-deploy-tool\src\docs\superpower\26-0909-cleanup-old-deployments-design.md` 和 `packages\vercel-deploy-tool\src\docs\superpower\26-0909-cleanup-old-deployments-plan.md` ，请你继续。
 
 ---
 

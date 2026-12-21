@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const BASELINE_PATHS = ["docs/prompts/release-ai-plugins/02.md"];
-export const RUNTIME_PATH = "docs/prompts/release-ai-plugins/2026-11-16-remake-memorix-skills/handoff.md";
+export const RUNTIME_PATH = "docs/prompts/release-ai-plugins/26-1116-remake-memorix-skills/handoff.md";
 
 export const CUTOVER_PATHS = [
 	"ai-plugins/tsconfig.use-memorix.json",
@@ -100,8 +100,8 @@ export const CUTOVER_PATHS = [
 	"packages/skill-router-mcp/tests/real-skill-resources.test.ts",
 	".github/workflows/ai-plugins-skill-registry-check.yml",
 	"AGENTS.md",
-	"docs/prompts/release-ai-plugins/2026-11-16-remake-memorix-skills/spec.md",
-	"docs/prompts/release-ai-plugins/2026-11-16-remake-memorix-skills/plan.md",
+	"docs/prompts/release-ai-plugins/26-1116-remake-memorix-skills/spec.md",
+	"docs/prompts/release-ai-plugins/26-1116-remake-memorix-skills/plan.md",
 	RUNTIME_PATH,
 ];
 

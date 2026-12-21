@@ -413,7 +413,7 @@ Stop hook 呢？
 
 ## 19 新增一个 claude code skill
 
-1. 完整阅读 `docs\reports\2025-12-08-openspec-quickstart.md` 文档。
+1. 完整阅读 `docs\reports\25-1208-openspec-quickstart.md` 文档。
 2. 将这份 `openspec-quickstart` 文档，变成一份 claude code 插件的 skill。我希望以后我在使用 claude code 时，触发到 `openspec` 关键词时，就能够主动使用这份 skills 提供的能力。
 3. 为本次 claude code 插件商城的更改，变更插件商城的版本号，并编写更新日志。
 

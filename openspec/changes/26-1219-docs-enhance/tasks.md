@@ -2,7 +2,7 @@
 
 - [x] [新增] packages/docs-enhance/src/markdown-it.ts - 用转义、对齐和 CRLF 表格验证原文。
 - [x] [新增] packages/docs-enhance/src/remark.ts - 用 mdast 位置验证原文和动态内容跳过。
-- [x] [新增] docs/reports/2026-12-19-docs-enhance.md - 核对浏览器依据和降级矩阵。
+- [x] [新增] docs/reports/26-1219-docs-enhance.md - 核对浏览器依据和降级矩阵。
 
 ## 2. 组件包
 
@@ -49,7 +49,7 @@
 
 - [x] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 首屏 HTML 保留静态主题标记，禁用 JS 时正文静态表格链接同样可辨；在三页产物中检查标记。
 
-[生产部署与三轮公网验收记录](../../../docs/reports/2026-12-20-docs-enhance-production.md) 包含三个入口、版本及浏览器限制。Docus 禁用脚本时站头搜索仍不可用，正文增强验收不包含宿主搜索的无脚本实现。
+[生产部署与三轮公网验收记录](../../../docs/reports/26-1220-docs-enhance-production.md) 包含三个入口、版本及浏览器限制。Docus 禁用脚本时站头搜索仍不可用，正文增强验收不包含宿主搜索的无脚本实现。
 
 ## 5. 原站交互对照（用户验收退回）
 
@@ -69,7 +69,7 @@
 
 - [x] [修复] packages/docs-enhance/src/style.css - 恢复来源站浅色图标混色，验证三枚图标和图表连线实际可辨，无描边滤镜。另测 390px 图面和查看器箭杆，导出 PNG 也必须有完整连线。
 
-[原站交互对照、各版证据与限制](../../../docs/reports/2026-12-20-docs-enhance-parity.md)。旧版图片弹窗的通过记录不能代替这一节。
+[原站交互对照、各版证据与限制](../../../docs/reports/26-1220-docs-enhance-parity.md)。旧版图片弹窗的通过记录不能代替这一节。
 
 - [x] [修复] 表格工具栏在宿主滚动区内恢复焦点时，焦点框四边完整，不遮挡相邻按钮与表头。三站检查点击放大后 Esc 返回的按钮位置、尺寸、焦点可见性及截图。
 
@@ -140,4 +140,4 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 
 ### 三个演示站
 
-[完整程序验证与剩余边界](../../../docs/reports/2026-12-19-docs-enhance.md#程序验证记录)。[Dot 三轮实拍与测量](../../../docs/reports/2026-12-20-docs-enhance-browser.md) 覆盖公开样例。真实接入方仍需各自验证。
+[完整程序验证与剩余边界](../../../docs/reports/26-1219-docs-enhance.md#程序验证记录)。[Dot 三轮实拍与测量](../../../docs/reports/26-1220-docs-enhance-browser.md) 覆盖公开样例。真实接入方仍需各自验证。

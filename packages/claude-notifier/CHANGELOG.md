@@ -198,8 +198,8 @@
   - `src/core/timer.ts` - 无变更（仅被新脚本调用）
 
   #### 文档和报告
-  - `docs/reports/2025-11-19-stop-hooks-failure-analysis.md` - 问题深度分析报告
-  - `docs/reports/2025-11-19-common-tools-v0.8.0-release.md` - 发布报告
+  - `docs/reports/25-1119-stop-hooks-failure-analysis.md` - 问题深度分析报告
+  - `docs/reports/25-1119-common-tools-v0.8.0-release.md` - 发布报告
 
   ### 依赖要求
 
@@ -715,7 +715,7 @@
   - 本次修复确保 GitHub Actions 工作流能够正确部署 claude-notifier 的文档站点
 
   **相关文档**：
-  - 详细事故报告：docs/incident-reports/2025-10-28-claude-notifier-build-docs-failure.md
+  - 详细事故报告：docs/incident-reports/25-1028-claude-notifier-build-docs-failure.md
 
 ## 0.1.1
 
