@@ -2,7 +2,7 @@
 
 为静态 Markdown 正文添加表格原文复制、全屏预览和中文 Mermaid 查看器。服务端先输出可阅读的表格、图像或代码块，浏览器在水合后添加交互。可以只接表格，保留站点已有的 Mermaid 渲染器。
 
-**当前版本为工作区实验包，尚未发布到 npm。** [体验 Docus](https://docs-enhance-docus.ruan-cat.com/docs) · [体验 Fumadocs](https://docs-enhance-fumadocs.ruan-cat.com/) · [体验 VitePress](https://docs-enhance-vitepress.ruan-cat.com/)
+[体验 Docus](https://docs-enhance-docus.ruan-cat.com/docs) · [体验 Fumadocs](https://docs-enhance-fumadocs.ruan-cat.com/) · [体验 VitePress](https://docs-enhance-vitepress.ruan-cat.com/)
 
 ## 架构总览
 
@@ -39,7 +39,15 @@ flowchart TD
 
 ## 最小接入
 
-在同一 pnpm 工作区的消费包中声明依赖，然后从仓库根目录执行 `pnpm install` 和 `pnpm --filter @ruan-cat/docs-enhance run build`。公开入口指向构建产物。其他仓库可在本包目录执行 `pnpm pack`，将生成的本地压缩包交给消费项目用 `pnpm add <压缩包路径>` 安装。
+使用 npm 安装公开包，或用 pnpm 安装。仅使用表格时无需安装 Mermaid 渲染器。
+
+```sh
+npm install @ruan-cat/docs-enhance
+# 或
+pnpm add @ruan-cat/docs-enhance
+```
+
+在本仓库开发时，在同一 pnpm 工作区的消费包中声明依赖，然后从仓库根目录执行 `pnpm install` 和 `pnpm --filter @ruan-cat/docs-enhance run build`。公开入口指向构建产物。其他仓库可在本包目录执行 `pnpm pack`，将生成的本地压缩包交给消费项目用 `pnpm add <压缩包路径>` 安装。
 
 ```json
 {
