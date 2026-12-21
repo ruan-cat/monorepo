@@ -34,7 +34,7 @@ function inventory(root: string, dir: string, move: Relocation) {
 	const text = readFileSync(resolve(root, dir, entry), "utf8");
 	const pattern = legacy
 		? /^- `(\d{4}-\d{2}-\d{2}-[\w-]+\.md)` — (.+)$/gm
-		: /^- \[[^\]]+\]\((?:\.\/)?(\d{4}-\d{2}-\d{2}-[\w-]+\.md)\) — (.+)$/gm;
+		: /^- \[[^\]]+\]\((?:\.\/)?((?:\d{2}-\d{4}|\d{4}-\d{2}-\d{2})-[\w-]+\.md)\) — (.+)$/gm;
 	const records = new Map<string, { summary: string; sha256: string }>();
 	for (const [, name, summary] of text.matchAll(pattern)) {
 		if (records.has(name) || !files.includes(name)) throw new Error(`索引重复或断链 ${name}`);
