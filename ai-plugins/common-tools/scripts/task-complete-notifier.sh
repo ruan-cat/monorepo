@@ -36,7 +36,7 @@ CWD=$(echo "$CWD_RAW" | sed 's/[\\/:*?"<>|]/_/g' 2>/dev/null || echo "unknown")
 LOG_DIR="${TEMP:-${TMP:-/tmp}}/claude-code-task-complete-notifier-logs"
 mkdir -p "$LOG_DIR" 2>/dev/null || true
 
-LOG_TIMESTAMP=$(date +"%Y-%m-%d__%H-%M-%S" 2>/dev/null || echo "unknown")
+LOG_TIMESTAMP=$(date +"%y-%m%d__%H-%M-%S" 2>/dev/null || echo "unknown")
 LOG_FILE="${LOG_DIR}/${LOG_TIMESTAMP}__${CWD}.log"
 
 # 日志只写入文件，不输出到 stdout（stdout 保留给 JSON 响应）

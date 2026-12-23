@@ -385,7 +385,7 @@ gemini --version  # 如果安装了 gemini
 **Windows**: `C:\Users\<用户名>\AppData\Local\Temp\claude-code-task-complete-notifier-logs\`
 **Linux/Mac**: `/tmp/claude-code-task-complete-notifier-logs/`
 
-日志文件命名格式：`YYYY-MM-DD__HH-mm-ss__工作目录.log`
+日志文件命名格式：`YY-MMDD__HH-mm-ss__工作目录.log`，会话日志使用 `session_<会话前八位>_YY-MMDD__HH-mm-ss.log`
 
 查看最新日志：
 

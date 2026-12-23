@@ -38,7 +38,7 @@ console.log(data.prompt || '');
 " 2>/dev/null || echo "")
 
 # ====== 生成日志文件名 ======
-LOG_TIMESTAMP=$(date +"%Y-%m-%d__%H-%M-%S")
+LOG_TIMESTAMP=$(date +"%y-%m%d__%H-%M-%S")
 SESSION_LOG="${LOG_DIR}/session_${SESSION_ID:0:8}_${LOG_TIMESTAMP}.log"
 
 # ====== 记录会话信息 ======
