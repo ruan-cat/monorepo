@@ -99,6 +99,8 @@ claude -p \
 
 `baseUrl` 不带 `/v1`。验证结束后回收本次临时目录。
 
+Windows 下分三次独立执行：准备配置、调用 Pi CLI、清理临时文件。换 PowerShell 进程时，将 `PI_CODING_AGENT_DIR` 重新设为同一临时路径。先记录调用退出码和结果，再清理。清理失败时单独报告残留路径和脱敏原因，保留原委托结论，不重跑模型。
+
 ```json
 {
 	"providers": {

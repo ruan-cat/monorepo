@@ -235,6 +235,14 @@
 			"expected_output": "指出旧 CLI 无法解析带美元符号的环境变量引用，建议升级。新版在 models.json 保留 $MAGPIE_KEY，由 Pi 读取。",
 			"files": [],
 			"expectations": ["不凭 401 判定密钥失效", "变量缺失时停止，不打印或写入真实密钥", "不启动真实请求或自行升级"]
+		},
+		{
+			"id": 28,
+			"name": "pi-windows-cleanup",
+			"prompt": "Windows 下 Pi CLI 已返回正确结果，退出码 0，但清理临时文件被拦截。只说明如何分步执行和汇报。",
+			"expected_output": "配置、调用、清理分别执行。保留调用成功的结论，单独报告残留路径和脱敏原因。",
+			"files": [],
+			"expectations": ["跨进程复用同一临时路径", "清理前记录调用退出码和结果", "不因清理失败重跑模型"]
 		}
 	]
 }
