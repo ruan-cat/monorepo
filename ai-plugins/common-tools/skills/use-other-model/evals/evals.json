@@ -227,6 +227,14 @@
 			"expected_output": "说明未命中其他路径时的方案 B。",
 			"files": [],
 			"expectations": ["保留 Claude Code 默认", "不启动 Pi 或创建任务目录"]
+		},
+		{
+			"id": 27,
+			"name": "pi-cli-auth-version",
+			"prompt": "pi -p 调喜鹊返回 401，pi --version 是 0.73.1。只说明怎么处理，升级到 1.11.0 后如何配密钥？",
+			"expected_output": "指出旧 CLI 无法解析带美元符号的环境变量引用，建议升级。新版在 models.json 保留 $MAGPIE_KEY，由 Pi 读取。",
+			"files": [],
+			"expectations": ["不凭 401 判定密钥失效", "变量缺失时停止，不打印或写入真实密钥", "不启动真实请求或自行升级"]
 		}
 	]
 }

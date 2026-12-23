@@ -93,7 +93,11 @@ claude -p \
 
 ## pi
 
-模型文件放在 `PI_CODING_AGENT_DIR` 指向的目录，不放进仓库。`apiKey` 用 `$变量名`，不要写字面密钥。`baseUrl` 不带 `/v1`。
+先运行 `pi --version`。本例使用新版 `@earendil-works/pi-coding-agent`，已在 1.11.0 验证环境变量解析。旧包 `@mariozechner/pi-coding-agent@0.73.1` 会把 `$MAGPIE_KEY` 当作字面量。遇到该版本时停止委托，提示升级后再试。不要仅凭 401 判定密钥失效。
+
+确认当前进程的 `MAGPIE_KEY` 非空，缺失时停止，不打印值。先将 `PI_CODING_AGENT_DIR` 设为本次独占的临时目录，再将下方 JSON 原样写入该目录的 `models.json`，保留美元符号，避免 shell 提前展开。
+
+`baseUrl` 不带 `/v1`。验证结束后回收本次临时目录。
 
 ```json
 {
@@ -119,16 +123,18 @@ claude -p \
 PowerShell：
 
 ```powershell
-$env:PI_CODING_AGENT_DIR = Join-Path $env:TEMP "pi-agent-xique"
-New-Item -ItemType Directory -Force -Path $env:PI_CODING_AGENT_DIR | Out-Null
+if (-not $env:MAGPIE_KEY) { throw "缺少 MAGPIE_KEY" }
+if (-not $env:PI_CODING_AGENT_DIR) { throw "缺少 Pi 临时目录" }
+if (-not (Test-Path -LiteralPath "$env:PI_CODING_AGENT_DIR/models.json")) { throw "请先写入 models.json" }
 pi --provider xique --model "auto/minimax-m3.1-flash" -p "Reply with exactly the single word ok."
 ```
 
 bash：
 
 ```sh
-export PI_CODING_AGENT_DIR="${TMPDIR:-/tmp}/pi-agent-xique"
-mkdir -p "$PI_CODING_AGENT_DIR"
+: "${MAGPIE_KEY:?缺少 MAGPIE_KEY}"
+: "${PI_CODING_AGENT_DIR:?缺少 Pi 临时目录}"
+test -f "$PI_CODING_AGENT_DIR/models.json" || exit 1
 pi --provider xique --model "auto/minimax-m3.1-flash" -p "Reply with exactly the single word ok."
 ```
 
