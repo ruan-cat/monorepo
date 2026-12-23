@@ -265,7 +265,7 @@ const iconComp = useRenderIcon("ep/setting", { width: "18px", height: "18px" });
 
 ## 13. 参考来源
 
-- Pure-Admin Icon 方案调研报告： https://01s-11comm-doc.ruan-cat.com/docs/reports/2025-11-14-pure-admin-icon-solution-research.md
+- Pure-Admin Icon 方案调研报告： https://01s-11comm-doc.ruan-cat.com/docs/reports/25-1114-pure-admin-icon-solution-research.md
 - Iconify 图标检索： https://icon-sets.iconify.design/
 - Iconify 官方文档： https://iconify.design/
 

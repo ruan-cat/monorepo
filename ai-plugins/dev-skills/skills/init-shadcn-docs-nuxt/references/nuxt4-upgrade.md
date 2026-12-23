@@ -230,7 +230,7 @@ nitro: {
 
    2026-11-14 实测：docs `h3@1.15.11` + `nitropack@2.13.4`；api `h3@2.0.1-rc.22` + `nitro@3.0.260610-beta`。
 
-4. **跨应用隔离门（G10）**：按 repro `docs/task-artifacts/acceptance-gates.md` G10 做 docs-only / api-only / 双应用 / 不同构建顺序四组对照；加入 sibling 后 docs 解析若变化，必须保存 dependency resolution 证据。云侧实证：repro R34 + `evidence/2026-09-30-vercel-deploy-e2e.md`（api `/v1/runtime` 返回 `"generation":"nitro3-h3v2"`）。
+4. **跨应用隔离门（G10）**：按 repro `docs/task-artifacts/acceptance-gates.md` G10 做 docs-only / api-only / 双应用 / 不同构建顺序四组对照；加入 sibling 后 docs 解析若变化，必须保存 dependency resolution 证据。云侧实证：repro R34 + `evidence/26-0930-vercel-deploy-e2e.md`（api `/v1/runtime` 返回 `"generation":"nitro3-h3v2"`）。
 5. **第三方包漏声明**：用 `packageExtensions` 逐包注入（v1 世代包注 v1），**禁全局 override**——h3 v1/v2 共存时 override 会破坏真正需要 v2 的 api 子树（决策表见 [`dependency-triage.md`](dependency-triage.md) §3）。
 
 ## 9. 部署通道裁决与绕远路误区（本轮最重要新增）

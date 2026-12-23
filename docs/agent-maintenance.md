@@ -19,7 +19,7 @@
 
 在第 3 步推进 `main` 前，逐包核对 npm 包名和可信发布配置。首次发布或缺少匹配配置的包先走 [人工首发与可信发布登记](#人工首发与可信发布登记)，已有匹配配置的包继续下列流程。
 
-1. **编写 Changeset**。生成更新日志或发版日志即写变更集。确认涉及的包，未指定 major、minor 或 patch 时用问题框确认等级。执行 `pnpm changeset:add --empty`，将新文件改名为 `.changeset/YYYY-MM-DD-英文短横线名.md`。YAML 每包一行，如 `"@ruan-cat/utils": patch`。正文只用有序列表，不加标题。major 写清破坏性变更与迁移方式，minor、patch 各写简短列表。
+1. **编写 Changeset**。生成更新日志或发版日志即写变更集。确认涉及的包，未指定 major、minor 或 patch 时用问题框确认等级。执行 `pnpm changeset:add --empty`，将新文件改名为 `.changeset/YY-MMDD-英文短横线名.md`。YAML 每包一行，如 `"@ruan-cat/utils": patch`。正文只用有序列表，不加标题。major 写清破坏性变更与迁移方式，minor、patch 各写简短列表。
 2. **分类提交并推送 dev**。按 `git-commit` 核对本次代码和变更集，检查暂存差异、待推送提交及授权，推送后比对本地和远端 dev 的 SHA。
 3. **推进 main**。先 `pnpm git:fetch`，确认本地 main 与 origin/main 一致、main 是 dev 的祖先且新增历史无合并提交。在干净的 dev 上执行 `pnpm git:dev-2-main`（会切到 main 并使用 `--follow-tags`，有未授权标签时改用 `git -c push.followTags=false push origin dev:main`）。分叉时先处理 rebase 和冲突，不强推。用 `git ls-remote origin refs/heads/main refs/heads/dev` 确认两端指向同一发布提交。
 4. **监听发布 PR**。[release.yml](../.github/workflows/release.yml) 仅由 main 推送触发。用 `gh run list --workflow release.yml --commit <SHA>` 定位运行，`gh run watch <运行号> --exit-status` 等待成功。有未消费变更集时，`changesets/action` 用 `pnpm run version` 创建或更新 `changeset-release/main` → `main`，标题和提交说明均为 `📢 publish: release package(s)`。核对 PR 来源、目标、版本及日志差异，记录 `headRefOid`。用 `gh pr checks <PR号> --watch` 等待适用检查通过。若显示 `no checks reported`，核实确无适用或必需检查，记录人工核对结果。检查失败、仍在排队或查询异常时不合并。
