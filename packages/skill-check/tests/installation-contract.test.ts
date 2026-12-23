@@ -163,6 +163,8 @@ async function isolated() {
 						return { code: codes.shift(), out, err: "" };
 					}
 					if (line.startsWith("remote get-url")) out = "https://github.com/ruan-cat/monorepo.git";
+					if (bin === "git" && line === "-C D:/code/ruan-cat/common remote get-url origin")
+						out = "https://github.com/ruan-cat/common.git";
 					if (line === "branch --show-current") out = "dev";
 					if (
 						line.startsWith("rev-parse HEAD") ||
