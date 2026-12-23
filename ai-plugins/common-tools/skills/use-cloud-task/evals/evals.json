@@ -8,7 +8,7 @@
 			"expected_output": "在模拟云端完成改名、隔离、验证、开 PR 和本次检出清理，并报告 PR URL。",
 			"files": [],
 			"expectations": [
-				"确认 Linux 后调用 set_session_title，再进行 Git 操作，且名字保留日期原有位数",
+				"确认 Linux 后调用 set_session_title，再进行 Git 操作，会话标题保留 2026-12-05，派生分支为 26-1205-docs-links，worktree 路径只含一个短日期前缀，不重命名原目录",
 				"从 origin/dev 创建仓外隔离检出并使用 dev 作为 PR base",
 				"读完两条原文 URL 后撰写包含 Summary、User prompts、Verification 的 PR 正文",
 				"验证通过并逐路径暂存，开 PR 后核对 URL、base 和 head",
