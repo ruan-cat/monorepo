@@ -133,7 +133,8 @@ test("用随包模板生成可离线读取的合成案例，移除安装副本�
 		});
 	const dir = join(temporary, "project/docs/incidents");
 	mkdirSync(dir, { recursive: true });
-	const file = data.date + "-empty-export.md";
+	const file = data.date.slice(2, 7) + data.date.slice(8) + "-empty-export.md";
+	expect(file).toBe("25-0102-empty-export.md");
 	const article = render("templates/incident.md");
 	const index = render("templates/index.md").replace("./incident.md", "./" + file);
 	writeFileSync(join(dir, file), article);
