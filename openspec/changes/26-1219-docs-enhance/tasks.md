@@ -117,6 +117,7 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 
 - [ ] [验证] Common/site - 用 npm 正式包回接 Docus，对照原站测试验证 ProseTable 状态、严格模式回退和 DiagView。
 - [ ] [验证] QQ Bot Task/web - 用 npm 正式包回接 Fumadocs，对照原站测试验证静态 MDX 换页、SSR、timeline 与 DiagView。
+  - 为释放徕卡云服务器的内存和 CPU 供其他任务使用，计划大规模重构 QQ Bot Task，并将其迁出该服务器。服务器另有大规模变更，回接暂停，待服务器变更结束且用户明确决定后再评估。后续操作地点和提交方式待确认，目前考虑在 Windows 本机操作并通过 git-commit 提交，暂不以直接操作服务器为前提。
 
 ## 真实浏览器验收
 
