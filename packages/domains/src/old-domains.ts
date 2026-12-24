@@ -54,9 +54,6 @@ export const domains = <const>{
 	/** 个人笔记正式入口，由 Cloudflare Workers 部署。 */
 	notesWorkers: ["notes.ruan-cat.com"],
 
-	/** 保留的 Cloudflare Pages 旧入口。 */
-	notesCloudflare: ["ruan-cat-notes.ruan-cat.com"],
-
 	/** 原 GitHub Workflow 部署地址，仅供历史查询。 */
 	notesGithubWorkflow: ["ruan-cat-notes.ruancat6312.top"],
 

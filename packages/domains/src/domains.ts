@@ -187,18 +187,9 @@ export const projectLikeDomainSet: ProjectLikeDomainSet = {
 				"个人笔记正式入口。原 Vercel 部署暂停后返回 503，现由 Cloudflare Workers 接管 notes.ruan-cat.com，保留已有文章链接。\nWorker 命名为 ruan-cat-notes，与笔记子包同名，便于和团队文档 notes-01-star-doc 区分。Workers Builds 的 ruan-cat-notes-production 监听 dev 分支的笔记目录和构建配置变更，自动构建并部署。",
 		},
 		{
-			topLevelDomain: "ruan-cat.com",
-			secondLevelDomain: "ruan-cat-notes",
-			order: 2,
-			deployPlatform: "cloudflare",
-			projectAlias: "notesCloudflare",
-			description:
-				"原 Cloudflare Pages 入口，保留给旧链接使用。为统一对外地址，新链接请使用更短的 notes.ruan-cat.com。Pages 和 Workers 是两个独立部署。",
-		},
-		{
 			topLevelDomain: "ruancat6312.top",
 			secondLevelDomain: "ruan-cat-notes",
-			order: 3,
+			order: 2,
 			deployPlatform: "vercel",
 			projectAlias: "notesGithubWorkflow",
 			description: "历史入口。原 GitHub Workflow 曾用于控制 Vercel 部署次数，现已退出个人笔记的生产部署流程。",
@@ -206,7 +197,7 @@ export const projectLikeDomainSet: ProjectLikeDomainSet = {
 		{
 			topLevelDomain: "vercel.app",
 			secondLevelDomain: "notes-sand-three",
-			order: 4,
+			order: 3,
 			deployPlatform: "vercel",
 			projectAlias: "notesVercel",
 			description:

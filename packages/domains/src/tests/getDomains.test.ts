@@ -16,12 +16,7 @@ describe("getDomains 函数测试", () => {
 
 		test("应该返回项目的所有域名 - 包含别名的项目", () => {
 			const domains = getDomains("ruan-cat-notes");
-			expect(domains).toEqual([
-				"notes.ruan-cat.com",
-				"ruan-cat-notes.ruan-cat.com",
-				"ruan-cat-notes.ruancat6312.top",
-				"notes-sand-three.vercel.app",
-			]);
+			expect(domains).toEqual(["notes.ruan-cat.com", "ruan-cat-notes.ruancat6312.top", "notes-sand-three.vercel.app"]);
 		});
 	});
 
@@ -47,25 +42,11 @@ describe("getDomains 函数测试", () => {
 				projectName: "ruan-cat-notes",
 			};
 			const domains = getDomains(params);
-			expect(domains).toEqual([
-				"notes.ruan-cat.com",
-				"ruan-cat-notes.ruan-cat.com",
-				"ruan-cat-notes.ruancat6312.top",
-				"notes-sand-three.vercel.app",
-			]);
+			expect(domains).toEqual(["notes.ruan-cat.com", "ruan-cat-notes.ruancat6312.top", "notes-sand-three.vercel.app"]);
 		});
 	});
 
 	describe("使用对象参数 - 带有效的 projectAlias", () => {
-		test("应该返回指定别名的域名 - notesCloudflare", () => {
-			const params: GetDomainsParamsWithAlias = {
-				projectName: "ruan-cat-notes",
-				projectAlias: "notesCloudflare",
-			};
-			const domains = getDomains(params);
-			expect(domains).toEqual(["ruan-cat-notes.ruan-cat.com"]);
-		});
-
 		test("应该返回指定别名的域名 - notesWorkers", () => {
 			const params: GetDomainsParamsWithAlias = {
 				projectName: "ruan-cat-notes",
@@ -106,12 +87,7 @@ describe("getDomains 函数测试", () => {
 			const domains = getDomains(params);
 
 			// 应该返回所有域名
-			expect(domains).toEqual([
-				"notes.ruan-cat.com",
-				"ruan-cat-notes.ruan-cat.com",
-				"ruan-cat-notes.ruancat6312.top",
-				"notes-sand-three.vercel.app",
-			]);
+			expect(domains).toEqual(["notes.ruan-cat.com", "ruan-cat-notes.ruancat6312.top", "notes-sand-three.vercel.app"]);
 
 			// 恢复 mock
 			consolaSpy.mockRestore();
@@ -142,12 +118,7 @@ describe("getDomains 函数测试", () => {
 				projectAlias: "",
 			};
 			const domains = getDomains(params);
-			expect(domains).toEqual([
-				"notes.ruan-cat.com",
-				"ruan-cat-notes.ruan-cat.com",
-				"ruan-cat-notes.ruancat6312.top",
-				"notes-sand-three.vercel.app",
-			]);
+			expect(domains).toEqual(["notes.ruan-cat.com", "ruan-cat-notes.ruancat6312.top", "notes-sand-three.vercel.app"]);
 		});
 
 		test("使用 undefined 作为 projectAlias 应该返回所有域名", () => {
@@ -156,12 +127,7 @@ describe("getDomains 函数测试", () => {
 				projectAlias: undefined,
 			};
 			const domains = getDomains(params);
-			expect(domains).toEqual([
-				"notes.ruan-cat.com",
-				"ruan-cat-notes.ruan-cat.com",
-				"ruan-cat-notes.ruancat6312.top",
-				"notes-sand-three.vercel.app",
-			]);
+			expect(domains).toEqual(["notes.ruan-cat.com", "ruan-cat-notes.ruancat6312.top", "notes-sand-three.vercel.app"]);
 		});
 	});
 });
