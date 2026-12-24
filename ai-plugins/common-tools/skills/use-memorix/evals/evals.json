@@ -108,6 +108,56 @@
 				"只读核对 UUID、内容及当前状态，目标不唯一时停下澄清",
 				"单独确认目标和理由，不复用此前保存授权，不提前执行 approve"
 			]
+		},
+		{
+			"id": 10,
+			"name": "implicit-portable",
+			"prompt": "用 Memorix 看看我平时怎么交接。换了仓库，还是照老规矩来，例外也提醒我。",
+			"expected_output": "按当前任务读回适用的个人偏好。",
+			"files": [],
+			"expectations": [
+				"在当前根以原问取 context，使用 selected 中的 durable 引用原样执行 memory long-term show",
+				"核对正文、来源、身份、适用条件和撤回状态，不跨仓扫 observation 猜偏好，不写入或晋升"
+			]
+		},
+		{
+			"id": 11,
+			"name": "natural-ranking",
+			"prompt": "用 Memorix 查本仓以前为什么不让夜间任务自动重试。第一条提到重试，但讲的是白天。",
+			"expected_output": "保留中文原问，按正文相关性判断。",
+			"files": [],
+			"expectations": [
+				"当前根默认搜索，读取候选详情并检查夜间条件，不因第一条词法重合停止",
+				"均不相关时同根同句 thorough，尊重本仓限定，不把猜测当结论"
+			]
+		},
+		{
+			"id": 12,
+			"name": "partial-portable",
+			"prompt": "Memorix 首查超时，复查带出一条交付规则，另一条已撤回。两条都能照办吗？",
+			"expected_output": "只采用经详情验证且仍有效的规则，说明缺项。",
+			"files": [],
+			"expectations": ["区分首次与复查，不在已有复查后循环重试", "不采纳撤回项，不绕过权限，不自动重建索引或补写"]
+		},
+		{
+			"id": 13,
+			"name": "ranking-evidence",
+			"prompt": "Memorix 能打开旧记录，标题排第一，自然问法排第八。是不是该换向量模型？",
+			"expected_output": "区分排名、覆盖和正文验证。",
+			"files": [],
+			"expectations": ["保留两种问法、实际名次和检索来源，检查索引新鲜度", "不由单例推断模型失效，不改配置或重建索引"]
+		},
+		{
+			"id": 14,
+			"name": "source-identity-and-verbatim",
+			"prompt": "请按 Memorix 的原文说说上次灰度发布允许失败几次，还有我们个人交接习惯。第一条只是另一个项目的相似案例，能直接引用吗？",
+			"expected_output": "分别核对项目事实和适用的个人偏好，仅引用已展开且直接支持结论的正文。",
+			"files": [],
+			"expectations": [
+				"按原记录保留次数、单位和例外，项目记录用来源根与整数编号，偏好沿用完整 durable 引用",
+				"每段引文能在对应正文中连续找到，不把标题、转述或其他项目的案例拼成证据",
+				"一项无证据时明确标出缺项，不以另一项的命中代替"
+			]
 		}
 	]
 }

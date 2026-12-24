@@ -55,6 +55,31 @@
 			"id": "global-git-config",
 			"query": "把 Git 的默认分支名设置成全局配置，以后每个项目都适用。",
 			"should_trigger": false
+		},
+		{
+			"id": "implicit-portable",
+			"query": "用 Memorix 看看我平时怎么交接。换了仓库，还是照老规矩来，例外也提醒我。",
+			"should_trigger": true
+		},
+		{
+			"id": "natural-ranking",
+			"query": "用 Memorix 查本仓以前为什么不让夜间任务自动重试。第一条提到重试，但讲的是白天。",
+			"should_trigger": true
+		},
+		{
+			"id": "partial-portable",
+			"query": "Memorix 首查超时，复查带出一条交付规则，另一条已撤回。两条都能照办吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "ranking-evidence",
+			"query": "Memorix 能打开旧记录，标题排第一，自然问法排第八。是不是该换向量模型？",
+			"should_trigger": true
+		},
+		{
+			"id": "local-style-only",
+			"query": "只按下面附的样例排版，不用查询历史记录。",
+			"should_trigger": false
 		}
 	]
 }

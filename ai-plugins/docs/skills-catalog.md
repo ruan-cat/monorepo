@@ -89,9 +89,9 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当人在云端 deepseek-harness 面板里手开长任务，需要将会话标题改成 ct- 开头、用 git worktree 做隔离、向 GitHub 新开 PR，并在 PR 打开后删除这一份 worktree 时使用。 会话名、从工作目录取日期分支、gh pr create 也走本技能。 开 PR 前直接读这两条原文 URL，不要求本机或云端安装 antfu-create-pr。任一 URL 读不到就停。 用户要求收紧当前 diff 时再读 antfu-simplify。using-git-worktrees 与 finishing-a-development-branch 不是本技能的依赖。 监听已有 PR、Release 是否包含合并、dsh-schedule、私聊管理员，走 use-cloud-harness，不走本技能。
 
-- [`use-memorix`](../common-tools/skills/use-memorix/SKILL.md) · 版本 `4.2.3` · 必要依赖 `pr-ruancat-repo`
+- [`use-memorix`](../common-tools/skills/use-memorix/SKILL.md) · 版本 `4.3.0` · 必要依赖 `pr-ruancat-repo`
 
-  用途 Use when 用户要在日常开发中真正用起 Memorix：读写记忆、恢复会话与交接、准备归档或清理、检查 health 与存储、 排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks， 以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、 跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。 跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。 日常 search 第一跳不带 --quality（balanced）。同一条 query 是 0 或只有 fuzzy 时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
+  用途 Use when 用户要在日常开发中真正用起 Memorix：用中文原问找历史决策、跨项目沿用个人偏好、读写记忆、恢复会话与交接、准备归档或清理、检查 health 与存储、 排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks， 以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、 跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。 跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。 日常 search 第一跳不带 --quality（balanced）。同一条 query 为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
 
 - [`use-mermaid`](../common-tools/skills/use-mermaid/SKILL.md) · 版本 `1.1.0` · 必要依赖 无
 
