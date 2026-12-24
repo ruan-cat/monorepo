@@ -1,5 +1,13 @@
 # 更新日志
 
+## 3.0.0
+
+### Major Changes
+
+- 1. 个人笔记彻底退役 Cloudflare Pages。删除 Pages 项目 `notes` 和旧域名 `ruan-cat-notes.ruan-cat.com`，旧链接不再提供服务或重定向。请将链接的主机名替换为 `notes.ruan-cat.com`，保留原路径、查询参数和锚点。 ([`2982f87`](https://github.com/ruan-cat/monorepo/commit/2982f87efe3a16d7db75ac001ed29cfb4902785f))
+  2. 移除 `notesCloudflare` 配置及旧版 `domains.notesCloudflare` 属性。请改用 `domains.notesWorkers` 或 `getDomains({ projectName: "ruan-cat-notes", projectAlias: "notesWorkers" })`。旧别名按未知别名处理，会警告并返回全部地址。
+  3. `getDomains("ruan-cat-notes")` 将 Workers 正式入口排在首位。原 Pages 地址已移除，`notesVercel` 仅指向已暂停的 Vercel 默认地址。请按别名选择正式入口，避免依赖数组下标。
+
 ## 2.7.0
 
 ### Minor Changes
@@ -149,14 +157,14 @@
 
   // 新用法：带别名
   const domains3 = getDomains({
-  	projectName: "ruan-cat-notes",
-  	projectAlias: "notesVercel",
+    projectName: "ruan-cat-notes",
+    projectAlias: "notesVercel",
   });
   // 返回: ["notes.ruan-cat.com"]
 
   const domains4 = getDomains({
-  	projectName: "ruan-cat-notes",
-  	projectAlias: "notesCloudflare",
+    projectName: "ruan-cat-notes",
+    projectAlias: "notesCloudflare",
   });
   // 返回: ["ruan-cat-notes.ruan-cat.com"]
   ```
@@ -247,9 +255,9 @@
 
   ```json
   {
-  	"repository": {
-  		"url": "git+https://github.com/ruan-cat/monorepo.git"
-  	}
+    "repository": {
+      "url": "git+https://github.com/ruan-cat/monorepo.git"
+    }
   }
   ```
 
