@@ -181,49 +181,36 @@ export const projectLikeDomainSet: ProjectLikeDomainSet = {
 			topLevelDomain: "ruan-cat.com",
 			secondLevelDomain: "notes",
 			order: 1,
-			deployPlatform: "vercel",
-			projectAlias: "notesVercel",
-			description: `笔记项目 Vercel 流水线版本
-在 vercel 流水线内部署的域名
-这个域名会在 dev 分支触发的时候重新部署
-
-- 更新速度：预期是高频触发，中速部署的域名
-- cname：该域名有明确的cname配置，对接的是vercel提供的cname域名
-- git日志：该站点会提供git修改日志，因为 vercel 流水线会提供git信息
-- 无意义配置：本配置在此处仅仅是用来声明，目前暂时没有专门的域名配置`,
+			deployPlatform: "cloudflare",
+			projectAlias: "notesWorkers",
+			description:
+				"个人笔记正式入口。原 Vercel 部署暂停后返回 503，现由 Cloudflare Workers 接管 notes.ruan-cat.com，保留已有文章链接。\nWorker 命名为 ruan-cat-notes，与笔记子包同名，便于和团队文档 notes-01-star-doc 区分。Workers Builds 的 ruan-cat-notes-production 监听 dev 分支的笔记目录和构建配置变更，自动构建并部署。",
 		},
-
 		{
 			topLevelDomain: "ruan-cat.com",
 			secondLevelDomain: "ruan-cat-notes",
 			order: 2,
 			deployPlatform: "cloudflare",
 			projectAlias: "notesCloudflare",
-			description: `笔记项目 Cloudflare 流水线版本
-在 cloudflare pages 流水线内部署的域名
-这个域名会在dev分支且notes目录下有变更时重新部署
-
-- 更新速度：预期是高频触发，高速部署的域名
-- cname：该域名有明确的cname配置，对接的是cloudflare pages提供的默认域名
-- git日志：该站点没有git修改日志，因为 cloudflare worker 流水线不会提供git信息
-- 无意义配置：本配置在此处仅仅是用来声明，目前暂时没有专门的域名配置`,
+			description:
+				"原 Cloudflare Pages 入口，保留给旧链接使用。为统一对外地址，新链接请使用更短的 notes.ruan-cat.com。Pages 和 Workers 是两个独立部署。",
 		},
-
 		{
 			topLevelDomain: "ruancat6312.top",
 			secondLevelDomain: "ruan-cat-notes",
 			order: 3,
 			deployPlatform: "vercel",
 			projectAlias: "notesGithubWorkflow",
-			description: `笔记项目 GitHub Workflow 流水线版本
-在 github workflow 流水线内部署的域名
-为了保证vercel静态文件上传时不会出现构建次数超出每个月100次的额度限制
-该域名预期仅仅在main主分支被触发的时候完成更新
-
-- 更新速度：预期是低频触发，低速部署的域名
-- cname：该域名没有在平台内配置指定的cname，整个ruancat6312.top域名被vercel管控。vercel会实现自动域名
-- git日志：该站点会提供git修改日志，因为 github action 流水线会提供git信息
-- 有意义配置：该配置预期会给vercel部署工具直接使用`,
+			description: "历史入口。原 GitHub Workflow 曾用于控制 Vercel 部署次数，现已退出个人笔记的生产部署流程。",
+		},
+		{
+			topLevelDomain: "vercel.app",
+			secondLevelDomain: "notes-sand-three",
+			order: 4,
+			deployPlatform: "vercel",
+			projectAlias: "notesVercel",
+			description:
+				"Vercel 项目 notes 已暂停。为统一由 Workers Builds 监听、构建和部署，已解除正式域名绑定。这里只记录平台默认地址，不作为备用站点。",
 		},
 	],
 

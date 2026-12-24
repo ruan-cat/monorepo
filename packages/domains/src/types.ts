@@ -1,11 +1,5 @@
-/**
- * 顶级域名
- * @description
- * 阮喵喵的顶级域名
- *
- * 目前阮喵喵仅仅是购买了两个顶级域名 未来不太可能继续购买额外的顶级域名了
- */
-export type TopLevelDomain = "ruancat6312.top" | "ruan-cat.com";
+/** 自有域名和历史部署记录使用的平台域名。 */
+export type TopLevelDomain = "ruancat6312.top" | "ruan-cat.com" | "vercel.app";
 
 /**
  * 部署平台
