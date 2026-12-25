@@ -1,5 +1,6 @@
 # 01-26-1225-migrate-tsx-to-vpx 风险索引
 
-- active｜Dot 连通、云机保活和 Extra 的 X High 档位均待实测。依据见 [设计](design.md)。由 Dot A04 核实，缺口未消除前不放行。
-
-仅保留影响下一步的结论、证据、状态和动作。重复问题原位更新，状态用 active、superseded、resolved。当前无执行失败记录。
+- superseded｜最初按语音识别的 Extra 名称寻找独立型号，6.3 Astra 在当前账户启动被拒。用户在 TC71-179-ASTRA-XHIGH 更正为 Astra。A04 已以 gpt-6.2-astra/xhigh 启动，A13 与 A18 待各自阶段启动。审核、返工和独立复验由不同执行者承担。
+- active｜云机会话附加需要跨轮重建。已验证短时文件回读，18 小时及回收后的本地持久性未测。以任务分支、PR 正文和批次标记恢复。
+- active｜Linux 的 chromium 包装器存在，启动退出 127，目标二进制缺失。真实 Windows 及三站视觉均未测。阶段 02 须使用可运行的真实浏览器和相同候选。
+- resolved｜环境自带 pnpm 11.25.0，任务工具目录安装并运行了锁定的 12.4.1。匿名及常规 Shell 推送预检退出 128，分支写入改走授权 GitHub 连接器。

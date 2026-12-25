@@ -7,7 +7,7 @@
 ## What Changes
 
 - **BREAKING** 用本地 Vite+ 的 vpx 和 vite-plus/register 运行自有脚本，迁移预加载、动态导入、解释器行和安装说明。
-- 经用户审核并正式启动后，按一个面向 dev 的草稿 PR 在 Dot 隔离云电脑执行，Codex 只协调、通知和汇总，Dot 内部 Extra（effort = X High）独立审核。在 Dot 云电脑核实执行环境，按批次回读 Astra 实际模型、启动数、命令证据与远端提交映射。公开包如需改变兼容承诺，暂停并提交差异供讨论。
+- 经用户审核并正式启动后，按一个面向 dev 的草稿 PR 在 Dot 隔离云电脑执行，Codex 只协调、通知和汇总，Dot 内部 Astra（effort = X High）独立审核。在 Dot 云电脑核实执行环境，按批次回读 Astra 实际模型、启动数、命令证据与远端提交映射。公开包如需改变兼容承诺，暂停并提交差异供讨论。
 
 ## Capabilities
 
