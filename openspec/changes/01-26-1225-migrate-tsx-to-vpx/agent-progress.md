@@ -1,8 +1,10 @@
 # 01-26-1225-migrate-tsx-to-vpx 交接快照
 
-- 批次 `TC71-P0-B01-49f0422f-r1`。唯一分支 `upgrade/ts71-tsdown-vpx`，实施输入 `49f0422feee0b280e5e323aa2b440d1f26a1964d`，dev 基线 `a23ff0d442bdd272647049509bc75331b5a9427c`。根包 4.1.1。对照 SHA 同实施输入。
-- 阶段 01 已验收 0/42。A01 盘点了六个帮助入口，A02 准备动态加载试点，A03 核对独立分发与可选 peer。三个执行分片以 `gpt-6.2-astra/xhigh` 显式请求并返回首条结果；运行时未另行回显型号。A04 已用同档启动并独立核对了输入 SHA。轻任务总并发上限 4，安装串行。
+- 批次 `TC71-P1-B01-3cb273e8-r1`，输入及回退点 `3cb273e880e0d7912e84b42f0be3f131d1233ae7`。原始对照 `49f0422feee0b280e5e323aa2b440d1f26a1964d`。阶段 01 的 1.1、1.2 已提交独审，勾选待 A04 出具结论。
+- 两处直接声明 vite-plus 1.12.0。六个 notifier 命令使用显式相对路径；测试仅注册一次加载器，逐项比较两套提交类型与 emoji 的顺序。旧 Map 比较接受项交换，候选按预期失败。
+- Linux 上全新 28 项工作区运行 `pnpm install --frozen-lockfile` 退出 0，耗时 50.1 秒。当前锁 SHA-256 为 `4863fc55291b8122a86041fb3dca283ff01936b92802c8fb6a80ddcb4fc76104`。原有包记录和导入方的直接版本均保留，新增 90 个包记录，9 处原有引用的 peer 上下文随新依赖更新。
+- 冻结检出内用干净 PATH 逐条运行六个包脚本的帮助，6/6 成功，输出与旧加载器对照逐字节相同。真实旧 tsx CLI 启动时 Unix socket 报 EPERM，旧帮助对照使用 `node --import tsx`。候选与旧加载器的中文参数、空参数、cwd、环境值、别名、错误行及退出码 23 对照通过。
+- `node --test tests/git-commit/inspect.test.mjs` 在基线和候选均 9/9，通过后在干净冻结安装复跑候选仍为 9/9。Windows 未测。A04（gpt-6.2-astra/xhigh）独立核对输入 SHA 并确认了顺序反例，待审本批远端提交。
 - Linux x86_64 上临时检出、文件写入及后续调用回读成功。工作盘余 3.0 GiB，临时盘初始 4.9 GiB，可见 9 个 CPU 和 9.7 GiB 内存，cgroup 配额不可读。Node v24.24.0、任务内 pnpm 12.4.1、Git 2.56.1。预置 pnpm 为 11.25.0。18 小时持续运行未测，附加不跨轮保留。
 - 隔离安装前核对了固定 dev 的技能目录树和登记表。用 skills 1.12.2 安装 7 个 dev-skills、23 个 common-tools，逐文件比对与 Claude Code 链接全部通过。Codex 使用隔离 HOME 中的通用技能目录。
-- P0 的 PR 正文写入已回读。Shell 推送预检退出 128，未取得 GitHub 身份。此检查点由授权连接器写入；恢复时先核对 PR head、批次标记、任务分支和在途工作，再继续 1.1/1.2。
-- 证据：[草稿 PR 与当前 SHA](https://github.com/ruan-cat/monorepo/pull/179)、[原锁文件](https://github.com/ruan-cat/monorepo/blob/49f0422feee0b280e5e323aa2b440d1f26a1964d/pnpm-lock.yaml) 的 SHA-256 为 `2a3109249114e51b67b1f9eacd7f886af77c3bd938af56cc34e52e0adab217c2`、[技能登记](https://github.com/ruan-cat/monorepo/blob/a23ff0d442bdd272647049509bc75331b5a9427c/ai-plugins/skill-registry.json)。
+- 证据：[PR 及远端批次映射](https://github.com/ruan-cat/monorepo/pull/179)、[P0 提交](https://github.com/ruan-cat/monorepo/commit/3cb273e880e0d7912e84b42f0be3f131d1233ae7)。恢复时先核对唯一任务分支、批号与在途任务。下一批为 4.1 的两条 CI 预加载入口，须使用离线夹具。

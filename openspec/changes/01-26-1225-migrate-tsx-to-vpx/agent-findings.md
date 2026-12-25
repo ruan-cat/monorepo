@@ -4,3 +4,6 @@
 - active｜云机会话附加需要跨轮重建。已验证短时文件回读，18 小时及回收后的本地持久性未测。以任务分支、PR 正文和批次标记恢复。
 - active｜Linux 的 chromium 包装器存在，启动退出 127，目标二进制缺失。真实 Windows 及三站视觉均未测。阶段 02 须使用可运行的真实浏览器和相同候选。
 - resolved｜环境自带 pnpm 11.25.0，任务工具目录安装并运行了锁定的 12.4.1。匿名及常规 Shell 推送预检退出 128，分支写入改走授权 GitHub 连接器。
+
+- active｜旧 tsx 在云机使用 Unix socket 时被拒，退出 1；停止同类旧 CLI 尝试。Node 预加载对照可复现业务输出。Windows、真实旧 CLI 的等价性仍有缺口。
+- active｜Vite+ 1.12.0 的 Node engines 排除 22.17。阶段 01 的独立技能不应在缺少旧消费者证据时改为只支持 vpx。generate-code-workspace 的可选 tsx@4.19.3 暂保留。
