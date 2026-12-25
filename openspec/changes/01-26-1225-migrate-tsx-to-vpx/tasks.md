@@ -8,8 +8,8 @@
 
 ## 1. 试点批次
 
-- [ ] [修改] `packages/claude-notifier/package.json` - 1.1 声明 vite-plus 并替换六条 CLI 测试命令，仅运行帮助验证参数传递。
-- [ ] [修改] `tests/git-commit/inspect.test.mjs` - 1.2 替换 tsImport，显式注册一次并动态导入，运行 node --test tests/git-commit/inspect.test.mjs 比较两套提交类型。
+- [x] [修改] `packages/claude-notifier/package.json` - 1.1 声明 vite-plus 并替换六条 CLI 测试命令，仅运行帮助验证参数传递。
+- [x] [修改] `tests/git-commit/inspect.test.mjs` - 1.2 替换 tsImport，显式注册一次并动态导入，运行 node --test tests/git-commit/inspect.test.mjs 比较两套提交类型。
 
 ## 2. 工作区脚本
 
@@ -60,5 +60,5 @@
 
 ## 5. Dot 交接与独立复核
 
-- [ ] [验证] `package.json` - 5.1 核对 Dot 只读探针、工具版本、任务分支与基线 SHA，回读唯一批次标记和实际 Astra 清单。
+- [x] [验证] `package.json` - 5.1 核对 Dot 只读探针、工具版本、任务分支与基线 SHA，回读唯一批次标记和实际 Astra 清单。
 - [ ] [验证] `commitlint.config.cjs` - 5.2 按每组暂存差异预检消息并核对实际提交，复查脚本样本、远端 SHA 和回退点。
