@@ -4,7 +4,7 @@
 
 **启动条件**　用户审核并正式通知后，先按 [Dot 调度和提交约定](../01-26-1225-migrate-tsx-to-vpx/design.md) 核对任务分支、输入 SHA、权限和资源，再开试点。所有重任务在 Dot 上执行。末组为过程证据复核，提交检查逐次执行。
 
-交接读 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md)。本阶段由 Dot A13 审核构建、视觉与提交，审核岗统一使用 Extra，effort = X High。通过后由 Dot 负责人更新任务，Codex 只接收短报。
+交接读 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md)。本阶段由 Dot A13 审核构建、视觉与提交，审核岗统一使用 Astra，effort = X High。通过后由 Dot 负责人更新任务，Codex 只接收短报。
 
 ## 1. 试点批次
 
@@ -69,5 +69,5 @@
 - [ ] [验证] `demos/docs-enhance-docus/package.json` - 6.1 A10 在 Dot 对照两版生产构建，每版核对 12 个页面组合和附加交互，交付截图、测量和错误记录。
 - [ ] [验证] `demos/docs-enhance-fumadocs/package.json` - 6.2 A11 在 Dot 对照两版生产构建，每版核对 12 个页面组合和附加交互，交付截图、测量和错误记录。
 - [ ] [验证] `demos/docs-enhance-vitepress/package.json` - 6.3 A12 在 Dot 对照两版生产构建，每版核对 12 个页面组合和附加交互，交付截图、测量和错误记录。
-- [ ] [验证] `demos/docs-enhance-content/README.md` - 6.4 A13（Extra，X High）独立审图，复测三站键盘、主题、表格及图形，附差异处置与清理结果。
+- [ ] [验证] `demos/docs-enhance-content/README.md` - 6.4 A13（Astra，X High）独立审图，复测三站键盘、主题、表格及图形，附差异处置与清理结果。
 - [ ] [验证] `commitlint.config.cjs` - 6.5 逐组核对构建包提交范围、消息预检和 PR head，复核 12 包装包证据。

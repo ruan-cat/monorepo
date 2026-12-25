@@ -4,7 +4,7 @@
 
 **启动条件**　用户审核并正式通知后，先按 [Dot 调度和提交约定](design.md) 核对任务分支、输入 SHA、权限和资源，再开试点。所有重任务在 Dot 上执行。末组为过程证据复核，提交检查逐次执行。
 
-交接读 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md)。本阶段由 Dot A04 审核脚本与提交，审核岗统一使用 Extra，effort = X High。通过后由 Dot 负责人更新任务，Codex 只接收短报。
+交接读 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md)。本阶段由 Dot A04 审核脚本与提交，审核岗统一使用 Astra，effort = X High。通过后由 Dot 负责人更新任务，Codex 只接收短报。
 
 ## 1. 试点批次
 
