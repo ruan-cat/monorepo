@@ -1,8 +1,8 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 
 /**
  * GitHub Release 同步脚本
- * 用于在 GitHub Actions 工作流中调用
+ * 从仓库根目录运行：pnpm exec vpx ./scripts/sync-github-release.ts
  */
 
 import { runSync } from "@ruan-cat/release-toolkit/src/scripts/sync-github-release.ts";
