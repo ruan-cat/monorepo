@@ -1,8 +1,9 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 
 /**
  * 测试 changelog-with-changelogen 插件的功能
  */
+import { pathToFileURL } from "node:url";
 import { consola } from "consola";
 import { generateChangelogFromGitHistory, generateHybridChangelog } from "../plugins/changelog-with-changelogen.js";
 
@@ -80,6 +81,6 @@ async function testChangelogPlugin() {
 }
 
 // 运行测试
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	testChangelogPlugin();
 }

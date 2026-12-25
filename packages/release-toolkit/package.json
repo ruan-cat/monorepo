@@ -64,7 +64,7 @@
 		"build": "tsup",
 		"prebuild": "node ../../scripts/run-automd.cjs",
 		"dev": "tsup --watch",
-		"test": "tsx src/tests/run-tests.ts",
+		"test": "vpx ./src/tests/run-tests.ts",
 		"test:build": "pnpm build && node dist/tests/run-tests.js"
 	},
 	"dependencies": {
@@ -78,7 +78,8 @@
 		"@types/node": "^22.19.15",
 		"automd": "^0.4.3",
 		"tsup": "^8.5.1",
-		"typescript": "^5.9.3"
+		"typescript": "^5.9.3",
+		"vite-plus": "1.12.0"
 	},
 	"peerDependencies": {
 		"@changesets/cli": "^2.29.0",
