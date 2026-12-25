@@ -19,7 +19,7 @@ pnpm exec vitest run --root configs-package/commitlint-config src/tests/skill-sc
 pnpm exec vitest run --root packages/release-toolkit
 ```
 
-以下包内命令只运行 Emoji 解析测试。
+安装工作区开发依赖后，在 release-toolkit 目录执行以下命令。包内的 `vpx` 由开发依赖 `vite-plus` 提供。以下命令只运行 Emoji 解析测试。
 
 ### 开发环境（直接运行 TypeScript）
 
@@ -28,7 +28,7 @@ pnpm exec vitest run --root packages/release-toolkit
 pnpm test
 
 # 或者直接运行
-pnpm exec tsx src/tests/run-tests.ts
+pnpm exec vpx ./src/tests/run-tests.ts
 ```
 
 ### 生产环境（构建后运行）
