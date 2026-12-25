@@ -78,7 +78,7 @@
 	"scripts": {
 		"build": "pnpm clean:type && tsup",
 		"prebuild": "node ../../scripts/run-automd.cjs",
-		"move-vercel-output-to-root": "tsx ./src/node-esm/scripts/move-vercel-output-to-root/index.ts",
+		"move-vercel-output-to-root": "vpx ./src/node-esm/scripts/move-vercel-output-to-root/index.ts",
 		"docs:dev": "turbo docs:dev",
 		"build:docs": "turbo do-build-docs",
 		"typedoc": "typedoc --options typedoc.config.mjs",
@@ -123,6 +123,7 @@
 		"unplugin-auto-import": "^21.0.0",
 		"unplugin-vue-router": "^0.16.1",
 		"vite-plugin-autogeneration-import-file": "^3.0.1",
+		"vite-plus": "1.12.0",
 		"vitepress": "^1.6.4",
 		"wrangler": "^4.151.1"
 	},

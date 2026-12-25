@@ -39,6 +39,16 @@ npx ruan-cat-utils move-vercel-output-to-root
 
 两种方式完全等价。
 
+### 在本仓库中运行源码
+
+使用 Node.js 24.24.0 和 pnpm 12.4.1 安装工作区开发依赖后，从仓库根目录查看源码命令的参数。
+
+```bash
+pnpm --dir packages/utils run move-vercel-output-to-root --help
+```
+
+该脚本使用包内的 `vpx` 运行 TypeScript 文件，工作目录是 `packages/utils`。`--source-dir` 相对于该目录，`--target-dir` 相对于 monorepo 根目录。其他项目安装本包后按上文使用 bin 命令。
+
 ## 默认行为
 
 在子包目录内执行命令：
