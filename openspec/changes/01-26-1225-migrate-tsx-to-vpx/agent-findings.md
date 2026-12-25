@@ -8,3 +8,4 @@
 - active｜旧 tsx 在云机使用 Unix socket 时被拒，退出 1；停止同类旧 CLI 尝试。Node 预加载对照可复现业务输出。Windows、真实旧 CLI 的等价性仍有缺口。
 - active｜Vite+ 1.12.0 的 Node engines 排除 22.17。阶段 01 的独立技能不应在缺少旧消费者证据时改为只支持 vpx。generate-code-workspace 的可选 tsx@4.19.3 暂保留。
 - active｜A04 查到 Vitest 4.1.12 的可选 browser-preview 上下文现解析为 5.1.2。已跑的 CLI 与 Node 测试通过；须用实际仓库 Vitest 回归确认影响。
+- active｜根 clear 在旧、新运行器下都会掩盖 rimraf 的非零退出码。该行为属于已有清理函数的契约，本批保留并列入 2.1 未通过项。
