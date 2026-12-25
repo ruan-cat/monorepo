@@ -4,7 +4,7 @@ import { linkSync, mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, sta
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { tsImport } from "tsx/esm/api";
+import "vite-plus/register";
 
 const script = resolve(import.meta.dirname, "../../ai-plugins/common-tools/skills/git-commit/scripts/inspect.mjs");
 
@@ -233,11 +233,11 @@ test("HEAD 必须与审阅时的完整哈希或未出生状态一致", (t) => {
 
 test("分发快照与共享包的所有 type / emoji 一一对应", async () => {
 	const readTypes = async (path) => {
-		const { commitTypes } = await tsImport(path, import.meta.url);
+		const { commitTypes } = await import(new URL(path, import.meta.url));
 		const pairs = commitTypes.map(({ type, emoji }) => [type, emoji]);
 		assert.ok(pairs.length >= 18);
 		assert.equal(new Map(pairs).size, pairs.length);
-		return new Map(pairs);
+		return pairs;
 	};
 	assert.deepEqual(
 		await readTypes("../../ai-plugins/common-tools/skills/git-commit/references/commit-types.ts"),
