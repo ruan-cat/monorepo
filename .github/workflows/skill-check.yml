@@ -71,7 +71,7 @@ jobs:
           SKILL_CHECK_FALLBACK_MODEL: ${{ vars.SKILL_CHECK_FALLBACK_MODEL }}
           SKILL_CHECK_FALLBACK_MODEL_2: ${{ vars.SKILL_CHECK_FALLBACK_MODEL_2 }}
           SKILL_CHECK_JUDGE_MODEL: ${{ vars.SKILL_CHECK_JUDGE_MODEL }}
-        run: node --import tsx packages/skill-check/src/central.ts public
+        run: node --import vite-plus/register packages/skill-check/src/central.ts public
       - name: 保存已复核公开检查点
         if: always() && steps.verified.outcome == 'success' && steps.public.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -85,4 +85,4 @@ jobs:
         env:
           PRIVATE_ALLOWLIST: ${{ secrets.PRIVATE_ALLOWLIST }}
           PRIVATE_READ_TOKEN: ${{ secrets.PRIVATE_READ_TOKEN }}
-        run: node --import tsx packages/skill-check/src/central.ts private
+        run: node --import vite-plus/register packages/skill-check/src/central.ts private
