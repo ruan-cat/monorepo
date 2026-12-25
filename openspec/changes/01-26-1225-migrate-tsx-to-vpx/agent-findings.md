@@ -9,3 +9,5 @@
 - active｜Vite+ 1.12.0 的 Node engines 排除 22.17。阶段 01 的独立技能不应在缺少旧消费者证据时改为只支持 vpx。generate-code-workspace 的可选 tsx@4.19.3 暂保留。
 - active｜A04 查到 Vitest 4.1.12 的可选 browser-preview 上下文现解析为 5.1.2。已跑的 CLI 与 Node 测试通过；须用实际仓库 Vitest 回归确认影响。
 - active｜根 clear 在旧、新运行器下都会掩盖 rimraf 的非零退出码。该行为属于已有清理函数的契约，本批保留并列入 2.1 未通过项。
+
+- active｜REAL-02 保留既有 `--dereference` 负控：Node 24.24.0 递归复制含链接父目录仍保留链接；旧 tsx loader、候选 vpx、未改 dist 同结果；既有 Vitest 8/9，index.test.ts:193（expected true to be false）。旧 CLI EPERM，Windows 未测。迁移与新增文档范围通过，不代表完整 CLI 通过，不扩大修复或改变公开承诺。
