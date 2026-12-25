@@ -32,7 +32,7 @@
 
 A05–A09 提交分包证据后，集成者在 Dot 的隔离目录按各站 package.json 串行运行 `pnpm --dir demos/docs-enhance-<站名> run build`，站名为 docus、fumadocs、vitepress。三站都会运行共享 prepare.mjs，禁止并发覆盖语料。按各站真实输出目录在云机环回地址用独立端口提供静态站点。禁止 deploy。核实候选站实际加载本批依赖，避免旧缓存或线上版本混入。
 
-A10–A12 分站执行，A13（Extra，X High）独立复核。参考 [既有浏览器案例](../../../docs/reports/26-1220-docs-enhance-browser.md) 和 [原站对照](../../../docs/reports/26-1220-docs-enhance-parity.md)，用当前基线重新取图。Dot 云机内部使用真实浏览器和独立 profile，记录浏览器版本、字体、缩放、设备像素比、时区与视口；固定内容，等字体、图表和动画稳定。
+A10–A12 分站执行，A13（Astra，X High）独立复核。参考 [既有浏览器案例](../../../docs/reports/26-1220-docs-enhance-browser.md) 和 [原站对照](../../../docs/reports/26-1220-docs-enhance-parity.md)，用当前基线重新取图。Dot 云机内部使用真实浏览器和独立 profile，记录浏览器版本、字体、缩放、设备像素比、时区与视口；固定内容，等字体、图表和动画稳定。
 
 | 负责人 | 站点      | 基础、压力、换页路径                 |
 | ------ | --------- | ------------------------------------ |
