@@ -8,7 +8,8 @@
 | vitepress-preset-config |             54→16 |          0 |        -38 | 配置独立复验；既有宿主严格错误保留 |
 | taze-config             |              18→9 |          0 |         -9 | 配置独立复验；缺模板既有红         |
 | vite-plugin-ts-alias    |             19→10 |          0 |         -9 | 配置独立复验；旧宿主严格红         |
-| 其余 8 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| vercel-deploy-tool      |             36→12 |          0 |        -24 | 配置独立复验；未真实部署           |
+| 其余 7 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
 
 ## utils
 
@@ -35,3 +36,7 @@
 ## vite-plugin-ts-alias
 
 19→10 行，净 -9，无新增辅助。去默认与重复外置，保留 node16、minify:false、经典 tsc、fixedExtension:false 以及旧不拆包边界。真实同冻结原/简构建 0/3.420、2.840s，pack0/0.202s，各 2dist、6tar 及真实模块图逐字节 mode 一致，完整 3679B tar SHA `e14aecc69cb3ce1f9e682ab032d0f48303bda2a463476141dd92327e43dd64df` 相同。JS 仅 upath/load-tsconfig/consola 外置，DTS 仅 vite。首次缺文件负控因只读 Node 权限被拒属于夹具，保留；改成独占实际存在但缺 paths 配置，对两版真实别名解析、缺 paths、缺 consola 负控，TS5.9.3 skipLibCheck=false 正 0 坏 rc2 同 TS2322，哨兵不改。独立两版合成多别名/无 paths 2/2 输出相同；额外真实 Vite6.1.6 加载 Rollup native addon 被权限拒 ERR_DLOPEN_DISABLED，未解除保护、未到插件，不计新宿主成功。保留既有 Vite6/8 与 Vite8+TS4.9 宿主严格红边界，不代签正式 2.9/2.10。配置 SHA `e00d1cfd150667eced39a358384cfac00219803abdecf0227494827025b38f55`，摘要 `1697de58c61d0ee5163c4f265a654311c041f8bd40dd0d3a5c7b401a0269b8ac`，实测复验 `0b8b8591b269c77f705087962eb814631caa89e8f72d6b51f91dc06ee5dc98e6`。
+
+## vercel-deploy-tool
+
+36→12 行，净 -24，无新增辅助。去默认及清单已声明依赖的重复外置，保留 node18、minify:false、经典 tsc、声明不出 map、独立双入口不拆包、shims 及.js/.d.ts。真实原候选首次 build0/6.221s 但夹具 dist→pack 权限差假设未定位、原包保留；同一冻结原重取 build0/5.213s 和简 0/3.409s、pack0/0.202s，三次真实完整 49675B tar SHA `f5fb63373c04bdaa6cf99d729265af15fae94c56051f019e63f5b1373ec24050` 相同，33 成员/4dist 逐字节 mode/type 一致。真实 graph 仅 index.d.ts 6 条内部 renderedLength 略变（136→135、178→177、261→258、414→417、89→90、85→86），实际 DTS 和模块/导入/导出/JS 图不变，不声称原始图完全相等。真实 18 消费：无可选 vercel 安全导入 13 导出，help/version0、坏参 1、fresh/force 缺模板 1 零写、已有 no-force0 无改、严格正 0 坏 2 准确 TS2322；异人实际安全消费者 8/8 输出相同。无真实部署、init 只针对合成 tmp、未读真实.env。实测配置 SHA `298f2df7f60463e8c03f0b1c724798ae0ced439edab1d81aa9e591df05fbbb95`；提交仅一条说明翻译中文，其余字节逐一相等，提交源码 SHA `866fd7b1815b8a1ef6e77a923e6232a4119a0dd8fbab60b01146f15c36e1597a`（注释变化未重复构建）。汇总 SHA `f5b3f160b7264fb9b08e1223b1529190ab3864e9260fd5b2501934383fd6ec47`，真实图差异 SHA `709de076843a2b5fab1a4005d372367be22275cf8c0d93ec67d48f630726b2da`。不代签 3.5/3.6。
