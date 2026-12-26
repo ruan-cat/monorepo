@@ -1,6 +1,6 @@
 export * from "./disposal-auto-router";
 
-import { type Options } from "unplugin-vue-router";
+import type { Options } from "unplugin-vue-router/options";
 
 type GetRouteName = NonNullable<Options["getRouteName"]>;
 
