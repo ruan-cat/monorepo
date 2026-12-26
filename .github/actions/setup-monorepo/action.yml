@@ -54,7 +54,7 @@ runs:
         export PATH="$PNPM_HOME:$PNPM_HOME/bin:$PATH"
         echo "$PNPM_HOME/bin" >> "$GITHUB_PATH"
         echo "$PNPM_HOME" >> "$GITHUB_PATH"
-        GLOBAL_TOOLS="@dotenvx/dotenvx tsx turbo"
+        GLOBAL_TOOLS="@dotenvx/dotenvx turbo"
         if [ "${{ inputs.with-vercel }}" = "true" ]; then
           GLOBAL_TOOLS="$GLOBAL_TOOLS vercel"
         fi
