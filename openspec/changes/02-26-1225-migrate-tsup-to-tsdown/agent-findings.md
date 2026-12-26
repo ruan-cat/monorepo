@@ -20,3 +20,5 @@
 
 - mitigated-pilot｜Docs-enhance 3.7 真实旧新构建/核心/独立严格声明通过；初版真实缺 Rolldown runtime 许可，精确来源/实际贡献生成额外许可及双 SHA guard 通过，终版完整 tar 完全一致。仅试点，不替代正式锁与三站真实视觉。
 - active｜固定 Playwright1.58.2 默认可加 --no-sandbox，真实验收需显式 chromiumSandbox:true、核实际启动参数/本地 marker GET；目前二进制/可达性均阻塞。
+
+- mitigated-pilot｜Vercel Deploy Tool 3.4 真实独立旧新 ESM/CLI、缺可选 vercel 安全导入及 strict 声明通过，新继承声明 map 实物不等已窄修。旧/新 init 均缺根 templates、真实 rc1 零写，保留既有缺陷。正式锁/prebuild/部署/Windows 未验。
