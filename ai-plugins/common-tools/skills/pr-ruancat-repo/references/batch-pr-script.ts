@@ -40,7 +40,7 @@
 import { execFileSync, execSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import * as process from "node:process";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /* ============================================================
@@ -861,7 +861,7 @@ async function mergeRepo(repoCfg: RepoConfig, useAdmin: boolean, dryRun = false)
 	};
 	try {
 		const before = view();
-		info.prUrl = before.url;
+		info.prUrl = before.url ?? null;
 		const base = readTarget();
 		if (
 			before.state !== "OPEN" ||
