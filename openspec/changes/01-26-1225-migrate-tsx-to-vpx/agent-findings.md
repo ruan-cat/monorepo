@@ -13,3 +13,5 @@
 - active｜REAL-02 保留既有 `--dereference` 负控：Node 24.24.0 递归复制含链接父目录仍保留链接；旧 tsx loader、候选 vpx、未改 dist 同结果；既有 Vitest 8/9，index.test.ts:193（expected true to be false）。旧 CLI EPERM，Windows 未测。迁移与新增文档范围通过，不代表完整 CLI 通过，不扩大修复或改变公开承诺。
 
 - active｜REAL-03 复验时独占 tmpfs 与工作盘目录均曾被平台回收；不能依赖本机文件跨附加持久。每个已验小批尽快推送，恢复先核 SHA。2.4 两次在线冻结均通过，普通离线 lock-only 缺供应链元数据（@ai-sdk/provider-utils、@algolia/client-abtesting 等）；只声明复用现有锁指针 + 冻结核验，不代签 4.3。独审夹具首轮工作区预检失败，纠正夹具后 8/8，产品命令未改。
+
+- active｜REAL-04：原 release-toolkit 测试辅助入口错误信号缺口。simple-test 动态 import、无足够 Git 历史都输出错误但退出 0；test-changelog-plugin 三段无历史后仍输出完成并退出 0，缺静态 import 退出 1。两独立真实合成回归同结果；现有插件错误捕获返回空数组，基线与候选源码一致。2.10/2.11 不勾选，先独立确定内部测试脚本修复边界，不擅自改变共享插件或公开行为。
