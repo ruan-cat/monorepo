@@ -21,10 +21,11 @@ async function simpleTest() {
 			console.log("生成的变更日志:");
 			console.log(result);
 		} else {
-			consola.warn("未生成变更日志");
+			throw new Error("未生成变更日志");
 		}
 	} catch (error) {
 		consola.error("测试失败:", error);
+		process.exitCode = 1;
 	}
 }
 
