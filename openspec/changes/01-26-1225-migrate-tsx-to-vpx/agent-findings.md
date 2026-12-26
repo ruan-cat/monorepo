@@ -29,3 +29,6 @@
 
 - active｜REAL-10 正常 pnpm 12.4.1 lock-only 两次实际失败（离线 @vitest/ui 元数据缺、官方线上 metadata fetch error），锁原字节不变，两处 tsx 移除候选未合入；独审证实未关闭供链策略、未生成冻结锁。相应 2.1/4.2/4.3/4.6 保持未勾，不反复盲重试。独立官方 tsdown 0.23.12 metadata 连接超时 rc28、Chromium 实际二进制缺失 rc127，阶段 02 准确工具/视觉受阻；旧配置准备单列。
 - resolved（2.7 限错误信号修复）｜CLI 私有严格读取/记录校验/写入错误报告改进，独审 66/66；原公开 root API 宽容行为不变，额外字段与无操作路径保留。公开 tsx 契约、2.8 局部失败、3.1 空行 0 仍须保持，Windows、真实 CLI 及完整阶段审签未验。
+
+- resolved（依赖与自有入口范围）｜REAL-11/12 通过正常批准网络配置恢复官方 npm 和 pnpm 供链元数据：固定独立 tsdown0.23.12 已可用；根锁正常生成且全 28 冻结无漂移，root direct/global tsx 移除的清洁 PATH17 自有入口样本真实验证通过（旧 dereference 负控保留）。4.6 全 CI、正常 lifecycle/corepack、Windows/旧公开 CLI 未验，不代签。
+- active｜Chrome for Testing v1208 官方下载 HEAD403；Playwright 默认会加入 --no-sandbox，真实视觉须取得正常二进制并显式开启沙箱，不以关闭保护或假 DOM 通过。工作盘逼近 0.4GiB，重活前清除仅自己无用副本或使用独占 tmp，不冒进。
