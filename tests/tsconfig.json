@@ -1,6 +1,8 @@
 {
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
+		// 独立测试项目直接跟随跨目录导入，不参与根项目的 references 构建。
+		"composite": false,
 		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true
 	},

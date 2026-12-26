@@ -1,3 +1,4 @@
+import type { PathLike } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { release } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/complete-release.mjs";
 
@@ -16,12 +17,13 @@ function fixture(fault = "") {
 	const logs: string[] = [];
 	const io = {
 		log: (...a: unknown[]) => logs.push(a.join(" ")),
-		delay: async () => {},
-		existsSync: (s: string) =>
-			(s === "D:/code/ruan-cat/common/.agents/skills/use-vps/scripts/update-main-skills.ps1" &&
+		delay: async <T = void>(_delay?: number, value?: T) => value!,
+		existsSync: (s: PathLike) =>
+			typeof s === "string" &&
+			((s === "D:/code/ruan-cat/common/.agents/skills/use-vps/scripts/update-main-skills.ps1" &&
 				fault !== "missingScript") ||
-			(s.endsWith("library.json") && fault !== "unconfigured") ||
-			(fault !== "noEntry" && /[\\/]init-ai-md[\\/]/.test(s)),
+				(s.endsWith("library.json") && fault !== "unconfigured") ||
+				(fault !== "noEntry" && /[\\/]init-ai-md[\\/]/.test(s))),
 		withSyncLock: (task: () => Promise<void>, waitMs: number) => {
 			expect(waitMs).toBeGreaterThan(0);
 			return task();

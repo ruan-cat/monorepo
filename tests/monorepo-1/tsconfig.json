@@ -4,6 +4,8 @@
 		"lib": ["DOM", "ESNext"],
 		"module": "ESNext",
 		"moduleResolution": "Bundler",
+		"allowImportingTsExtensions": true,
+		"types": ["node", "vite/client"],
 		"resolveJsonModule": true,
 		"strict": true,
 		"strictNullChecks": true,
