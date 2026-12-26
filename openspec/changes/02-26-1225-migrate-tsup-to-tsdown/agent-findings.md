@@ -30,3 +30,5 @@
 - mitigated-pilot｜Utils 3.16 初版源码 map 含临时路径/缺第三方许可，两轮虚拟声明来源红均留；精确实际来源和 map 原件、官方路径转换、四独立许可、实际 hook 负控通过，终版真实两地/三包完全同、严格声明/公开入口通过。旧 dereference 及 TS 源码入口、fdir 动态 probe 保留明确边界；只签 3.16 独立配置，不签正式 3.17/3.18。
 
 - mitigated-pilot｜VitePress preset 3.10 真实旧新独立多入口、样式及实际 VitePress 宿主 SSR 通过；真实宿主 strict 旧新同 32/24 诊断，host-only 独立等同，3 字体缺失旧红。Person Twoslash 轻量 renderer 权限阻塞未验；浏览器、正式锁、3.11/3.12 未签。
+
+- active｜VuePress preset 3.13 真实旧新 build/pack0 且 LODASH 原件/完整许可验证，实际旧新 packed import/正常 SSR 皆因冻结 Hope rc73/helper rc143 缺 getRootLang 拒；旧公开源码 lodash 未声明，strict 另 21 宿主类型红。独立 direct Hope 同错误。拒绝晋升，两份阻塞候选仅轻量文本索引，不变源/锁，不勾 3.13–3.15。
