@@ -1,5 +1,7 @@
 # 第三阶段 · TypeScript 7.1 与根版本 5.0.0
 
+> **当前执行方式（2026-12-26）**　以下 Dot 调度方案是初始设计。现在由本地 Codex 和 Astra X High 执行、复核，在独立 Windows 检出中使用 pnpm 12.31.0 和真实 Chrome，按 PR 现有检查记录 Linux 覆盖。允许逐项核对的间接 peer 变化。只在有实际证据时勾选，不凭上一批结果推定新提交通过。详见 [进度快照](agent-progress.md)。
+
 ## Context
 
 前置为 [构建阶段](../02-26-1225-migrate-tsup-to-tsdown/design.md) 通过。根 tsconfig.json 引用多份配置且排除 scripts 和 ai-plugins。当前 dev 的 PR 按路径选择检查，完整 tester 仅在 push dev 运行。推 main 可能启动 Changesets 发布。
