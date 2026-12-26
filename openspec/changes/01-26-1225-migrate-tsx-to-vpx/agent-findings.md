@@ -17,3 +17,5 @@
 - active｜REAL-04：原 release-toolkit 测试辅助入口错误信号缺口。simple-test 动态 import、无足够 Git 历史都输出错误但退出 0；test-changelog-plugin 三段无历史后仍输出完成并退出 0，缺静态 import 退出 1。两独立真实合成回归同结果；现有插件错误捕获返回空数组，基线与候选源码一致。2.10/2.11 不勾选，先独立确定内部测试脚本修复边界，不擅自改变共享插件或公开行为。
 
 - resolved（REAL-05 限内部 smoke 入口）｜上批两个失败信号反例在独立返工后修复：缺历史、部分范围、缺模块均退出 1；保留部分成功诊断，合法共享插件空区间仍空串退出 0。24/24 独审，原反例 7/7 重现。两源码不入当前 pack 干跑载荷、不在 tsup entry；未验正式构建 tarball，也未改变共享插件或公开消费者合同。
+
+- active｜REAL-06 真包消费者确认 generate-code-workspace 可选 tsx@4.19.3 保留：未安装 peer 不妨碍装包，但 Node 原生执行未编译 node_modules TS 失败；安装后显式 --import tsx 两新增文档命令通过，真实旧 tsx CLI 启动 IPC EPERM 未执行业务，Windows 未测。公开用法不统一替换为仓内 dev 运行器。冻结的 tar 来自文档更新前同字节实现；不称最终文档包已发布。
