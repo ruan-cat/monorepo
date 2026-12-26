@@ -6,6 +6,14 @@
 
 ## 快速开始
 
+在技能安装目录内，已具备 `vpx`（单独安装、在 PATH 中可用）时，可以先用它预览：
+
+```bash
+vpx scripts/sync.ts --dry-run
+```
+
+现有 `tsx` 环境仍可使用原命令：
+
 ```bash
 tsx scripts/sync.ts --dry-run
 tsx scripts/sync.ts
@@ -15,7 +23,7 @@ tsx scripts/sync.ts
 
 ## 运行环境
 
-主脚本使用 Node.js 和 `tsx`，需要当前用户可以创建目录链接。Windows 优先尝试目录符号链接，遇到权限限制会尝试目录联接（junction）。主脚本环境不可用时，Windows 可使用 PowerShell 兜底，WSL、macOS 或 Linux 可使用 Bash 兜底，命令和平台范围见 [SKILL.md](SKILL.md#兜底脚本)。
+主脚本需要 Node.js 及可用的 TypeScript 运行器。可选使用预先安装的 `vpx`（验证组合为 Vite+ 1.12.0 与 Node.js 24.24.0；该版 Vite+ 的 Node.js 要求为 `^22.18.0 || ^24.11.0 || >=26.0.0`），也可继续使用原有 `tsx` 环境。本技能独立分发，不依赖仓库根目录的 node_modules，不自动下载运行器，也不要求现有 `tsx` 用户升级 Node.js。实际同步需要当前用户可以创建目录链接。Windows 优先尝试目录符号链接，遇到权限限制会尝试目录联接（junction）。主脚本环境不可用时，Windows 可使用 PowerShell 兜底，WSL、macOS 或 Linux 可使用 Bash 兜底，命令和平台范围见 [SKILL.md](SKILL.md#兜底脚本)。
 
 ## 适用边界
 
@@ -42,7 +50,15 @@ tsx scripts/sync.ts
 --skip-memorix-audit   跳过只读审计，直接同步平台链接
 ```
 
-独立审计：
+独立审计（可直接用已安装的 `vpx`）：
+
+```bash
+vpx scripts/audit-memorix-skills.ts --help
+vpx scripts/audit-memorix-skills.ts --json
+vpx scripts/audit-memorix-skills.ts --skills-root "<源目录绝对路径>" --json
+```
+
+保留原 `tsx` 审计方式：
 
 ```bash
 # 人读输出
