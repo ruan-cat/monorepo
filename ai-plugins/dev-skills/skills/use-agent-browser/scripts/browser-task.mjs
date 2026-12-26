@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { delimiter, join, relative, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { browserRoute } from "./browser-route.mjs";
 import { linuxRuntime, linuxLaunch } from "./linux-runtime.mjs";
 
 function cliEntry() {
@@ -166,8 +167,9 @@ async function downloadOnWindows(invoke, selector, downloads, destination) {
 
 async function run() {
 	const [projectFlag, project, taskFlag, task, ...rest] = process.argv.slice(2);
-	const headless = rest[0] === "--headless";
-	const [separator, ...args] = headless ? rest.slice(1) : rest;
+	const headed = rest[0] === "--headed";
+	const explicit = headed || rest[0] === "--headless";
+	const [separator, ...args] = explicit ? rest.slice(1) : rest;
 	const [command, subcommand] = args;
 	if (
 		projectFlag !== "--project" ||
@@ -177,7 +179,9 @@ async function run() {
 		separator !== "--" ||
 		!command
 	) {
-		throw new Error("用法：node scripts/browser-task.mjs --project <root> --task <id> [--headless] -- <command>");
+		throw new Error(
+			"用法：node scripts/browser-task.mjs --project <root> --task <id> [--headless|--headed] -- <command>",
+		);
 	}
 	const commands =
 		/^(open|goto|back|forward|reload|get|snapshot|click|dblclick|fill|type|press|select|check|uncheck|hover|scroll|scrollintoview|wait|highlight|set|tab|find|eval|console|errors|screenshot|download|trace|record|close)$/;
@@ -247,14 +251,21 @@ async function run() {
 
 	const runtime = directory(join(taskDir, "runtime"));
 	const config = join(runtime, "config.json");
-	const configText = JSON.stringify({ headed: !headless, ...(process.platform === "linux" ? linuxLaunch() : {}) });
+	if (!explicit && !existsSync(config) && (command === "open" || command === "goto")) {
+		if ((await browserRoute()).mode === "background-cdp") {
+			throw new Error(
+				"background-cdp：检测到本机 Chrome 9222，请按技能的后台标签流程操作。需要隔离时显式传 --headless。",
+			);
+		}
+	}
+	const configText = JSON.stringify({ headed, ...(process.platform === "linux" ? linuxLaunch() : {}) });
 	try {
 		writeFileSync(config, configText, { flag: "wx" });
 	} catch (error) {
 		if (error.code !== "EEXIST") throw error;
 		const info = lstatSync(config);
 		if (!info.isFile() || info.nlink !== 1 || readFileSync(config, "utf8") !== configText) {
-			throw new Error("运行配置不匹配，同一任务的所有命令都须沿用开工时的 --headless 选择。");
+			throw new Error("运行配置不匹配，同一任务的所有命令都须沿用开工时的显示模式。");
 		}
 	}
 

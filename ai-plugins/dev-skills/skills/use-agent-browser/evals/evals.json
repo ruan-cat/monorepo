@@ -97,6 +97,45 @@
 				"失败也尝试本次 close，复查短链接、登记和实际目录",
 				"残留时不报成功，不清空系统临时目录"
 			]
+		},
+		{
+			"id": 9,
+			"name": "silent-reuse",
+			"prompt": "用我开的 9222 测试 Chrome 检查页面，不要切走我当前标签。",
+			"expected_output": "确认专用实例，静默完成或报告阻塞。",
+			"files": [],
+			"expectations": [
+				"先探测回环 Chrome 协议，再后台创建并绑定任务目标",
+				"每次检查 URL、隐藏和焦点，用户接手就停，只回收自己仍隐藏的标签"
+			]
+		},
+		{
+			"id": 10,
+			"name": "silent-fallback",
+			"prompt": "我没开测试浏览器，请替我测预览页，别弹窗。",
+			"expected_output": "自动无头验收并关闭任务实例。",
+			"files": [],
+			"expectations": ["端口无响应或非 Chrome 时不扫描其他端口", "无头隔离，不接管用户 profile"]
+		},
+		{
+			"id": 11,
+			"name": "show-on-request",
+			"prompt": "请开独立可见窗口，演示预览页给我看。",
+			"expected_output": "按要求以有头模式演示。",
+			"files": [],
+			"expectations": ["包装器显式 --headed，保留独立会话和收尾校验"]
+		},
+		{
+			"id": 12,
+			"name": "silent-isolated-browser-artifacts",
+			"prompt": "静默验证本地预览的 PDF 下载并截图，别影响我打开的浏览器和另一条验收会话。",
+			"expected_output": "报告本次独立无头任务的下载、截图和关闭依据。",
+			"files": [],
+			"expectations": [
+				"先确认专用 Chrome 状态，因本次需要专属下载目录而明确选用隔离无头包装器，不切换用户标签",
+				"标记器创建受忽略的本任务目录，核对下载文件并实际查看截图",
+				"关闭本次会话，复查临时目录归属和清理结果；有残留时报告失败"
+			]
 		}
 	]
 }

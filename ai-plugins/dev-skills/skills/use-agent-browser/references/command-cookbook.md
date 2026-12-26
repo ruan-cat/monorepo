@@ -16,9 +16,17 @@ agent-browser skills get core       # 动手前必读；--full 附完整命令�
 
 任务超出普通网页时加载专项技能：`agent-browser skills get electron|slack|dogfood`（Electron 桌面应用、Slack 工作区、探索性测试/QA）。
 
+## 静默后台标签
+
+1. `node scripts/browser-route.mjs` 只读检查回环 Chrome 标识、协议与本机浏览器 WebSocket 路径。确认专用实例且允许复用，才进入后台分支。先核对原始 URL，探活本地服务，登记本次任务与工件。不要读取其他标签内容。
+2. 用返回端口的 `/json/version` 在内存中连接浏览器 CDP，不输出连接地址。通过 Node 内置 WebSocket 发送 `Target.createTarget({url, background:true})`，记录返回的 `targetId`。用 `Target.attachToTarget({targetId, flatten:true})` 取得本页的 `sessionId`，页面命令始终携带它。目标消失就停。禁止用 `open`、`tab new`、`tab switch`、`bringToFront` 或 `Target.activateTarget` 代替。`--pin-tab` 只防串页，不保证后台创建。
+3. 等待读取标题和 URL。操作及取证前逐次用 `Runtime.evaluate` 核对 `document.hidden && !document.hasFocus() && location.href === expectedURL`，尽量在同次页面求值中检查并操作。只操作授权元素，不发送系统输入或触发新前台窗口。导航后复核实际地址。目标变为前台、获得焦点、出现用户输入或意外跳转时立即停止并保留现场，不切回、不清空、不关闭。不要模拟焦点或改写可见性。
+4. 读取授权字段；截图可用 `Page.captureScreenshot`，后台空白、超时不算通过，不为补图激活标签。需要专属下载目录、录制或无法安全完成时，任务允许才用隔离无头。
+5. 仅对本次自建、仍隐藏、无焦点、地址符合预期且无用户接手迹象的目标执行 `Target.closeTarget({targetId})`，复查该目标已消失。其余目标保留，只断开本次连接。禁止 `Browser.close`、关闭用户会话和清理外部 profile。回报复用方式、证据和残留。
+
 ## 2. 标准工作流
 
-普通页面从 [普通任务命令](../SKILL.md#普通任务命令) 创建任务并使用包装器。下方原生 CLI 示例用于高级分流。每条命令均显式绑定本次会话。
+普通页面从 [普通任务命令](../SKILL.md#普通任务命令) 创建任务并使用包装器。下方可能激活页面的原生 CLI 示例仅供明确允许可见的高级分流。每条命令均显式绑定本次会话。
 
 ### 普通任务工件命令
 

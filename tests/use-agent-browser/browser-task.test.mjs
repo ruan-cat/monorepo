@@ -8,6 +8,46 @@ import { linuxRuntime } from "../../ai-plugins/dev-skills/skills/use-agent-brows
 import { delimiter, join, resolve } from "node:path";
 import { test } from "node:test";
 
+import { browserRoute } from "../../ai-plugins/dev-skills/skills/use-agent-browser/scripts/browser-route.mjs";
+
+test("只探测一个回环 Chrome 端点，不跟随重定向或输出调试地址", async () => {
+	const info = {
+		Browser: "Chrome/159",
+		"Protocol-Version": "1.3",
+		webSocketDebuggerUrl: "ws://127.0.0.1:9222/devtools/browser/abc",
+	};
+	let called = 0;
+	const result = await browserRoute(undefined, async (url, options) => {
+		called++;
+		assert.equal(url, "http://127.0.0.1:9222/json/version");
+		assert.equal(options.redirect, "error");
+		return Response.json(info);
+	});
+	assert.equal(called, 1);
+	assert.deepEqual(result, { mode: "background-cdp", port: 9222 });
+	assert.deepEqual(
+		await browserRoute("922", async () =>
+			Response.json({ ...info, webSocketDebuggerUrl: "ws://127.0.0.1:922/devtools/browser/test" }),
+		),
+		{ mode: "background-cdp", port: 922 },
+	);
+	for (const payload of [
+		{},
+		{ ...info, Browser: "Firefox/1" },
+		{ ...info, webSocketDebuggerUrl: "ws://example.test/devtools/browser/abc" },
+		{ ...info, webSocketDebuggerUrl: "ws://127.0.0.1:9222/devtools/page/abc" },
+	]) {
+		assert.deepEqual(await browserRoute(undefined, async () => Response.json(payload)), { mode: "headless" });
+	}
+	assert.deepEqual(
+		await browserRoute(undefined, async () => {
+			throw new Error("timeout");
+		}),
+		{ mode: "headless" },
+	);
+	await assert.rejects(browserRoute("65536"));
+});
+
 const scripts = resolve(import.meta.dirname, "../../ai-plugins/dev-skills/skills/use-agent-browser/scripts");
 const wrapper = join(scripts, "browser-task.mjs");
 const marker = join(scripts, "artifact-marker.mjs");
@@ -100,11 +140,11 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 	};
 	const session = (call) => call.args[call.args.indexOf("--session") + 1];
 	const url = "https://example.test/foo/?a=1&b=%25#section";
-	const opened = success(first, "--", "open", url);
+	const opened = success(first, "--headless", "--", "open", url);
 	assert.deepEqual(opened.args.slice(-2), ["open", url]);
 	const config = opened.args[opened.args.indexOf("--config") + 1];
 	const settings = JSON.parse(readFileSync(config, "utf8"));
-	assert.equal(settings.headed, true);
+	assert.equal(settings.headed, false);
 	if (settings.executablePath) {
 		assert.equal(process.platform, "linux");
 		assert.equal(settings.executablePath, "/usr/bin/google-chrome");
@@ -132,10 +172,14 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 	const headless = success(second, "--headless", "--", "open", url);
 	assert.notEqual(session(headless), session(opened));
 	assert.deepEqual(JSON.parse(readFileSync(headless.args[1], "utf8")), { ...settings, headed: false });
-	assert.notEqual(run(second, "--", "close").status, 0);
+	assert.notEqual(run(second, "--headed", "--", "close").status, 0);
+	const visible = create("explicit-visible");
+	const shown = success(visible, "--headed", "--", "open", url);
+	assert.equal(JSON.parse(readFileSync(shown.args[1], "utf8")).headed, true);
+	success(visible, "--headed", "--", "close");
 	if (process.platform === "linux") {
 		const abort = create("abort");
-		const failed = run(abort, "--", "open", "https://example.test/abort");
+		const failed = run(abort, "--headless", "--", "open", "https://example.test/abort");
 		assert.equal(failed.status, 13);
 		assert.equal(existsSync(join(abort.dir, "runtime", "fixture-closed")), true);
 		assert.equal(existsSync(join(abort.dir, "runtime", "linux-runtime.json")), false);
@@ -209,7 +253,7 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 		const unowned = create("unowned-temp");
 		const unownedTemp = join(root, ".use-agent-browser", ".tmp-" + unowned.taskId.slice(-16));
 		mkdirSync(unownedTemp);
-		const blockedOpen = run(unowned, "--", "open", url);
+		const blockedOpen = run(unowned, "--headless", "--", "open", url);
 		assert.notEqual(blockedOpen.status, 0);
 		assert.ok(blockedOpen.stderr.includes(unownedTemp));
 		assert.ok(existsSync(unownedTemp));
