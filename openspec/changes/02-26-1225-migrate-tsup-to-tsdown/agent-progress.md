@@ -1,9 +1,7 @@
 # 02-26-1225-migrate-tsup-to-tsdown 交接快照
 
-- 检查点为规划待审。实施未启动，0/48，无已派批次、PR 或候选 SHA。
-- 当前任务为无。唯一任务源见 [任务清单](tasks.md)，起点为 1.1。
-- 最近验证仅涉及规划，环境、模型、构建和测试均未验证。
-- 阻塞为前一阶段尚未通过。审核由 Dot A13（Astra，X High）负责。
-- 用户已正式授权。确认前阶段通过后，由 Dot 核对交接 SHA 和首项试点。
-- 恢复时由 Dot 核对分支、SHA、批号、在途执行和实际模型。Codex 只收短报。
-- 证据索引为空。每批覆盖此快照，最多保留三项索引。
+- 批次 `TC71-179-REAL-13`，输入 `2622038fc3a233f404c7d7c442337b9149ec3853`。阶段 01 保留 4 项公开兼容/完整 CI 门禁；按用户明确授权仅先做与其独立的阶段 02 试点。1.1 限显式独立配置及实际旧新产物对照通过，阶段 02 1/48，总 39/142。正式依赖、build 脚本、旧配置删除、完整包消费矩阵待 2.1/2.2；不宣称阶段整体放行。候选 [配置提交](https://github.com/ruan-cat/monorepo/commit/6e785052cade439e852a8d1c5831e9e6901e2d3e) 与下一步可独立回退。
+- 实际原生 `tc71_real01_exec` 执行、`tc71_real01_review` 独审（GPT-6.2 Astra X High）；Node24.24.0/pnpm12.4.1、新冻结 233ec09…、旧 tsup8.5.1、真实独立 tsdown0.23.12/Rolldown1.6.0、TS5.9.3。旧 build/pack 0/0，5.715/0.304 秒；新 build/pack 0/0，3.914/0.302 秒。初次外部 config 目录解析 entry 失败，修正仅独占配置布局，原代码不变。旧/新 tar SHA `088730857c39e0300f6794ac518a691acc5f7b9364ecbe334be5f82b988b0189` / `49b860c70b8270b01b48be328adb313067a4d3074b9a215b48564dde78dc141c`；9 成员仅两 dist 文件字节变化，bin CLI 0755/node shebang、原 src exports、peer、清单、模板、LICENSE 均相同。DTS 旧仅 shebang、新 export{}，没有公开类型签名变化。
+- 执行旧/新四独立解包消费者 18/18，独审 24/24、120 断言、12 对输出/退出字节一致。模板文件字节、脚本首位、普通/monorepo 分支、既有脚本与哨兵、坏参数 1、真实 Taze loader、严 TS 正 0/负 2 均有证据；同版 utils 真实 tar、外部依赖使用真实冻结链接（不是新 pnpm install，不能代签新消费者完整矩阵）。缺模板负控 2/2 命中：旧/新均日志错误但 rc0 提示成功，实际产物缺失而夹具判失败，保留既有缺陷。未运行 up-taze 或升级、正式 prebuild/发布、Windows。候选有界 watch 改动/恢复 hash 精确，进程退出；现有 Taze 无 build:watch，不代签额外命令。
+- 并行预取 Domains 与 skill-check 配置与实际 API。Domains 静态同旧 Node16 目标、IIFE 文件名、ESM/CJS 外置与 IIFE 旧内联，但真实 IIFE/browser 全局行为未测，1.2 不勾。skill-check 独立老新 build/pack 均 0、实际消费 27/28（旧声明 strict TS1046/1039 原失败），许可/未知来源门禁 8/8；独审 15/15 观察，旧/常规新单 CLI 实际可解析并加载合成外部 picomatch；同版 fdir CJS alias 仅内联执行但真实 require.resolve 非 builtin 仍触发，严格自包含门禁 RED，1.3 与 Creator 依赖项不勾，跟踪生成物/锁未改。真正无 node_modules 正向不能代替外部依赖负控。下一步允许独立其他包试点，不擅自修改依赖源码或关闭许可规则。
+- 浏览器正常 shell 二进制缺失、官方 CDN403；平台托管 Chrome 实际可开空 tab，但 data 协议拒绝，独占 Shell 127.0.0.1 随机端口 60 秒服务探针托管浏览器 ERR_CONNECTION_REFUSED、真实 GET0，不能代替本机三站/IIFE。未关沙箱，不公开监听。Windows、真实视觉仍未测。硬盘接近 0.4GiB 守卫，独占/tmp 约 1.8GiB，重构建串行，产物按需留存。

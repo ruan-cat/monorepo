@@ -34,7 +34,7 @@
 
 ## 3. 独立分发脚本
 
-- [ ] [修改] `ai-plugins/common-tools/scripts/parse-hook-data.ts` - 3.1 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/common-tools/scripts/parse-hook-data.ts` - 3.1 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [x] [修改] `ai-plugins/common-tools/scripts/transcript-reader.ts` - 3.2 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [x] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-pr-script.ts` - 3.3 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [x] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/audit-memorix-skills.ts` - 3.4 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
