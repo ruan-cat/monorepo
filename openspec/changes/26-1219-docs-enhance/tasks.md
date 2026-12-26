@@ -1,6 +1,6 @@
-## 当前进度（2026-12-21）
+## 当前进度（2026-12-26）
 
-组件库、VitePress 预设回接、四站视觉回归和 npm 发布已完成。仅剩 [两个私有站点](#私有站点) 的正式回接与实测。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
+组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。仅剩 [Common 站点](#私有站点) 的正式回接与实测，暂缓推进。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
 
 - [x] [发布] packages/docs-enhance/package.json - 手动首发 0.1.0 后，已通过 Changesets 和 GitHub Actions OIDC 发布 [0.2.0](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.0)。
 - [x] [发布] packages/vitepress-preset-config/package.json - 已发布 [3.3.0](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.0)，实际 tarball 中对增强包的依赖为 `^0.2.0`。
@@ -116,8 +116,12 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 ### 私有站点
 
 - [ ] [验证] Common/site - 用 npm 正式包回接 Docus，对照原站测试验证 ProseTable 状态、严格模式回退和 DiagView。
-- [ ] [验证] QQ Bot Task/web - 用 npm 正式包回接 Fumadocs，对照原站测试验证静态 MDX 换页、SSR、timeline 与 DiagView。
-  - 为释放徕卡云服务器的内存和 CPU 供其他任务使用，计划大规模重构 QQ Bot Task，并将其迁出该服务器。服务器另有大规模变更，回接暂停，待服务器变更结束且用户明确决定后再评估。后续操作地点和提交方式待确认，目前考虑在 Windows 本机操作并通过 git-commit 提交，暂不以直接操作服务器为前提。
+  - 暂缓，待站点搜索性能及部署 CPU 开销问题处理后再评估。
+- [x] [验证] QQ Bot Task/web - 用 npm 正式包回接 Fumadocs，对照原站测试验证静态 MDX 换页、SSR、timeline 与 DiagView。
+  - GitHub Actions 的 Linux 视觉测试在 `c756a59` 通过（运行 `51908339859`）。Esc 还焦后先检查焦点归属，再等待布局稳定并取样，避免将视口外的坐标传给截图工具。
+  - Windows 独立站接入 `@ruan-cat/docs-enhance@0.2.0`。保留静态 MDX 和时间线解析，表格与图表统一挂载和清理。目录标题在服务端转成可序列化的 HTML，修复 TS2322，`pnpm run types:check` 通过。
+  - 原站合成基线 9/9。接入后在站点的 web 目录运行 `node --test tests/mermaid.test.mjs` 通过 4/4，`pnpm run test:visual` 通过 10/10，覆盖换页与后退、查看器单例、Esc 还焦及表格焦点框四边像素。设置 `QQ_VISUAL_DIR` 可保留截图。
+  - Windows 本机 Chromium 抽验 4 篇历史文章，覆盖桌面、触屏窄屏与亮暗主题，16 组均无页面横向溢出，20 次弹窗操作均能关闭并还焦。一个 `stateDiagram-v2` 样本在新旧渲染器均触发 `Invalid hitboxes`，实测完整保留源码，不计为已渲染图。私有样本与截图不入公共仓库。验收范围为组件接入，不含 Worker 部署。
 
 ## 真实浏览器验收
 
