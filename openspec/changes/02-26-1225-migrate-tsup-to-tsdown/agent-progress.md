@@ -1,5 +1,7 @@
 # 02-26-1225-migrate-tsup-to-tsdown 交接快照
 
+- 候选 [94fdd77e](https://github.com/ruan-cat/monorepo/commit/94fdd77e96a174377f9a8ff91dc726636e1d2fba)，12 包连续构建两次，12 份 tar 与 [独立装包证据](agent-evidence/26-1226-tar-consumers.md) 的摘要逐项一致。Commitlint 对 a23ff0d4 至此的 82 个提交回验通过。3c0429cf 的旧三站对比候选，Chrome 159.0.8154.113 每版实测 36 页面组合、18 个无脚本样本、36 项键盘和主题交互及 12 项复制与导出；另复放 12 项。186 对截图中 176 对字节一致，10 对最大通道差 3/255，DOM 差异和缺图为零。三站仓内浏览器 13/13，预设站 4/4，预设单元测试 14/14。完整验收还需区分既有严格类型诊断和云端覆盖。
+
 - 建包规范切换至 tsdown，使用已打包的 Domains 双格式和 Taze、Commitlint 的 ESM/CJS CLI 检查示例，12 个 importer 均有本地 tsdown，全部 bin 目标存在且保留 Node shebang。旧 tsup 名称仅留在迁移检索词。
 
 - 基于 876ceec2 最后一包 Skill Check 正式切换。12 个包使用 tsdown 0.23.12，逐项检查清单、锁 importer、bin 文件及 shebang，pnpm install --frozen-lockfile --ignore-scripts 通过（af41f944）。真实 tar 共 27 项，两个单文件入口均含独立许可清单。pnpm --filter @ruan-cat/skill-check run creator:bundle 两次生成结果一致，creator:check 通过（947778e3）。独立消费者及负控、Vitest 140/140（含真实 Python、离线 skills 两版本分发）、Creator review_changes.py 及 unittest 10/10 通过。禁用 Node 类型的旧 Buffer 诊断仍在。
