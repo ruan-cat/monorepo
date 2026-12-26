@@ -9,9 +9,7 @@
 // });
 
 // import { defineRuanCatVuepressConfig } from "../../src/index.ts";
-// import { defineRuanCatVuepressConfig } from "@ruan-cat/vuepress-preset-config";
-// @ts-ignore
-import { defineRuanCatVuepressConfig } from "../../dist/vuepress-preset-config.js";
+import { defineRuanCatVuepressConfig } from "@ruan-cat/vuepress-preset-config";
 export default defineRuanCatVuepressConfig({
 	lang: "zh-CN",
 	title: "这里是预设配置的测试文档",

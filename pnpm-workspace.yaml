@@ -8,6 +8,13 @@ packages:
   - learn-create-compoents-lib/*
   - configs-package/*
 
+# Hope rc73 所在的 VuePress rc20 宿主需要仍导出 getRootLang 的 helper。
+overrides:
+  vuepress-theme-hope@2.0.0-rc.73>@vuepress/helper: 2.0.0-rc.80
+  vuepress-plugin-components@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
+  vuepress-plugin-md-enhance@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
+  vuepress-shared@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
+
 patchedDependencies:
   diagview@1.2.0: packages/docs-enhance/patches/diagview@1.2.0.patch
 

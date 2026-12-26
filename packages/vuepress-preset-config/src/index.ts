@@ -118,15 +118,13 @@ const defaultConfig: UserConfig = {
 		vuePluginOptions: {},
 	}),
 
-	theme: hopeTheme(
-		ruancatHopeThemeConfig,
-
-		{
+	// Hope rc73 创建主题时读取 VuePress CLI 参数，等宿主调用主题函数后再创建。
+	theme: (app) =>
+		hopeTheme(ruancatHopeThemeConfig, {
 			custom: true,
 			// 关闭掉调试模式 不需要过多的提示内容
 			debug: false,
-		},
-	),
+		})(app),
 
 	alias: {
 		// "@theme-hope/modules/navbar/components/RepoLink": new URL("./components/test.vue", import.meta.url),

@@ -5,7 +5,7 @@ import { onBeforeUnmount } from "vue";
 import { mountDocs } from "@ruan-cat/docs-enhance/vitepress";
 
 /**
- * 警告 将全部的样式集中在专门的文件内 在tsup内被打包出去
+ * 主题入口保留样式导入，交由 VitePress 宿主处理。
  * 不再对外提供专门的样式
  */
 // import "./index.css";
