@@ -57,6 +57,10 @@ function printHelp(): void {
 		`
 Usage: sync.ts [options]
 
+From the installed skill directory, use an available launcher:
+  vpx scripts/sync.ts [options] (vpx installed separately)
+  tsx scripts/sync.ts [options] (existing launcher)
+
 Options:
   --source <path>                 Source skills directory (default: ~/.agents/skills)
   --dry-run                       Print the plan without modifying the filesystem
