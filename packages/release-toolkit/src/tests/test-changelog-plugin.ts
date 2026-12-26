@@ -73,6 +73,9 @@ async function testChangelogPlugin() {
 			consola.warn("⚠️ 未能生成最近提交变更日志");
 		}
 
+		if (!gitChangelog || !hybridChangelog || !recentChangelog) {
+			throw new Error("至少一个测试范围未生成变更日志");
+		}
 		consola.success("🎉 所有测试完成！插件集成 changelogen 功能正常");
 	} catch (error) {
 		consola.error("❌ 测试过程中出现错误:", error);
