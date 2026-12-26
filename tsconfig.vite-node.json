@@ -1,11 +1,29 @@
 {
-	// FIXME: 尝试实现该文件的导入 在运行单独的typescript文件时，能够读取路径别名
 	"compilerOptions": {
-		"rootDir": "./utils",
-		"rootDirs": ["./utils"],
-		"typeRoots": ["./utils"],
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"strict": true,
+		"types": ["node", "vite/client"],
+		"allowImportingTsExtensions": true,
+		"allowJs": true,
+		"noEmit": true,
 		"paths": {
-			"@/*": ["./utils/src/*"]
+			"@/*": ["./packages/utils/src/*"]
 		}
-	}
+	},
+	"include": [
+		"scripts",
+		// 在启用声明检查的项目中校验工作区手写类型。
+		"demos/*/src/*.d.ts",
+		"learn-create-compoents-lib/components/global.d.ts",
+		"learn-create-compoents-lib/components/template/*.d.ts",
+		"learn-create-compoents-lib/test-app/src/*.d.ts",
+		"packages/*/server/types/*.d.ts",
+		"vite-plugins/*/src/*.d.ts",
+		"ai-plugins/*/scripts/*.ts",
+		"ai-plugins/*/skills/*/scripts/*.ts",
+		"ai-plugins/*/skills/*/references/*.ts",
+		"ai-plugins/*/skills/*/evals/*.mjs"
+	]
 }
