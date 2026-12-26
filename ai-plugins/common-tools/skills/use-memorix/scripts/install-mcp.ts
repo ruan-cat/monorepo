@@ -8,6 +8,7 @@ function printHelp(): void {
 Options:
   -d, --dry-run          Preview mode; do not write any files
   -c, --config <path>    Additional MCP config file (can be used multiple times)
+                         Prefix relative filenames starting with "-" with "./".
   -h, --help             Show this help message
 
 Examples:
@@ -36,7 +37,7 @@ function parseArgs(argv: string[]): { options: InstallMcpOptions; help: boolean 
 			case "-c":
 			case "--config": {
 				const next = argv[++i];
-				if (!next) {
+				if (!next || next.startsWith("-")) {
 					console.error(`Error: ${arg} requires a path argument.`);
 					process.exit(1);
 				}
