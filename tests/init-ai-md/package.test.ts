@@ -154,6 +154,16 @@ describe("init-ai-md instruction delivery package", () => {
 				.trim(),
 		);
 	});
+	test("Git 里程碑区分建议、授权与远端验收", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		expect(git).toMatch(/私人文档仓也适用.*零散维护不打扰.*分水岭.*不凭关键词执行/);
+		expect(git).toMatch(/先讨论.*目标提交.*验收后打一个附注标签.*文件特别多且回退价值明确/);
+		expect(git).toMatch(/普通提交.*不授权打标签.*同名标签.*涉及多个包、自动发布或归属不明时先问/);
+		expect(git).toMatch(/确认标签方案即授权本地创建.*显式推送该标签到 origin.*无需再问/);
+		expect(git).toMatch(/单包版本.*验证、提交并推送后标记最终提交.*描述型不改包版本/);
+		expect(git).toMatch(/远端标签解引用.*标签内的包版本.*强移标签.*Release.*发包或部署均需另行授权/);
+	});
+
 	test("只有 Codex 收到入口，完整模板不进入常驻指令", () => {
 		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8"));
 		const entry = files.find(
