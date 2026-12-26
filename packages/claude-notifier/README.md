@@ -92,11 +92,11 @@ npx @ruan-cat/claude-notifier --help
 > ⚠️ **重要变更（v0.9.0+）**：不再在 Stop hooks 中使用 `check-and-notify`
 >
 > 由于多个钩子竞争读取 stdin 流的问题，`check-and-notify` 现在会自动跳过 Stop/SubagentStop 事件。
-> 任务删除现在由 `task-complete-notifier.sh` 或其他脚本直接调用 `remove-task.ts` 完成。
+> v0.9.0 的任务删除设计改为显式调用 `remove-task.ts`；当前仓库中的 `ai-plugins/common-tools/scripts/task-complete-notifier.sh` 仅负责发送通知。需要删除任务时，应在调用方明确执行删除脚本。
 >
 > 详见：[破坏性变更说明](#破坏性变更-stop-hooks-配置)
 
-**推荐配置**：使用 `check-and-notify` 命令实现自动长任务管理
+**独立接入示例**：使用 `check-and-notify` 命令实现长任务管理。此示例不是 common-tools 插件的内置 Hooks 配置；已使用内置 Stop 通知时，不要再叠加另一条 Stop 通知，否则可能重复通知。
 
 ```json
 {
@@ -395,6 +395,8 @@ stopLongTaskTimer();
 
 ## 开发
 
+本仓库开发环境使用 Node.js 24.24.0 和 pnpm 12.4.1。在仓库根目录安装工作区依赖后，进入 `packages/claude-notifier` 运行下列开发命令。
+
 ```bash
 # 安装依赖
 pnpm install
@@ -405,8 +407,8 @@ pnpm build
 # 开发模式
 pnpm dev
 
-# 测试 CLI
-pnpm test:cli
+# 查看 CLI 任务完成命令的帮助（不发送通知）
+pnpm run test:cli:task-complete:help
 ```
 
 ## 技术栈
@@ -468,7 +470,33 @@ pnpm test:cli
 
 ### 解决方案（v0.9.0+）
 
-#### 方案 1：从 Stop hooks 中移除 check-and-notify
+#### 当前仓库的 Stop 配置
+
+当前 common-tools 插件的 [实际 Hooks 配置](../../ai-plugins/common-tools/hooks/hooks.json) 中，Stop 事件仅调用一次内置 `task-complete-notifier.sh`。它在当前版本会发送通知，不执行 Gemini 总结或任务删除。以下从实际配置摘录（`CLAUDE_PLUGIN_ROOT` 由插件环境提供）：
+
+```json
+{
+	"hooks": {
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/task-complete-notifier.sh\"",
+						"timeout": 45
+					}
+				]
+			}
+		]
+	}
+}
+```
+
+已经启用该 Stop hook 时，勿再额外添加独立的 `claude-notifier task-complete` 通知。需要删除任务时，应从调用方显式执行后文的删除脚本，而不是假设内置 hook 会删除。
+
+#### 历史方案 1：从 Stop hooks 中移除 check-and-notify
+
+> 以下 JSON 仅保留 v0.9.0 迁移时的历史例子，不是当前可复制配置。旧注释中的“脚本内部调用 remove-task.ts”已经不适用于现行实现；两条通知命令直接照搬可能重复通知。
 
 ```json
 {
@@ -489,11 +517,13 @@ pnpm test:cli
 
 **说明**：
 
-- ✅ `task-complete-notifier.sh` 读取 stdin，生成 Gemini 总结，然后调用 `tsx remove-task.ts` 删除任务
-- ✅ `task-complete` 不需要 stdin，独立发送通知
-- ✅ 没有 stdin 竞争，任务能够正确删除
+- 旧版示例的设计为：`task-complete-notifier.sh` 读取 stdin，生成 Gemini 总结，再调用 `tsx remove-task.ts` 删除任务。当前仓库的该脚本只发送通知，不执行上述总结或删除步骤。
+- ✅ `task-complete` 不需要 stdin，独立发送通知。
+- 需要删除任务时，应由调用方显式执行删除脚本，避免竞争读取 stdin。
 
-#### 方案 2：使用环境变量（如果 Claude Code 支持）
+#### 历史备选方案 2：使用环境变量（如果 Claude Code 支持）
+
+此示例的环境变量注入是否受支持尚未确认，不作为当前 Stop 配置。
 
 ```json
 {
@@ -515,18 +545,26 @@ pnpm test:cli
 
 **`src/scripts/remove-task.ts`**（v0.9.0+）
 
-可被 tsx 直接调用，用于在 Bash 脚本中删除任务：
+对外源码入口保留原有 tsx 使用方式，调用方自行准备运行器。完整源码检出中使用 Bash 删除任务的示例：
 
 ```bash
 # 在 task-complete-notifier.sh 中使用
 tsx packages/claude-notifier/src/scripts/remove-task.ts /path/to/project
 ```
 
+本仓库已声明本地 `vite-plus` 开发依赖。使用仓库指定的 Node.js 24.24.0 与 pnpm 12.4.1 安装工作区依赖后，可以从仓库根目录执行：
+
+```bash
+pnpm --dir packages/claude-notifier exec vpx ./src/scripts/remove-task.ts "/path/to/project"
+```
+
+该命令的运行目录为 `packages/claude-notifier`，建议显式传入目标项目的绝对路径（如果省略参数，脚本默认使用其当前工作目录）。安装包的公开脚本入口及旧 tsx 例子不变；普通消费者不必为此安装 vite-plus。
+
 **特性**：
 
 - ✅ 不依赖 stdin
-- ✅ 2 秒超时保护
-- ✅ 详细的成功/失败日志
+- 脚本本身不设置超时；如需超时保护，由调用方负责。
+- 当前底层读写错误会记录日志，但退出码不一定反映持久化成功；调用方应核对目标任务状态，不宜只凭退出码 0 判断删除成功。
 
 ### 迁移指南
 
@@ -544,7 +582,7 @@ grep -A 10 '"Stop"' your-hooks.json
 
 #### 步骤 2：移除 check-and-notify
 
-如果找到了，从 Stop hooks 中移除 `check-and-notify`：
+以下差异仅展示旧版配置迁移方式；当前内置 hook 的真实配置见上文，不需要照搬旧 JSON。如果在自定义 Stop hook 中找到了这一旧命令，可以移除 `check-and-notify`：
 
 ```diff
 {
@@ -570,6 +608,12 @@ grep -A 10 '"Stop"' your-hooks.json
 ```bash
 # 在脚本末尾添加
 tsx "$MONOREPO_ROOT/packages/claude-notifier/src/scripts/remove-task.ts" "$PROJECT_DIR"
+```
+
+如果是在完整仓库检出中使用已安装的本地 vpx，则可改为以下方式；`PROJECT_DIR` 应是目标项目的绝对路径：
+
+```bash
+(cd "$MONOREPO_ROOT" && pnpm --dir packages/claude-notifier exec vpx ./src/scripts/remove-task.ts "$PROJECT_DIR")
 ```
 
 #### 步骤 4：验证修复
