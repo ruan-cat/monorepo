@@ -30,7 +30,7 @@
 
 ## 3. 工具和文档包
 
-- [ ] [新增] `packages/claude-notifier/tsdown.config.ts` - 3.1 显式配置并对照旧产物验证 CJS、node-notifier 外置、素材复制与 watch。
+- [x] [新增] `packages/claude-notifier/tsdown.config.ts` - 3.1 显式配置并对照旧产物验证 CJS、node-notifier 外置、素材复制与 watch。
 - [ ] [修改] `packages/claude-notifier/package.json` - 3.2 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 CJS、node-notifier 外置、素材复制与 watch。
 - [ ] [删除] `packages/claude-notifier/tsup.config.ts` - 3.3 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [x] [新增] `packages/vercel-deploy-tool/tsdown.config.ts` - 3.4 显式配置并对照旧产物验证 ESM index 和 cli，vercel 外置且未安装时可安全导入。
