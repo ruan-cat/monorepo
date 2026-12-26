@@ -28,30 +28,30 @@
 - [x] [修改] `packages/generate-code-workspace/README.md` - 2.13 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `packages/release-toolkit/README.md` - 2.14 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `packages/release-toolkit/src/tests/README.md` - 2.15 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `packages/skill-check/README.md` - 2.16 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `packages/skill-check/README.md` - 2.16 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `packages/utils/src/node-esm/scripts/move-vercel-output-to-root/index.md` - 2.17 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `packages/vercel-deploy-tool/README.md` - 2.18 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 
 ## 3. 独立分发脚本
 
 - [ ] [修改] `ai-plugins/common-tools/scripts/parse-hook-data.ts` - 3.1 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/common-tools/scripts/transcript-reader.ts` - 3.2 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/common-tools/scripts/transcript-reader.ts` - 3.2 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [ ] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-pr-script.ts` - 3.3 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [ ] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/audit-memorix-skills.ts` - 3.4 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/sync.ts` - 3.5 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/sync.ts` - 3.5 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/scripts/install-mcp.ts` - 3.6 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [ ] [修改] `ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/src/cli.ts` - 3.7 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/common-tools/README.md` - 3.8 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/SKILL.md` - 3.9 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/workflow-and-template.md` - 3.10 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/README.md` - 3.11 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/SKILL.md` - 3.12 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/SKILL.md` - 3.13 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [验证] `ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md` - 3.14 依据源码归属核对回归题，运行 python -X utf8 -B tests/ruancat-skill-creator/review_changes.py 和 python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator，记录结果。
+- [x] [修改] `ai-plugins/common-tools/README.md` - 3.8 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/SKILL.md` - 3.9 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/workflow-and-template.md` - 3.10 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/README.md` - 3.11 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/SKILL.md` - 3.12 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/SKILL.md` - 3.13 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [验证] `ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md` - 3.14 依据源码归属核对回归题，运行 python -X utf8 -B tests/ruancat-skill-creator/review_changes.py 和 python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator，记录结果。
 
 ## 4. 自动化与交接
 
-- [ ] [修改] `.github/workflows/skill-check.yml` - 4.1 替换 public 与 private 预加载命令，用可信夹具验证两条分支及退出码。
+- [x] [修改] `.github/workflows/skill-check.yml` - 4.1 替换 public 与 private 预加载命令，用可信夹具验证两条分支及退出码。
 - [ ] [修改] `.github/actions/setup-monorepo/action.yml` - 4.2 移除全局 tsx，在清洁 PATH 验证所有工作流调用可解析。
 - [ ] [修改] `pnpm-lock.yaml` - 4.3 由 pnpm 同步本阶段依赖，冻结重装并排除无关升级。
 - [x] [核查] `packages/vercel-deploy-tool/src/docs/ci/simple-github-workflow.yaml` - 4.4 核对对外示例的全局 tsx 要求，按真实消费者依赖更新说明，静态核对命令和安装顺序。
