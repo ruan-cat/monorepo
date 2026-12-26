@@ -75,6 +75,18 @@
 
 原 tsup14 行、本轮 84 行未跟踪候选，不冒称旧候选复原。真实旧/新 build1.403/0.604s、pack0，18→19 成员、2→3dist（仅新增许可 notice），16 非 dist 逐字 mode 同；两 map 97/97 源（96 Lodash+ 自身）原文同，实际 96 正贡献，完整 MIT1952B SHA `f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc`。真实 hook 缺/空许可、map 异文、未知 runtime 四负零 emit，后置非空异文由独立官方原件参考拒绝；没有任意事后篡改可自动检测的保证。实际旧/新 packed import 及完全独立 Hope direct import 均 rc1 缺 helper getRootLang；异人直接导入实际 Hope 再现同错误（非权限阻断），本轮不重跑已证同一根因的旧 SSR。strict 三组 23/22/24 旧新日志逐字同且坏 2 条准确诊断，旧公开依赖缺口保留。候选 SHA `25785b20c695215419cd7f7d8df578799e4097cd65f2508b008b6c1ba9603fc2`，执行检查 SHA `e38efaa09c6a1b0a83edb2c9a6a99c73e278d74b902a45d615a6dcdb507b3bfd`。3.13/3.14/3.15 不签。
 
+### VuePress 宿主独立正反控（不代签）
+
+原生 GPT-6.2 Astra X High 独立复验：官方 [Hope rc73 发布锁](https://github.com/vuepress-theme-hope/vuepress-theme-hope/blob/v2.0.0-rc.73/pnpm-lock.yaml) 对应 helper rc80。Node 24.24.0 使用本机冻结的 Hope rc73、helper rc80/rc143，pnpm SRI 索引与锁一致；实际 SHA512 逐字节核对载荷分别 1065/119/38 个（不计生成的 node_modules）。官方 npm tar 本轮重新获取超时，未重新验远端原件。独立 ESM import 两个 helper 均 rc0；rc80 的 getRootLang 是 function（60 exports），rc143 为 undefined（62 exports）。
+
+在两个独立新进程，测试专用 Node registerHooks 仅重定向 Hope lib/node/index.js 直接导入 @vuepress/helper 的一条边，其他解析不变：rc143 命中一次且 rc1（缺 getRootLang）；rc80 命中一次且 rc0（hopeTheme 为 function）。首轮夹具误匹配 0 次，排除后才取得此对照；不是正常安装解析。可复核入口（路径变量为各自冻结实文件的 realpath）：
+
+```sh
+node --input-type=module -e 'import {registerHooks} from "node:module";import {pathToFileURL,fileURLToPath} from "node:url";const [host,helper]=process.argv.slice(1);let n=0;registerHooks({resolve(s,c,next){if(s==="@vuepress/helper"&&c.parentURL?.startsWith("file:")&&fileURLToPath(c.parentURL)===host){n++;return {url:pathToFileURL(helper).href,shortCircuit:true}}return next(s,c)}});try{const m=await import(pathToFileURL(host));console.log(n,typeof m.hopeTheme)}catch(e){console.error(n,e.name,e.message);process.exitCode=1}' "$HOST_REALPATH" "$HELPER_REALPATH"
+```
+
+这只验证真实宿主导入差异，未重装、未改依赖/锁，也未执行 SSR 或浏览器；不代签 3.13–3.15。正式修订仍需独立验证整个依赖闭包、严格声明和真实构建。
+
 ### release-toolkit
 
 原 tsup21 行、本轮最终 45 行未跟踪候选。首 45 行多输入配合 codeSplitting:false 实际 INVALID_OPTION；拆独立入口后生成声明的 dev-only @changesets/types 触发 onlyBundle[]，第三仅声明显式外置、不增加公开依赖，真实旧/新 build5.209/6.221s、pack0。24 构建产物、26tar 成员（18dist，既有规则排除 6 测试成员），8 非 dist 逐字同；旧包 SHA `3d07d9c23ad0aefa92d42834c92b9f70b2144fdaf9b297dd5b8d64260eff3970`、新 `024f31beca8c557208de6e2bbc096c946659b1f78fa3afa7140b012a65ba6eb1`。原四入口双格式，仅根 CJS define import.meta.url=undefined 维持旧根 guard 不可达，ESM 保留真实 import.meta.url；从未 import 或执行 root/sync/release。真实纯 plugin formatter、runner 两版 16/16，独立 4/4 安全样本，归档 6maps 原 15/新 14 实际本包来源且字节相等。strict 正旧 13→新 15、坏 17→19（4 条故意错）；根 .d.ts/.d.cts 新增两条缺 @changesets/types 的 TS2307。
