@@ -36,11 +36,11 @@
 
 - [ ] [修改] `ai-plugins/common-tools/scripts/parse-hook-data.ts` - 3.1 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [x] [修改] `ai-plugins/common-tools/scripts/transcript-reader.ts` - 3.2 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-pr-script.ts` - 3.3 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/audit-memorix-skills.ts` - 3.4 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-pr-script.ts` - 3.3 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/audit-memorix-skills.ts` - 3.4 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [x] [修改] `ai-plugins/common-tools/skills/sync-local-global-agents-skills/scripts/sync.ts` - 3.5 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/scripts/install-mcp.ts` - 3.6 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
-- [ ] [修改] `ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/src/cli.ts` - 3.7 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/common-tools/skills/use-memorix/scripts/install-mcp.ts` - 3.6 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
+- [x] [修改] `ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/src/cli.ts` - 3.7 迁移解释器或用法，隔离安装后用离线夹具核对帮助、输入和错误，禁止真实写入。
 - [x] [修改] `ai-plugins/common-tools/README.md` - 3.8 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/SKILL.md` - 3.9 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `ai-plugins/common-tools/skills/pr-ruancat-repo/references/workflow-and-template.md` - 3.10 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。

@@ -24,3 +24,5 @@
 - resolved（文档范围）｜release-toolkit 真实冒烟在清洁安装缺 dist 时失败；C 补先 utils 后 commitlint-config 本地 tsup 前置，实际无 dist 串行重建与独审正反验证通过。原全面 build/watch/Vitest 与发布未验。Vercel 两个 CI 示例仅静态语法/顺序验收，未执行线上工作流。
 
 - active｜REAL-08 保留公开独立技能 tsx/Node 旧契约（Vite+1.12.0 最低范围排除旧 Node18、22.17、25），仅可用已准备的 vpx 替代，不以已安装技能等于已安装 runner。3.1 坏 JSON 空行退出 0；3.3 历史批 PR 模板 help/缺 workdir 读取与写报告仍 0；3.4 缺参数吞下一 flag；3.6 可能吞 dry-run 保护，双 dry-run 安全负控证实误解析，危险组合未执行；3.7 独立 CJS 顶层 await 及 help 先凭据。未勾这些失败项，真实账号/操作未触。2.1 根私有 clear 退出状态已窄修，root tsx 仍保留。4.1 合成预加载两岗通过；4.2/4.6 仅静态命中分类，不代签清洁 PATH 全矩阵。
+
+- resolved（已证参数/独立用法范围）｜REAL-09 3.3 帮助与参数错误、3.4 审计路径缺值、3.6 安装参数吞 dry-run、3.7 独立 CJS 顶层 await 和 help 先凭据被窄修并真实红绿独审。有效公开参数与旧 tsx/Node 契约不变；真实旧 CLI、Windows、生产写/发布未验，不能宣称全部运行环境通过。3.1 既有坏输入空行 0、2.7/2.8 公开路径契约仍待处理；4.2/4.3/4.6/5.2 不得凭静态扫描/已有部分冻结签收。

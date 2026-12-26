@@ -1,5 +1,11 @@
 # 01-26-1225-migrate-tsx-to-vpx 交接快照
 
+- 批次 `TC71-179-REAL-09`，输入 `7c21c94056d606058788deca4d8a72929886d6a1`。3.3、3.4、3.6、3.7 限独立入口/参数/合成用法通过，阶段 01 累计 34/42，总 34/142。四路原生 GPT-6.2 Astra X High，独立返工/复验分人，公开有效参数和原 tsx 环境保持，不强升 Node，无真实业务写或网络。
+- 3.4：旧误把选项当路径实际读合成七技能，返工绿 42/42，独审旧 6/6 复现、新 34/34。缺/空/flag 参数在任何审计读取前退出 1，合法默认/自定义/绝对/相对/显式 ./--json 与两运行器结果保持，旧 shebang 不改。3.6：旧安全双 dry-run 组合吞保护（危险单组合未执行）复现，返工 33/33、独审 32/32，20 个解析负控退出 1 且零配置读取；合法九平台预览、重复 -c、中文路径及./-路径不变，所有业务文件未写，旧公开 tsx 保留。
+- 3.3：旧 help/缺 workdir 误运行或写报告；初返工 33/33 但独审找出 7 个无效 parallel 仍 rc0，保留真实红证，返工 v2 60/60，独审 37/37、235/235。help 提前零调用/零副作用，24 种无效参数退出 1，合法正十进制（前导零、MAX_SAFE_INTEGER）及预览/合并预览用合成白名单桩，业务尾/公开解释器不变。旧零/负数循环未运行，真实 PR/合并未执行。
+- 3.7：实际旧独立 tsx loader 顶层 await 在 CJS 失败、help 先触凭据；仅封装 async main 并前置 help/未知命令。原业务 136 行除缩进逐字同、api/core 不变，所有写授权/团队身份/预检/限额/退出门控保留，hook 格式化另仅 JSON.stringify 换行。返工 53/53、324/324、28/28 对照，独审 45/45：两运行器 help 退出 0 无凭据解析、坏参数正确失败、仅合成 verify/scan 及拒绝负控；非法 limit 按旧顺序读合成 report 但不调用实际 API，与旧行为一致。零真实凭据、外网或合法写命令。3.13 同步支持范围，旧 CLI/dlx/Windows/实际业务未验。
+- 剩余 2.1/2.7/2.8/3.1/4.2/4.3/4.6/5.2 未勾。根 tsx 删除会重算大量可选 peer 锁上下文，必须 pnpm 正常生成并全冻结、清洁 PATH 矩阵，不手删可选 peer/传递依赖；当前独占工作盘余约 1.2GiB，下一重任务先核临时容量。阶段 02 仅预取静态旧产物/许可证矩阵，Vite+ 内置 tsdown0.23.11 不等于目标独立 0.23.12；尚未实施或验收。[输入回退](https://github.com/ruan-cat/monorepo/commit/7c21c94056d606058788deca4d8a72929886d6a1)。
+
 - 批次 `TC71-179-REAL-08`，输入 `a2f8fa6a444fb501d58f54a86d34ebf49303a3fd`。2.16、3.2、3.5、3.8、3.9、3.10、3.11、3.12、3.13、3.14、4.1 范围内通过独审，阶段 01 累计 30/42，总 30/142。3.1/3.3/3.4/3.6/3.7 保留明确失败与原公开解释器，不代签。四路原生 GPT-6.2 Astra X High A `tc71_real01_exec`、B `tc71_real01_review`、C `tc71_real05_rework`、D `tc71_real07_docs_d`，各自隔离、交叉独审，未执行真实 hook/PR/MCP/Vercel 或模型。
 - A 两辅助脚本真实旧 loader 与 vpx 20 组、缺工具 2 组全符合原行为；独审 23/23 观察。parse 坏 JSON/错误 cwd 类型退出 0 空行（3.1 不勾）；transcript 缺文件 1、坏行 0 与有效信息保留，全坏或空输入仅占位、未知 format 回退（3.2 用法迁移范围）。README 两新命令实际 0，澄清真实当前 hook 不调用旧两个 TS/Gemini，历史保留。Creator 独立两岗复制 128 个 tracked 文件、38 题集，指定两条 Python 命令均 0、unittest10/10，并核额外跨技能提示负控。全部合成历史，未读真实对话。
 - B 历史批量 PR 模板只增说明，保留旧 tsx/真实最低版本限制；本地白名单 Git/gh 桩，原生执行 10/10 观察，独审 10/10，多入口预览报告字节一致，--help 或末尾 --workdir 缺值却会写报告（3.3 未勾），不宣称真实 PR/合并。新增仓内 vpx 预览与边界文档验收。C 七平台技能同步/audit 候选只增可选 vpx 帮助和文档，保留旧接口；执行 37/37，独审 15/15 观察、严格 14/15。audit --skills-root --json 错误吞 flag（3.4 未勾），sync 真实 dry-run 且零业务改动、正常和异常路径核对，文档范围 3 项通过。
@@ -13,9 +19,4 @@
 - D Vercel 文档与两 CI 示例对齐实际包 Node>=24.24.0、三 bin、仓内 vpx/发布包 dist；用户项目 pin pnpm 和本地依赖、先 setup 后冻结安装、无全局 tsx、保留真实部署命令作为示例。执行静态 18/18、真实合成 help/异常 3/3；独审静态 31/31、真实 README 帮助退出 0。4.4/4.5 仅静态 YAML、Bash 和顺序范围，不运行 Actions、登录、真实部署。所有分片 Windows/公开 tar 最终完整矩阵仍未测。
 - 已预取后两阶段任务清单 48+52，并核第二阶段 12 包依赖边界，不提前迁移。下一步按未完成独立项推进，公开兼容受阻留证。[输入回退](https://github.com/ruan-cat/monorepo/commit/25b7fa7bb30bc4bc1ee851fd930804045d790cda)。
 
-- 批次 `TC71-179-REAL-06`，输入 `c4e7049da03f0bd71f6994df198855f8a51c7192`。2.5 已证安装兼容契约；2.13 更新真实前置条件与新增 README 运行方式通过独审。阶段 01 累计 12/42，后两阶段 0/48、0/52。
-- 原生执行 `tc71_real01_exec`、独审 `tc71_real01_review`，GPT-6.2 Astra X High。Node 24.24.0/pnpm 12.4.1 真实冻结过滤 3/28、3215 条供应链检查通过，44.8 秒、退出 0。首轮 pack 缺 workspace 解析，真实冻结后生成器 0.8.4 与实际已构建 utils4.26.0 分别 pack 退出 0。tgz SHA-256 为 `59976c3f5a811636da8fc38e55d10d77b96cdd55ad5a5aed05cb5dd19ad29926`、`c8bd41070fa340a810d7718964d3a4fe5a67dcb727e4b3bf3531f87eaf9ae92d`；workspace: ^ 正常转为对应版本范围，不用链接工作区或假依赖。
-- 两岗各用同一对真实 tar，分离装可选 peer tsx 4.19.3 与不装的消费者，安装均退出 0，实际路径在各自 node_modules，依赖/源字节一致。无 tsx 的原生 Node 两调用均拒绝 node_modules 类型剥离并无产物；独审核两条 --import tsx 也均找不到模块、退出 1。有 tsx 的两种 README 新命令实际运行退出 0，合成中文/空格路径、命名包与设置 JSON 逐字段相等；独审额外缺设置文件场景退出 0。独审运行 7/7、21/21，安装 2/2、peer 探针 2/2；初次纯离线因 agent-base 元数据缺失退出 1，在线复检通过且下载 0、锁不漂移。
-- 原 README 两条 tsx CLI 在执行岗实际触发 IPC listen EPERM、退出 1，源未运行；不再重复、保留旧示例，不把加载器等同于旧 CLI 全绿。仅新增已验 Node --import tsx、精确 peer 与工作区前置条件，不更改 exports、peer、engine、源、锁，正式新 README 包未重打、Windows/其他 Node 版本未测。[回退输入](https://github.com/ruan-cat/monorepo/commit/c4e7049da03f0bd71f6994df198855f8a51c7192)。
-
-- 更早批次完整记录见 [REAL-07 快照](https://github.com/ruan-cat/monorepo/blob/a2f8fa6a444fb501d58f54a86d34ebf49303a3fd/openspec/changes/01-26-1225-migrate-tsx-to-vpx/agent-progress.md) 与草稿 PR 正文。
+- 更早批次见 [REAL-08 快照](https://github.com/ruan-cat/monorepo/blob/7c21c94056d606058788deca4d8a72929886d6a1/openspec/changes/01-26-1225-migrate-tsx-to-vpx/agent-progress.md) 与草稿 PR 正文。
