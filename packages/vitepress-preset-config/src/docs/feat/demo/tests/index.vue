@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, computed, watch } from "vue";
+import { computed, watch } from "vue";
 import type { PresetPaginationProps, PaginationProps } from "./type";
 
 /** 对外暴露需要设置值的 props */
@@ -10,17 +10,17 @@ const props = defineProps<PaginationProps>();
  * @description
  * 分页栏就非固定封装一些属性 其他的不提供
  */
-const paginationProps = ref<PresetPaginationProps>({
+const paginationProps = {
 	layout: "total, sizes, prev, pager, next, jumper, ->, slot",
 	pageSizes: [10, 15, 30, 50, 100],
 	background: true,
-});
+} satisfies PresetPaginationProps;
 
 /** 给分页栏组件批量赋值的 props 对象 */
 const toPaginationProps = computed(() => {
 	return {
 		...props,
-		...paginationProps.value,
+		...paginationProps,
 	};
 });
 
