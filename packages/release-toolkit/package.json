@@ -61,23 +61,23 @@
 		"registry": "https://registry.npmjs.org/"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown",
 		"prebuild": "node ../../scripts/run-automd.cjs",
-		"dev": "tsup --watch",
+		"dev": "tsdown --watch",
 		"test": "vpx ./src/tests/run-tests.ts",
 		"test:build": "pnpm build && node dist/tests/run-tests.js"
 	},
 	"dependencies": {
+		"@changesets/types": "^6.1.0",
 		"@octokit/rest": "^21.1.1",
 		"@ruan-cat/commitlint-config": "workspace:^",
 		"changelogen": "^0.6.2",
 		"consola": "^3.4.2"
 	},
 	"devDependencies": {
-		"@changesets/types": "^6.1.0",
 		"@types/node": "^22.19.15",
 		"automd": "^0.4.3",
-		"tsup": "^8.5.1",
+		"tsdown": "0.23.12",
 		"typescript": "^5.9.3",
 		"vite-plus": "1.12.0"
 	},
