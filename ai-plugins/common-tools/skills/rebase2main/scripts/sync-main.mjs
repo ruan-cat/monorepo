@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 
 function git(args, input) {
 	const r = spawnSync("git", args, {
@@ -15,12 +16,21 @@ function git(args, input) {
 	return r.stdout.trim();
 }
 
-export async function withSyncLock(task) {
+export async function withSyncLock(task, waitMs = 0) {
 	const dir = resolve(git(["rev-parse", "--git-common-dir"]), "rebase2main.lock");
-	try {
-		mkdirSync(dir);
-	} catch {
-		throw Error("同步锁不可用，请先核对发布进程，勿抢锁 " + dir);
+	const deadline = Date.now() + waitMs;
+	let waiting = false;
+	for (;;) {
+		try {
+			mkdirSync(dir);
+			break;
+		} catch (error) {
+			if (error.code !== "EEXIST" || Date.now() >= deadline)
+				throw Error("同步锁不可用，请先核对发布进程，勿抢锁 " + dir);
+			if (!waiting) console.log("等待上一轮同步结束，取得锁后重新预检", dir);
+			waiting = true;
+			await delay(Math.min(2000, deadline - Date.now()));
+		}
 	}
 	try {
 		return await task();
@@ -29,7 +39,8 @@ export async function withSyncLock(task) {
 	}
 }
 
-export function syncMain(sha, expected, apply, source = "dev", requireRemote = true) {
+export function syncMain(sha, expected, apply, source = "dev", requireRemote = true, { release = false } = {}) {
+	if (release && (source !== "dev" || (apply && !requireRemote))) throw Error("发布同步必须核对远端 dev");
 	if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(expected) || source === "main")
 		throw Error("请提供已审阅的源提交与 main 基线");
 	const ref = "refs/heads/" + source;
@@ -42,7 +53,9 @@ export function syncMain(sha, expected, apply, source = "dev", requireRemote = t
 	const url = git(["remote", "get-url", "--all", "origin"]);
 	ensure(!url.includes("\n") && git(["remote", "get-url", "--push", "--all", "origin"]) === url, "远端读写地址不一致");
 	function inspect() {
-		ensure(git(["symbolic-ref", "HEAD"]) === ref && read(ref) === sha, "源分支或提交已变化");
+		ensure(git(["symbolic-ref", "HEAD"]) === ref, "源分支已变化");
+		if (release) git(["merge-base", "--is-ancestor", sha, ref]);
+		else ensure(read(ref) === sha, "源提交已变化");
 		ensure(read("refs/heads/main") === expected, "本地 main 已变化");
 		ensure(!git(["worktree", "list", "--porcelain"]).split("\n").includes("branch refs/heads/main"), "main 正被使用");
 		for (const flag of [
@@ -56,8 +69,9 @@ export function syncMain(sha, expected, apply, source = "dev", requireRemote = t
 		])
 			ensure(!existsSync(git(["rev-parse", "--git-path", flag])), "存在进行中的 Git 操作 " + flag);
 		ensure(
-			!git(["diff", "--cached", "--name-only"]) && !/gcq\||rebase2main\|/.test(git(["stash", "list", "--format=%s"])),
-			"暂存或队列占用",
+			!(release ? git(["ls-files", "--unmerged"]) : git(["diff", "--cached", "--name-only"])) &&
+				!/gcq\||rebase2main\|/.test(git(["stash", "list", "--format=%s"])),
+			"索引冲突、暂存或队列占用",
 		);
 	}
 	inspect();
@@ -88,9 +102,10 @@ export function syncMain(sha, expected, apply, source = "dev", requireRemote = t
 	if (requireRemote) ensure(remote(source) === sha, "推送后源分支变化");
 	transaction(true);
 	ensure(
-		read("refs/heads/main") === sha && git(["symbolic-ref", "HEAD"]) === ref && read(ref) === sha,
+		read("refs/heads/main") === sha && git(["symbolic-ref", "HEAD"]) === ref && (release || read(ref) === sha),
 		"同步后本地引用变化",
 	);
+	if (release) git(["merge-base", "--is-ancestor", sha, ref]);
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

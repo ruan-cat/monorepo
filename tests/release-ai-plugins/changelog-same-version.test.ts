@@ -108,8 +108,47 @@ function fixture() {
 afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 describe("release changelog same version", () => {
+	powershellTest("保留前一轮的共享版本文件，不接管其他进程的写入锁", () => {
+		const root = fixture();
+		const lock = join(root, ".git/release-ai-plugins.apply.lock");
+		const manifest = join(root, ".claude-plugin/marketplace.json");
+		const apply = () =>
+			run(
+				psExe,
+				[
+					"-NoProfile",
+					"-File",
+					script,
+					"-RepositoryRoot",
+					root,
+					"-Version",
+					"15.0.0",
+					"-NewSkill",
+					"pinned-skill",
+					"-SkillVersion",
+					"pinned-skill=1.0.0",
+					"-Summary",
+					"next",
+					"-Apply",
+				],
+				root,
+			);
+		const original = readFileSync(manifest, "utf8");
+		text(lock, "owner");
+		expect(apply().stdout).toContain("release-ai-plugins.apply.lock");
+		expect(readFileSync(lock, "utf8")).toBe("owner");
+		expect(readFileSync(manifest, "utf8")).toBe(original);
+		rmSync(lock);
+		text(manifest, original.replace("13.4.0", "14.0.0"));
+		expect(apply().status).toBe(1);
+		expect(readFileSync(manifest, "utf8")).toContain("14.0.0");
+		expect(() => readFileSync(lock)).toThrow(/ENOENT/);
+	});
 	powershellTest("names a pinned skill, keeps its summary, and leaves sync notes on the other plugins", () => {
 		const root = fixture();
+		text(join(root, "README.md"), "ai-plugins/common-tools  \n");
+		run("git", ["add", "README.md"], root);
+		text(join(root, "README.md"), "ai-plugins/common-tools   \n");
 		const result = run(
 			psExe,
 			[
@@ -135,6 +174,8 @@ describe("release changelog same version", () => {
 			root,
 		);
 		expect(result.status, `${result.error ?? ""}\n${result.stdout}${result.stderr}`).toBe(0);
+		expect(run("git", ["show", ":README.md"], root).stdout).toBe("ai-plugins/common-tools  \n");
+		expect(readFileSync(join(root, "README.md"), "utf8")).toBe("ai-plugins/common-tools   \n");
 		for (const plugin of ["common-tools", "dev-skills", "low-frequency-skill"]) {
 			const manifest = JSON.parse(readFileSync(join(root, `ai-plugins/${plugin}/.claude-plugin/plugin.json`), "utf8"));
 			expect(manifest.version, plugin).toBe("15.0.0");

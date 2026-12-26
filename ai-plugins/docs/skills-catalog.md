@@ -57,7 +57,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。 调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。 只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。 交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。 授权执行后禁止停在工件、禁止等用户再催一次提交。 本技能是仓库名到本机目录的唯一登记处，允许写入会过期的 Windows 绝对路径；use-memorix 跨项目检索只读 references/target-repos.md，不另抄地址。 触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交、仓库本地路径、克隆目录。
 
-- [`rebase2main`](../common-tools/skills/rebase2main/SKILL.md) · 版本 `0.4.0` · 必要依赖 无
+- [`rebase2main`](../common-tools/skills/rebase2main/SKILL.md) · 版本 `0.5.0` · 必要依赖 无
 
   用途 将已审阅的开发分支提交同步到 main。默认只快进，不切分支、不收走工作区。遇到竞态或分叉交回模型。 暂存区非空、stash 里已有 git-commit 的 gcq 队列、或已有未弹回的 rebase2main 条目时停止。 当用户提及「同步到 main」「rebase 到 main」「更新 main」 「推送到主分支」「把 dev 合到 main」等关键词时使用此技能。 即使用户没有明确说 rebase，只要意图是把开发分支内容同步到 main，就应触发此技能。
 
@@ -65,7 +65,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要求在 bug 已经定位并修复后，记录排错经验、事故结论、AI 记忆更新、 复盘摘要或本地 MCP 记忆时使用。这个技能只负责沉淀 \"发生了什么、为什么会发生、如何修好、以后要记住什么\"， 不要把它用于实际修复 bug。 也用于只读查询项目历史事故、预览或按授权迁移旧事故记录。仅安装技能或提炼规则时不触发。
 
-- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `3.0.1` · 必要依赖 `git-commit`、`rebase2main`、`init-ai-md`
+- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.0.0` · 必要依赖 `git-commit`、`rebase2main`、`init-ai-md`
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 

@@ -5,6 +5,7 @@ import { syncMain, withSyncLock } from "../../rebase2main/scripts/sync-main.mjs"
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { checkReleaseCatalog } from "./check-release-catalog.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const repo = "ruan-cat/monorepo";
@@ -45,15 +46,18 @@ function clean(value) {
 		.trim();
 }
 
-export async function release(sha, apply, io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock }) {
+export async function release(
+	sha,
+	apply,
+	io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock, checkReleaseCatalog },
+) {
+	check(/^[0-9a-f]{40}$/.test(sha), "需要审阅过的 40 位提交 SHA");
 	const task = () => runRelease(sha, apply, io);
-	if (!apply) return task();
-	return io.withSyncLock(task);
+	return io.withSyncLock(task, 30 * 60_000);
 }
 
 async function runRelease(sha, apply, io) {
 	const log = io.log;
-	check(/^[0-9a-f]{40}$/.test(sha), "需要审阅过的 40 位提交 SHA");
 	async function cmd(bin, ...args) {
 		const r = await io.run(bin, args);
 		check(r.code === 0, bin + " " + args[0] + " 退出 " + r.code + " " + clean(r.err).slice(-300));
@@ -61,10 +65,8 @@ async function runRelease(sha, apply, io) {
 	}
 	const git = (...a) => cmd("git", ...a);
 	async function local() {
-		check(
-			(await git("branch", "--show-current")) === "dev" && (await git("rev-parse", "HEAD")) === sha,
-			"必须位于已审阅的 dev 提交",
-		);
+		check((await git("branch", "--show-current")) === "dev", "必须位于 dev");
+		await git("merge-base", "--is-ancestor", sha, "refs/heads/dev");
 		for (const flag of [
 			"MERGE_HEAD",
 			"REBASE_HEAD",
@@ -76,13 +78,8 @@ async function runRelease(sha, apply, io) {
 			check(!io.existsSync(await git("rev-parse", "--git-path", flag)), "存在未结束的 Git 操作");
 		}
 		check(
-			!(await git("diff", "--cached", "--name-only")) &&
-				!/gcq\||rebase2main\|/.test(await git("stash", "list", "--format=%s")),
-			"暂存区或提交队列非空",
-		);
-		check(
-			!(await git("status", "--porcelain", "--", "ai-plugins", ".claude-plugin", ".cursor-plugin", ".agents/plugins")),
-			"发布目录仍有未提交内容",
+			!(await git("ls-files", "--unmerged")) && !/gcq\||rebase2main\|/.test(await git("stash", "list", "--format=%s")),
+			"索引冲突或提交队列非空",
 		);
 	}
 	async function remote(branch) {
@@ -97,11 +94,7 @@ async function runRelease(sha, apply, io) {
 	}
 	await local();
 	await git("diff", "--check", sha + "^", sha);
-	await cmd(
-		process.execPath,
-		"ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs",
-		"--check",
-	);
+	await io.checkReleaseCatalog(sha);
 	const dev = await remote("dev");
 	check(
 		dev !== sha && (await git("rev-list", "--parents", "-1", sha)) === sha + " " + dev,
@@ -114,7 +107,7 @@ async function runRelease(sha, apply, io) {
 	const main = await remote("main");
 	check((await git("rev-parse", "main")) === main, "本地 main 与远端不一致");
 	await git("merge-base", "--is-ancestor", main, sha);
-	io.syncMain(sha, main, false, "dev", false);
+	io.syncMain(sha, main, false, "dev", false, { release: true });
 	check(io.existsSync(machine), "找不到主力机更新脚本");
 	check(
 		(await git("-C", commonRoot, "remote", "get-url", "origin")) === "https://github.com/ruan-cat/common.git",
@@ -249,7 +242,7 @@ async function runRelease(sha, apply, io) {
 	check((await git("rev-parse", "main")) === main, "main 已变化");
 
 	try {
-		io.syncMain(sha, main, true);
+		io.syncMain(sha, main, true, "dev", true, { release: true });
 		log("main", sha);
 	} catch (e) {
 		throw Error("交回模型：dev 和安装阶段已执行，先核对远端 main 和 Release，不得重跑。" + e.message);

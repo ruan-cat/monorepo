@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { checkReleaseCatalog } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/check-release-catalog.mjs";
 import {
 	copyFileSync,
 	existsSync,
@@ -239,7 +240,7 @@ describe("独立目录 CLI", () => {
 		const gate = resolve(import.meta.dirname, "../../scripts/check-staged-skills.mjs").replaceAll("\\", "/");
 		writeFileSync(join(root, ".git/hooks/pre-commit"), '#!/bin/sh\nnode "' + gate + '"\n', { mode: 0o755 });
 		writeFileSync(join(root, "note.txt"), "before");
-		ok("add", "ai-plugins", "note.txt");
+		ok("add", "ai-plugins", "note.txt", "pnpm-workspace.yaml");
 		ok("commit", "-qm", "baseline");
 		const entry = join(root, common.entry);
 		const updated = readFileSync(entry, "utf8").replace(common.version, "1.2.4");
@@ -248,6 +249,11 @@ describe("独立目录 CLI", () => {
 		expect(syncRegistry().status).toBe(0);
 		expect(run("--apply").status).toBe(0);
 		const before = git("write-tree").output;
+		const reviewed = git("rev-parse", "HEAD").output.trim();
+		checkReleaseCatalog(reviewed, root);
+		expect(git("write-tree").output).toBe(before);
+		const stale = git("commit-tree", before.trim(), "-m", "stale release").output.trim();
+		expect(() => checkReleaseCatalog(stale, root)).toThrow(/Command failed/);
 		expect(git("commit", "-qm", "missing registry")).toMatchObject({
 			status: 1,
 			output: expect.stringContaining("skill-registry.json"),

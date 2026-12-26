@@ -10,7 +10,7 @@ description: >-
   明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.0.1"
+  version: "4.0.0"
   dependencies: "git-commit rebase2main init-ai-md"
 ---
 
@@ -28,6 +28,8 @@ metadata:
 转义或行尾规范化逻辑。任一脚本失败，或最终验收未通过，都不得声称发布完成。
 
 ## 先核对正在执行的命令
+
+- 共享工作区可以并行开发和提交。准备版本时显式指定本轮技能，核对共享清单和生成物的差异归属。完整发布用审阅时记录的 SHA，其他会话的未提交、未跟踪和暂存文件原地保留。不要要求清场、代提交或复制整仓。见 [并发发布](references/full-skill-release-workflow.md#共享目录和模型接管)。
 
 - 新技能保留首发版本和 README 校验：已有 `1.0.0` 时用 `-NewSkill example-skill -SkillVersion example-skill=1.0.0`，两处同名，先预演。省略 `-NewSkill` 会失去该校验。
 - Windows Magpie 的 `sync-instructions.mjs --check` 返回 **2 = 已分配正文待同步**。完整发布满足下列前置条件后，由脚本执行一次 `--sync`，再 `--check` 到 0；1 是失败。不要套用云任务谓词的退出码。
@@ -248,7 +250,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 - [ ] Ubuntu 与 Windows 使用同一 Node 版本执行 Registry 和目录只读检查均通过。
 - [ ] registry 可解析、确定性重生成无 diff，entry 均为有效 POSIX repo-relative `SKILL.md` 路径。
 - [ ] Codex/Claude/Cursor 字段矩阵、安装文档和真实 smoke test 证据已核对；无法取得的证据标为“未验证”。
-- [ ] `git diff --check` 通过，工作区只包含本次预期文件。
+- [ ] 本次计划路径的 `git diff --check` 通过，发布提交只包含本轮已审阅内容。
 
 ## 相关资源
 

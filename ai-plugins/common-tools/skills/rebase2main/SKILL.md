@@ -9,12 +9,14 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Rebase to Main
 
 共享目录运行 `sync-main.mjs` 时，个人未暂存或未跟踪文件**原地保留，可以预检**；已有暂存则停止。云端任务仓库对齐有自己的干净工作区要求，不能把那条规则套到这里。
+
+仅 [完整技能发布](../release-ai-plugins/references/full-skill-release-workflow.md#共享目录和模型接管) 调用内部同步函数时，按已审阅的 dev 提交快进，允许普通暂存和本地后续提交。独立 CLI 保留上述检查。
 
 ## 可以直接这样说
 

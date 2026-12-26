@@ -9,7 +9,6 @@ function fixture(fault = "") {
 	let branch = "dev";
 	let dev = old;
 	let main = old;
-	const dirty = fault === "dirty";
 	const calls: string[] = [];
 	const logs: string[] = [];
 	const io = {
@@ -20,8 +19,17 @@ function fixture(fault = "") {
 				fault !== "missingScript") ||
 			(s.endsWith("library.json") && fault !== "unconfigured") ||
 			(fault !== "noEntry" && /[\\/]init-ai-md[\\/]/.test(s)),
-		withSyncLock: (task: () => Promise<void>) => task(),
-		syncMain: (target: string, base: string, apply: boolean) => {
+		withSyncLock: (task: () => Promise<void>, waitMs: number) => {
+			expect(waitMs).toBeGreaterThan(0);
+			return task();
+		},
+		checkReleaseCatalog: (target: string) => {
+			expect(target).toBe(sha);
+			calls.push(process.execPath + " " + catalog + " --check");
+			if (["catalog missing", "catalog stale", "registry stale"].includes(fault)) throw Error(fault);
+		},
+		syncMain: (target: string, base: string, apply: boolean, source: string, remote: boolean, options: unknown) => {
+			expect([source, remote, options]).toEqual(["dev", apply, { release: true }]);
 			if (!apply) return;
 			if (fault === "race") throw Error("main 已移动");
 			expect(base).toBe(main);
@@ -37,9 +45,6 @@ function fixture(fault = "") {
 		run: async (bin: string, args: string[]) => {
 			const line = args.join(" ");
 			calls.push(bin + " " + line);
-			if (args[0] === catalog && ["catalog missing", "catalog stale", "registry stale"].includes(fault)) {
-				return { code: 1, out: "", err: fault };
-			}
 			let out = "";
 			if (line === "-C D:/code/ruan-cat/common remote get-url origin" && fault !== "wrongCommon") {
 				out = "https://github.com/ruan-cat/common.git";
@@ -61,18 +66,21 @@ function fixture(fault = "") {
 			}
 			if (line.startsWith("remote get-url")) out = "https://github.com/ruan-cat/monorepo.git";
 			if (line === "branch --show-current") out = branch;
-			if (line === "rev-parse HEAD") out = sha;
+			if (line === "rev-parse HEAD") out = fault === "dirty" ? "c".repeat(40) : sha;
+			if (line === "merge-base --is-ancestor " + sha + " refs/heads/dev" && fault === "rewritten") code = 1;
 			if (line === "rev-parse main") out = main;
 			if (line.startsWith("rev-list --parents")) out = sha + " " + old + (fault === "merge" ? " " + old : "");
 			if (line.startsWith("diff --name-only")) out = "ai-plugins/common-tools/skills/use-other-model/SKILL.md";
-			if (line === "diff --cached --name-only" && fault === "staged") out = "personal.md";
+			if (line === "ls-files --unmerged" && fault === "conflict") out = "conflict";
+			if (line === "diff --cached --name-only" && fault === "dirty") out = "personal.md";
 			if (line.startsWith("ls-remote")) out = line.endsWith("main") ? main : dev;
 			if (line.startsWith("push origin")) {
 				if (line.endsWith("main")) main = sha;
 				else dev = sha;
 			}
 			if (line.startsWith("checkout")) branch = args[1];
-			if (line === "status --porcelain" && dirty) out = " M personal.md";
+			if (line.startsWith("status --porcelain") && fault === "dirty")
+				out = " M ai-plugins/common-tools/skills/use-memorix/SKILL.md";
 			if (line.startsWith("run list")) {
 				const target = args[args.indexOf("--branch") + 1];
 				out = JSON.stringify(
@@ -162,6 +170,7 @@ describe("完整技能发布", () => {
 	test("本机按顺序安装，全程不动工作区", async () => {
 		const f = fixture("dirty");
 		await f.start();
+		expect(f.calls).toContain("git push origin " + sha + ":refs/heads/dev");
 		const check = f.calls.indexOf(`${process.execPath} ${catalog} --check`);
 		expect(check).toBeGreaterThan(-1);
 		expect(check).toBeLessThan(f.calls.findIndex((c) => c.startsWith("git ls-remote")));
@@ -185,7 +194,7 @@ describe("完整技能发布", () => {
 		expect(f.calls.filter((c) => c.includes("skills add"))).toHaveLength(2);
 		expect(f.calls).toContain("sync main");
 	});
-	test.each(["staged", "merge"])("%s 推送前停止", async (fault) => {
+	test.each(["conflict", "rewritten", "merge"])("%s 推送前停止", async (fault) => {
 		const f = fixture(fault);
 		await expect(f.start()).rejects.toThrow();
 		expect(f.calls.join("\n")).not.toMatch(/git push/);

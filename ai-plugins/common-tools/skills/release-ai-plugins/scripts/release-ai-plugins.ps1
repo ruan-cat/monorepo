@@ -155,6 +155,10 @@ $SkillTrees = @(
 )
 $SkillRegistry = "ai-plugins/skill-registry.json"
 $SkillCatalog = "ai-plugins/docs/skills-catalog.md"
+if ($DoWrite -and (Test-Path -LiteralPath (Join-Path $Root ".git"))) {
+    $planBase = & git -C $Root rev-parse HEAD
+    if ($LASTEXITCODE -ne 0) { Fail "无法核对发布计划基线" }
+}
 $SkillRegistryWorkflow = ".github/workflows/ai-plugins-skill-registry-check.yml"
 $ReleaseScripts = "ai-plugins/common-tools/skills/release-ai-plugins/scripts"
 $SkillRegistryGenerator = Join-Path $Root "$ReleaseScripts/generate-skill-registry.ps1"
@@ -776,7 +780,27 @@ function Write-Atomic {
     }
 }
 
+$writeLock = $null
+try {
 if ($DoWrite) {
+    # 两次 Apply 共用清单和生成物。独占写入期间不占用 Git index，也不阻塞前一版的 CI。
+    if (Test-Path -LiteralPath (Join-Path $Root ".git")) {
+        $gitDir = & git -C $Root rev-parse --absolute-git-dir
+        if ($LASTEXITCODE -ne 0) { Fail "无法定位发布写入锁" }
+        $lockPath = Join-Path $gitDir "release-ai-plugins.apply.lock"
+        try {
+            $writeLock = [IO.FileStream]::new($lockPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None, 1, [IO.FileOptions]::DeleteOnClose)
+        } catch { Fail "无法取得发布写入锁，保留现场，请在上一轮写入结束后重新预演: $lockPath" }
+        & git -C $Root diff --quiet $planBase HEAD -- @PluginJson @MarketplaceJson @Changelogs $SkillRegistry $SkillCatalog
+        if ($LASTEXITCODE -ne 0) { Fail "生成计划期间共享发布基线已变化，请重新预演" }
+        if ($Version) {
+            $shared = @($JsonPlans | ForEach-Object { $_.Rel }) + @($ChangelogPlans | ForEach-Object { $_.Rel })
+            $pending = & git -C $Root --no-optional-locks status --porcelain -- @shared
+            if ($LASTEXITCODE -ne 0 -or $pending) { Fail ("共享版本文件待提交或无法核对，不覆盖: " + ($pending -join ", ")) }
+            $current = (Get-Content -LiteralPath (Get-RepoPath ".claude-plugin/marketplace.json") -Raw -Encoding UTF8 | ConvertFrom-Json).metadata.version
+            if ([version]$Version -le [version]$current) { Fail "版本 $Version 未超过当前版本 $current，请重新预演" }
+        }
+    }
     # 先落盘结构性 transition（move / remove），后续 SKILL.md 写入与版本校验都基于迁移后的真实路径。
     foreach ($t in $Transitions) {
         if ($t.Kind -eq "move") {
@@ -856,12 +880,20 @@ try {
     if ($isGit -ne "true") {
         Warn "未检测到 git 仓库，跳过 git diff --check"
     } else {
-        & git -C $Root diff --check 2>$null | Out-Null
+        $paths = @($SkillRegistry, $SkillCatalog)
+        foreach ($plans in @($JsonPlans, $ChangelogPlans, $ReadmePlans)) {
+            foreach ($plan in $plans) { $paths += $plan.Rel }
+        }
+        foreach ($sc in $SkillChanges) { $paths += (Split-Path -Parent $sc.Path) }
+        & git -C $Root diff --check HEAD -- @paths 2>$null | Out-Null
         if ($LASTEXITCODE -ne 0) { Fail "git diff --check 发现空白错误（trailing whitespace 等），请修复后重试" }
         Ok "git diff --check 通过"
     }
 } finally {
     $ErrorActionPreference = $previousEap
+}
+} finally {
+    if ($null -ne $writeLock) { $writeLock.Dispose() }
 }
 
 # ============ 结束 ============
