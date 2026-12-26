@@ -1,9 +1,4 @@
 {
-	"references": [
-		{
-			"path": "../../tsconfig.md.json"
-		}
-	],
 	"compilerOptions": {
 		"module": "NodeNext",
 		"moduleResolution": "NodeNext",

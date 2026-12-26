@@ -25,7 +25,10 @@
 		// 匹配本地级别的记忆文档
 		"./.workbuddy/**/*.md",
 		"./tests/**/.vitepress/*.md",
-		"**/.vitepress/**/*.vue"
+		"**/.vitepress/**/*.vue",
+		// ProjectDomainDisplay.vue 直接导入的域名数据和项目定义
+		"./packages/domains/src/domains.ts",
+		"./packages/domains/src/types.ts"
 	],
 	"exclude": [],
 	/**

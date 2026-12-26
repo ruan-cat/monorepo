@@ -21,7 +21,7 @@ const { params } = useData();
 // console.log(params.value);
 
 // 获取当前项目名称
-const currentProject = computed(() => params.value.project as string);
+const currentProject = computed(() => params.value?.project);
 
 // 获取当前项目的详细信息
 const projectInfo = computed(() => {
@@ -30,8 +30,8 @@ const projectInfo = computed(() => {
 
 // 获取当前项目的域名列表
 const domains = computed(() => {
-	const projectName = currentProject.value;
-	return projectLikeDomainSet[projectName as keyof typeof projectLikeDomainSet] || [];
+	const projectName = projectInfo.value?.name;
+	return projectName ? projectLikeDomainSet[projectName] : [];
 });
 
 // 格式化完整域名
