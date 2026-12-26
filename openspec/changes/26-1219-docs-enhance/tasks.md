@@ -1,9 +1,9 @@
 ## 当前进度（2026-12-26）
 
-组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。[状态图兼容性](#状态图布局兼容性) 已在 `dev` 修复并通过回归，尚未发布新版 npm 包。[Common 站点](#私有站点) 回接暂缓。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
+组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。[状态图兼容性](#状态图布局兼容性) 修复已随 0.2.1 发布，并在 QQ Bot Task 生产站通过复验。[Common 站点](#私有站点) 回接暂缓。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
 
-- [x] [发布] packages/docs-enhance/package.json - 手动首发 0.1.0 后，已通过 Changesets 和 GitHub Actions OIDC 发布 [0.2.0](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.0)。
-- [x] [发布] packages/vitepress-preset-config/package.json - 已发布 [3.3.0](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.0)，实际 tarball 中对增强包的依赖为 `^0.2.0`。
+- [x] [发布] packages/docs-enhance/package.json - 手动首发 0.1.0 后，已通过 Changesets 和 GitHub Actions OIDC 发布 [0.2.0](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.0)。[发布 PR #180](https://github.com/ruan-cat/monorepo/pull/180) 经 rebase 合入后，[发布工作流](https://github.com/ruan-cat/monorepo/actions/runs/51962626965) 发布 [0.2.1](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.1)。
+- [x] [发布] packages/vitepress-preset-config/package.json - 首轮发布 [3.3.0](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.0)，实际 tarball 中对增强包的依赖为 `^0.2.0`。联动补丁 [3.3.1](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.1) 依赖 `^0.2.1`。两个补丁的 npm latest、tarball SHA-512、来源证明及 Git 标签均已核验，发布提交为 `70d1394d`。
 
 [发布 PR #176](https://github.com/ruan-cat/monorepo/pull/176) 通过 rebase 合入 `059868a0`。[发布工作流](https://github.com/ruan-cat/monorepo/actions/runs/50732397354) 成功，已核对两包的 npm latest、下载产物 SHA-512 和 Git 标签。[发布后四站回归](https://github.com/ruan-cat/monorepo/actions/runs/50732837496) 通过组件单测 9/9、预设测试 14/14、浏览器用例 17/17。以上结果不覆盖私有站。
 
@@ -128,7 +128,8 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 - [x] [调研] design.md - [记录上游证据、最小复现和参数对照](./design.md#状态图布局兼容性调研2026-12-26)。已在隔离进程验证候选参数，未修改已发布包或消费者。
 - [x] [测试] packages/docs-enhance/tests/core.test.ts - 旧版 Markdown-it 未生成图卡，remark 保留代码块。修复后验证 4 个节点、2 条有向边、独立起点、转移标签、原文、方向与嵌套状态。`state-retry.test.ts` 验证配色、重试次数及错误回退。
 - [x] [修复] packages/docs-enhance/src/diagram.ts - 仅对已知状态图布局异常用 `nodeSpacing: 12` 重试一次，保持主题成对、原有 SVG 校验与源码回退。
-- [x] [验证] packages/docs-enhance - 独立临时项目安装本地 tarball，remark 与 Markdown-it 均通过合成图及原故障样本（8 个节点、5 条有向边）的双色输出检查。私有站仍消费已发布版本，未切换依赖。
+- [x] [验证] packages/docs-enhance - 独立临时项目安装本地 tarball，remark 与 Markdown-it 均通过合成图及原故障样本（8 个节点、5 条有向边）的双色输出检查。
+  - QQ Bot Task 通过 npm 精确安装 0.2.1。升级后历史文章由 3 张图与 1 个源码回退恢复为 4 张图。Dot 生产复验 `QQ-STATE-021-9096B83` 确认状态图有 3 个独立起点、8 个节点、5 条转移，搜索、Esc 还焦、源码复制与 PNG 下载通过。独立 Chromium 桌面、窄屏各测亮暗主题，4/4 通过。最终消费端 CI 通过 SSR 4/4、浏览器 14/14。
   - `f471fc9e` 修复共享渲染，`52414d00` 加入三站共用样例和浏览器断言。[四站 CI](https://github.com/ruan-cat/monorepo/actions/runs/51954371835) 通过组件库单测 17/17、预设 14/14、浏览器 17/17。三站状态图检查覆盖桌面与窄屏、明暗、节点与标签重叠、箭头引用、搜索 B、复制源码和 PNG 下载。第四站复验原有预设行为。
 
   - 2026-12-26，Dot 任务 `STATE-52414D` 在三个生产演示站验证真实 SVG 3/3、亮暗视觉 6/6、中文查看器搜索 B 3/3。VitePress 复制源码 50 字符逐字一致，导出 PNG 820 × 880。独立 Chromium 在桌面亮色与窄屏暗色补验三站 6/6。
