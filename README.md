@@ -2,7 +2,7 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ruan-cat/monorepo)
 
-阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。Node.js 要求 `>=24.24.0`，包管理器是 `pnpm@12.31.0`。
+阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。私有根包声明 Node.js `>=24.24.0`，包管理器是 `pnpm@12.31.0`。开发环境另见下方工具链要求。
 
 主要的包和其他包之间，谁依赖谁：
 
@@ -47,7 +47,9 @@ flowchart TB
 
 5.0.0 是私有根包的版本。各发布包仍按自己的公开接口和版本号管理。
 
-从干净检出开始，使用 Node.js 24.24.0 或更高版本和 pnpm 12.31.0。在仓库根目录依次运行：
+从干净检出开始，推荐使用本次验证的 Node.js 24.24.0 和 pnpm 12.31.0。根包、Vite+ 和 tsdown 的 Node.js 版本范围交集是 `^24.24.0 || >=26.0.0`，不包含 Node.js 25。
+
+在仓库根目录依次运行：
 
 ```sh
 pnpm install --frozen-lockfile
