@@ -40,6 +40,88 @@ test("two compilation paths preserve unsupported fences and render supported dia
 		assert.equal(tree.children[0].type, ok ? "paragraph" : "code");
 	}
 });
+const { DOMParser } = new Window();
+function parseDiagram(url: string) {
+	assert.match(url, /^data:image\/svg\+xml;/);
+	const markup = decodeURIComponent(url.slice(url.indexOf(",") + 1));
+	return new DOMParser().parseFromString(markup, "image/svg+xml");
+}
+
+const stateSource = "stateDiagram-v2\n[*] --> A: abc\n[*] --> B: 测试标签测试标签";
+for (const host of ["Markdown-it", "remark"]) {
+	test(`${host} preserves both labelled starts in light and dark state diagrams`, () => {
+		const fence = "```mermaid\n" + stateSource + "\n```";
+		const doc = new Window().document;
+		let light: string;
+		let dark: string;
+		if (host === "Markdown-it") {
+			doc.body.innerHTML = md.render(fence);
+			const figures = doc.querySelectorAll("[data-rdi-diagram]");
+			assert.equal(figures.length, 1);
+			assert.equal(figures[0].getAttribute("data-rdi-source"), stateSource);
+			light = figures[0].querySelector('[data-rdi-diagram-image="light"]').src;
+			dark = figures[0].querySelector('[data-rdi-diagram-image="dark"]').src;
+		} else {
+			const tree = processor.runSync(processor.parse(fence), fence);
+			assert.equal(tree.children.length, 1);
+			const paragraph = tree.children[0];
+			assert.equal(paragraph.type, "paragraph");
+			assert.equal(paragraph.children.length, 1);
+			const image = paragraph.children[0];
+			assert.equal(image.type, "image");
+			assert.equal(image.data.hProperties["data-rdi-source"], stateSource);
+			light = image.url;
+			dark = image.data.hProperties["data-rdi-dark"];
+		}
+		assert.notEqual(light, dark);
+		for (const url of [light, dark]) {
+			const svg = parseDiagram(url);
+			assert.deepEqual(Array.from(svg.querySelectorAll(".node"), (node) => node.getAttribute("data-id")).sort(), [
+				"A",
+				"B",
+				"_start",
+				"_start2",
+			]);
+			assert.equal(svg.querySelectorAll(".edge").length, 2);
+			assert.equal(svg.querySelectorAll('.node[data-shape="state-start"]').length, 2);
+			assert.ok(svg.querySelector("marker#arrowhead polygon"));
+			for (const [from, to, label] of [
+				["_start", "A", "abc"],
+				["_start2", "B", "测试标签测试标签"],
+			]) {
+				const selector = `[data-from="${from}"][data-to="${to}"]`;
+				const edge = svg.querySelector(".edge" + selector);
+				assert.equal(edge?.getAttribute("data-arrow-start"), "false");
+				assert.equal(edge?.getAttribute("data-arrow-end"), "true");
+				assert.equal(edge?.getAttribute("marker-end"), "url(#arrowhead)");
+				assert.equal(svg.querySelector(".edge-label" + selector + " text")?.textContent, label);
+			}
+		}
+	});
+}
+test("explicit state direction and nested states survive the default layout", () => {
+	const directed = stateSource.replace("stateDiagram-v2", "stateDiagram-v2\ndirection LR");
+	const nested = "stateDiagram-v2\nstate Parent {\n[*] --> Child\nChild --> Other: next\n}";
+	const doc = new Window().document;
+	for (const source of [directed, nested]) {
+		doc.body.innerHTML = md.render("```mermaid\n" + source + "\n```");
+		assert.equal(doc.querySelector("[data-rdi-diagram]")?.getAttribute("data-rdi-source"), source);
+		const images = doc.querySelectorAll("img");
+		assert.equal(images.length, 2);
+		for (const image of images) {
+			const svg = parseDiagram(image.src);
+			if (source === directed) {
+				const points = svg.querySelector('.edge[data-to="A"]')?.getAttribute("points");
+				assert.ok(points);
+				const xs = points.split(/\s+/).map((point) => parseFloat(point));
+				assert.ok(xs[0] < xs.at(-1)!);
+			} else {
+				assert.ok(svg.querySelector('.subgraph[data-id="Parent"]'));
+				assert.ok(svg.querySelector('.edge[data-from="Child"][data-to="Other"][data-label="next"]'));
+			}
+		}
+	}
+});
 test("custom element mounts once and disposes with the original table intact", async () => {
 	const win = new Window();
 	const root = win.document.body;
