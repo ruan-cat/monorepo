@@ -54,11 +54,11 @@
 		"registry": "https://registry.npmjs.org/"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown",
 		"docs:dev": "vitepress dev src/docs --port 8080",
 		"build:docs": "vitepress build src/docs",
 		"deploy": "wrangler deploy",
-		"dev": "tsup --watch",
+		"dev": "tsdown --watch",
 		"prebuild": "node ../../scripts/run-automd.cjs",
 		"test:cli:prod": "node dist/cli.cjs --help",
 		"test:cli:task-complete:with-icon:prod": "node dist/cli.cjs task-complete -s manbo -i alice/timeout.gif",
@@ -80,7 +80,7 @@
 		"@types/node": "^20.19.37",
 		"@types/node-notifier": "^8.0.5",
 		"automd": "^0.4.3",
-		"tsup": "^8.5.1",
+		"tsdown": "0.23.12",
 		"typescript": "^5.9.3",
 		"vite-plus": "1.12.0",
 		"vitepress": "^1.6.4",

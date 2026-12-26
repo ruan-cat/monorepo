@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
  * 查找资源目录的通用函数
  *
  * 尝试多个可能的路径，选择存在的那个：
- * 1. dist/{resourceType} (生产环境 - tsup publicDir 复制后的位置)
+ * 1. dist/{resourceType} (生产环境 - tsdown 输出的资源目录)
  * 2. dist/config/../{resourceType} (生产环境 - 如果 config 在子目录)
  * 3. src/assets/{resourceType} (开发环境)
  * 4. src/config/../assets/{resourceType} (开发环境 - 如果 config 在子目录)
