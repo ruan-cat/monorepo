@@ -49,17 +49,17 @@
 
 ## 4. 独立检查器
 
-- [ ] [修改] `packages/skill-check/scripts/creator-bundle.mjs` - 4.1 迁移构建调用和模块来源分析，缺失许可证或意外外部引用时拒绝生成，验证负例。
-- [ ] [修改] `packages/skill-check/tests/distribution.test.ts` - 4.2 迁移复制与依赖断言，验证无工作区链接的 CLI 可独立运行，异常样本失败。
-- [ ] [修改] `packages/skill-check/package.json` - 4.3 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 index 与 cli 的自包含 ESM、无拆包和许可清单。
-- [ ] [删除] `packages/skill-check/tsup.config.ts` - 4.4 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [生成] `ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs` - 4.5 仅用 pnpm --filter @ruan-cat/skill-check run creator:bundle 重建，运行 creator:check 并核对许可、离线诊断和两次结果一致性。
-- [ ] [验证] `ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md` - 4.6 依据源码归属核对回归题，运行 python -X utf8 -B tests/ruancat-skill-creator/review_changes.py 和 python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator，记录结果。
+- [x] [修改] `packages/skill-check/scripts/creator-bundle.mjs` - 4.1 迁移构建调用和模块来源分析，缺失许可证或意外外部引用时拒绝生成，验证负例。
+- [x] [修改] `packages/skill-check/tests/distribution.test.ts` - 4.2 迁移复制与依赖断言，验证无工作区链接的 CLI 可独立运行，异常样本失败。
+- [x] [修改] `packages/skill-check/package.json` - 4.3 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 index 与 cli 的自包含 ESM、无拆包和许可清单。
+- [x] [删除] `packages/skill-check/tsup.config.ts` - 4.4 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [生成] `ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs` - 4.5 仅用 pnpm --filter @ruan-cat/skill-check run creator:bundle 重建，运行 creator:check 并核对许可、离线诊断和两次结果一致性。
+- [x] [验证] `ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md` - 4.6 依据源码归属核对回归题，运行 python -X utf8 -B tests/ruancat-skill-creator/review_changes.py 和 python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator，记录结果。
 
 ## 5. 规则与集成
 
 - [ ] [修改] `.agents/skills/package-linter/SKILL.md` - 5.1 同步建包配置示例、依赖和 bin 规则，用多格式和 CLI 样本复核，防止重新引入 tsup。
-- [ ] [修改] `pnpm-lock.yaml` - 5.2 用 pnpm 生成锁定结果，检查 12 个 importer 和冻结安装。
+- [x] [修改] `pnpm-lock.yaml` - 5.2 用 pnpm 生成锁定结果，检查 12 个 importer 和冻结安装。
 - [ ] [验证] `.github/workflows/ci.yaml` - 5.3 按设计云端重放第一阶段和 12 包冷构建、二次构建、装包消费及负例，记录差异和 SHA。
 
 ## 6. Dot 交接与独立复核
