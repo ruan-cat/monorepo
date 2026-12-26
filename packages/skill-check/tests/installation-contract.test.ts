@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 const connect = "install-skills/scripts/connect-client.mjs";
 const release = "release-ai-plugins/scripts/complete-release.mjs";
+const catalog = "release-ai-plugins/scripts/check-release-catalog.mjs";
 const sync = "init-ai-md/scripts/sync-instructions.mjs";
 const clients = "init-ai-md/scripts/optional-clients.mjs";
 let home: string;
@@ -22,7 +23,7 @@ beforeEach(() => {
 		writeFileSync(path, text);
 	}
 	const source = resolve(import.meta.dirname, "../../../ai-plugins/common-tools/skills");
-	for (const file of [connect, release, sync, clients, "init-ai-md/scripts/compare-outside.mjs"]) {
+	for (const file of [connect, release, catalog, sync, clients, "init-ai-md/scripts/compare-outside.mjs"]) {
 		put(join(skills, file), readFileSync(join(source, file), "utf8"));
 	}
 	for (const name of ["install-skills", "release-ai-plugins", "init-ai-md"]) {
@@ -96,12 +97,13 @@ async function isolated() {
 			copyFileSync: blocked,
 			mkdirSync: blocked,
 			mkdtempSync: blocked,
+			rmSync: blocked,
 			renameSync: blocked,
 			symlinkSync: blocked,
 			writeFileSync: blocked,
 			constants: fs.constants,
 		},
-		"node:os": { homedir: () => home },
+		"node:os": { homedir: () => home, tmpdir: blocked },
 		"node:path": require("node:path"),
 		"node:url": require("node:url"),
 		"node:crypto": { createHash: require("node:crypto").createHash },
@@ -109,6 +111,7 @@ async function isolated() {
 		"node:timers/promises": { setTimeout: blocked },
 		"node:child_process": {
 			execFile: blocked,
+			execFileSync: blocked,
 			spawnSync(bin: string, argv: string[]) {
 				calls.push([bin, ...argv]);
 				return { status: codes.shift(), stdout: "" };
@@ -148,9 +151,14 @@ async function isolated() {
 			const sha = "a".repeat(40),
 				base = "b".repeat(40);
 			let dev = base;
+			let checked = false;
 			await mod.namespace.release(sha, true, {
 				log() {},
 				delay: blocked,
+				checkReleaseCatalog(target: string) {
+					if (target !== sha) throw Error("目录校验未使用发布提交");
+					checked = true;
+				},
 				syncMain() {},
 				withSyncLock: (task: () => unknown) => task(),
 				existsSync: (path: string) =>
@@ -158,7 +166,7 @@ async function isolated() {
 				async run(bin: string, argv: string[]) {
 					const line = argv.join(" ");
 					let out = "";
-					if (bin === "node" && !argv[0].endsWith("generate-skill-catalog.mjs")) {
+					if (bin === "node") {
 						calls.push([bin, ...argv]);
 						return { code: codes.shift(), out, err: "" };
 					}
@@ -176,7 +184,10 @@ async function isolated() {
 					if (line.startsWith("rev-list --parents")) out = sha + " " + base;
 					if (line.startsWith("diff --name-only")) out = "ai-plugins/common-tools/skills/init-ai-md/SKILL.md";
 					if (line.startsWith("ls-remote")) out = line.endsWith("main") ? base : dev;
-					if (line.startsWith("push origin")) dev = sha;
+					if (line.startsWith("push origin")) {
+						if (!checked) throw Error("推送前缺少目录校验");
+						dev = sha;
+					}
 					if (line.includes("Get-Process -Name magpie")) out = "stopped";
 					if (line.includes("skills add")) out = "Installed 3 skills";
 					if (line.includes("update-main-skills")) out = "SUMMARY dev-skills=0 common-tools=0\nSSH_RC=0";

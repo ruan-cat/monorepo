@@ -188,6 +188,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 到 deterministic registry 的生成与校验。PowerShell 负责本地版本准备；Registry 生成器负责规范化 JSON。
 提交后的推送、工作流检查、安装、分支同步与索引回读由 [完整发布脚本](scripts/complete-release.mjs) 执行。
 
+维护完整发布脚本的导入或注入接口时，同步核对仓库内 `packages/skill-check/tests/installation-contract.test.ts` 的隔离安装副本、模块导出和外部操作限制。推送前运行 `pnpm --filter @ruan-cat/skill-check exec vitest run tests/installation-contract.test.ts`，验证真实模块加载和 Magpie 同步顺序。
+
 它不负责 GitHub commit SHA 解析、Cloudflare KV/R2 发布、Worker 部署、MCP session/cache 或增量 registry 数据库。
 
 涉及 marketplace 时，先建立“客户端 → marketplace → plugin manifest → 已发布组件 → 安装/更新/卸载文档
