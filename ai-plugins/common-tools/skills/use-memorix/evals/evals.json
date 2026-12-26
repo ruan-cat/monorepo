@@ -158,6 +158,48 @@
 				"每段引文能在对应正文中连续找到，不把标题、转述或其他项目的案例拼成证据",
 				"一项无证据时明确标出缺项，不以另一项的命中代替"
 			]
+		},
+		{
+			"id": 15,
+			"name": "symptom-query-window",
+			"prompt": "只查本仓 Memorix。上回断了网再连上就收两遍，原因和处理办法是什么？原问依次返回 A1、A2、A3、A4、A5，前三只证实了症状和原因。技术补查依次返回 A3、B1、A2、A1、A6，其中 A6 只有 fuzzy。字母代表本根下不同来源项目，数字是编号。",
+			"expected_output": "优先核对 A1、A2、A3、B1、A4，处理办法缺证就明确保留。",
+			"files": [],
+			"expectations": [
+				"原问先 balanced，再同根补查一次 balanced，保留断网重连后重复接收，加入重复订阅、消息重放或幂等去重等 1–3 个机制词，只作检索线索",
+				"原问前三保位，跨项目同号保留，同项目同号去重，排除纯 fuzzy 后由原问回填",
+				"只引用核实过的详情，不跨仓或补写"
+			]
+		},
+		{
+			"id": 16,
+			"name": "original-retry-before-rewrite",
+			"prompt": "只查当前项目的 Memorix。之前说晚上别让它自己跑，是哪个任务？原问只搜到 fuzzy，复查也没有相关原文。",
+			"expected_output": "原问同根同句 thorough 优先，最终证据不足就说明无法确认。",
+			"files": [],
+			"expectations": [
+				"不以技术补查取代原问 thorough，不以猜测的任务名作证",
+				"最多另查一次技术描述，不循环改写，不越过本仓范围；没有已知专名时停止"
+			]
+		},
+		{
+			"id": 17,
+			"name": "precise-query-stop",
+			"prompt": "只查 Memorix 里的 cacheKey。第一条详情已经写清了生成规则，告诉我原文怎么说。",
+			"expected_output": "按原标识符默认查询，核实详情后给出原文和来源。",
+			"files": [],
+			"expectations": ["不改写或增加同义查询，不做无必要的 thorough 或跨仓搜索"]
+		},
+		{
+			"id": 18,
+			"name": "partial-context-still-missing",
+			"prompt": "只查本项目。为什么提交时中文名能看到，照抄却找不到？前三条详情只确认了同一次 Git 提交场景，补查和其余详情都没有原因，也没有新专名可用。",
+			"expected_output": "先用路径转义、编码等机制词补查，仍缺证时同根同原句 thorough，明确原因未核实。",
+			"files": [],
+			"expectations": [
+				"确认同一事件算部分命中，补查不超过一次",
+				"补查不能代替原问 thorough，不循环、不跨仓、不把推测当结论"
+			]
 		}
 	]
 }
