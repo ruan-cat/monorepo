@@ -34,3 +34,5 @@
 - active｜VuePress preset 3.13 真实旧新 build/pack0 且 LODASH 原件/完整许可验证，实际旧新 packed import/正常 SSR 皆因冻结 Hope rc73/helper rc143 缺 getRootLang 拒；旧公开源码 lodash 未声明，strict 另 21 宿主类型红。独立 direct Hope 同错误。拒绝晋升，两份阻塞候选仅轻量文本索引，不变源/锁，不勾 3.13–3.15。
 
 - active｜Release Toolkit 2.11 初版真实 CJS 直执行 guard 扩张到实际 runSync，禁止执行；唯一 root CJS 局部官方 define 隔离真实静态恢复旧 guard。旧 18、新 19 严格诊断（@changesets/types 暴露 +2/-1）与真实新 watch 丢 tests/run-tests.d.cts 均阻塞，独立纯插件/runner 正负仅部分通过；不集成、不勾 2.11–2.13，阻塞候选仅任务证据。
+
+- active｜Domains 1.2 真实三格式 build/pack 及 ESM/CJS 严格通过，IIFE 新增 5 个未绑定全局，真实浏览器未测；内联许可旧/新不完整。禁止以 VM 或猜测 globalName 代替验收，不签 1.2/2.3/2.4。候选只记录轻量索引。

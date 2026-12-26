@@ -62,6 +62,20 @@
 			},
 			"source_patch_bytes": 2323,
 			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL28",
+			"scope": "Domains 1.2",
+			"status": "blocked_iife_global_difference_and_browser_unavailable",
+			"patch_sha256": "40192f9e16588bfb8aaf4452814a4e36fdaf50210f8e9b8002f327c6bd020089",
+			"receipt_sha256": "1c7bd4e3ba5e7569f755131a9808ba796b5f15956138f05a612919867dbd1038",
+			"observations": {
+				"build_pack": "old/new three formats rc0",
+				"ESM_CJS": "20+15 independent process observations",
+				"IIFE": "five new unbound environment globals; real browser untested",
+				"license": "old/new missing complete Consola, new runtime needs attribution"
+			},
+			"apply_check_rc": 0
 		}
 	]
 }
