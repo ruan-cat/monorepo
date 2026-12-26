@@ -1,6 +1,8 @@
-## 当前进度（2026-12-26）
+## 当前进度（2026-12-27）
 
-组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。[状态图兼容性](#状态图布局兼容性) 修复已随 0.2.1 发布，并在 QQ Bot Task 生产站通过复验。[Common 站点](#私有站点) 回接暂缓。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
+本阶段完成 61/62 项。组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。[状态图兼容性](#状态图布局兼容性) 修复已随 0.2.1 发布，并在 QQ Bot Task 生产站通过复验。仅剩 [Common 站点](#私有站点)，暂停至另行安排，后续通过 PR 推进。本变更保持开放，沿用 [当前执行约定](#当前执行约定)。
+
+**分支交接**　发布后两分支先对齐至 `38cfdd49`，再将四笔维护提交线性同步至 `3a3a6601`，[Release](https://github.com/ruan-cat/monorepo/actions/runs/52002058299) 确认无需重复发包。交接时 `main` 仍在 `3a3a6601`，`dev` 新增一笔事故文档 `2defb6b8`，[CI](https://github.com/ruan-cat/monorepo/actions/runs/52002350714) 通过。此处为时间点记录，续接时重新核对远端。
 
 - [x] [发布] packages/docs-enhance/package.json - 手动首发 0.1.0 后，已通过 Changesets 和 GitHub Actions OIDC 发布 [0.2.0](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.0)。[发布 PR #180](https://github.com/ruan-cat/monorepo/pull/180) 经 rebase 合入后，[发布工作流](https://github.com/ruan-cat/monorepo/actions/runs/51962626965) 发布 [0.2.1](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.1)。
 - [x] [发布] packages/vitepress-preset-config/package.json - 首轮发布 [3.3.0](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.0)，实际 tarball 中对增强包的依赖为 `^0.2.0`。联动补丁 [3.3.1](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.1) 依赖 `^0.2.1`。两个补丁的 npm latest、tarball SHA-512、来源证明及 Git 标签均已核验，发布提交为 `70d1394d`。
@@ -116,8 +118,9 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 ### 私有站点
 
 - [ ] [验证] Common/site - 用 npm 正式包回接 Docus，对照原站测试验证 ProseTable 状态、严格模式回退和 DiagView。
-  - 暂缓，待站点搜索性能及部署 CPU 开销问题处理后再评估。
+  - 暂缓，等待另行安排。启动后在 Common 仓库核对当前分支和站点结构，使用独立任务分支提交 PR。先留存迁移前视觉和交互基线，再接入正式 npm 包，对照入口测试和生产前预览，关注搜索性能及部署 CPU 开销。以 PR 交付供审核，不直接合入或部署。
 - [x] [验证] QQ Bot Task/web - 用 npm 正式包回接 Fumadocs，对照原站测试验证静态 MDX 换页、SSR、timeline 与 DiagView。
+  - 最终接入版本为 0.2.1，消费端 `main` 停在 `49dc6a9d`。已核验依赖清单与锁文件、[SSR 4/4 和浏览器 14/14](https://github.com/ruan-cat/qq-bot-task/actions/runs/51964859289)、[Worker 构建](https://github.com/ruan-cat/qq-bot-task/runs/160666292310)。原始样本的生产复验见 [状态图布局兼容性](#状态图布局兼容性)，早期 0.2.0 的源码回退记录仅作对照。
   - GitHub Actions 的 Linux 视觉测试在 `c756a59` 通过（运行 `51908339859`）。Esc 还焦后先检查焦点归属，再等待布局稳定并取样，避免将视口外的坐标传给截图工具。
   - Windows 独立站接入 `@ruan-cat/docs-enhance@0.2.0`。保留静态 MDX 和时间线解析，表格与图表统一挂载和清理。目录标题在服务端转成可序列化的 HTML，修复 TS2322，`pnpm run types:check` 通过。
   - 原站合成基线 9/9。接入后在站点的 web 目录运行 `node --test tests/mermaid.test.mjs` 通过 4/4，`pnpm run test:visual` 通过 10/10，覆盖换页与后退、查看器单例、Esc 还焦及表格焦点框四边像素。设置 `QQ_VISUAL_DIR` 可保留截图。
