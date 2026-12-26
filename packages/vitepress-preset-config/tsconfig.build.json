@@ -1,9 +1,11 @@
 {
 	"compilerOptions": {
-		"module": "NodeNext",
+		"module": "ESNext",
 		"rootDir": "./src",
-		"moduleResolution": "nodenext",
-		"types": ["node", "vitepress/client"],
+		"moduleResolution": "Bundler",
+		"strict": true,
+		"skipLibCheck": false,
+		"types": ["node", "vitepress/client", "web-bluetooth"],
 		"rewriteRelativeImportExtensions": true
 	},
 	"include": [
