@@ -18,7 +18,7 @@
  *   tsx remove-task.ts  # 使用当前目录
  */
 
-import { removeTask } from "../core/timer.ts";
+import { removeTaskStrict } from "../core/timer.ts";
 import path from "node:path";
 
 // 获取 cwd 参数
@@ -27,7 +27,7 @@ const cwd = cwdArg ? path.resolve(cwdArg) : process.cwd();
 
 try {
 	// 删除任务
-	removeTask(cwd);
+	removeTaskStrict(cwd);
 	console.log(`✅ Task removed successfully for: ${cwd}`);
 	process.exit(0);
 } catch (error) {
