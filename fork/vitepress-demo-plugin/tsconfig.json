@@ -1,5 +1,6 @@
 {
 	"compilerOptions": {
+		"rootDirs": ["./src", "./dist"],
 		"target": "es2018",
 		"module": "esnext",
 		"lib": ["esnext", "DOM"],

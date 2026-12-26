@@ -1,5 +1,6 @@
 {
 	"compilerOptions": {
+		"rootDirs": ["./src", "../../.cache/types/test-app"],
 		"target": "ES2020",
 		"useDefineForClassFields": true,
 		"module": "ESNext",

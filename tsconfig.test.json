@@ -1,6 +1,9 @@
 {
 	"extends": "./tsconfig.base.json",
-	"compilerOptions": { "outDir": "./.cache/types/test" },
+	"compilerOptions": {
+		"rootDirs": [".", "./.cache/types/test"],
+		"outDir": "./.cache/types/test"
+	},
 	"include": [
 		"packages/*/package.json",
 		// 匹配本项目内 全部的测试用例文件

@@ -4,4 +4,6 @@ import { removeDist, buildRootStyle, buildStyle, buildComponent } from "./index.
 
 const { series } = gulp;
 
-export default series(removeDist, buildComponent, buildStyle, buildRootStyle);
+/** @type {ReturnType<typeof series>} */
+const build = series(removeDist, buildComponent, buildStyle, buildRootStyle);
+export default build;
