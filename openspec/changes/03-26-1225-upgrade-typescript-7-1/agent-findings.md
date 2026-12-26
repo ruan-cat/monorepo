@@ -9,7 +9,7 @@
 ## 仍需处理
 
 - 运行 `pnpm run typecheck` 前须构建工作区。只运行根 `tsc -p` 不会检查引用图。两份未渲染的 Markdown 模板仍须由实际渲染宿主处理。
-- [前次消费报告](../02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1226-tar-consumers.md) 记录原始的 26/33。路由选项已改用类型入口。TypeScript 5.0 的 Vue 源码入口和两个文档预设仍需分别核对原始宿主。VitePress 1.6.x 的 Token 自引用可在只导入上游类型时重现。仅仓内修补声明不意味着外部安装者会自动获得补丁，禁止把修补后结果替代原始结果。
+- 原始装包正例 28/33，五组历史诊断单独延期。见 [五组延期项和完整包指纹](../02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1227-tar-consumers.md)。修补依赖后的宿主结果只用于归因，不替换原始统计。新的失败位置不在本次延期范围。
 - VueUse 的五泛型重载在 [TypeScript #58756](https://github.com/microsoft/TypeScript/issues/58756) 描述的场景受影响。上游形式的独立样本在 5.5.4 仍报 TS2383，5.6.2 通过。保留已有重载和公开 peer 范围。`skipLibCheck`、`noCheck` 与工作区别名不得用于装包验收。
 - pnpm peers check 尚有 @types/node、@vitest/ui、katex、unplugin-vue-router、vitepress、vue-tsc 六类提示。TS 7.1.2 的直接工作区编译器与旧版工具内部依赖已分开核实。
 - 原始规划要求的 Linux 完整 tester 仅在推送 dev 后运行。当前 PR 的 Linux 和 Windows 检查、独立 Windows 全量回归分别记录。不能把跳过的 job 计入通过数。仅记录三个标签候选，未创建、移动或推送标签。

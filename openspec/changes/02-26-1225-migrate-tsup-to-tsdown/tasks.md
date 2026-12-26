@@ -60,7 +60,7 @@
 
 - [x] [修改] `.agents/skills/package-linter/SKILL.md` - 5.1 同步建包配置示例、依赖和 bin 规则，用多格式和 CLI 样本复核，防止重新引入 tsup。
 - [x] [修改] `pnpm-lock.yaml` - 5.2 用 pnpm 生成锁定结果，检查 12 个 importer 和冻结安装。
-- [ ] [验证] `.github/workflows/ci.yaml` - 5.3 按设计在隔离环境重放第一阶段和 12 包冷构建、二次构建、装包消费及负例，记录差异和 SHA。
+- [x] [验证] `.github/workflows/ci.yaml` - 5.3 按设计在隔离环境重放第一阶段和 12 包冷构建、二次构建、装包消费及负例，记录差异和 SHA。
 
 ## 6. 交接与独立复核
 
