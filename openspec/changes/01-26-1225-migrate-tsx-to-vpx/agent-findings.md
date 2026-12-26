@@ -32,3 +32,5 @@
 
 - resolved（依赖与自有入口范围）｜REAL-11/12 通过正常批准网络配置恢复官方 npm 和 pnpm 供链元数据：固定独立 tsdown0.23.12 已可用；根锁正常生成且全 28 冻结无漂移，root direct/global tsx 移除的清洁 PATH17 自有入口样本真实验证通过（旧 dereference 负控保留）。4.6 全 CI、正常 lifecycle/corepack、Windows/旧公开 CLI 未验，不代签。
 - active｜Chrome for Testing v1208 官方下载 HEAD403；Playwright 默认会加入 --no-sandbox，真实视觉须取得正常二进制并显式开启沙箱，不以关闭保护或假 DOM 通过。工作盘逼近 0.4GiB，重活前清除仅自己无用副本或使用独占 tmp，不冒进。
+
+- resolved（3.1 限定用法范围）｜按实际 spec 保留退出语义，parse-hook-data 主动处理坏 JSON/错误 cwd 的空行 0 是历史 Bash 消费者约定，不等于未捕获异常应退出 0，既有 vpx/tsx loader 等价已证；不改变公开容错。通用未捕获错误、实际旧 IPC CLI 及 Windows/全 CI 不代签。2.7/2.8 公开解释器与有效合同仍需明确接受范围或另行授权。

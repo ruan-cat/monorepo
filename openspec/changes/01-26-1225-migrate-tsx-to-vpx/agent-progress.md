@@ -1,5 +1,8 @@
 # 01-26-1225-migrate-tsx-to-vpx 交接快照
 
+- 批次 `TC71-179-REAL-13`，输入 `2622038fc3a233f404c7d7c442337b9149ec3853`。独立审查真实规范的“保留退出语义”与“脚本抛出已知错误非零”，3.1 已验证的错误是源码主动捕获并公开约定的 stderr+ 空行 0，非向调用方抛出异常；历史 Bash fallback 依赖该语义。依据“解释器或用法”，原生 Astra X High 独审确认仅用法迁移及既有容错一致可签，明确不证明通用错误非零、源码栈、Windows 或完整 CI。REAL08 两岗原位真实 vpx/旧 loader 合成输入对照及文档命令通过，REAL12 新冻结候选抽样再证旧边界，不改任何业务源码、shebang 或公开合同。阶段 01 累计 38/42，剩 2.7/2.8（任务同时要求解释器/用法但公开兼容保留）、4.6、5.2 不勾。
+- 按用户单项受阻继续无依赖项的指示，保留上述门禁，开始阶段 02 独立 Taze 试点的实际构建/装包对照，不宣称阶段 01 整体关闭。详情见 [阶段02交接](../02-26-1225-migrate-tsup-to-tsdown/agent-progress.md)。
+
 - 批次 `TC71-179-REAL-11/12`，输入 `eaa97ffd5738eaa6ae8e423b0ec1ad3648417604`。2.1、4.2、4.3 限 Linux 清洁 PATH、当前自有活跃入口与实际锁范围通过；阶段 01 累计 37/42，总 37/142。4.6、5.2 与公开错误合同待处理项仍未勾；Windows/实际 VS Code、完整 GHA、普通生命周期另列。四路 GPT-6.2 Astra X High 原生执行与交叉独审，重安装/构建串行。
 - 真实官方 npm 正常网络配置取 tsdown0.23.12 元数据与 install --ignore-scripts 均 0；目标 SRI 与 package-lock 匹配，Rolldown 及 Linux binding1.6.0，351 项工具树（33,178,820 字节）SHA `2aa816aa8153adebf4b064a847dce796d8e895b8b1cc256baf928b88ff648a81`，独审重算一致，版本/帮助 0。旧 release-toolkit 与 claude-notifier 真实 tsup8.5.1 build/pack0，35dist、62tar 正则成员独审；四入口格式、旧内部 runner 包权限 0644、7 通知资产同源、真实外置 node-notifier 保留。未跑完整 prebuild 或正式发布，不算 02 阶段通过。
 - 真实 pnpm12.4.1 正常 lock-only 41.29 秒/3215 供应链通过；双文档结构独审：28 importer/3215 packages/3296 snapshots 仅根直接 tsx 移除与 4.23.15 实例 optional:true，0 无关版本变化，公开 generator 4.19.3 optional peer 和传递版本保持。旧锁 `fe2c32569d3322e440cee3a03547015053cfa4cb766513f46af887904e5a2b84`；新锁 `233ec09f3ad9c9e01a718accb7f39536414b1352c960aaa650761a69026dd2d4`。清洁全 28 冻结 --ignore-scripts 26.51 秒退出 0，2558 包、锁前后相同，root tsx 链接/bin 实际无、generator4.19.3 链接在。供链正常未关闭；原完整 preinstall corepack 可能修改系统，未运行正常生命周期，不代签。
@@ -13,10 +16,4 @@
 - 2.8 单包失败继续与非数组旧容错，3.1 坏 JSON/错误 cwd 类型原、候选均 stderr+ 空行并退出 0，与历史消费者 Bash fallback 有公开兼容关系。保留已有合同，不擅自强制改变错误出口；用户未授权兼容性破坏。5.2 截至输入 28/28 远端单父链、所有 51 最终 blob 与本地一致，最新 5 提交 strict/scope 实查 0，早期公开回执不等同原始逐提交钩子证据；待阶段全量最终审核，未勾。
 - 阶段 02 独立固定工具探针：官方 tsdown 0.23.12 元数据连接超时 10.002 秒、curl rc28/HTTP000，无响应、未安装，不能以内置 0.23.11 代替目标。Chromium 包装器 --version rc127、目标二进制悬空，两个 Playwright 版本期望路径均无浏览器；未启动真实 Chrome、更未关闭沙箱。优先复用已校验依赖准备旧产物与静态测试，不提前声称阶段 02 候选通过。[唯一PR与输入回退](https://github.com/ruan-cat/monorepo/commit/43536b090cb7628eae346bc706451c2caaede0d1)。
 
-- 批次 `TC71-179-REAL-09`，输入 `7c21c94056d606058788deca4d8a72929886d6a1`。3.3、3.4、3.6、3.7 限独立入口/参数/合成用法通过，阶段 01 累计 34/42，总 34/142。四路原生 GPT-6.2 Astra X High，独立返工/复验分人，公开有效参数和原 tsx 环境保持，不强升 Node，无真实业务写或网络。
-- 3.4：旧误把选项当路径实际读合成七技能，返工绿 42/42，独审旧 6/6 复现、新 34/34。缺/空/flag 参数在任何审计读取前退出 1，合法默认/自定义/绝对/相对/显式 ./--json 与两运行器结果保持，旧 shebang 不改。3.6：旧安全双 dry-run 组合吞保护（危险单组合未执行）复现，返工 33/33、独审 32/32，20 个解析负控退出 1 且零配置读取；合法九平台预览、重复 -c、中文路径及./-路径不变，所有业务文件未写，旧公开 tsx 保留。
-- 3.3：旧 help/缺 workdir 误运行或写报告；初返工 33/33 但独审找出 7 个无效 parallel 仍 rc0，保留真实红证，返工 v2 60/60，独审 37/37、235/235。help 提前零调用/零副作用，24 种无效参数退出 1，合法正十进制（前导零、MAX_SAFE_INTEGER）及预览/合并预览用合成白名单桩，业务尾/公开解释器不变。旧零/负数循环未运行，真实 PR/合并未执行。
-- 3.7：实际旧独立 tsx loader 顶层 await 在 CJS 失败、help 先触凭据；仅封装 async main 并前置 help/未知命令。原业务 136 行除缩进逐字同、api/core 不变，所有写授权/团队身份/预检/限额/退出门控保留，hook 格式化另仅 JSON.stringify 换行。返工 53/53、324/324、28/28 对照，独审 45/45：两运行器 help 退出 0 无凭据解析、坏参数正确失败、仅合成 verify/scan 及拒绝负控；非法 limit 按旧顺序读合成 report 但不调用实际 API，与旧行为一致。零真实凭据、外网或合法写命令。3.13 同步支持范围，旧 CLI/dlx/Windows/实际业务未验。
-- 剩余 2.1/2.7/2.8/3.1/4.2/4.3/4.6/5.2 未勾。根 tsx 删除会重算大量可选 peer 锁上下文，必须 pnpm 正常生成并全冻结、清洁 PATH 矩阵，不手删可选 peer/传递依赖；当前独占工作盘余约 1.2GiB，下一重任务先核临时容量。阶段 02 仅预取静态旧产物/许可证矩阵，Vite+ 内置 tsdown0.23.11 不等于目标独立 0.23.12；尚未实施或验收。[输入回退](https://github.com/ruan-cat/monorepo/commit/7c21c94056d606058788deca4d8a72929886d6a1)。
-
-- 更早批次见 [REAL-10 快照](https://github.com/ruan-cat/monorepo/blob/eaa97ffd5738eaa6ae8e423b0ec1ad3648417604/openspec/changes/01-26-1225-migrate-tsx-to-vpx/agent-progress.md) 与草稿 PR 正文。
+- 更早批次见 [REAL-12 快照](https://github.com/ruan-cat/monorepo/blob/2622038fc3a233f404c7d7c442337b9149ec3853/openspec/changes/01-26-1225-migrate-tsx-to-vpx/agent-progress.md)。

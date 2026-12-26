@@ -8,7 +8,7 @@
 
 ## 1. 试点批次
 
-- [ ] [新增] `configs-package/taze-config/tsdown.config.ts` - 1.1 显式配置并对照旧产物验证 ESM cli 与声明及 bin 可执行性。
+- [x] [新增] `configs-package/taze-config/tsdown.config.ts` - 1.1 显式配置并对照旧产物验证 ESM cli 与声明及 bin 可执行性。
 - [ ] [新增] `packages/domains/tsdown.config.ts` - 1.2 显式配置并对照旧产物验证 IIFE 文件名、全局行为和 ESM/CJS 双入口。
 - [ ] [新增] `packages/skill-check/tsdown.config.ts` - 1.3 显式配置并对照旧产物验证 index 与 cli 的自包含 ESM、无拆包和许可清单。
 
