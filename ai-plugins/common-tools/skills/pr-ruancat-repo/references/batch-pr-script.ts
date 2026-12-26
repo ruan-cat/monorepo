@@ -12,16 +12,18 @@
  * 除 TypeScript 运行器外不引入第三方模块。保留原公开 npx tsx 示例，仅供定制脚本参考；不要依赖本参考文件的 shebang 直接运行。
  *
  * 用法：
+ *   npx tsx batch-pr.ts --help
  *   npx tsx batch-pr.ts [--workdir <path>] [--dry-run] [--parallel=<N>]
  *   npx tsx batch-pr.ts merge [--workdir <path>] [--admin] [--parallel=<N>]
  *
  * --workdir <path>: 工作目录，存放 pr-config.json、pr-body.md、commit-message.txt 等
  *                   默认：脚本自身所在目录（推荐将本脚本与配置放在同一目录）
  * --dry-run:        不修改目标仓库，但仍读取 Git/gh 状态并在工作目录写入汇总报告。只在独立合成夹具测试本历史模板。
- * --parallel=<N>:   当前模板只解析等号形式（N 为正整数，默认 1）；应在任务专用脚本中验证参数。
+ * --parallel=<N>:   仅允许出现一次等号形式（N 为十进制数字表示的正安全整数，默认 1）。
  * merge:            合并已创建的 PR（rebase 方式），并清理远程/本地分支
  * --admin:          历史模板参数；任务专用脚本不得默认启用，合并另需明确授权。
- * 当前模板没有专门的 --help，且未完整验证缺值参数；请勿直接运行来查看帮助。
+ * --help / -h:       仅输出帮助，退出 0，不读取工作目录配置、不生成报告或调用 Git/gh。
+ * --workdir 显式提供时不得缺值或紧接选项；连字符开头的路径使用 ./ 前缀或绝对路径。
  *
  * 文件变换支持：
  *   工作目录下的 pr-transform.json（可选）指定 inline 搜索替换规则，
@@ -347,17 +349,54 @@ function resolveChangesDir(workdir: string, repo: string): string | null {
  * 主逻辑
  * ============================================================ */
 
+function printHelp(): void {
+	console.log(`Usage: batch-pr.ts [options]
+  npx tsx batch-pr.ts --help
+  npx tsx batch-pr.ts [--workdir <path>] [--dry-run] [--parallel=<N>]
+  npx tsx batch-pr.ts merge [--workdir <path>] [--dry-run] [--admin] [--parallel=<N>]
+
+Options:
+  --help, -h         仅显示帮助，不读取配置、不生成报告、不调用 Git/gh
+  --workdir <path>   配置目录（未指定时为脚本所在目录；以 - 开头的路径请使用 ./ 或绝对路径）
+  --dry-run          预览，不修改目标仓库，但会调用只读 Git/gh 并生成汇总报告
+  --parallel=<N>     每批仓库数（仅出现一次，十进制正安全整数，默认 1）
+  merge              合并模式；真实合并必须另有明确授权
+  --admin            历史模板参数，不应默认启用
+
+本文件是历史参考模板，仅用于生成定制脚本或隔离合成验证，请勿直接用于真实仓库。`);
+}
+
 async function main(): Promise<void> {
 	// ---- 解析命令行参数 ----
 	const args = process.argv.slice(2);
+	if (args.includes("--help") || args.includes("-h")) {
+		printHelp();
+		return;
+	}
 	const dryRun = args.includes("--dry-run");
 	const workdirIndex = args.indexOf("--workdir");
-	// 默认使用脚本自身所在目录作为工作目录，确保 cd 到任意位置执行都不会读错配置
-	const workdir: string =
-		workdirIndex >= 0 && workdirIndex + 1 < args.length ? path.resolve(args[workdirIndex + 1]) : __dirname;
+	for (let index = 0; index < args.length; index++) {
+		if (args[index] === "--workdir" && (!args[index + 1] || args[index + 1].startsWith("-"))) {
+			console.error("❌ --workdir 需要目录路径参数（以 - 开头的路径请使用 ./ 或绝对路径）");
+			process.exitCode = 1;
+			return;
+		}
+	}
+	// 未指定时保留脚本所在目录作为默认值；显式指定但参数不完整时不得回退。
+	const workdir: string = workdirIndex >= 0 ? path.resolve(args[workdirIndex + 1]) : __dirname;
 
-	const parallelArg = args.find((a) => a.startsWith("--parallel="));
-	const parallelCount = parallelArg ? Number.parseInt(parallelArg.split("=")[1], 10) : 1;
+	const parallelArgs = args.filter((a) => a === "--parallel" || a.startsWith("--parallel="));
+	const parallelValue = parallelArgs[0]?.slice("--parallel=".length);
+	const parallelCount = parallelArgs.length === 0 ? 1 : Number(parallelValue);
+	if (
+		parallelArgs.length > 1 ||
+		(parallelArgs.length === 1 &&
+			(!/^[0-9]+$/.test(parallelValue ?? "") || !Number.isSafeInteger(parallelCount) || parallelCount < 1))
+	) {
+		console.error("❌ --parallel=<N> 仅允许出现一次，N 必须是十进制数字表示的正安全整数");
+		process.exitCode = 1;
+		return;
+	}
 	const mergeMode = args[0] === "merge";
 	const useAdmin = args.includes("--admin");
 
