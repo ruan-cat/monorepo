@@ -1,26 +1,17 @@
 {
-	// 打包成js的配置
-	// https://segmentfault.com/a/1190000044599569
-	"extends": [
-		// "./tsconfig.json"
-	],
 	"compilerOptions": {
-		// 项目的根目录
-		"rootDir": ".",
-		// tsc 编译产物输出目录
+		// tests/fix-consola-esm.test.ts 直接引入仓库根目录的 scripts。
+		"rootDir": "../..",
 		"outDir": "dist",
 		"target": "ES2015",
 		"lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker.ImportScripts", "ScriptHost"],
 		"rewriteRelativeImportExtensions": true,
-		"module": "commonjs",
-		// 模块解析策略
-		// "moduleResolution": "ESNext",
-		"composite": false,
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"moduleDetection": "force",
+		"strict": true,
 		"declaration": true,
-		"noEmit": false,
-		"emitDeclarationOnly": false,
 		"declarationMap": true,
 		"allowJs": true
-		// "allowImportingTsExtensions": true
 	}
 }

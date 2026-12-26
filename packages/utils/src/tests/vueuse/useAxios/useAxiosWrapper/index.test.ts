@@ -1,16 +1,10 @@
 import axios from "axios";
 import qs from "qs";
-import { test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 
 import type { PartialPick } from "type-plus";
 import { useAxiosWrapper } from "@ruan-cat/utils/vueuse";
-import type {
-	UseAxiosOptions,
-	KeyHelper,
-	UseAxiosWrapperParams,
-	KeyAxiosRequestConfig,
-	RemoveUrl,
-} from "@ruan-cat/utils/vueuse";
+import type { UseAxiosOptions, KeyHelper, UseAxiosWrapperParams, KeyAxiosRequestConfig } from "@ruan-cat/utils/vueuse";
 import type { ApifoxModel, Child, Good, HomeCategoryHeads } from "./types/index";
 
 /**
@@ -47,24 +41,21 @@ function createAxiosInstance() {
 
 const instance = createAxiosInstance();
 
-interface _Params<T = any, K extends KeyAxiosRequestConfig<D> = "url", D = any> extends UseAxiosWrapperParams<
-	T,
-	K,
-	UseAxiosOptions<ApifoxModel<T>>,
-	D
-> {}
+type Params<T, K extends KeyAxiosRequestConfig<D>, D> = PartialPick<
+	UseAxiosWrapperParams<K, ApifoxModel<T>, UseAxiosOptions<ApifoxModel<T>>, D>,
+	"instance" | "options"
+>;
 
-type Params = PartialPick<_Params, "instance" | "options">;
-
-function projectRequest<T = any, K extends KeyAxiosRequestConfig = "url", D = any>(params: Params) {
+function projectRequest<T, K extends KeyAxiosRequestConfig<D>, D>(params: Params<T, K, D>) {
 	const {
+		url,
 		config,
 		options = {
 			immediate: false,
 		},
 		instance = createAxiosInstance(),
 	} = params;
-	return useAxiosWrapper<ApifoxModel<T>, RemoveUrl<K>, D>({ config, instance, options });
+	return useAxiosWrapper<K, ApifoxModel<T>, UseAxiosOptions<ApifoxModel<T>>, D>({ url, config, instance, options });
 }
 
 /** 使用 projectRequest 包装过类型的业务接口 */
@@ -76,8 +67,9 @@ function homeCategoryHead_projectRequest() {
 			testsP: `testsP_${number}`;
 		}
 	>({
+		url: "/home/category/head",
 		config: {
-			url: "/home/category/head",
+			data: { testsP: "testsP_1" },
 			method: "get",
 		},
 	});
@@ -85,9 +77,10 @@ function homeCategoryHead_projectRequest() {
 
 /** 直接使用 useAxiosWrapper 的业务接口 */
 function homeCategoryHead() {
-	return useAxiosWrapper<ApifoxModel<HomeCategoryHeads[]>, KeyHelper<"url">>({
+	type Response = ApifoxModel<HomeCategoryHeads[]>;
+	return useAxiosWrapper<KeyHelper<"method">, Response, UseAxiosOptions<Response>, never>({
+		url: "/home/category/head",
 		config: {
-			url: "/home/category/head",
 			method: "get",
 		},
 		instance,
@@ -96,6 +89,19 @@ function homeCategoryHead() {
 		},
 	});
 }
+
+test("两种封装均等待手动请求，并保留业务数据类型", () => {
+	const direct = homeCategoryHead();
+	const wrapped = homeCategoryHead_projectRequest();
+	for (const request of [direct, wrapped]) {
+		expect(request.isLoading.value).toBe(false);
+		expect(request.data.value).toBeUndefined();
+		expectTypeOf(request.data.value).toEqualTypeOf<ApifoxModel<HomeCategoryHeads[]> | undefined>();
+	}
+	type Input = Parameters<typeof wrapped.execute>[0];
+	expectTypeOf<{ data: { testsP: "testsP_1" } }>().toMatchTypeOf<Input>();
+	expectTypeOf<{ data: { testsP: "bad" } }>().not.toMatchTypeOf<Input>();
+});
 
 // 外部练习接口（黑马商城 devtest 环境）已 404 失效，跳过真实请求；恢复外部接口或补 mock 后移除 skip。
 test.skip("测试接口请求", async () => {
