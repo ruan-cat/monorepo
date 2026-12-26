@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Window } from "happy-dom";
+import { Window, type IKeyboardEventInit } from "happy-dom";
 import MarkdownIt from "markdown-it";
 import { unified } from "unified";
 import parse from "remark-parse";
 import gfm from "remark-gfm";
-import { enhanceDocs } from "../dist/index.js";
+import { enhanceDocs, type Options } from "../dist/index.js";
 import tables from "../dist/markdown-it.js";
 import remark from "../dist/remark.js";
 import diagrams from "../dist/markdown-it-mermaid.js";
@@ -13,7 +13,15 @@ import remarkDiagrams from "../dist/remark-mermaid.js";
 
 const source = "| Name | Link |\r\n| :--- | ---: |\r\n| a\\|b | [x](#x) |";
 const md = new MarkdownIt().use(tables).use(tables).use(diagrams);
-const processor = unified().use(parse).use(gfm).use(remark).use(remarkDiagrams);
+const parser = unified().use(parse).use(gfm);
+type MarkdownRoot = ReturnType<typeof parser.parse>;
+const processor = parser.use<[], MarkdownRoot>(remark).use<[], MarkdownRoot>(remarkDiagrams);
+
+// happy-dom 实现的 DOM 与 lib.dom 的声明不完全一致，只在挂载入口适配测试宿主。
+function enhanceBody(body: Window["document"]["body"], options?: Options) {
+	return enhanceDocs(body as unknown as HTMLElement, options);
+}
+
 test("Markdown-it extracts an exact source range and escapes attributes", () => {
 	const root = new Window().document.body;
 	root.innerHTML = md.render("intro\r\n\r\n" + source + "\r\n\r\nafter");
@@ -23,7 +31,7 @@ test("Markdown-it extracts an exact source range and escapes attributes", () => 
 });
 test("remark keeps exact positions and leaves dynamic cells alone", () => {
 	const tree = processor.runSync(processor.parse(source), source);
-	assert.equal(tree.children[0].data.hProperties["data-rdi-source"], source);
+	assert.partialDeepStrictEqual(tree.children[0], { data: { hProperties: { "data-rdi-source": source } } });
 	const node = {
 		type: "table",
 		children: [{ type: "mdxJsxTextElement" }],
@@ -128,22 +136,24 @@ test("custom element mounts once and disposes with the original table intact", a
 	root.innerHTML = md.render(source);
 	const table = root.querySelector("table");
 	const copied: string[] = [];
-	const dispose = enhanceDocs(root, {
+	const dispose = enhanceBody(root, {
 		theme: "vitepress",
 		copy: async (text) => {
 			copied.push(text);
 		},
 	});
-	assert.equal(enhanceDocs(root), dispose);
+	assert.equal(enhanceBody(root), dispose);
 	assert.equal(root.querySelectorAll("rc-doc-toolbar").length, 1);
-	root.querySelector('[data-rdi-action="copy"]').click();
+	const copy = root.querySelector('[data-rdi-action="copy"]');
+	assert.ok(copy instanceof win.HTMLButtonElement);
+	copy.click();
 	assert.deepEqual(copied, [source]);
 	dispose();
 	dispose();
 	assert.equal(root.querySelector("table"), table);
 	assert.equal(root.querySelector("dialog,rc-doc-toolbar"), null);
 	assert.equal(root.hasAttribute("data-rdi-theme"), false);
-	enhanceDocs(root)();
+	enhanceBody(root)();
 	await win.happyDOM.close();
 });
 
@@ -171,9 +181,9 @@ test("a zero-size flowchart stays readable in both Markdown paths", () => {
 test("modal blocks only unmodified site search chords and releases them on dispose", async () => {
 	const win = new Window();
 	const body = win.document.body;
-	const dispose = enhanceDocs(body);
+	const dispose = enhanceBody(body);
 	const dialog = body.querySelector("dialog")!;
-	const allowed = (options) =>
+	const allowed = (options: IKeyboardEventInit) =>
 		dialog.dispatchEvent(new win.KeyboardEvent("keydown", { key: "k", bubbles: true, cancelable: true, ...options }));
 	assert.ok(allowed({ ctrlKey: true }));
 	dialog.open = true;
@@ -212,7 +222,7 @@ test("table icons and in-button failure feedback survive an unavailable clipboar
 	const win = new Window();
 	const root = win.document.body;
 	root.innerHTML = md.render(source);
-	const dispose = enhanceDocs(root, {
+	const dispose = enhanceBody(root, {
 		copy: async () => {
 			throw new Error("denied");
 		},
@@ -225,6 +235,7 @@ test("table icons and in-button failure feedback survive an unavailable clipboar
 		assert.equal(svg?.getAttribute("width"), "16");
 		assert.ok(svg?.querySelector("path"));
 	}
+	assert.ok(buttons[0] instanceof win.HTMLButtonElement);
 	buttons[0].click();
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	assert.equal(buttons[0].textContent, "复制失败");
