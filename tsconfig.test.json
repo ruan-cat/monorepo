@@ -1,23 +1,28 @@
 {
-	// 为monorepo根目录配置的vitest专门设置的配置文件
-	// 废弃 不考虑为vitest实现特定的路径别名设置
 	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"moduleResolution": "bundler",
-		// 本文件被其他的 tsconfig.json 组合 ，用于提供test配置
-		"composite": true
-	},
+	"compilerOptions": { "outDir": "./.cache/types/test" },
 	"include": [
+		"packages/*/package.json",
 		// 匹配本项目内 全部的测试用例文件
 		"**/*.test.ts",
 		// 匹配本项目内 全部位于tests文件夹下的ts文件
 		"**/tests/**/*.ts",
-		// 给 @utils/ 别名使用
-		"./packages/utils/src/**/*.ts",
+		// 复合项目需要列出测试直接导入的实现和宿主声明。
+		"packages/*/src",
+		"./simple-git-hooks.mjs",
+		"packages/cf-build-notifier/server/**/*.ts",
+		"packages/skill-router-mcp/**/*.ts",
+		"packages/skill-check/scripts/*.mjs",
+		"configs-package/*/src/**/*.ts",
+		"tests/**/*.mjs",
+		"ai-plugins/*/skills/*/src",
+		"ai-plugins/*/skills/*/scripts/*.mjs",
+		"ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/*.mjs",
+		"ai-plugins/dev-skills/skills/init-pure-admin-iconify/templates/ReIcon/type.ts",
+		"ai-plugins/dev-skills/skills/init-pure-admin-iconify/templates/ReIcon/src/useIconEffect.ts",
 		"**/.vitepress/**/*.ts",
 		"**/.vitepress/**/*.mts",
 		"**/.vitepress/**/*.vue",
-		"packages/vitepress-preset-config/src/**/*.ts",
 		"packages/vitepress-preset-config/src/**/*.mts",
 		"scripts/**/*.ts"
 	]
