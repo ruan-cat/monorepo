@@ -20,8 +20,8 @@
 - [x] [修改] `configs-package/commitlint-config/package.json` - 2.6 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 CJS index 与 cli，实际加载 Commitlint 配置。
 - [x] [删除] `configs-package/commitlint-config/tsup.config.ts` - 2.7 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [x] [新增] `vite-plugins/vite-plugin-ts-alias/tsdown.config.ts` - 2.8 显式配置并对照旧产物验证 ESM 插件加载和 vite 外部化，隔离核查旧 TS 4.9。
-- [ ] [修改] `vite-plugins/vite-plugin-ts-alias/package.json` - 2.9 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM 插件加载和 vite 外部化，隔离核查旧 TS 4.9。
-- [ ] [删除] `vite-plugins/vite-plugin-ts-alias/tsup.config.ts` - 2.10 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [修改] `vite-plugins/vite-plugin-ts-alias/package.json` - 2.9 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM 插件加载和 vite 外部化，隔离核查旧 TS 4.9。
+- [x] [删除] `vite-plugins/vite-plugin-ts-alias/tsup.config.ts` - 2.10 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [x] [新增] `packages/release-toolkit/tsdown.config.ts` - 2.11 显式配置并对照旧产物验证四入口双格式、不拆包及 watch 增量更新。
 - [x] [修改] `packages/release-toolkit/package.json` - 2.12 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证四入口双格式、不拆包及 watch 增量更新。
 - [x] [删除] `packages/release-toolkit/tsup.config.ts` - 2.13 新配置通过后删除，确认无旧配置引用并从空目录复建。
@@ -29,8 +29,8 @@
 ## 3. 工具和文档包
 
 - [x] [新增] `packages/claude-notifier/tsdown.config.ts` - 3.1 显式配置并对照旧产物验证 CJS、node-notifier 外置、素材复制与 watch。
-- [ ] [修改] `packages/claude-notifier/package.json` - 3.2 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 CJS、node-notifier 外置、素材复制与 watch。
-- [ ] [删除] `packages/claude-notifier/tsup.config.ts` - 3.3 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [修改] `packages/claude-notifier/package.json` - 3.2 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 CJS、node-notifier 外置、素材复制与 watch。
+- [x] [删除] `packages/claude-notifier/tsup.config.ts` - 3.3 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [x] [新增] `packages/vercel-deploy-tool/tsdown.config.ts` - 3.4 显式配置并对照旧产物验证 ESM index 和 cli，vercel 外置且未安装时可安全导入。
 - [x] [修改] `packages/vercel-deploy-tool/package.json` - 3.5 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM index 和 cli，vercel 外置且未安装时可安全导入。
 - [x] [删除] `packages/vercel-deploy-tool/tsup.config.ts` - 3.6 新配置通过后删除，确认无旧配置引用并从空目录复建。
@@ -44,8 +44,8 @@
 - [x] [修改] `packages/vuepress-preset-config/package.json` - 3.14 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM 入口与原声明策略，检查 VuePress 加载。
 - [x] [删除] `packages/vuepress-preset-config/tsup.config.ts` - 3.15 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [x] [新增] `packages/utils/tsdown.config.ts` - 3.16 显式配置并对照旧产物验证四组目录、yaml 外置、兼容依赖内联及 CLI，连续构建不互删。
-- [ ] [修改] `packages/utils/package.json` - 3.17 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证四组目录、yaml 外置、兼容依赖内联及 CLI，连续构建不互删。
-- [ ] [删除] `packages/utils/tsup.config.ts` - 3.18 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [修改] `packages/utils/package.json` - 3.17 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证四组目录、yaml 外置、兼容依赖内联及 CLI，连续构建不互删。
+- [x] [删除] `packages/utils/tsup.config.ts` - 3.18 新配置通过后删除，确认无旧配置引用并从空目录复建。
 
 ## 4. 独立检查器
 

@@ -9,7 +9,7 @@
 ## 技术栈
 
 - **语言**: 纯 TypeScript
-- **构建工具**: tsup（基于 esbuild）
+- **构建工具**: tsdown（基于 Rolldown）
 - **CLI 框架**: commander
 - **通知**: node-notifier
 - **日志**: consola
@@ -69,7 +69,7 @@ packages/claude-notifier/
 │   ├── index.d.cts               # 主模块类型定义
 │   └── assets/                   # 复制的静态资源
 │
-├── tsup.config.ts                # tsup 构建配置
+├── tsdown.config.ts              # tsdown 构建配置
 ├── tsconfig.json                 # TypeScript 配置
 ├── package.json                  # 包配置
 └── README.md                     # 主文档
@@ -182,7 +182,7 @@ export function findResourceDir(currentDirname: string, resourceType: string): s
 
 **路径查找策略**（按优先级）：
 
-1. `dist/{resourceType}` - 生产环境（tsup publicDir 直接复制）
+1. `dist/{resourceType}` - 生产环境（保留素材目录结构）
 2. `dist/config/../{resourceType}` - 生产环境备用
 3. `src/assets/{resourceType}` - 开发环境
 4. `src/config/../assets/{resourceType}` - 开发环境备用
@@ -190,13 +190,7 @@ export function findResourceDir(currentDirname: string, resourceType: string): s
 
 **为什么需要多路径查找？**
 
-在使用 tsup 打包时遇到的问题：
-
-- tsup 的 `publicDir` 配置将 `src/assets/` 内容直接复制到 `dist/` （不是 `dist/assets/`）
-- tsup 将 ESM 转 CJS 时，所有 `import.meta.url` 都指向入口文件的 URL
-- 导致所有模块的 `__dirname` 都指向 `dist/` 而不是 `dist/config/`
-
-通过多路径尝试，确保在各种环境下都能找到正确的资源目录。
+tsdown 分别生成 index 和 cli 两个 CJS 入口。构建时只由 index 复制 src/assets 下的文件到 dist，并监听资源目录。源码和构建产物的目录层级不同，因此按上述顺序查找。
 
 ## 设计决策
 

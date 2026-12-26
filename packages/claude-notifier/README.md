@@ -414,7 +414,7 @@ pnpm run test:cli:task-complete:help
 ## 技术栈
 
 - **TypeScript** - 类型安全
-- **tsup** - 快速构建（基于 esbuild）
+- **tsdown** - 基于 Rolldown 的构建工具
 - **commander** - CLI 框架
 - **node-notifier** - 系统通知
 - **consola** - 日志输出

@@ -63,7 +63,7 @@ describe("@ruan-cat/utils 构建后的窄子路径出口", () => {
 		const result = runEntrypoint(
 			`
 			const { findMonorepoRoot } = await import("@ruan-cat/utils/monorepo");
-			if (!findMonorepoRoot(process.cwd())?.endsWith("monorepo")) process.exit(1);
+			if (findMonorepoRoot(process.cwd()) !== ${JSON.stringify(resolve(packageRoot, "../.."))}) process.exit(1);
 		`,
 			true,
 		);

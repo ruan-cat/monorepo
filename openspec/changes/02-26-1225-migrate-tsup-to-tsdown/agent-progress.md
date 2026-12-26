@@ -1,5 +1,7 @@
 # 02-26-1225-migrate-tsup-to-tsdown 交接快照
 
+- 基于 f6ed1a08 的构建批次。Utils、Claude Notifier、Vite Alias 各自用 tsdown 0.23.12 从空 dist 构建、重建、打包。Utils 配置从 178 行降至 139 行，四组入口放在文件上部；33 个产物与精简前一致，核对 12 张映射、56 个源、19 份许可及 4 个负例。入口测试改用绝对路径验证真实根，4/4。Notifier 配置 124→78 行，7 个素材及 JS/声明与之前候选相同，许可正文保留；watch 新增、修改资源及声明留存通过，未发真实通知。Vite Alias 开发编译器先使用已验证的 5.9.3 以满足 tsdown peer，Vite 8 resolveConfig 实测别名正确。未改公开 peer。
+
 - 基于 3c0429cf 的文档与部署包批次，pnpm 12.31.0 冻结安装通过（锁 cfdd280b）。Docs Enhance、Vercel、VitePress 三包从空目录连续构建两次产物分别 30、4、4，字节相同，压缩包 56、33、25 项。未安装可选 vercel 时导入及 CLI 帮助正常，没有部署。Docs Enhance 单测 9/9，VitePress 预设 Vitest 14/14、生产 SSR 及 Chrome 4/4。VuePress 将 helper 限定在四个 rc 依赖下，延迟创建 Hope 主题以支持裸导入。新旧对照两页 Chrome 截图一致，正式锁下 docs:build 11 页，独立装包 2 页、6 个导出和自定义主题覆盖通过，严格类型的既有依赖诊断另列。
 
 - 本地第一批正式切换（基于 1d556d2c）。Taze、Domains、Commitlint、Release Toolkit 四包使用 tsdown 0.23.12。移除各自旧配置，用包内 CLI 从空 dist 重建后执行 pnpm pack，分别为 9、17、21、26 个包成员。Taze CLI 帮助通过、Vitest 7/7。Domains 浏览器文件 SHA256 8662b550637df55bbff7a9aaab29ead5d6f102bc9fcfda7a68a101c94f91001c 与试点相同。

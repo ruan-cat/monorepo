@@ -4,7 +4,7 @@ export default defineConfig({
 	entry: ["src/index.ts"],
 	target: "node16",
 	minify: false,
-	dts: { generator: "tsc" },
+	dts: true,
 	fixedExtension: false,
 	outputOptions: { codeSplitting: false },
 });
