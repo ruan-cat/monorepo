@@ -11,7 +11,8 @@
 | vercel-deploy-tool      |             36→12 |          0 |        -24 | 配置独立复验；未真实部署           |
 | skill-check             |             30→23 |          0 |         -7 | 配置独立复验；Creator 未切换       |
 | docs-enhance            |            100→53 |          0 |        -47 | 配置独立复验；真实视觉未测         |
-| 其余 5 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| claude-notifier         |           157→124 |          0 |        -33 | 配置独立复验；未真实发送通知       |
+| 其余 4 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
 
 ## utils
 
@@ -50,3 +51,7 @@
 ## docs-enhance
 
 100→53 行，净 -47 无新增辅助。删除清单重复外置与默认，保留真实 DiagView 内联/许可、React use client、onlyBundle/onlyImport、声明及资源；Rolldown 真实正贡献才输出完整真实两许可，不保留固定版本/哈希表或逐引用说明展示。真原/简/观察 build0/3.606、3.611、4.213s，pack0；30dist/56tar，除 THIRD-PARTY-BUILD-NOTICES 外其余 29dist/55tar 逐字节 mode 完全同，新/观察整 168213B tar SHA `c7a6d5371fecbd436e947ffc7e970604539ba40f6e8f1f007ba118aacac45f8b`。34 实际正贡献、7 实际锁定 DiagView 物理模块，0 其他第三方、真实 400B Rolldown runtime；官网完整两许可及原 DiagView MIT 原字节均完整，9 公开 exports/CSS，React 首句 use client 不变。AST 两版 18JS、37 相对边闭合、23 个实际 literal dynamic site，无新增未知外置；独立 Markdown 真实两 tar2/2（表格、亮暗图、非法图源码回退），实际 HTML/CSS 逐字同。简单 stateDiagram 首轮误设回退，两版均渲染，另非法图验证原回退，保留误设。真实 hook 正 1、无 runtime/零贡献 2 不 emit、缺 LICENSE/空白/软链/缺补充许可/错版本 5 负 0emit；非空后置改文动态读取可 emit，独立原字节比对拒绝，明确信任边界。原 4 源 108hunk 真实 patch SHA 与锁一致，GNU reverse 首轮 2 hunk 不匹配、过时 index 头 3/4 后像，未伪称新逆向全部通过；引用已验 REAL20 四前像及本轮 55 非 notice 全同。若改变 patch 重新验证。配置 SHA `ccff93acd17d322148c75e0e426ae762d52e66d705a6fdfecc8eb45f8bed4338`、汇总 `f534056be0b9f48612b6d70179e9aebeaed0e5e12ffd674dcec482a80588e94a`、图许可 `145589545ccda91c7518373f9a147a89464ea63f90e953f7a22a6e8b6d92371f`、hook `bd32a930dd3423db10d8e2701caae2cd7c1c988cf98b70e9e7d7e40e65998e17`。未重新跑全 strict 或真实浏览器，未改正式 manifest/锁，不代签 3.8/3.9/6.x。
+
+## claude-notifier
+
+157→124 行、净 -33、无辅助。删除固定版本/许可哈希表及四个重复 manifest 外置表达式和默认；保留两独立 CJS、node18、minify:false、named、声明和 onlyBundle/onlyImport、自有 regular 素材树与目录 watch、清理策略及实际完整许可。剩余逻辑各项承担真实素材/监听/声明/许可，独审不建议为了行数损害现有证据或搬家。真实同一冻结原 157 构建 0/4.814s、简 4.610s、简直接 2.811s，全部 pack0，实际 13dist/39tar（以本次原包为分母不套旧历史 38），三整包 SHA `55cf6079cf73755011b7f084709ce838173a115faa27b6e19ab489f252708447` 完全同。两 CJS 真实模块图同，runtime 各 1010，外部仅四个清单依赖、7 真实素材以及两完整许可和动态摘要原字节同。真实两包 27 exports 及纯 API，根和 6 命令 help14/14 同、缺真实 node-notifier rc1；异人新独占只读消费者 8/8（含缺外部、只读权限禁止 child/write），未真实发送通知/播放/读取真实配置。实际 watch5/5：冷、源变/CLI 声明保持、已有素材、新目录、恢复；SIGINT -2 无残留、删除素材直至普通 clean 仍旧留的原边界保持、普通 clean 复建字节同、copy 软链接拒。真实许可 hook 正/无 runtime 正常；缺 MIT、空 THIRD 各 1 零 emit；非空后置异文会 emit 而独立原字节对照明确拒绝，不宣称动态读文件能防任意事后篡改。固定官方源/实际图/原件复核。候选 SHA `9c3b316777bf12a1908d313314b4e68ddfb884d4d02778e032ec4cfffd95499e`，汇总 SHA `8817ab66cb2cb2df467dd7eef32469ef23d4709f2ea095891a91100120c09da4`，watch `294b3d7b9d457506302ac0a1fba397fc449434ba243f7fd72fa1294db07bd6e5`、hook `62bc41705719fefbc8944296ef0188d5c2e6ae3d06c879c066f6d4507964fe62`。不代签 3.2/3.3、正式迁移或 Windows 真实通知。
