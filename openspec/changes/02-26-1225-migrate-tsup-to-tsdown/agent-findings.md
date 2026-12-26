@@ -22,3 +22,5 @@
 - active｜固定 Playwright1.58.2 默认可加 --no-sandbox，真实验收需显式 chromiumSandbox:true、核实际启动参数/本地 marker GET；目前二进制/可达性均阻塞。
 
 - mitigated-pilot｜Vercel Deploy Tool 3.4 真实独立旧新 ESM/CLI、缺可选 vercel 安全导入及 strict 声明通过，新继承声明 map 实物不等已窄修。旧/新 init 均缺根 templates、真实 rc1 零写，保留既有缺陷。正式锁/prebuild/部署/Windows 未验。
+
+- mitigated-pilot｜Notifier 3.1 真实初版 watch 误删空 CLI 声明；精确官方 watch-only hook 保留首次 clean，真实正向双入口、既有及新增合成资源和恢复、声明稳定、退出均过，实际许可双入口补齐。旧 watch 无响应、删除 watch 副本残留、新增独立触发与新目录仍未证，普通 clean 通过。仅签试点范围，正式锁/默认/Windows 不勾。
