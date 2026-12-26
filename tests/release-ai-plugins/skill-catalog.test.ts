@@ -203,10 +203,87 @@ function workspace() {
 	};
 	const setup = run(registryScript, "--apply");
 	expect(setup.status, setup.output).toBe(0);
-	return { root, parent, manifest, catalog, run: (...args: string[]) => run(cli, ...args) };
+	return {
+		root,
+		parent,
+		manifest,
+		catalog,
+		run: (...args: string[]) => run(cli, ...args),
+		syncRegistry: () => run(registryScript, "--apply"),
+	};
 }
 
 describe("独立目录 CLI", () => {
+	it("暂存检查跟随本次提交索引，拒绝漏暂存并保留工作区", () => {
+		const { root, run, syncRegistry, catalog, manifest } = workspace();
+		const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+		const git = (...args: string[]) => {
+			const result = spawnSync("git", ["-c", "core.autocrlf=false", "-c", "core.hooksPath=.git/hooks", ...args], {
+				cwd: root,
+				env,
+				encoding: "utf8",
+			});
+			if (result.error) throw result.error;
+			return { status: result.status, output: result.stdout + result.stderr };
+		};
+		const ok = (...args: string[]) => {
+			const result = git(...args);
+			expect(result.status, result.output).toBe(0);
+		};
+		expect(run("--apply").status).toBe(0);
+		ok("init", "-q", "--template=");
+		ok("config", "user.name", "Fixture");
+		ok("config", "user.email", "fixture@example.invalid");
+		ok("config", "commit.gpgsign", "false");
+		mkdirSync(join(root, ".git/hooks"), { recursive: true });
+		const gate = resolve(import.meta.dirname, "../../scripts/check-staged-skills.mjs").replaceAll("\\", "/");
+		writeFileSync(join(root, ".git/hooks/pre-commit"), '#!/bin/sh\nnode "' + gate + '"\n', { mode: 0o755 });
+		writeFileSync(join(root, "note.txt"), "before");
+		ok("add", "ai-plugins", "note.txt");
+		ok("commit", "-qm", "baseline");
+		const entry = join(root, common.entry);
+		const updated = readFileSync(entry, "utf8").replace(common.version, "1.2.4");
+		writeFileSync(entry, updated);
+		ok("add", common.entry);
+		expect(syncRegistry().status).toBe(0);
+		expect(run("--apply").status).toBe(0);
+		const before = git("write-tree").output;
+		expect(git("commit", "-qm", "missing registry")).toMatchObject({
+			status: 1,
+			output: expect.stringContaining("skill-registry.json"),
+		});
+		expect(git("write-tree").output).toBe(before);
+		writeFileSync(join(root, "note.txt"), "after");
+		ok("commit", "--only", "-qm", "unrelated", "--", "note.txt");
+		ok("add", manifest);
+		expect(git("commit", "-qm", "missing catalog")).toMatchObject({
+			status: 1,
+			output: expect.stringContaining(catalogFile),
+		});
+		ok("add", catalog);
+		writeFileSync(entry, "unstaged edit");
+		ok("commit", "-qm", "consistent index");
+		expect(readFileSync(entry, "utf8")).toBe("unstaged edit");
+		expect(git("show", "HEAD:" + common.entry).output).toBe(updated);
+		ok("rm", "--cached", common.entry);
+		expect(git("commit", "-qm", "missing entry").status).toBe(1);
+	}, 20000);
+
+	it("单款技能只升版本时依次检出旧注册表和旧目录，正文独立修改可通过", () => {
+		const { root, run, syncRegistry } = workspace();
+		const entry = join(root, common.entry);
+		expect(run("--apply").status).toBe(0);
+		const updated = readFileSync(entry, "utf8") + "\n只改正文\n";
+		writeFileSync(entry, updated);
+		expect(run("--check").status).toBe(0);
+		writeFileSync(entry, updated.replace(common.version, "1.2.4"));
+		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining("skill-registry.json") });
+		expect(syncRegistry().status).toBe(0);
+		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
+		expect(run("--apply").status).toBe(0);
+		expect(run("--check").status).toBe(0);
+	});
+
 	it("默认只读，缺页和陈旧页可定位，显式生成后复查且连续两次字节相同", () => {
 		const { run, catalog, manifest } = workspace();
 		const registryBefore = readFileSync(manifest);
