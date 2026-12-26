@@ -7,11 +7,11 @@ description: >-
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
   跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。
-  日常 search 第一跳不带 --quality（balanced）。同一条 query 为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
+  日常 search 第一跳不带 --quality（balanced）。原问或指定检索词为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.3.0"
+  version: "4.4.0"
   dependencies: "pr-ruancat-repo"
 ---
 
@@ -28,6 +28,7 @@ metadata:
 ## 只读查找的最短路径
 
 - 记得事情但不知道标题，第一条 search 的 query 直接复制用户原问，保留中文、否定词、例外和技术名词。先查后改写。已有当前根和身份核对结果就复用。
+- 口语、省略对象或只记得症状，原问前三条详情仍缺证时，按 [技术补查](references/memory-operations.md#技术补查) 在当前根最多追加一次 balanced，用 1–3 个可能的机制词作检索线索，不能据此下结论。保留原问前三，按改写排名去重补到五条。原问零命中、仅 fuzzy 或详情均不相关，先同根同句 thorough。精确查询和已有充分证据的请求跳过补查。
 - 询问惯例、沿用个人做法，或交办一件需要遵循既有偏好的事，先用完整任务原句取 context。看到相关的 `durable:<uuid>`，下一步先原样运行 `memorix memory long-term show --cwd "<当前 Git 根>" --id "durable:<uuid>" --json`。操作名保留 `long-term show` 两段，不能缩成 `show`，也不能用整数详情命令代替。先开齐相关引用，再为缺少的项目事实补查 search 和 detail。只有摘要、命令失败或未打开时，不得引用该条。
 - 从实际回包复制编号，逐条核对原文。工具支持批量时可合并同一根的读取。多项要求逐项对应证据，读齐就停止。不要把背景相似、方向相反或缺少关键条件的资料列为依据。
 - 回答前逐项检查“对象、条件、结论”是否相符。只引用能直接回答该项的最少记录，缺证就留空。相似案例不能证明本项目也有相同决定。
@@ -60,7 +61,7 @@ metadata:
 
 一次只进一个域；跨域时按「先诊断、再写入」顺序拆成两轮，不把多个写操作混在一次确认里。
 
-跨项目找已有 observation 走 memory 域，步骤在 `references/memory-operations.md` 的「读取路径」。本技能不写克隆根、不写目录别名、不写任何仓库绝对路径。路径只读全局技能 `pr-ruancat-repo` 的 `references/target-repos.md`。第一跳不带 `--quality`，这是 `balanced`。同一 `--cwd`、同一 query 为零、只有 fuzzy 或详情均不相关时，必须再跑 `--quality thorough`，然后才能离开这个根。允许跨仓且当前项目在 thorough 之后仍没有经原文核实的相关命中，才按清单里磁盘上还在的目录各搜；每个根同样先 `balanced` 再 `thorough`。未检出的行跳过。`fast` 只用于刚写入记录的收尾对照，不能代替 `thorough`。这一档跑完之前不要说找不到。写入仍只锁当前工作区的 `--cwd`。long-term 是另一张表，没有 search，不拿它代替这次跨项目 observation 检索。
+跨项目找已有 observation 走 memory 域，步骤在 `references/memory-operations.md` 的「读取路径」。本技能不写克隆根、不写目录别名、不写任何仓库绝对路径。路径只读全局技能 `pr-ruancat-repo` 的 `references/target-repos.md`。第一跳不带 `--quality`，这是 `balanced`。对原问或指定检索词，同一 `--cwd`、同一 query 为零、只有 fuzzy 或详情均不相关时，必须再跑 `--quality thorough`，然后才能离开这个根。允许跨仓且当前项目完成原问 thorough 和适用的技术补查后仍没有经原文核实的相关命中，才按清单里磁盘上还在的目录各搜；每个根同样先 `balanced` 再 `thorough`。未检出的行跳过。`fast` 只用于刚写入记录的收尾对照，不能代替 `thorough`。这一档跑完之前不要说找不到。写入仍只锁当前工作区的 `--cwd`。long-term 是另一张表，没有 search，不拿它代替这次跨项目 observation 检索。
 
 写入后只读验证，不重复存储。long-term 用 `memory long-term list` 读回，核对 context 的选中引用并用 `memory long-term show` 展开 后按 [全局记忆](references/long-term.md) 收尾。`search` 只覆盖 observation 表，long-term 不走 search 或黄金集。
 
