@@ -164,12 +164,19 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 					);
 				}
 			}
-			const consumeLinkedText = (markdown) => {
-				const tokens = new MarkdownIt().parse(markdown, {});
+			const consumeLinkedText = (markdown: string) => {
+				type Token = {
+					type: string;
+					content: string;
+					children: Token[] | null;
+					attrGet(name: string): string | null;
+				};
+				const tokens: Token[] = new MarkdownIt().parse(markdown, {});
 				const inline = tokens.find(
 					(token) =>
 						token.type === "inline" && token.children && token.children.some((child) => child.type === "link_open"),
 				);
+				if (!inline?.children) throw new Error("未找到包含链接的行内 Markdown 片段");
 				const children = inline.children;
 				const linkIndex = children.findIndex((child) => child.type === "link_open");
 				const before = children[linkIndex - 1];

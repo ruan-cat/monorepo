@@ -1,5 +1,5 @@
-import { defineConfig } from "vitepress";
-import baseConfig from "vitepress-carbon/config";
+import { defineConfigWithTheme } from "vitepress";
+import baseConfig, { type ThemeConfig } from "vitepress-carbon/config";
 import { generateSidebar } from "vitepress-sidebar";
 
 import { moveMdAsHomePage } from "../../../tools/move-md-as-home-page.ts";
@@ -17,7 +17,7 @@ moveMdAsHomePage({
  * @see https://github.com/brenoepics/vitepress-carbon
  * @see https://carbon.breno.tech/guide/configuration
  */
-export default defineConfig({
+export default defineConfigWithTheme<ThemeConfig>({
 	head: [["link", { rel: "icon", type: "image/svg+xml", href: `/${name}/favicon.svg` }]],
 	title: "vitepress-carbon主题",
 	description: "vitepress-carbon主题",
