@@ -1,5 +1,17 @@
 # 01-26-1225-migrate-tsx-to-vpx 交接快照
 
+- 阶段 01 收口 42/42。实际回退点 2f763234，源脚本提交 2bf62550。Commitlint 严格预检及实际消息回验通过。GitHub PR 与 refs/heads/upgrade/ts71-tsdown-vpx 已核对一致，四个文件与独立审核副本逐项相同。历史脚本组 31 条消息回验通过，另用 Git Bash 对两个新 shebang 直接启动 2/2。两个文件以 0644 分发，外部用户若自行加执行权限，需提供 vpx，显式 tsx 调用仍可用。
+
+## 本地复验
+
+- 2026-12-26，代码基准及回退点为 [2f763234](https://github.com/ruan-cat/monorepo/commit/2f76323425098d507e5a7c0d45b6db4d5b22755f)。Windows Node 24.24.0、pnpm 12.31.0。新旧 `pnpm pack` 的两份入口均为 0644、非 bin，包的 `./src/*` 和 Node 范围未变。按 [Vite+ 解释器说明](https://viteplus.dev/guide/vpx#shebang-scripts) 切换首行，包外继续支持显式 tsx。
+- 2.7、2.8 共 56/56。中文及空格路径下，旧包 tsx 4.23.15、新包显式 tsx、新包 vpx 1.12.0、仓内目录布局 vpx 各 14 项。删除入口使用真实计时器和合成状态，验证默认目录、选择性删除、旧格式及坏 JSON、坏结构、模拟 EACCES，后三项退出 1。通知器与 Octokit 使用离线替身。同步入口覆盖无令牌、空输入、坏 JSON、仓库名错误、空列表、模拟新建和更新及单项 403。未操作真实任务、发送通知或发布。
+- 4.6 的 [Ubuntu PR 脚本任务](https://github.com/ruan-cat/monorepo/actions/runs/51957941474/job/160644526596) 以 `2f763234` 的测试合并 `036bd7a5` 为输入。提交校验 112 通过，钩子与委托 51 通过、1 跳过，Git 检查 9、临时资源 11、日志解析 20、vpx 样本 16 均通过。本地 Git Bash 按原工作流运行路径选择器，6 组合成 NUL 路径和真实 `85e824b5...2f763234` 差异均符合预期。仅 push dev 触发的 `tester` 未运行。上面两条新首行用本地隔离样本验证。
+- 活跃工作区命令和自动化配置已无 tsx 运行调用。保留 `generate-code-workspace` 的可选 peer 4.19.3 及传递锁、7 个独立脚本和示例的外部调用、VS Code 技能模板、两份公开源码的包外用法。旧变更日志和历史证据保留原命令。
+- [历史跨平台检查](https://github.com/ruan-cat/monorepo/actions/runs/51957136087) 在 `876ceec2` 的 Linux、Windows、PowerShell 5.1/7 均通过。[2f763234 的独立登记检查](https://github.com/ruan-cat/monorepo/actions/runs/51957941517) 因 use-memorix 版本及描述不一致失败。该工作流不验证上述两个脚本。
+
+## 历史记录
+
 - `TC71-179-REAL-30/31`（用户已授权证据历史改写，当前任务实际源仍同前）：4.6 有限安全 Linux 补测真实通过。隔离全旧产物 utils35/commitlint4/release24 逐 SHA 原样复制到独占工作区（不构建、不修改共享/锁），私有 HOME/XDG/CODEX_HOME、正常非特权无路由；实际原 pnpm 包装预检试图执行全 28 安装，安全守卫主动终止 -15，无安装/外网请求，保留失败。随后直接真实冻结 Vitest4.1.12 执行原参数/用例：PR 钩子及委托封包 8 文件 51 通过/1 真实安装 LIVE_SMOKE 强制跳过 rc0/27.055 秒；原 changelog-parsing 20/20 rc0/2.626 秒；剩余 6 commitlint 文件 91/91 rc0/5.439 秒。合计 15 文件 162 通过/1 跳过/0 失败；不冒称原 pnpm 包装成功或真实 Codex 执行。独立 B 实抽三组 28 通过/0 失败，1 强制 skip、58 未选择；真实本地 bare push、alternate index/worktree、原 changelog 与配置，全部隔离、无真实 GitHub/用户目录。A 原始汇总 SHA `bb6fdd7655bb7e01210caa9dd6ab2b5c24f61a77e7cb64c9bfddf29bec3cd014`，B 独审 `ba8d23d10f4b4ba02bb0738eaf63f304cbac44ccc34bfea32129b825e45be531`。实际 PR selector 前置标准非特权 unshare 已进入 Python，但真实 `socket.if_nameindex` EPERM rc1/0.202 秒，0/6 合成 Git 未启动。按安全约束未启动 cleanup namespace 或测试（0/11 未测、无 rc），不绕过/重试。只读核四源 SHA、自造 fixture 已清、共享不变；摘要 `2fd9a4ca0a996a6e77068995c8a3201de37f3f4ffebc7a31c30b3fa812c8aa1f`。4.6 完整 CI/原生命周期/cleanup 私有 PID+proc/Windows 未证、4.6 与 5.2 不勾，2.7/2.8 公开解释器兼容冲突仍保留。
 - 已发生的 GitHub PR CI [51901636617](https://github.com/ruan-cat/monorepo/actions/runs/51901636617) 真实 `pr-paths`、`skill-commit-scopes`、`skill-router-mcp/verify` 均 success，full `tester` skipped。该 run 对测试合并 head 而非 Dot 独立候选，也非要求的本地六组选择器/Windows、普通完整 CI 生命周期，不以远端结果抵消上述未验。
 
