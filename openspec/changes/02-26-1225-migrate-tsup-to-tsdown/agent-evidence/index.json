@@ -46,6 +46,22 @@
 			},
 			"source_patch_bytes": 5435,
 			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL27",
+			"scope": "Release Toolkit 2.11",
+			"status": "blocked_watch_and_strict_declarations",
+			"patch_sha256": "778537997e512a52e300ff7160970aa26b7c661491544ab90535bf09156ecb29",
+			"receipt_sha256": "d9f42ed0ff2430824dec6d0d65362c5bcaf9df8902327990e9aa69cb12d83fa3",
+			"observations": {
+				"one_shot": "24/24",
+				"initial_cjs_guard": "unsafe direct-run expansion, not executed",
+				"guard_candidate": "static compatibility verified",
+				"strict": "18 old / 19 new diagnostics",
+				"watch": "23 new vs 24 old; run-tests.d.cts missing"
+			},
+			"source_patch_bytes": 2323,
+			"apply_check_rc": 0
 		}
 	]
 }
