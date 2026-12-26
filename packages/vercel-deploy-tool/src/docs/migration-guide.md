@@ -138,7 +138,7 @@ import type { VercelDeployConfig } from "@ruan-cat/vercel-deploy-tool";
 #### 4. 构建系统变更
 
 - **旧版本**：使用 Vite 构建
-- **新版本**：使用 tsup 构建，输出 ESM 格式
+- **新版本**：使用 tsdown 构建，输出 ESM 格式
 
 #### 5. 任务调度库变更
 

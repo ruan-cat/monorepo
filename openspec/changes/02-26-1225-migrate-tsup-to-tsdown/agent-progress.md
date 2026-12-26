@@ -1,5 +1,7 @@
 # 02-26-1225-migrate-tsup-to-tsdown 交接快照
 
+- 基于 3c0429cf 的文档与部署包批次，pnpm 12.31.0 冻结安装通过（锁 cfdd280b）。Docs Enhance、Vercel、VitePress 三包从空目录连续构建两次产物分别 30、4、4，字节相同，压缩包 56、33、25 项。未安装可选 vercel 时导入及 CLI 帮助正常，没有部署。Docs Enhance 单测 9/9，VitePress 预设 Vitest 14/14、生产 SSR 及 Chrome 4/4。VuePress 将 helper 限定在四个 rc 依赖下，延迟创建 Hope 主题以支持裸导入。新旧对照两页 Chrome 截图一致，正式锁下 docs:build 11 页，独立装包 2 页、6 个导出和自定义主题覆盖通过，严格类型的既有依赖诊断另列。
+
 - 本地第一批正式切换（基于 1d556d2c）。Taze、Domains、Commitlint、Release Toolkit 四包使用 tsdown 0.23.12。移除各自旧配置，用包内 CLI 从空 dist 重建后执行 pnpm pack，分别为 9、17、21、26 个包成员。Taze CLI 帮助通过、Vitest 7/7。Domains 浏览器文件 SHA256 8662b550637df55bbff7a9aaab29ead5d6f102bc9fcfda7a68a101c94f91001c 与试点相同。
 - Commitlint 双 CJS 入口独立构建，附实际 Rolldown 许可。CLI 帮助、根配置加载及 112/112 用例通过。pkg-types 和 @changesets/types 随公开声明安装，补充 inquirer 类型。独立 tar 消费者以 pnpm 默认提升及声明 peer 严格检查源码和产物通过，禁用提升时 cz-git 仍有 5 条上游引用问题。Release Toolkit 四入口、双格式保持 24 个产物；双 runner 各 16/16，watch 增量、故意破坏、恢复等 5 项通过，旧 Windows watch 未响应变更。未执行根同步入口。
 - pnpm 12.31.0 install --ignore-scripts --frozen-lockfile 成功，锁摘要 13cb4841。28 个 importer 中 23 个文本变化，仅上述 4 个有直接依赖变化。Nuxt 间接 Rolldown 1.4.0 → 1.6.0，Vite 可选 tsx 4.23.15 → 4.21.0。新锁下三站生产复建通过，Chrome 交互再验 13/13。仍需完成其余受影响宿主验证及 peer 诊断，不能推断全仓通过。
