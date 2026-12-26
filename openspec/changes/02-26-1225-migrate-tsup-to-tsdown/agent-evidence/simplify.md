@@ -6,7 +6,8 @@
 | ----------------------- | ----------------: | ---------: | ---------: | ---------------------------------- |
 | utils                   |           307→178 |        102 |        -27 | 配置独立复验；正式迁移未做         |
 | vitepress-preset-config |             54→16 |          0 |        -38 | 配置独立复验；既有宿主严格错误保留 |
-| 其余 10 包              |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| taze-config             |              18→9 |          0 |         -9 | 配置独立复验；缺模板既有红         |
+| 其余 9 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
 
 ## utils
 
@@ -25,3 +26,7 @@
 - 首次独立真实旧 tsup/原 54/简 15 build/pack 退出 0，4dist/25tar；三包真实 VitePress1.6.4 SSR 分别 49.991/57.289/54.295s，每场 70 资源、2figure/4 实际 SVG、2 静态 +1 动态表/checkbox/timeline/第二页/ElementPlus/RDI/Teek，4 SVG 和 2 CSS 实际字节摘要相同。3 个既有 iconfont 未解析告警保留。原/简有效模块图和 9CSS+1SFC 实际外置完全同。原/简/host-only 严格 NodeNext32、Bundler24 错误日志逐字节相同，未降 skipLibCheck。初次合成 host 禁真实 GitChangelog 导致缺 virtual 模块，仅夹具修正为真实插件及无 remote 合成 Git，原失败保留。
 - 因云回收，最终 16 行（恢复非默认 minify:false）在新云重新核构建。原 54 观察 build0/5.224s，16 观察 0/4.617s 与 16 直接 0/4.418s，两版全部 4dist/25tar、真实模块图 13/11+1/1、9CSS+1Vue 边完全相同；三次整包 SHA `0361fdb05be903f42b6b5fb3274ad0256f63c1daeb256bad9a45520d202e99e9` 亦等于首次 SSR 原 54 实际包，故引用既有真实 SSR，不冒称再次完整 SSR。0 第三方正贡献，无新增许可需求。10 资源实际读取通过，独占真实 CSS 撤除 rc1 ENOENT 并恢复；严格 35=原 32+3 精确 TS2322，合法 fixture0 新增错误。异人独立复算整 tar、来源、资源和错误栈并签此范围。
 - 配置 SHA `10c3b76607cb3b874f5a65aed6161c9b923d78fc6f7364c5cb369584945f6bcc`，比较 SHA `97a26b3a32214ab7b0e10d6c3fe56673a51485dfc33eb33d572663811bf6150b`，负控 SHA `fd62d2b3fed30c4b0e65d19fdbf2ac184c391efb703a389a6c46ac5597e3ce49`。不代签正式 3.11/3.12、真实视觉、Windows 或修复既有严格宿主问题。
+
+## taze-config
+
+18→9 行，净 -9 无辅助代码。去掉四个正则（实际 manifest 依赖及 peer 自动外置）、冗余默认及自定义扩展函数，显式 fixedExtension:false 保留.js/.d.ts、node16、经典 tsc、shims。真实冻结同一 importer 原/简 build0/4.012s 与 2.608s、pack0/0.202/0.201s，双方整包 7526B SHA `bd1d71dd3576cdcab067e0db9009d8c430added41076be56de37abf62c32c3ee`、9/9 成员和 2dist 全部字节 mode 同，实际模块图、CLI 外置相同，源码入口、0755/shebang、声明不变。实际解包合成 CLI 十场对照：help/version/坏参/init/缺模板退出 0/0/1/0/0，真实生成模板、已有脚本哨兵均正确；缺模板无实际文件却退出 0 的既有红保留。异人独立 6 场 help/version/坏参全部预期、两份实际模板相同。配置 SHA `28204d0423054790852bba8a0b90709f86a2250aed2df4aa909648f25e7877c7`、汇总 SHA `ad6a3d5b557be37260b33ab7b95ee5f0b7a13d88182bbd24c5af9c976b88adca`。不运行真实更新；未启 save-tool、未改正式 manifest/锁、不代签 2.1/2.2。
