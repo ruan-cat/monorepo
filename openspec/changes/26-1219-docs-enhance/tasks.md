@@ -132,7 +132,13 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
   - `f471fc9e` 修复共享渲染，`52414d00` 加入三站共用样例和浏览器断言。[四站 CI](https://github.com/ruan-cat/monorepo/actions/runs/51954371835) 通过组件库单测 17/17、预设 14/14、浏览器 17/17。三站状态图检查覆盖桌面与窄屏、明暗、节点与标签重叠、箭头引用、搜索 B、复制源码和 PNG 下载。第四站复验原有预设行为。
 
   - 2026-12-26，Dot 任务 `STATE-52414D` 在三个生产演示站验证真实 SVG 3/3、亮暗视觉 6/6、中文查看器搜索 B 3/3。VitePress 复制源码 50 字符逐字一致，导出 PNG 820 × 880。独立 Chromium 在桌面亮色与窄屏暗色补验三站 6/6。
-  - 独立观察项：VitePress 新开 `/cases`，首次打开全屏再关闭后焦点可能落到 BODY。Dot 观察到图面点击异常，独立 Chromium 在原流程图与状态图上还复现了键盘入口异常。焦点曾返回原画布，随后三个画布全部脱离 DOM，页面仍显示三个新画布。同页再次打开可正常还焦。后续应核对首次重挂载及旧版基线，本轮未改查看器或路由，尚不能确定引入时间。
+
+### VitePress 首次关闭查看器还焦
+
+- [x] [测试] packages/docs-enhance/tests/visual/playgrounds.test.ts - 六个用例分别新开无锚点的 `/cases`，覆盖流程图和双起点状态图的 SVG 点击、画布 Enter 和工具栏全屏。旧构建 6/6 丢失原触发节点，修复后 6/6 保持节点身份、焦点和地址。等待历史退栈后再验证，不能只检查画布数量。
+- [x] [修复] demos/docs-enhance-vitepress/.vitepress/theme/index.ts - 比较页面键时统一无后缀路径、`.html` 和目录首页，保留查询参数与原有焦点判断。
+- [x] [文档] packages/docs-enhance/docs/frameworks.md - 同步示例，解释 VitePress 历史回退与同页判断。
+  - 2026-12-26，测试 `a42a4cee`、修复 `219ad56f`。[四站回归](https://github.com/ruan-cat/monorepo/actions/runs/51958635251) 与本地浏览器均通过 23/23。[VitePress Worker](https://github.com/ruan-cat/monorepo/runs/160646642044) 构建成功后，Dot 任务 `VP-FOCUS-219AD56` 在 [生产页](https://docs-enhance-vitepress.ruan-cat.com/cases) 首次关闭 6/6 通过。退栈后 1060–1200 ms，原画布仍连接，焦点回到各自的原触发节点，URL 未变。搜索 B、锚点和跨页往返各通过 1/1。
 
 ## 真实浏览器验收
 
