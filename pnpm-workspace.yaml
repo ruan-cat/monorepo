@@ -49,6 +49,8 @@ overrides:
   vuepress-shared@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
 
 patchedDependencies:
+  # Node 22/24 的 stream/web 未导出该类型，沿用浏览器宿主的 DOM 定义。
+  happy-dom@20.14.6: packages/docs-enhance/patches/happy-dom@20.14.6.patch
   diagview@1.2.0: packages/docs-enhance/patches/diagview@1.2.0.patch
 
 allowBuilds:
