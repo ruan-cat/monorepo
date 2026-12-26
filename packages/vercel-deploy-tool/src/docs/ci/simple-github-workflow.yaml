@@ -21,35 +21,25 @@ jobs:
 
       - name: 安装pnpm
         uses: pnpm/action-setup@v4
-        with:
-          # 若项目提供了packageManager配置 这里可以不提供该配置
-          # version: 9
-          # 必须安装 vercel @dotenvx/dotenvx tsx 这三个全局包
-          # vercel-deploy-tool 将 vercel 作为 peerDependency，建议显式安装最新版 CLI。
-          run_install: |
-            - recursive: true
-            - args: [--global, "vercel@latest", "@dotenvx/dotenvx", "tsx"]
-
+        # 使用方须在 package.json 的 packageManager 中指定 pnpm 版本。
       - name: 安装node
         uses: actions/setup-node@v4
         with:
-          node-version: 20.15.1
+          node-version: 24.24.0
           cache: pnpm
+
+      # 将 @ruan-cat/vercel-deploy-tool、vercel（>=50.5.0）、@dotenvx/dotenvx 声明为使用方的开发依赖，并提交锁文件。
+      - name: 安装使用方项目的锁定依赖
+        run: pnpm install --frozen-lockfile
 
       - name: 检查版本
         run: |
           node -v
           pnpm -v
           pnpm exec vercel --version
-          vc -v
+          pnpm exec vercel-deploy-tool --version
 
-      - name: pnpm全局检查依赖包
-        run: pnpm ls -g
-
+      # init 默认生成 deploy-vercel 脚本，调用包内已构建的 CLI。
       - name: 运行自写的vercel部署工具
-        # 读取环境变量
-        # https://dotenvx.com/docs/cis/github-actions#install-dotenvx
-        # pnpm run your-command
         run: |
-          curl -sfS https://dotenvx.sh/install.sh | sh
-          pnpm dotenvx run -- pnpm run deploy-vercel
+          pnpm exec dotenvx run -- pnpm run deploy-vercel

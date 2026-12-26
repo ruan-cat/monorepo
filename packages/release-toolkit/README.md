@@ -126,6 +126,8 @@ export default changelogConfig;
 
 ### 3. 更新 GitHub Actions 工作流
 
+以下同步步骤及脚本是消费项目的可选接入示例，保留 `tsx` 运行方式。直接执行 `tsx` 需要消费项目自行安装并使 `tsx` 命令在 PATH 中可用。仓内开发测试使用的 `vpx` 与此示例无关。
+
 在 `.github/workflows/release.yml` 中添加 GitHub Release 同步步骤：
 
 ```yaml
@@ -275,7 +277,14 @@ console.log(changelogConfig.scopeMap);
 
 ## 开发
 
+本节为 monorepo 源码开发说明。使用仓库锁定的 Node.js 24.24.0、pnpm 12.4.1，在根目录完成 `pnpm install --frozen-lockfile` 后，进入 `packages/release-toolkit` 执行以下命令。仓内 `vpx` 来自本包的开发依赖 `vite-plus`。直接运行 TypeScript 的 Emoji 解析测试无需先打包；涉及插件或构建本包时，需先按 `packages/release-toolkit/src/tests/README.md` 的工作区准备步骤生成内部依赖的构建产物，仅安装开发依赖还不够。
+
 ```bash
+# Emoji 解析测试（直接运行 TypeScript）
+pnpm test
+# 或显式运行同一入口
+pnpm exec vpx ./src/tests/run-tests.ts
+
 # 开发模式
 pnpm dev
 
@@ -285,6 +294,8 @@ pnpm build
 # 生成文档
 pnpm prebuild
 ```
+
+完整测试说明见源码目录 `packages/release-toolkit/src/tests/README.md`，包含插件的 Git 历史冒烟测试和构建后运行方式。
 
 ## 许可证
 

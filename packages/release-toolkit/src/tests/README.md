@@ -6,22 +6,35 @@
 
 - `emoji-commit-parsing.test.ts` - emoji 提交消息解析功能的测试
 - `run-tests.ts` - 运行上述 Emoji 解析测试
+- `simple-test.ts` - 导入插件并从最近 3 个 Git 提交生成变更日志
+- `test-changelog-plugin.ts` - 验证最近 10 个、混合模式回退的 5 个及最近 3 个 Git 提交的变更日志
 - [changelog-parsing.test.ts](./changelog-parsing.test.ts) - Vitest 用临时 Git 仓库验证单条提交、历史范围和分组日志，覆盖技能原名、破坏性变更、共同作者与提交链接
 
 ## 运行测试
 
+### 工作区准备
+
+使用仓库锁定的 Node.js 24.24.0、pnpm 12.4.1，在 monorepo 根目录完成 `pnpm install --frozen-lockfile`。
+
+全新工作区的内部依赖没有构建产物时，需要先生成 `@ruan-cat/utils` 的产物，再生成 `@ruan-cat/commitlint-config` 的产物。技能提交、变更日志、插件冒烟及构建本包均需要这些依赖，单独直接运行 TypeScript 的 Emoji 解析测试无需提前构建。以下命令从根目录调用各包现有的本地 `tsup`，只准备依赖产物，不触发 `prebuild` 的文档生成步骤。
+
+```bash
+pnpm --dir packages/utils exec tsup
+pnpm --dir configs-package/commitlint-config exec tsup
+```
+
 ### 技能提交和变更日志
 
-在 monorepo 根目录执行以下命令。第一条验证提交范围，第二条验证生成的日志。要复核 [技能提交示例](../../USAGE_EXAMPLE.md#从技能提交生成日志)，请运行第二条。
+完成工作区准备后，在根目录执行以下命令（需要 Git）：第一条验证提交范围，第二条验证生成的日志。要复核 [技能提交示例](../../USAGE_EXAMPLE.md#从技能提交生成日志)，请运行第二条。
 
 ```bash
 pnpm exec vitest run --root configs-package/commitlint-config src/tests/skill-scopes.test.ts
 pnpm exec vitest run --root packages/release-toolkit
 ```
 
-安装工作区开发依赖后，在 release-toolkit 目录执行以下命令。包内的 `vpx` 由开发依赖 `vite-plus` 提供。以下命令只运行 Emoji 解析测试。
+安装工作区开发依赖后，在 `packages/release-toolkit` 目录执行以下命令。包内的 `vpx` 由开发依赖 `vite-plus` 提供，无需全局安装运行器。
 
-### 开发环境（直接运行 TypeScript）
+### Emoji 解析测试（直接运行 TypeScript）
 
 ```bash
 # 在 release-toolkit 目录下
@@ -31,7 +44,21 @@ pnpm test
 pnpm exec vpx ./src/tests/run-tests.ts
 ```
 
-### 生产环境（构建后运行）
+### 插件 Git 历史冒烟测试
+
+先完成上述工作区内部依赖的构建。以下脚本读取当前工作目录所属 Git 仓库的历史，不执行发布。需要 Git、可解析的提交历史，并分别能解析 `HEAD~3`、`HEAD~10`。以线性合成历史为例，至少需要分别 4 个、11 个提交（范围不包含起点提交）；提交历史不足（例如浅克隆未包含所需提交）或未生成所需日志都会导致测试返回非零退出码。
+
+```bash
+# 最近 3 个提交
+pnpm exec vpx ./src/tests/simple-test.ts
+
+# 最近 10 个、5 个（混合模式回退到 Git）和 3 个提交
+pnpm exec vpx ./src/tests/test-changelog-plugin.ts
+```
+
+### Emoji 解析测试（构建后运行）
+
+先完成工作区内部依赖的构建，再构建本包并运行测试。
 
 ```bash
 # 构建并运行测试

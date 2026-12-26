@@ -29,36 +29,31 @@ jobs:
 
       - name: 安装pnpm
         uses: pnpm/action-setup@v4
-        with:
-          # vercel-deploy-tool 将 vercel 作为 peerDependency，建议显式安装最新版 CLI。
-          run_install: |
-            - recursive: true
-            - args: [--global, "vercel@latest", "@dotenvx/dotenvx", "tsx", "turbo"]
-
+        # 使用方须在 package.json 的 packageManager 中指定 pnpm 版本。
       - name: 安装node
         uses: actions/setup-node@v4
         with:
-          node-version: 20.15.1
+          node-version: 24.24.0
           cache: pnpm
+
+      # 将 @ruan-cat/vercel-deploy-tool、vercel（>=50.5.0）、@dotenvx/dotenvx、turbo 声明为使用方的开发依赖，并提交锁文件。
+      - name: 安装使用方项目的锁定依赖
+        run: pnpm install --frozen-lockfile
 
       - name: 检查版本
         run: |
           node -v
           pnpm -v
           pnpm exec vercel --version
-          vc -v
-
-      - name: pnpm全局检查依赖包
-        run: pnpm ls -g
+          pnpm exec vercel-deploy-tool --version
 
       - name: turbo login 远程登录
-        run: turbo login --token=${{env.TURBO_TOKEN}} --team=${{env.TURBO_TEAM}}
+        run: pnpm exec turbo login --token="$TURBO_TOKEN" --team="$TURBO_TEAM"
 
       - name: turbo link 链接远程项目
-        run: turbo link --token=${{env.TURBO_TOKEN}} --scope=${{env.TURBO_TEAM}} --yes
+        run: pnpm exec turbo link --token="$TURBO_TOKEN" --scope="$TURBO_TEAM" --yes
 
+      # 使用方的 deploy 脚本应调用 vercel-deploy-tool deploy；init 默认生成的脚本名为 deploy-vercel。
       - name: 运行自写的vercel部署工具
-        # https://dotenvx.com/docs/cis/github-actions#install-dotenvx
         run: |
-          curl -sfS https://dotenvx.sh/install.sh | sh
-          pnpm dotenvx run -- pnpm run deploy
+          pnpm exec dotenvx run -- pnpm run deploy

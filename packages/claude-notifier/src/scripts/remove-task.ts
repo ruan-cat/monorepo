@@ -2,9 +2,12 @@
 /**
  * 删除任务脚本
  *
- * 用于在 Bash 脚本中通过 tsx 直接调用，删除指定 cwd 的任务。
+ * 删除指定 cwd 的任务。安装包公开源码入口保留 tsx 解释器，避免给消费者增加 vite-plus 运行时要求。
  *
- * 使用方式：
+ * 仓库内使用（已安装工作区依赖、从仓库根目录执行，建议传入目标项目的绝对路径）：
+ *   pnpm --dir packages/claude-notifier exec vpx ./src/scripts/remove-task.ts "/path/to/project"
+ *
+ * 包外使用方式（调用方自行准备 tsx）：
  *   tsx remove-task.ts [cwd]
  *
  * 参数：
