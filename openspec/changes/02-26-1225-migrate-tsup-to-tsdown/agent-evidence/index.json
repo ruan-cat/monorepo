@@ -17,6 +17,35 @@
 			},
 			"source_patch_bytes": 36480,
 			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL16",
+			"scope": "Commitlint 2.5",
+			"status": "blocked_strict_declarations",
+			"patch_sha256": "0e1b58b6fec3c793f971c341c08991e1fc388515ca1f79201106effb61f22c81",
+			"receipt_sha256": "a1a2a7126e686bf7b9cb7361c12b80d9dbb0155339beb669328a94dddd2ed951",
+			"observations": {
+				"runtime": "32/32 independent",
+				"strict_positive": "0/4",
+				"failure": "pkg-types TS2307; inquirer TS7016"
+			},
+			"source_patch_bytes": 1041,
+			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL26",
+			"scope": "VuePress 3.13",
+			"status": "blocked_real_host_import_and_ssr",
+			"patch_sha256": "a2aaf0f22479600536545f6f604b048bc7913a3d537806bfc640c1506083dae1",
+			"receipt_sha256": "7ad4814d6b9a4be4cbf764bb2648cca43a0184947ebf56fb3f4f68ce2bd65390",
+			"observations": {
+				"build_pack": "old/new rc0",
+				"host": "old/new rc1, getRootLang missing",
+				"license": "5/5",
+				"strict": "22 diagnostics, 21 with explicit lodash provider"
+			},
+			"source_patch_bytes": 5435,
+			"apply_check_rc": 0
 		}
 	]
 }
