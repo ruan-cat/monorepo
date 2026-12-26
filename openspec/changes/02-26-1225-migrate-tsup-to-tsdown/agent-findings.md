@@ -7,3 +7,7 @@
 
 - active｜REAL14 正常新增 Taze 独立 tsdown 的锁在私有 Docus 与公开 VitePress preset 有效 peer 图产生非局部漂移，独立结构对照确认。拒绝无关升级候选、不合入/冻结、不手改锁；可能的私有原 provider pin 必须一次独立验证且完整闭包恢复，仍未证。正式 2.1/2.2 未勾。
 - active｜官方 Headless 145.0.7632.6 CDN 一次标准 GET curl28 无字节，之前 HEAD403 及托管 loopback GET0 均留证，不能冒充视觉通过。用户要求优先解决真实浏览器与 Creator 自包含，正常可信渠道和启用沙箱仍为门禁。
+
+- mitigated-pilot｜REAL15 1.3 独立试点修复实际 picomatch 探针：精确官方冻结依赖局部静态转换，双入口真实外部哨兵零解析/加载，实际许可与负例门禁有效。原生产构建、锁和 Creator 未切换，4.1–4.5 仍需实际复验，不将试点扩大为整个阶段。依赖升级触发精确版校验失败，必须重新验证。
+- active｜CfT 官方元数据可读但归档 HEAD 超时、APT 已签名索引缺失，当前正常真实浏览器不可行；仍不替代视觉验收。
+- pending｜第三阶段预取识别未列出的 ai-plugins/tsconfig.json（既有 noCheck:true）与 ai-plugins/tsconfig.use-memorix.json（严格），两者需按漏项规则补录；旧 TypeDoc peer 不含 TS7.1，必须实证，尚未执行。
