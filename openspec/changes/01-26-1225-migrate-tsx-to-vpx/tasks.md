@@ -2,9 +2,7 @@
 
 开始前记录根版本、锁摘要、干净 SHA 和旧脚本样本，按第三阶段设计核对 before 标签候选。试点仅用隔离安装。 逐条记录命令、结果和提交，跨阶段条件见 [设计](design.md)。发现漏项先按文件补录并重新严格校验。
 
-**启动条件**　用户审核并正式通知后，先按 [Dot 调度和提交约定](design.md) 核对任务分支、输入 SHA、权限和资源，再开试点。所有重任务在 Dot 上执行。末组为过程证据复核，提交检查逐次执行。
-
-交接读 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md)。本阶段由 Dot A04 审核脚本与提交，审核岗统一使用 Astra，effort = X High。通过后由 Dot 负责人更新任务，Codex 只接收短报。
+**执行交接**　2026-12-26 起由本地 Codex 统筹，Astra X High 并行实测与交叉复核。Windows 使用独立检出，Linux 使用现有 PR 检查。继续工作前比对远端提交、[进度快照](agent-progress.md) 和 [风险索引](agent-findings.md)。
 
 ## 1. 试点批次
 
@@ -58,7 +56,7 @@
 - [x] [核查] `packages/vercel-deploy-tool/src/docs/ci/github-workflow-with-turbo.yaml` - 4.5 核对 Turbo 示例的运行前置条件，验证示例未依赖仓库全局工具。
 - [x] [验证] `.github/workflows/ci.yaml` - 4.6 云端重放脚本矩阵，扫描活跃自有调用，逐项解释 peer、模板和历史命中，附可回退 SHA。
 
-## 5. Dot 交接与独立复核
+## 5. 交接与独立复核
 
 - [x] [验证] `package.json` - 5.1 核对 Dot 只读探针、工具版本、任务分支与基线 SHA，回读唯一批次标记和实际 Astra 清单。
 - [x] [验证] `commitlint.config.cjs` - 5.2 按每组暂存差异预检消息并核对实际提交，复查脚本样本、远端 SHA 和回退点。

@@ -1,5 +1,7 @@
 # 第一阶段 · 脚本运行
 
+> **当前执行方式（2026-12-26）**　以下 Dot 调度方案是初始设计。现在由本地 Codex 和 Astra X High 执行、复核，在独立 Windows 检出中使用 pnpm 12.31.0 和真实 Chrome，按 PR 现有检查记录 Linux 覆盖。允许逐项核对的间接 peer 变化。只在有实际证据时勾选，不凭上一批结果推定新提交通过。详见 [进度快照](agent-progress.md)。
+
 ## Context
 
 当前 dev 短提交 ad1dad88 仅供定位。根脚本依赖 tsx 4，CI 还有全局安装、预加载和测试内动态导入。先按 [第三阶段标签方案](../03-26-1225-upgrade-typescript-7-1/design.md) 记录升级前基线，再做试点。
