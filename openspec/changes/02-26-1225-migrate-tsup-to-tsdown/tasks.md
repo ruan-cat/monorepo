@@ -2,14 +2,12 @@
 
 先核对第一阶段证据并保存 12 包旧产物清单。试点用隔离依赖显式指定配置。每包在切换前完成装包对照。 逐条记录命令、结果和提交，跨阶段条件见 [设计](design.md)。发现漏项先按文件补录并重新严格校验。
 
-**启动条件**　用户审核并正式通知后，先按 [Dot 调度和提交约定](../01-26-1225-migrate-tsx-to-vpx/design.md) 核对任务分支、输入 SHA、权限和资源，再开试点。所有重任务在 Dot 上执行。末组为过程证据复核，提交检查逐次执行。
-
-交接读 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md)。本阶段由 Dot A13 审核构建、视觉与提交，审核岗统一使用 Astra，effort = X High。通过后由 Dot 负责人更新任务，Codex 只接收短报。
+**执行交接**　2026-12-26 起由本地 Codex 统筹，Astra X High 并行实测、交叉审核。本地 Chrome 可用于三站视觉对照。共享单锁允许有依据的 peer 变化，记录受影响工作区并复测。原构建、消费和公开兼容性要求保留。读取 [进度快照](agent-progress.md) 与 [风险索引](agent-findings.md) 后继续。
 
 ## 1. 试点批次
 
 - [x] [新增] `configs-package/taze-config/tsdown.config.ts` - 1.1 显式配置并对照旧产物验证 ESM cli 与声明及 bin 可执行性。
-- [ ] [新增] `packages/domains/tsdown.config.ts` - 1.2 显式配置并对照旧产物验证 IIFE 文件名、全局行为和 ESM/CJS 双入口。
+- [x] [新增] `packages/domains/tsdown.config.ts` - 1.2 显式配置并对照旧产物验证 IIFE 文件名、全局行为和 ESM/CJS 双入口。
 - [x] [新增] `packages/skill-check/tsdown.config.ts` - 1.3 显式配置并对照旧产物验证 index 与 cli 的自包含 ESM、无拆包和许可清单。
 
 ## 2. 基础包与多格式
