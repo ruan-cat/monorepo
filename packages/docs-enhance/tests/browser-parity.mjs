@@ -92,6 +92,12 @@ async function table(page, shot) {
 	await shot("table-focus-return");
 }
 
+async function downloadPng(page, card) {
+	const [file] = await Promise.all([page.waitForEvent("download"), button(card, "下载 PNG").click()]);
+	assert.match(file.suggestedFilename(), /\.png$/i);
+	assert.equal((await readFile(await file.path())).subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+}
+
 async function diagram(page, shot) {
 	const preview = button(page, "放大 Mermaid 图表");
 	await preview.scrollIntoViewIfNeeded();
@@ -135,9 +141,7 @@ async function diagram(page, shot) {
 	assert.notEqual(paint.line, "none");
 	assert.notEqual(paint.arrow, "none");
 	await shot("diagram-controls");
-	const [file] = await Promise.all([page.waitForEvent("download"), button(card, "下载 PNG").click()]);
-	assert.match(file.suggestedFilename(), /\.png$/i);
-	assert.equal((await readFile(await file.path())).subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+	await downloadPng(page, card);
 	const summary = page.locator("details > summary").filter({ hasText: "查看 Mermaid 源码" });
 	await summary.click();
 	const code = page.locator("details[open] pre").filter({ hasText: "flowchart LR" });
@@ -312,12 +316,34 @@ try {
 			await link.click();
 			await page.waitForURL((next) => next.pathname.replace(/\.html$/, "") === target);
 			await button(page, "复制表格").nth(5).waitFor();
-			for (const idx of [0, 1]) {
+			for (const idx of [0, 1, 2]) {
 				const diagram = button(page, "放大 Mermaid 图表").nth(idx);
 				await diagram.scrollIntoViewIfNeeded();
 				await page.locator(".diagview-wrapper").nth(idx).waitFor();
 			}
-			assert.equal(await page.locator(".diagview-wrapper").count(), 2);
+			assert.equal(await page.locator(".diagview-wrapper").count(), 3);
+			const state = page.locator(".rdi-diagram").filter({ hasText: "stateDiagram-v2" });
+			await button(state, "放大 Mermaid 图表").hover();
+			await downloadPng(page, state);
+			await state.locator("summary").click();
+			await button(state, "复制 Mermaid 源码").click();
+			assert.equal(
+				(await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n").trimEnd(),
+				"stateDiagram-v2\n[*] --> A: abc\n[*] --> B: 测试标签测试标签",
+			);
+			await state.locator("summary").click();
+			await button(state, "放大 Mermaid 图表").click();
+			const viewer = page.locator("#diagview-modal.open");
+			const search = viewer.getByRole("textbox", { name: "搜索图中节点" });
+			await search.fill("B");
+			// The case-insensitive substring search also highlights the edge label "abc".
+			const match = viewer.locator('.node[data-id="B"].dv-search-match > text');
+			await match.waitFor();
+			assert.equal(await match.textContent(), "B");
+			await shot("state-search");
+			await search.press("Escape");
+			await button(viewer, "退出全屏").click();
+			await viewer.waitFor({ state: "hidden" });
 			const ids = await page.locator(".diagview-wrapper marker[id]").evaluateAll((els) => els.map((el) => el.id));
 			assert.ok(ids.length && new Set(ids).size === ids.length);
 			await page.goBack();

@@ -15,7 +15,7 @@ for (const theme of requested.length ? requested : Object.keys(paths)) {
 	const base = new URL("../../../demos/docs-enhance-" + theme + "/", import.meta.url);
 	for (const [page, tables, diagrams] of [
 		["index", 1, 1],
-		["cases", 6, 2],
+		["cases", 6, 3],
 		["navigation", 2, 1],
 	]) {
 		const html = await readFile(new URL(paths[theme](page), base), "utf8");

@@ -85,6 +85,47 @@ for (const site of sites) {
 					await shot("viewer");
 					await page.keyboard.press("Escape");
 					await modal.waitFor({ state: "hidden" });
+
+					if (site.name === "vitepress") {
+						await page.goto(new URL("/cases", origins.get(site.name)).href);
+						await page.waitForFunction(
+							(dark) => document.documentElement.classList.contains("dark") === dark,
+							colorScheme === "dark",
+						);
+					}
+					const state = page.locator(".rdi-diagram").filter({ hasText: "stateDiagram-v2" });
+					const graph = state.locator(".rdi-viewer-canvas > svg");
+					await graph.waitFor();
+					await graph.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+					expect(await graph.locator(".node").count()).toBe(4);
+					expect(await graph.locator(".edge").count()).toBe(2);
+					for (const [from, to, label] of [
+						["_start", "A", "abc"],
+						["_start2", "B", "测试标签测试标签"],
+					]) {
+						const endpoints = `[data-from="${from}"][data-to="${to}"]`;
+						for (const id of [from, to]) {
+							expect(await graph.locator(`.node[data-id="${id}"]`).isVisible()).toBe(true);
+						}
+						const arrow = await graph.locator(".edge" + endpoints).getAttribute("marker-end");
+						expect(arrow).toMatch(/^url\(#rdi-\d+-arrowhead\)$/);
+						expect(await graph.locator(`marker[id="${arrow!.slice(5, -1)}"] polygon`).count()).toBe(1);
+						const text = graph.locator(".edge-label" + endpoints + " text");
+						expect(await text.textContent()).toBe(label);
+						expect(await text.isVisible()).toBe(true);
+					}
+					const overlaps = await graph.evaluate((svg) => {
+						const rects = Array.from(svg.querySelectorAll(".node, .edge-label text"), (el) =>
+							el.getBoundingClientRect(),
+						);
+						return rects.some((a, i) =>
+							rects
+								.slice(i + 1)
+								.some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+						);
+					});
+					expect(overlaps).toBe(false);
+					await shot("state");
 				} catch (error) {
 					await shot("failure").catch(() => {});
 					throw error;
