@@ -11,3 +11,5 @@
 - mitigated-pilot｜REAL15 1.3 独立试点修复实际 picomatch 探针：精确官方冻结依赖局部静态转换，双入口真实外部哨兵零解析/加载，实际许可与负例门禁有效。原生产构建、锁和 Creator 未切换，4.1–4.5 仍需实际复验，不将试点扩大为整个阶段。依赖升级触发精确版校验失败，必须重新验证。
 - active｜CfT 官方元数据可读但归档 HEAD 超时、APT 已签名索引缺失，当前正常真实浏览器不可行；仍不替代视觉验收。
 - pending｜第三阶段预取识别未列出的 ai-plugins/tsconfig.json（既有 noCheck:true）与 ai-plugins/tsconfig.use-memorix.json（严格），两者需按漏项规则补录；旧 TypeDoc peer 不含 TS7.1，必须实证，尚未执行。
+
+- active｜Commitlint-config 2.5：实际旧新运行对照与 tar/真实 Commitlint 通过，严格声明正例均红（公开签名引用 dev-only pkg-types、cz-git/inquirer TS7016）；初次多 runtime chunk 已隔离修复，但 2.5 仍不能签。不得用显式临时补依赖或 skipLibCheck 假装真实公开消费成立。正式新安装/锁未通过，候选保留供最小兼容修复评估。
