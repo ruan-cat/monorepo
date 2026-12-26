@@ -11,3 +11,5 @@
 - active｜根 clear 在旧、新运行器下都会掩盖 rimraf 的非零退出码。该行为属于已有清理函数的契约，本批保留并列入 2.1 未通过项。
 
 - active｜REAL-02 保留既有 `--dereference` 负控：Node 24.24.0 递归复制含链接父目录仍保留链接；旧 tsx loader、候选 vpx、未改 dist 同结果；既有 Vitest 8/9，index.test.ts:193（expected true to be false）。旧 CLI EPERM，Windows 未测。迁移与新增文档范围通过，不代表完整 CLI 通过，不扩大修复或改变公开承诺。
+
+- active｜REAL-03 复验时独占 tmpfs 与工作盘目录均曾被平台回收；不能依赖本机文件跨附加持久。每个已验小批尽快推送，恢复先核 SHA。2.4 两次在线冻结均通过，普通离线 lock-only 缺供应链元数据（@ai-sdk/provider-utils、@algolia/client-abtesting 等）；只声明复用现有锁指针 + 冻结核验，不代签 4.3。独审夹具首轮工作区预检失败，纠正夹具后 8/8，产品命令未改。
