@@ -1,5 +1,7 @@
 # 02-26-1225-migrate-tsup-to-tsdown 交接快照
 
+- 建包规范切换至 tsdown，使用已打包的 Domains 双格式和 Taze、Commitlint 的 ESM/CJS CLI 检查示例，12 个 importer 均有本地 tsdown，全部 bin 目标存在且保留 Node shebang。旧 tsup 名称仅留在迁移检索词。
+
 - 基于 876ceec2 最后一包 Skill Check 正式切换。12 个包使用 tsdown 0.23.12，逐项检查清单、锁 importer、bin 文件及 shebang，pnpm install --frozen-lockfile --ignore-scripts 通过（af41f944）。真实 tar 共 27 项，两个单文件入口均含独立许可清单。pnpm --filter @ruan-cat/skill-check run creator:bundle 两次生成结果一致，creator:check 通过（947778e3）。独立消费者及负控、Vitest 140/140（含真实 Python、离线 skills 两版本分发）、Creator review_changes.py 及 unittest 10/10 通过。禁用 Node 类型的旧 Buffer 诊断仍在。
 
 - 基于 f6ed1a08 的构建批次。Utils、Claude Notifier、Vite Alias 各自用 tsdown 0.23.12 从空 dist 构建、重建、打包。Utils 配置从 178 行降至 139 行，四组入口放在文件上部；33 个产物与精简前一致，核对 12 张映射、56 个源、19 份许可及 4 个负例。入口测试改用绝对路径验证真实根，4/4。Notifier 配置 124→78 行，7 个素材及 JS/声明与之前候选相同，许可正文保留；watch 新增、修改资源及声明留存通过，未发真实通知。Vite Alias 开发编译器先使用已验证的 5.9.3 以满足 tsdown peer，Vite 8 resolveConfig 实测别名正确。未改公开 peer。
