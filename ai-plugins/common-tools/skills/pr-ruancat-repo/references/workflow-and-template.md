@@ -127,6 +127,21 @@
 - 用参数数组传递 Git 和 `gh` 命令的参数，标题、路径和分支名不拼进 shell 字符串。采用模板的 `fs.globSync` 时，先确认 Node.js 22+。
 - 合并前另核对授权。只有确认已合并，或用户确认放弃时，才能清理相应任务分支。检查失败不能算作合并成功或分支已删除。
 
+#### 独立运行器与仓内隔离验证
+
+独立生成脚本的原有 `npx tsx` 执行方式保留；调用方需自行准备 tsx、Git 和 gh，并检查实际脚本使用的 Node.js API 版本（使用本模板 `fs.globSync` 时需 Node.js 22+）。无需为本仓开发时使用的 vpx 更改消费项目运行器。
+
+在本仓使用固定的 Node.js 24.24.0、pnpm 12.4.1 完成冻结安装后，可用根开发依赖 `vite-plus` 提供的本地 vpx，在已隔离的**纯合成配置与模拟 Git/gh** 中验证历史参考模板。从仓库根目录执行：
+
+```bash
+# 仅离线合成验证；PATH 中的 git 与 gh 必须为隔离夹具的模拟命令
+pnpm exec vpx ./ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-pr-script.ts --workdir "/path/to/synthetic-fixture" --dry-run --parallel=2
+```
+
+该命令不会改目标仓库的文件，但历史模板的 `--dry-run` 仍会调用只读 Git/gh 探测，并写出工作目录中的 `execution-summary.md`（合并预览写入 `merge-summary.md`）。不要将模拟报告当成真实 PR、合并结果或发布验收。
+
+历史模板目前没有独立的 `--help`，末尾缺少 `--workdir` 值会退回默认目录，且只识别 `--parallel=N` 形式；生成任务专用脚本时应先验证参数与入口、提供安全帮助、对错误返回非零退出码。本节保留旧运行器契约，不为历史模板的未解决问题背书。
+
 ### A3. 协调者阶段（统一内容）
 
 每次任务先统一生成以下 4 项，再分发到各仓库 Agent：

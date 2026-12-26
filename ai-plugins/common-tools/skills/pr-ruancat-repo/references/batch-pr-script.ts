@@ -2,26 +2,26 @@
 /**
  * batch-pr.ts — 跨仓库批量 PR 自动化脚本
  *
- * 由 pr-ruancat-repo 技能根据具体任务自动生成，用于替代 AI 逐仓库调用 gh CLI / GitHub MCP。
+ * 历史参考模板，仅供生成任务专用脚本时取数据形状、预览和报告样式。具体执行边界见 workflow-and-template.md；不能直接用于真实仓库。
  * 建议在头部注释中补充本次任务的简要说明（例如：统一升级 setup-node 至 Node.js 24.18.0）。
  * 执行前请确保：
- *   1. Node.js >= 18，且已安装 tsx（`npm i -g tsx`）或使用 npx tsx
+ *   1. 独立生成脚本保留 tsx 运行方式；tsx 本身支持 Node.js >= 18，但使用本模板 fs.globSync 的脚本需要 Node.js >= 22。调用方须自行准备 tsx，不依赖仓内 vite-plus。
  *   2. gh CLI 已安装并认证（`gh auth status`）
  *   3. 目标仓库已克隆到本地，且可正常 push
  *
- * **零外部依赖**：使用 Node.js 22 内置的 fs.globSync，无需任何 npm 包。
- * 仅需 npx tsx 运行。
+ * 除 TypeScript 运行器外不引入第三方模块。保留原公开 npx tsx 示例，仅供定制脚本参考；不要依赖本参考文件的 shebang 直接运行。
  *
  * 用法：
- *   npx tsx batch-pr.ts [--workdir <path>] [--dry-run] [--parallel <N>]
- *   npx tsx batch-pr.ts merge [--workdir <path>] [--admin] [--parallel <N>]
+ *   npx tsx batch-pr.ts [--workdir <path>] [--dry-run] [--parallel=<N>]
+ *   npx tsx batch-pr.ts merge [--workdir <path>] [--admin] [--parallel=<N>]
  *
  * --workdir <path>: 工作目录，存放 pr-config.json、pr-body.md、commit-message.txt 等
  *                   默认：脚本自身所在目录（推荐将本脚本与配置放在同一目录）
- * --dry-run:        仅打印将要执行的操作，不实际修改任何文件
- * --parallel <N>:   同时处理 N 个仓库（默认 1，即串行）
+ * --dry-run:        不修改目标仓库，但仍读取 Git/gh 状态并在工作目录写入汇总报告。只在独立合成夹具测试本历史模板。
+ * --parallel=<N>:   当前模板只解析等号形式（N 为正整数，默认 1）；应在任务专用脚本中验证参数。
  * merge:            合并已创建的 PR（rebase 方式），并清理远程/本地分支
- * --admin:          merge 模式下，强制合并未通过检查的 PR
+ * --admin:          历史模板参数；任务专用脚本不得默认启用，合并另需明确授权。
+ * 当前模板没有专门的 --help，且未完整验证缺值参数；请勿直接运行来查看帮助。
  *
  * 文件变换支持：
  *   工作目录下的 pr-transform.json（可选）指定 inline 搜索替换规则，
