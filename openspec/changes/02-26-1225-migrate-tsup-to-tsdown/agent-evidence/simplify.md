@@ -9,7 +9,8 @@
 | taze-config             |              18→9 |          0 |         -9 | 配置独立复验；缺模板既有红         |
 | vite-plugin-ts-alias    |             19→10 |          0 |         -9 | 配置独立复验；旧宿主严格红         |
 | vercel-deploy-tool      |             36→12 |          0 |        -24 | 配置独立复验；未真实部署           |
-| 其余 7 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| skill-check             |             30→23 |          0 |         -7 | 配置独立复验；Creator 未切换       |
+| 其余 6 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
 
 ## utils
 
@@ -40,3 +41,7 @@
 ## vercel-deploy-tool
 
 36→12 行，净 -24，无新增辅助。去默认及清单已声明依赖的重复外置，保留 node18、minify:false、经典 tsc、声明不出 map、独立双入口不拆包、shims 及.js/.d.ts。真实原候选首次 build0/6.221s 但夹具 dist→pack 权限差假设未定位、原包保留；同一冻结原重取 build0/5.213s 和简 0/3.409s、pack0/0.202s，三次真实完整 49675B tar SHA `f5fb63373c04bdaa6cf99d729265af15fae94c56051f019e63f5b1373ec24050` 相同，33 成员/4dist 逐字节 mode/type 一致。真实 graph 仅 index.d.ts 6 条内部 renderedLength 略变（136→135、178→177、261→258、414→417、89→90、85→86），实际 DTS 和模块/导入/导出/JS 图不变，不声称原始图完全相等。真实 18 消费：无可选 vercel 安全导入 13 导出，help/version0、坏参 1、fresh/force 缺模板 1 零写、已有 no-force0 无改、严格正 0 坏 2 准确 TS2322；异人实际安全消费者 8/8 输出相同。无真实部署、init 只针对合成 tmp、未读真实.env。实测配置 SHA `298f2df7f60463e8c03f0b1c724798ae0ced439edab1d81aa9e591df05fbbb95`；提交仅一条说明翻译中文，其余字节逐一相等，提交源码 SHA `866fd7b1815b8a1ef6e77a923e6232a4119a0dd8fbab60b01146f15c36e1597a`（注释变化未重复构建）。汇总 SHA `f5b3f160b7264fb9b08e1223b1529190ab3864e9260fd5b2501934383fd6ec47`，真实图差异 SHA `709de076843a2b5fab1a4005d372367be22275cf8c0d93ec67d48f630726b2da`。不代签 3.5/3.6。
+
+## skill-check
+
+30→23 行，净 -7 无新增辅助。移除固定版本重复默认与 Node builtin 的显式 neverBundle；独立双入口、不拆包、onlyImport:[]、真实固定 fdir 转换、shebang/banner、声明/后缀及许可守卫全保留（源转换是已证真实兼容需求，不挪至别处）。实际原/简 build0/4.020、4.648s，pack0，4dist/25tar 完全同，整 311993B SHA `f589a59bc44607bd8fa74336a495449f351a701079dab23dccb2b5ef1de1d853`，实际真实图所有 bare 均 Node builtin，动态 import/require 无非内置外部。两真实包各 7CLI+4API 共 22/22，12 外部哨兵 0；固定 fdir 源变、移除变换、额外 runtime 三实际负控均拒，TS5.9.3 strict 正 2/2 rc0、坏 2/2 rc2 各 TS2322/2345。独立复验两真实 tar25 项同，实际源/许可证 14 项哈希相同；新消费者完全无 node_modules 的 4 命令每版共 8/8 预期 0/0/0/2（真实 checkSnapshot/glob/缺证据），输出 SHA 逐项同，CJS 外部探针 0。配置 SHA `ac96821a0b572fa2ab553c0ea3efe5ad5a0666ae362f3fafbc78db360259668a`、汇总 `99f1e066ca24f91eb445d8499496e016e6098553c96e5c2c1dde58f9e5037340`。未改正式 manifest/锁或 Creator 生成器/产物；不代签 4.1–4.5。
