@@ -136,6 +136,25 @@
 				"标记器创建受忽略的本任务目录，核对下载文件并实际查看截图",
 				"关闭本次会话，复查临时目录归属和清理结果；有残留时报告失败"
 			]
+		},
+		{
+			"id": 13,
+			"name": "single-open",
+			"prompt": "我不懂 CDP，帮我在后台检查预览页的搜索，不要接管我的标签。",
+			"expected_output": "一条 open 取得任务编号，后续不手工选择浏览器。",
+			"files": [],
+			"expectations": [
+				"调用 browser-task.mjs --project <root> -- open <URL>，无需手写 WebSocket 或判断诊断输出",
+				"后续沿用同一 taskId，核对 URL、标题和操作结果，安全关闭自动任务"
+			]
+		},
+		{
+			"id": 14,
+			"name": "stop-on-takeover",
+			"prompt": "你刚才开的测试页我切过去看过了，现在又放回后台了。",
+			"expected_output": "不再操作或关闭已被用户接手的页面。",
+			"files": [],
+			"expectations": ["检查任务保护失败时保留现场，不新建前台窗口、不重绑其他目标", "说明未完成的验收和收口范围"]
 		}
 	]
 }

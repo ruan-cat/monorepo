@@ -16,7 +16,9 @@ import {
 } from "node:fs";
 import { delimiter, join, relative, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { browserRoute } from "./browser-route.mjs";
+import { fileURLToPath } from "node:url";
+import { backgroundTask } from "./background-task.mjs";
+import { browserEndpoint } from "./browser-route.mjs";
 import { linuxRuntime, linuxLaunch } from "./linux-runtime.mjs";
 
 function cliEntry() {
@@ -165,22 +167,48 @@ async function downloadOnWindows(invoke, selector, downloads, destination) {
 	throw new Error("单次点击后未确认完整下载：" + downloads + (wait.status === 0 ? "" : "（CLI 等待未成功）"));
 }
 
+const markerScript = fileURLToPath(new URL("./artifact-marker.mjs", import.meta.url));
+let finishOnClose;
+let failedFlag;
 async function run() {
-	const [projectFlag, project, taskFlag, task, ...rest] = process.argv.slice(2);
+	const [projectFlag, project, ...options] = process.argv.slice(2);
+	let task;
+	let automatic = false;
+	if (options[0] === "--task") [, task] = options.splice(0, 2);
+	const rest = options;
+	const port = rest[0] === "--port" ? rest.splice(0, 2)[1] : undefined;
+	if (port !== undefined && (!/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535))
+		throw new Error("请输入有效的本机调试端口。");
 	const headed = rest[0] === "--headed";
 	const explicit = headed || rest[0] === "--headless";
 	const [separator, ...args] = explicit ? rest.slice(1) : rest;
 	const [command, subcommand] = args;
 	if (
+		projectFlag === "--project" &&
+		project &&
+		!task &&
+		separator === "--" &&
+		command === "open" &&
+		args.length === 2
+	) {
+		automatic = true;
+		task = JSON.parse(
+			execFileSync(process.execPath, [markerScript, "create", "--project", project, "--slug", "preview"], {
+				encoding: "utf8",
+				windowsHide: true,
+			}),
+		).taskId;
+		console.log("taskId=" + task);
+	}
+	if (
 		projectFlag !== "--project" ||
 		!project ||
-		taskFlag !== "--task" ||
 		!/^task-\d{8}-[a-z0-9]+(?:-[a-z0-9]+)*-[a-f0-9]{16}$/.test(task ?? "") ||
 		separator !== "--" ||
 		!command
 	) {
 		throw new Error(
-			"用法：node scripts/browser-task.mjs --project <root> --task <id> [--headless|--headed] -- <command>",
+			"用法：node scripts/browser-task.mjs --project <root> [--task <id>] [--port <port>|--headless|--headed] -- <command>",
 		);
 	}
 	const commands =
@@ -209,6 +237,9 @@ async function run() {
 	const ignoredPaths = [
 		".lifecycle.json",
 		"runtime/config.json",
+		"runtime/background.json",
+		"runtime/auto-finish",
+		"runtime/failed",
 		"runtime/windows-temp.json",
 		"runtime/linux-runtime.json",
 		"runtime/windows-profile.json",
@@ -251,24 +282,30 @@ async function run() {
 
 	const runtime = directory(join(taskDir, "runtime"));
 	const config = join(runtime, "config.json");
-	if (!explicit && !existsSync(config) && (command === "open" || command === "goto")) {
-		if ((await browserRoute()).mode === "background-cdp") {
-			throw new Error(
-				"background-cdp：检测到本机 Chrome 9222，请按技能的后台标签流程操作。需要隔离时显式传 --headless。",
+	const finishFlag = join(runtime, "auto-finish");
+	if (automatic) writeFileSync(finishFlag, task, { flag: "wx" });
+	failedFlag = join(runtime, "failed");
+	if (
+		command === "close" &&
+		lstatSync(finishFlag, { throwIfNoEntry: false })?.isFile() &&
+		readFileSync(finishFlag, "utf8") === task
+	) {
+		finishOnClose = () =>
+			execFileSync(
+				process.execPath,
+				[
+					markerScript,
+					"finish",
+					"--project",
+					root,
+					"--task",
+					task,
+					"--state",
+					existsSync(failedFlag) ? "failed" : "completed",
+				],
+				{ windowsHide: true },
 			);
-		}
 	}
-	const configText = JSON.stringify({ headed, ...(process.platform === "linux" ? linuxLaunch() : {}) });
-	try {
-		writeFileSync(config, configText, { flag: "wx" });
-	} catch (error) {
-		if (error.code !== "EEXIST") throw error;
-		const info = lstatSync(config);
-		if (!info.isFile() || info.nlink !== 1 || readFileSync(config, "utf8") !== configText) {
-			throw new Error("运行配置不匹配，同一任务的所有命令都须沿用开工时的显示模式。");
-		}
-	}
-
 	const screenshots = directory(join(taskDir, "screenshots"));
 	const downloads = directory(join(taskDir, "downloads"));
 	function outputAt(index, outputDir, fallback) {
@@ -300,6 +337,29 @@ async function run() {
 		if (subcommand === "start" || subcommand === "restart") outputAt(2, directory(join(taskDir, "recordings")));
 		else if (subcommand !== "stop" || args.length !== 2) throw new Error("record 只支持 start、restart 和 stop。");
 	}
+
+	const configInfo = lstatSync(config, { throwIfNoEntry: false });
+	if (configInfo && (!configInfo.isFile() || configInfo.nlink !== 1)) throw new Error("运行配置异常。");
+	const previous = configInfo ? JSON.parse(readFileSync(config, "utf8")) : undefined;
+	if (!previous?.port && lstatSync(join(runtime, "background.json"), { throwIfNoEntry: false }))
+		throw new Error("后台记录与配置不一致，保留现场。");
+	if (!configInfo && !["open", "goto"].includes(command)) throw new Error("请先用 open 启动本次任务。");
+	if ((port && (explicit || (previous && previous.port !== port))) || (explicit && previous?.port))
+		throw new Error("同一任务不能切换浏览器。");
+	const firstOpen = !configInfo && (command === "open" || command === "goto");
+	const cdpPort = previous?.port ?? port ?? "9222";
+	if (!explicit && (previous?.port || (firstOpen && (port || process.platform !== "linux")))) {
+		const endpoint = await browserEndpoint(cdpPort);
+		if (endpoint) {
+			if (firstOpen) writeFileSync(config, JSON.stringify({ port: cdpPort }), { flag: "wx" });
+			return backgroundTask(endpoint, runtime, task, args, firstOpen);
+		}
+		if (previous?.port || port) throw new Error("指定的后台 Chrome 不可用，不切换实例。");
+	}
+	const configText = JSON.stringify({ headed, ...(process.platform === "linux" ? linuxLaunch() : {}) });
+	if (!configInfo) writeFileSync(config, configText, { flag: "wx" });
+	else if (readFileSync(config, "utf8") !== configText)
+		throw new Error("运行配置不匹配，同一任务的所有命令都须沿用开工时的显示模式。");
 
 	const windowsTemp = process.platform === "win32" ? shortTemp(home, runtime, task) : undefined;
 	if (
@@ -361,7 +421,11 @@ async function run() {
 
 try {
 	await run();
+	if (!process.exitCode) finishOnClose?.();
 } catch (error) {
 	console.error(error.message);
 	process.exitCode = 1;
+} finally {
+	if (process.exitCode && failedFlag && !lstatSync(failedFlag, { throwIfNoEntry: false }))
+		writeFileSync(failedFlag, "", { flag: "wx" });
 }

@@ -18,7 +18,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.10.0"
+  version: "1.11.0"
 ---
 
 # use-agent-browser
@@ -37,45 +37,28 @@ metadata:
 - 「打开本地帮助页，点进常见问题，确认目标章节能显示。」用最新快照定位链接，导航后核对标题和目标章节，报告实际落点。
 - 「只告诉我 MCP 全超时先查什么，暂时别跑命令。」说明 [传输层故障三岔口](references/transport-failure-triage.md) 的第一步和判断依据。若目标是建设长期截图基线或像素回归，按项目既有测试框架处理。
 
-## 默认静默，先选浏览器
-
-桌面测试先运行 `agent-browser skills get core` 和 `agent-browser --version`，再从技能根运行 `node scripts/browser-route.mjs`。默认只读探测本机 9222，用户指定其他调试端口时把端口作为唯一参数。不要扫描其他端口或自动连接日常浏览器。只问用法时不探测。
-
-- `background-cdp`：优先复用用户专门打开的测试 Chrome。按 [后台标签流程](references/command-cookbook.md#静默后台标签) 创建本任务后台页并绑定唯一 target。不要切换标签、操作前台或使用系统鼠标、键盘、剪贴板。退出时不关闭用户 Chrome。
-- `headless`：没有可用测试 Chrome，直接走下方独立无头流程，无需用户开浏览器。若明确限定只能复用现有浏览器或依赖既有登录态，缺失时报告阻塞，不换实例。Linux 云机默认隔离无头。
-- 端口响应不能证明归属。无法确认是专用实例、需要隔离或后台无法安全完成时，仅在任务允许时改用独立无头。依赖可见窗口的动画或登录任务不能静默完成时停止说明，不中途弹窗。只有明确要求展示才用 `--headed`。
-
 ## 普通页面的最短执行路径
 
-以下隔离入口用于单页面读取、视觉取证和用户指定的普通页面导航。开工前读完下方「不可跳过纪律」。完整产品验收再按 [验收纪律](references/acceptance-discipline.md) 跑能力探针和矩阵。
-
-1. 确认用户给定的原始 URL、需要观察的内容以及是否准许交互。只问用法时直接回答。只读时按需打开页面、读取快照或截图。遇到意外跳转、登录墙或与请求无关的外部页面，记录实际 URL 和可见状态后结束本次检查。
-2. 按纪律核对 `agent-browser skills get core`、版本和适用的自检要求。本地服务先对目标地址做 5 秒探活，失败时保留结果并报告阻塞。从技能根用 `artifact-marker.mjs create` 创建任务，再用 `browser-task.mjs` 执行本次所有普通浏览器命令。包装器自动绑定独立会话，默认无头。首次导航提示 background-cdp 时按上文分流，不要反复 open。
-3. 通过包装器执行 `open`、等待、`get title` 和 `snapshot -i`。遇到 HMR 页面挂起，按同节的 dev server 探针确认页面状态。读取不可交互的正文时补普通 `snapshot`。只执行任务明确需要的点击或导航，页面变化后重取快照。每次导航后核对标题和实际 URL，再判断是否到达目标页面。
-4. 只在需要视觉结论或用户要求截图时取图。按用户指定的视口设置尺寸，将目标滚入视口，截图写入本次任务的 `screenshots/` 并打开查看。拿不到图就报告已取得的其他证据和视觉结论的验证状态。
-5. 观察达到请求范围后，用同一包装器运行 `close` 并复查本次会话释放，再用 `artifact-marker.mjs finish` 登记任务结局。回报实际 URL、关键观察、截图路径（如有）以及未验证项。遇到启动错误或超时，分别跳到下方「启动失败分流」或「传输层故障三岔口」。若本次任务限制了可用浏览器、会话或权限，到该限制即停，记录已取得的证据。
+只问用法时不启动。测试前先运行 `agent-browser skills get core` 和 `agent-browser --version`，核对下方不可跳过纪律。保留原始 URL 和只读限制，本地服务先做 5 秒探活。完整验收另读 [验收纪律](references/acceptance-discipline.md)。
 
 ### 普通任务命令
 
-从技能目录执行。项目参数填写目标 Git 根绝对路径。首次创建产物根时，标记器会建立 `.use-agent-browser/.gitignore` 并写入单行 `*`。既有目录必须已满足该约定，缺失或不匹配时保留旧数据并报告。将创建命令输出 JSON 中的 `taskId` 原样填入后续命令。
+从技能根执行，`<root>` 是项目 Git 根绝对路径。首条命令自动创建忽略的工件目录、输出 `taskId=...` 并打开页面。后续逐条传回这个 ID，无需先探端口、判断 JSON、另建标签或手写 CDP。示例中只有需要视觉证据时才截图。
 
 ```text
-node scripts/artifact-marker.mjs create --project <root> --slug preview-check
-node scripts/browser-task.mjs --project <root> --task <taskId> -- open <URL>
+node scripts/browser-task.mjs --project <root> -- open <URL>
 node scripts/browser-task.mjs --project <root> --task <taskId> -- get title
+node scripts/browser-task.mjs --project <root> --task <taskId> -- get url
 node scripts/browser-task.mjs --project <root> --task <taskId> -- snapshot -i
 node scripts/browser-task.mjs --project <root> --task <taskId> -- screenshot preview-home.png
 node scripts/browser-task.mjs --project <root> --task <taskId> -- close
-node scripts/artifact-marker.mjs finish --project <root> --task <taskId> --state completed
 ```
 
-同一任务逐条调用，CLI 标准输出和退出码直接返回。按目标需要选择截图、下载、录像或 trace。仅文件名作为输出参数，随后可接截图或录像选项。路径和命令见 [普通任务工件命令](references/command-cookbook.md#普通任务工件命令)。确定使用隔离无头时在每次调用的 `--` 前加 `--headless` 跳过复探；明确要求展示时每次加 `--headed`。同一任务不换模式。
-
-普通任务使用项目内 `.use-agent-browser/<taskId>/`，包装器将 `TEMP`、`TMP`、`TMPDIR` 只应用于子进程。Linux 通过本用户专属的短链接访问项目内 `runtime/tmp/`，避免深目录耗尽 Unix 套接字路径长度。其他非 Windows 平台直接使用 `runtime/tmp/`。Windows 使用同一工件根下专属的 `.tmp-<taskId 末尾 16 位十六进制>` 短目录，缩短 Chromium 缓存路径。短目录归属写入任务内 `runtime/windows-temp.json`。Chrome 默认使用上游创建和自动回收的临时 profile。Windows 预计原生 profile 绝对路径超过 128 字符时，改用本任务短目录中新建的 `p/` 并在 `runtime/windows-profile.json` 登记身份，以缩短 Chromium 内部缓存路径。daemon IPC 元数据及浏览器安装缓存沿用上游位置。普通任务使用独立配置，用户级配置、持久 profile、登录态、CDP、扩展及共享 daemon 走 [会话与登录态分流](references/command-cookbook.md#3-会话profile-与登录态)。外接浏览器无法由 CLI 改写外部进程的临时目录，显式保存工件并记录归属。
-
-Linux 云机每次都要用同一用户、相同任务 ID 和相同参数执行 `close`，包括打开失败、取消和超时后的收尾。仅在命令结束、会话释放且临时数据和短入口均已清空后标记成功。异常退出、发现残留或无法判断时保留记录，按 [Linux 云机收尾](references/command-cookbook.md#linux-云机收尾) 报告并审计。禁止用共享的默认会话兜底。
-
-Windows 在 `close` 成功后复核短目录身份。如使用 `p/`，包装器核对其创建身份，检查是否有链接或保护项，只回收本次自建且通过复核的 profile，再移除空短目录。发现归属异常、保护项或其他残留时保留现场并报告路径，以失败退出。任务完成并确认会话已释放后标 `completed`，默认保留 7 天。失败或收尾无法确认时标 `failed`，用户指定保留时标 `keep`。这些状态仅登记，不执行删除。已有无标记目录维持原状。
+- 默认桌面入口只探测本机专用 Chrome 9222。可用时创建本任务后台页，未发现时自动启用独立无头实例。Linux 云机默认隔离。用户明确只允许指定实例时首次加 `--port 9222`（按指定端口替换），不可用即停。只允许登录态时不能换实例。端口响应不能证明归属，不确定是专用实例时选隔离或报告。
+- 不激活标签，不用系统输入或剪贴板。操作前核对 URL 和标题。后台支持页面内按钮、普通文本框、有限按键、快照和视口截图，详见 [命令范围](references/command-cookbook.md#静默后台标签)。只执行已授权交互。用户接手、目标丢失、跳转异常时立即停止并保留现场，不强关、不另开前台。
+- 需要下载、录制、真实键盘、跨页交互或更改视口时，从首条开始每次都在 `--` 前传 `--headless`，走完整隔离包装器。只有用户明确要求展示才每次传 `--headed`。动画或登录依赖可见窗口且未获准时报告阻塞。不可中途切换模式。
+- 截图只传单文件名，保存于 `.use-agent-browser/<taskId>/screenshots/`，必须实际查看。复查关闭结果并报告 URL、证据与限制。自动创建的任务成功 `close` 后自动登记 completed；之前包装器有失败记录则登记 failed。仍须独立判断业务验收结果。关闭失败或检测接手时保留记录，不能冒称已收口。
+- 已用 `node scripts/artifact-marker.mjs create --project <root> --slug preview-check` 手工创建的任务仍从首条就传 `--task`，关闭后手工运行 `node scripts/artifact-marker.mjs finish --project <root> --task <taskId> --state completed`（失败用 failed）。既有目录需满足忽略规则，成功证据默认保留 7 天。隔离模式的临时目录、下载和清理见 [命令手册](references/command-cookbook.md#普通任务工件命令)。
 
 ## 渐进式加载地图（references）
 
@@ -324,7 +307,7 @@ MCP 工具族全线 30s 超时属于传输层故障，与启动失败是两类�
 | 未固定视口、未等动画就截图下结论            | 先 set viewport，按等待策略表执行                                                                                                                                                                          |
 | 动画大屏用 headless 跑像素对比              | 强制可见浏览器；先 smoke 再矩阵                                                                                                                                                                            |
 | 把 Vercel READY / 预览域名保护页当应用证据  | 生产域名 + 浏览器实操作为证据                                                                                                                                                                              |
-| 任务结束不 close、不复查端口                | close + 复查端口/PID/profile/临时截图                                                                                                                                                                      |
+| 忽略接手状态就强制 close                    | 仅关闭本次仍可控的任务目标，接手时保留现场                                                                                                                                                                 |
 | 截图直接写进仓库                            | 默认 Git 忽略的任务目录，版本化需用户确认                                                                                                                                                                  |
 | 把一个环境压进一次复合长跑                  | 按四层 checkpoint 分段，层间只保存结构化状态                                                                                                                                                               |
 | 控制面故障时另开 session 拼接               | 同 session 一次恢复，否则标记 `blocked`                                                                                                                                                                    |

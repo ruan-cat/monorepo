@@ -18,11 +18,15 @@ agent-browser skills get core       # 动手前必读；--full 附完整命令�
 
 ## 静默后台标签
 
-1. `node scripts/browser-route.mjs` 只读检查回环 Chrome 标识、协议与本机浏览器 WebSocket 路径。确认专用实例且允许复用，才进入后台分支。先核对原始 URL，探活本地服务，登记本次任务与工件。不要读取其他标签内容。
-2. 用返回端口的 `/json/version` 在内存中连接浏览器 CDP，不输出连接地址。通过 Node 内置 WebSocket 发送 `Target.createTarget({url, background:true})`，记录返回的 `targetId`。用 `Target.attachToTarget({targetId, flatten:true})` 取得本页的 `sessionId`，页面命令始终携带它。目标消失就停。禁止用 `open`、`tab new`、`tab switch`、`bringToFront` 或 `Target.activateTarget` 代替。`--pin-tab` 只防串页，不保证后台创建。
-3. 等待读取标题和 URL。操作及取证前逐次用 `Runtime.evaluate` 核对 `document.hidden && !document.hasFocus() && location.href === expectedURL`，尽量在同次页面求值中检查并操作。只操作授权元素，不发送系统输入或触发新前台窗口。导航后复核实际地址。目标变为前台、获得焦点、出现用户输入或意外跳转时立即停止并保留现场，不切回、不清空、不关闭。不要模拟焦点或改写可见性。
-4. 读取授权字段；截图可用 `Page.captureScreenshot`，后台空白、超时不算通过，不为补图激活标签。需要专属下载目录、录制或无法安全完成时，任务允许才用隔离无头。
-5. 仅对本次自建、仍隐藏、无焦点、地址符合预期且无用户接手迹象的目标执行 `Target.closeTarget({targetId})`，复查该目标已消失。其余目标保留，只断开本次连接。禁止 `Browser.close`、关闭用户会话和清理外部 profile。回报复用方式、证据和残留。
+使用 [普通任务命令](../SKILL.md#普通任务命令)，`browser-task.mjs` 已封装探测和后台操作。`browser-route.mjs` 仅用于单独诊断，不是必跑步骤。复用浏览器会共享站点存储，敏感数据或需要隔离时显式选择独立实例。
+
+以下内容接在同一 `--project <root> --task <taskId> --` 后：
+
+- `get title`、`get url`、`get text [选择器]`、`snapshot`、`snapshot -i`。后台快照为可见 DOM 文本与交互元素引用，不是完整无障碍树。重新快照后用新引用。
+- `fill @e1 文本`、`click @e2`、`press ArrowDown`、`wait 500`。支持 CSS 或当前引用。仅普通文本框和单页按钮等；后台按键为 DOM 事件（Control+k、/、上下箭头、Enter、Escape），不等价于真实键盘。先核实操作不会弹窗或导航。链接、表单、文件、密码和触发系统界面的操作走隔离模式。
+- `screenshot preview.png` 只取视口；空白或超时不算成功，不为补图激活标签。后台不支持 eval、切换标签、二次 open 或高级截图选项。需要其他能力时在任务允许范围内另建隔离任务。
+- `close` 只关闭本任务创建且仍隐藏、无焦点、地址和归属一致的标签。进程间保存绑定，复用失败不切实例。后台页一旦检测到用户接手即保留，禁止激活、清空、强关、关闭用户 Chrome 或删除外部 profile。只断开本次调试连接。
+- 脚本默认只读探测本机 9222 的 Chrome 协议，按 `background:true` 创建目标并精确绑定。不得用 `--pin-tab`、`open` 原生 CLI、`tab switch` 或 `bringToFront` 替代后台保护。禁止模拟焦点或篡改页面可见性。原生 CLI 的 `--pin-tab` 只防串页，不保证不抢焦点。
 
 ## 2. 标准工作流
 
@@ -42,6 +46,12 @@ agent-browser skills get core       # 动手前必读；--full 附完整命令�
 Windows 的普通 `download` 只点指定元素一次，沿用启动时设置的任务下载目录。包装器等待完成并核对本次新增的唯一完整文件，有需要时按指定名称保存。目标已存在、下载未确认或新增多个文件时报告失败并保留现场。普通任务统一使用 `download <选择器> <文件名>`，自行指定 `wait --download` 路径属于高级分流。
 
 每条命令运行结束后再执行下一条。截图和 trace stop 省略文件名时分别使用 `screenshot.png` 和 `trace.json`。重复采集时显式选择新文件名。关闭会话前停止录制或 trace，确认工件所在位置和实际结果；截图证据须查看。Windows 的短临时目录由任务独占，和截图、下载、录屏、trace 所在任务目录同级。Windows 预计原生 profile 路径超过 128 字符时，由包装器在独占短目录内创建并登记 `p/`。关闭成功且身份和内容复核通过后回收 `p/`。若收尾发现异常或残留，按输出保留现场并标记失败。
+
+隔离任务使用项目内 `.use-agent-browser/<taskId>/`，包装器将 `TEMP`、`TMP`、`TMPDIR` 只应用于子进程。Linux 通过本用户专属的短链接访问项目内 `runtime/tmp/`，避免深目录耗尽 Unix 套接字路径长度。其他非 Windows 平台直接使用 `runtime/tmp/`。Windows 使用同一工件根下专属的 `.tmp-<taskId 末尾 16 位十六进制>` 短目录，缩短 Chromium 缓存路径。短目录归属写入任务内 `runtime/windows-temp.json`。Chrome 默认使用上游创建和自动回收的临时 profile。Windows 预计原生 profile 绝对路径超过 128 字符时，改用本任务短目录中新建的 `p/` 并在 `runtime/windows-profile.json` 登记身份，以缩短 Chromium 内部缓存路径。daemon IPC 元数据及浏览器安装缓存沿用上游位置。普通任务使用独立配置，用户级配置、持久 profile、登录态、CDP、扩展及共享 daemon 走 [会话与登录态分流](references/command-cookbook.md#3-会话profile-与登录态)。外接浏览器无法由 CLI 改写外部进程的临时目录，显式保存工件并记录归属。
+
+Linux 云机每次都要用同一用户、相同任务 ID 和相同参数执行 `close`，包括打开失败、取消和超时后的收尾。仅在命令结束、会话释放且临时数据和短入口均已清空后标记成功。异常退出、发现残留或无法判断时保留记录，按 [Linux 云机收尾](references/command-cookbook.md#linux-云机收尾) 报告并审计。禁止用共享的默认会话兜底。
+
+Windows 在 `close` 成功后复核短目录身份。如使用 `p/`，包装器核对其创建身份，检查是否有链接或保护项，只回收本次自建且通过复核的 profile，再移除空短目录。发现归属异常、保护项或其他残留时保留现场并报告路径，以失败退出。任务完成并确认会话已释放后标 `completed`，默认保留 7 天。失败或收尾无法确认时标 `failed`，用户指定保留时标 `keep`。这些状态仅登记，不执行删除。已有无标记目录维持原状。
 
 ### Linux 云机收尾
 

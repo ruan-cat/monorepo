@@ -140,6 +140,19 @@ console.log(JSON.stringify({args,cwd:process.cwd(),temp:process.env.TEMP,tmp:pro
 	};
 	const session = (call) => call.args[call.args.indexOf("--session") + 1];
 	const url = "https://example.test/foo/?a=1&b=%25#section";
+	const noChrome =
+		"data:text/javascript," + encodeURIComponent("globalThis.fetch = async () => {throw new Error('offline')}");
+	const auto = spawnSync(process.execPath, ["--import", noChrome, wrapper, "--project", root, "--", "open", url], {
+		env,
+		encoding: "utf8",
+	});
+	assert.equal(auto.status, 0, auto.stderr);
+	const [line, json] = auto.stdout.trim().split(/\r?\n/);
+	const taskId = line.slice("taskId=".length);
+	const isolated = JSON.parse(json);
+	assert.equal(JSON.parse(readFileSync(isolated.args[1], "utf8")).headed, false);
+	success({ taskId }, "--", "close");
+	assert.equal(JSON.parse(readFileSync(join(isolated.cwd, ".lifecycle.json"), "utf8")).state, "completed");
 	const opened = success(first, "--headless", "--", "open", url);
 	assert.deepEqual(opened.args.slice(-2), ["open", url]);
 	const config = opened.args[opened.args.indexOf("--config") + 1];

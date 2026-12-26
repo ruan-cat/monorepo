@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 /** 仅识别本机指定端口的 Chrome 调试协议，不列出用户标签、不输出调试 WebSocket 地址。 */
-export async function browserRoute(port = "9222", request = fetch) {
+export async function browserEndpoint(port = "9222", request = fetch) {
 	if (!/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535) throw new Error("请输入一个有效的本机调试端口。");
 	const origin = "http://127.0.0.1:" + port;
 	try {
@@ -20,12 +20,16 @@ export async function browserRoute(port = "9222", request = fetch) {
 				!endpoint.password &&
 				/^\/devtools\/browser\/[\w-]+$/.test(endpoint.pathname)
 			)
-				return { mode: "background-cdp", port: Number(port) };
+				return endpoint.href;
 		}
 	} catch {
 		// 拒绝连接、超时或协议不匹配时不尝试其他端口。
 	}
-	return { mode: "headless" };
+	return null;
+}
+
+export async function browserRoute(port = "9222", request = fetch) {
+	return (await browserEndpoint(port, request)) ? { mode: "background-cdp", port: Number(port) } : { mode: "headless" };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
