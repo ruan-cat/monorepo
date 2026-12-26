@@ -39,7 +39,7 @@
 - [x] [新增] `packages/docs-enhance/tsdown.config.ts` - 3.7 显式配置并对照旧产物验证多入口拆包及补丁版 diagview 内联，严格检查生成声明。
 - [ ] [修改] `packages/docs-enhance/package.json` - 3.8 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证多入口拆包及补丁版 diagview 内联，严格检查生成声明。
 - [ ] [删除] `packages/docs-enhance/tsup.config.ts` - 3.9 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [新增] `packages/vitepress-preset-config/tsdown.config.ts` - 3.10 显式配置并对照旧产物验证多入口、主题样式及文档站实际加载。
+- [x] [新增] `packages/vitepress-preset-config/tsdown.config.ts` - 3.10 显式配置并对照旧产物验证多入口、主题样式及文档站实际加载。
 - [ ] [修改] `packages/vitepress-preset-config/package.json` - 3.11 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证多入口、主题样式及文档站实际加载。
 - [ ] [删除] `packages/vitepress-preset-config/tsup.config.ts` - 3.12 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [ ] [新增] `packages/vuepress-preset-config/tsdown.config.ts` - 3.13 显式配置并对照旧产物验证 ESM 入口与原声明策略，检查 VuePress 加载。
