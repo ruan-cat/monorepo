@@ -1,14 +1,13 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { createRequire, findPackageJSON } from "node:module";
 import { dirname, join, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { defineConfig, Rolldown, type TsdownPlugin, type UserConfig } from "tsdown";
 
 const root = realpathSync(import.meta.dirname);
 const workspace = resolve(root, "../..");
 const runtime = dirname(createRequire(import.meta.resolve("tsdown")).resolve("rolldown/package.json"));
 const esmBundle = ["consola", "tinyglobby", "pnpm-workspace-yaml", "js-yaml", "fdir", "picomatch"];
-const types = ["pnpm-workspace-yaml", "pkg-types"];
 
 const common: UserConfig = {
 	target: "esnext",
@@ -20,7 +19,8 @@ const common: UserConfig = {
 	fixedExtension: false,
 };
 const esm = dependencies(esmBundle);
-const cjs = dependencies(["js-yaml"]);
+// TS 5.0 的 CommonJS 声明不能直接引用仅发布 ESM 的 pnpm-workspace-yaml。
+const cjs = dependencies(["js-yaml"], ["pnpm-workspace-yaml"]);
 
 export default defineConfig([
 	{
@@ -64,13 +64,15 @@ export default defineConfig([
 	},
 ]);
 
-// pnpm-workspace-yaml 在 ESM 运行时内联，但在公开声明中保留引用。
-function dependencies(bundled: string[]): UserConfig["deps"] {
+function dependencies(bundled: string[], inlineTypes: string[] = []): UserConfig["deps"] {
 	return {
 		alwaysBundle: bundled,
-		onlyBundle: bundled,
+		onlyBundle: [...bundled, ...inlineTypes],
 		neverBundle: ["yaml"],
-		dts: { alwaysBundle: [], neverBundle: types },
+		dts: {
+			alwaysBundle: inlineTypes,
+			neverBundle: inlineTypes.length ? ["pkg-types", "yaml"] : ["pnpm-workspace-yaml", "pkg-types"],
+		},
 	};
 }
 
@@ -97,6 +99,7 @@ function notices(group: string): TsdownPlugin {
 				include(dirname(manifest));
 			}
 
+			if (group === "node-cjs") source(fileURLToPath(import.meta.resolve("pnpm-workspace-yaml")));
 			for (const chunk of Object.values(bundle)) {
 				if (chunk.type !== "chunk" || /\.d\.[cm]?ts$/.test(chunk.fileName)) continue;
 				for (const [id, mod] of Object.entries(chunk.modules)) {

@@ -57,6 +57,7 @@ const verifyLicense = (section, licenses) => assert.deepEqual(Buffer.from(sectio
 for (const [group, deps] of groups) {
 	// 本次真实图中root、node-cjs、node-esm含生成式运行时，CLI没有。
 	if (group !== "cli") deps.add(runtime);
+	if (group === "node-cjs") deps.add(fs.realpathSync(path.join(project, "node_modules/pnpm-workspace-yaml")));
 	const notice = fs.readFileSync(
 		path.join(dist, group === "root" ? "" : group, "THIRD-PARTY-BUILD-NOTICES-" + group + ".txt"),
 		"utf8",
