@@ -10,16 +10,16 @@
 
 - [x] [核查] `packages/skill-router-mcp/tsconfig.json` - 1.1 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [x] [核查] `learn-create-compoents-lib/components/tsconfig.json` - 1.2 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
-- [ ] [核查] `packages/utils/tsconfig.build.json` - 1.3 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
+- [x] [核查] `packages/utils/tsconfig.build.json` - 1.3 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 
 ## 2. 根配置和开发工具
 
 - [x] [修改] `package.json` - 2.1 固定开发编译器 7.1.2，复核 pnpm exec tsc -v，完成兼容验证后在最终候选将私有根版本改为 5.0.0 并复验。
 - [ ] [核查] `tsconfig.base.json` - 2.2 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [ ] [核查] `tsconfig.json` - 2.3 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
-- [ ] [核查] `tsconfig.path.json` - 2.4 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
-- [ ] [核查] `tsconfig.test.json` - 2.5 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
-- [ ] [核查] `tsconfig.md.json` - 2.6 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
+- [x] [核查] `tsconfig.path.json` - 2.4 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
+- [x] [核查] `tsconfig.test.json` - 2.5 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
+- [x] [核查] `tsconfig.md.json` - 2.6 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [ ] [核查] `tsconfig.vite-node.json` - 2.7 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [x] [修改] `demos/gh.zou-hong-run.dobang/package.json` - 2.8 固定开发 TypeScript 为同一 7.1.2，保留公开 peer，分包核对 tsc -v 和宿主工具兼容性。
 - [x] [修改] `learn-create-compoents-lib/test-app/package.json` - 2.9 固定开发 TypeScript 为同一 7.1.2，保留公开 peer，分包核对 tsc -v 和宿主工具兼容性。
@@ -59,7 +59,7 @@
 - [x] [核查] `learn-create-compoents-lib/test-app/tsconfig.node.json` - 3.21 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [x] [核查] `packages/generate-code-workspace/tsconfig.node.json` - 3.22 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [x] [核查] `packages/utils/tsconfig.types.json` - 3.23 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
-- [ ] [核查] `packages/vitepress-preset-config/tsconfig.build.json` - 3.24 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
+- [x] [核查] `packages/vitepress-preset-config/tsconfig.build.json` - 3.24 按宿主检查解析模式、路径和输入集，仅修复复现的不兼容项，对照 --showConfig 及实际类型检查结果。
 - [x] [验证] `packages/utils/package.json` - 3.25 隔离运行 vue-tsc、TypeDoc 及声明任务，验证打包入口与旧消费者矩阵，列出工具实际使用版本。
 
 ## 4. 最终候选与里程碑
