@@ -12,19 +12,19 @@
 
 ## 2. 基础包与多格式
 
-- [ ] [修改] `configs-package/taze-config/package.json` - 2.1 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM cli 与声明及 bin 可执行性。
-- [ ] [删除] `configs-package/taze-config/tsup.config.ts` - 2.2 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [修改] `packages/domains/package.json` - 2.3 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 IIFE 文件名、全局行为和 ESM/CJS 双入口。
-- [ ] [删除] `packages/domains/tsup.config.ts` - 2.4 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [新增] `configs-package/commitlint-config/tsdown.config.ts` - 2.5 显式配置并对照旧产物验证 CJS index 与 cli，实际加载 Commitlint 配置。
-- [ ] [修改] `configs-package/commitlint-config/package.json` - 2.6 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 CJS index 与 cli，实际加载 Commitlint 配置。
-- [ ] [删除] `configs-package/commitlint-config/tsup.config.ts` - 2.7 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [修改] `configs-package/taze-config/package.json` - 2.1 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM cli 与声明及 bin 可执行性。
+- [x] [删除] `configs-package/taze-config/tsup.config.ts` - 2.2 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [修改] `packages/domains/package.json` - 2.3 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 IIFE 文件名、全局行为和 ESM/CJS 双入口。
+- [x] [删除] `packages/domains/tsup.config.ts` - 2.4 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [新增] `configs-package/commitlint-config/tsdown.config.ts` - 2.5 显式配置并对照旧产物验证 CJS index 与 cli，实际加载 Commitlint 配置。
+- [x] [修改] `configs-package/commitlint-config/package.json` - 2.6 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 CJS index 与 cli，实际加载 Commitlint 配置。
+- [x] [删除] `configs-package/commitlint-config/tsup.config.ts` - 2.7 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [x] [新增] `vite-plugins/vite-plugin-ts-alias/tsdown.config.ts` - 2.8 显式配置并对照旧产物验证 ESM 插件加载和 vite 外部化，隔离核查旧 TS 4.9。
 - [ ] [修改] `vite-plugins/vite-plugin-ts-alias/package.json` - 2.9 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM 插件加载和 vite 外部化，隔离核查旧 TS 4.9。
 - [ ] [删除] `vite-plugins/vite-plugin-ts-alias/tsup.config.ts` - 2.10 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [新增] `packages/release-toolkit/tsdown.config.ts` - 2.11 显式配置并对照旧产物验证四入口双格式、不拆包及 watch 增量更新。
-- [ ] [修改] `packages/release-toolkit/package.json` - 2.12 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证四入口双格式、不拆包及 watch 增量更新。
-- [ ] [删除] `packages/release-toolkit/tsup.config.ts` - 2.13 新配置通过后删除，确认无旧配置引用并从空目录复建。
+- [x] [新增] `packages/release-toolkit/tsdown.config.ts` - 2.11 显式配置并对照旧产物验证四入口双格式、不拆包及 watch 增量更新。
+- [x] [修改] `packages/release-toolkit/package.json` - 2.12 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证四入口双格式、不拆包及 watch 增量更新。
+- [x] [删除] `packages/release-toolkit/tsup.config.ts` - 2.13 新配置通过后删除，确认无旧配置引用并从空目录复建。
 
 ## 3. 工具和文档包
 

@@ -36,4 +36,4 @@ npx @ruan-cat/commitlint-config init
 
 1. 用 typescript 实现业务。在 `configs-package\commitlint-config\src\cli.ts` 内完成业务。
 2. 去 package.json 内及时补充 bin 目录配置。
-3. 在 tsup.config.ts 内做适当的配置，确保命令行被打包。
+3. 在 tsdown.config.ts 内做适当的配置，确保命令行被打包。
