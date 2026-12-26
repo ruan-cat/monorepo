@@ -21,7 +21,7 @@
 - [ ] [修改] `scripts/sync-github-release.ts` - 2.6 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/claude-notifier/src/scripts/remove-task.ts` - 2.7 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/release-toolkit/src/scripts/sync-github-release.ts` - 2.8 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
-- [ ] [修改] `packages/release-toolkit/src/tests/run-tests.ts` - 2.9 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
+- [x] [修改] `packages/release-toolkit/src/tests/run-tests.ts` - 2.9 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/release-toolkit/src/tests/simple-test.ts` - 2.10 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/release-toolkit/src/tests/test-changelog-plugin.ts` - 2.11 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/claude-notifier/README.md` - 2.12 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
