@@ -5,6 +5,7 @@
  *
  * 使用方式：
  *   tsx transcript-reader.ts <transcript_path> [--format=summary|full|keywords]
+ *   vpx transcript-reader.ts <transcript_path> [--format=summary|full|keywords]（已安装 Vite+ 时）
  *
  * 输出格式：
  *   - summary: 结构化的对话摘要（默认）
@@ -330,6 +331,7 @@ function main() {
 	if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
 		console.log(`
 用法: tsx transcript-reader.ts <transcript_path> [--format=summary|full|keywords]
+可选（已安装 Vite+）: vpx transcript-reader.ts <transcript_path> [--format=summary|full|keywords]
 
 参数:
   transcript_path    JSONL 格式的对话历史文件路径
