@@ -10,7 +10,10 @@ export default {
 	 */
 	"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict',
 	// 技能目录中的 lint-staged.config.mjs 是分发模板，不能接管本仓的暂存任务。
-	"pre-commit": "GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false",
+	// 共享钩子的旧分支可能尚无检查器。当前分支若误删脚本则仍需报错。
+	"pre-commit":
+		"GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false" +
+		" && if test -f scripts/check-staged-skills.mjs || git cat-file -e HEAD:scripts/check-staged-skills.mjs 2>/dev/null; then node scripts/check-staged-skills.mjs; fi",
 	// "pre-push": "pnpm run format",
 	/**
 	 * post-commit：只把「忽略 CR 后没有内容差异」的本次提交文件从 index blob 写回工作区。
