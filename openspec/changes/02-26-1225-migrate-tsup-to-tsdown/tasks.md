@@ -36,7 +36,7 @@
 - [ ] [新增] `packages/vercel-deploy-tool/tsdown.config.ts` - 3.4 显式配置并对照旧产物验证 ESM index 和 cli，vercel 外置且未安装时可安全导入。
 - [ ] [修改] `packages/vercel-deploy-tool/package.json` - 3.5 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM index 和 cli，vercel 外置且未安装时可安全导入。
 - [ ] [删除] `packages/vercel-deploy-tool/tsup.config.ts` - 3.6 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [新增] `packages/docs-enhance/tsdown.config.ts` - 3.7 显式配置并对照旧产物验证多入口拆包及补丁版 diagview 内联，严格检查生成声明。
+- [x] [新增] `packages/docs-enhance/tsdown.config.ts` - 3.7 显式配置并对照旧产物验证多入口拆包及补丁版 diagview 内联，严格检查生成声明。
 - [ ] [修改] `packages/docs-enhance/package.json` - 3.8 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证多入口拆包及补丁版 diagview 内联，严格检查生成声明。
 - [ ] [删除] `packages/docs-enhance/tsup.config.ts` - 3.9 新配置通过后删除，确认无旧配置引用并从空目录复建。
 - [ ] [新增] `packages/vitepress-preset-config/tsdown.config.ts` - 3.10 显式配置并对照旧产物验证多入口、主题样式及文档站实际加载。
