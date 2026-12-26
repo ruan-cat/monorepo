@@ -11,11 +11,23 @@ description: >-
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.4.0"
+  version: "4.5.0"
   dependencies: "pr-ruancat-repo"
 ---
 
 # use-memorix
+
+## 只读查找的最短路径
+
+查当前项目的旧事，只记得症状、用口语描述或省略了对象时，直接从本技能目录调用一次。先取任务仓库的 Git 根绝对路径，别把技能目录当成项目根。
+
+```sh
+node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" --rewrite "<对象和症状 + 1–3 个可能的机制词>"
+```
+
+原问照抄，改写也保留否定、例外、技术名词和英文报错。机制词只提供线索，想不到不同且忠实的说法就省略 `--rewrite`。不用先手动搜索或等前三条返回。完整标题、标识符和指定检索词直接按 [读取路径](references/memory-operations.md#读取路径) 原样查，偏好、恢复和写后验证走各自入口。
+
+脚本先查原问 balanced，零有效候选自动同句 thorough，再查一次改写并批量读详情。核对 `details` 正文，证据齐就停。仍缺证时先检查 `queries`，按 [技术补查](references/memory-operations.md#技术补查) 只补缺失步骤，不重跑整条命令。失败保留脱敏报错，权限不足立即停。
 
 ## 定位
 
@@ -25,10 +37,9 @@ metadata:
 - `team`、`orchestration`、`transfer` 路由官方。全局记忆先按 [long-term](references/long-term.md) 的授权和收尾规则执行，官方 `memorix-memory` 未覆盖的命令由该文件兜底。
 - 它只外包「安装与升级」，保留「日常使用 + 治理 + 捕获」的自包含兜底。
 
-## 只读查找的最短路径
+## 核实来源
 
-- 记得事情但不知道标题，第一条 search 的 query 直接复制用户原问，保留中文、否定词、例外和技术名词。先查后改写。已有当前根和身份核对结果就复用。
-- 口语、省略对象或只记得症状，原问前三条详情仍缺证时，按 [技术补查](references/memory-operations.md#技术补查) 在当前根最多追加一次 balanced，用 1–3 个可能的机制词作检索线索，不能据此下结论。保留原问前三，按改写排名去重补到五条。原问零命中、仅 fuzzy 或详情均不相关，先同根同句 thorough。精确查询和已有充分证据的请求跳过补查。
+- 复用本轮已核实的根、身份和正文。已有充分证据时跳过补查。
 - 询问惯例、沿用个人做法，或交办一件需要遵循既有偏好的事，先用完整任务原句取 context。看到相关的 `durable:<uuid>`，下一步先原样运行 `memorix memory long-term show --cwd "<当前 Git 根>" --id "durable:<uuid>" --json`。操作名保留 `long-term show` 两段，不能缩成 `show`，也不能用整数详情命令代替。先开齐相关引用，再为缺少的项目事实补查 search 和 detail。只有摘要、命令失败或未打开时，不得引用该条。
 - 从实际回包复制编号，逐条核对原文。工具支持批量时可合并同一根的读取。多项要求逐项对应证据，读齐就停止。不要把背景相似、方向相反或缺少关键条件的资料列为依据。
 - 回答前逐项检查“对象、条件、结论”是否相符。只引用能直接回答该项的最少记录，缺证就留空。相似案例不能证明本项目也有相同决定。
@@ -181,6 +192,7 @@ metadata:
 | `references/long-term.md`                     | 全局记忆的写入、读回与停止条件            |
 | `bad-lessons/`                                | 会过期的糟糕经验。先过 README 的新鲜度门  |
 | `references/activation-and-workspace.md`      | 开锁提示词 × 跨工作区的四条走法与失效条件 |
+| `scripts/dual-search.mjs`                     | 当前项目原问、技术改写与批量详情          |
 | `scripts/install-mcp.ts`                      | 仅用户明确要求装 MCP 时的配置校准入口     |
 | `fallback/install-mcp.ps1`                    | Windows PowerShell 兜底入口（含 BOM）     |
 | `fallback/install-mcp.sh`                     | Bash 兜底入口（jq / no-jq）               |
