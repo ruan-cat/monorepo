@@ -13,11 +13,13 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, parse } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildCreatorBundle, creatorBundleStatus } from "../scripts/creator-bundle.mjs";
+import { buildCreatorBundle, creatorBundleStatus, licenseNotices } from "../scripts/creator-bundle.mjs";
+import { staticFdirPicomatch } from "../scripts/fdir-static-picomatch.mjs";
 import { checkSkills, version } from "../src/index";
 
 const packageDir = fileURLToPath(new URL("../", import.meta.url));
@@ -95,10 +97,10 @@ it("检查器仅供工作区与 Creator 使用，禁止 npm 发布", () => {
 
 describe("Creator 独立检查器", () => {
 	let temporary: string;
-	let build: ReturnType<typeof buildCreatorBundle>;
-	beforeAll(() => {
+	let build: Awaited<ReturnType<typeof buildCreatorBundle>>;
+	beforeAll(async () => {
 		temporary = mkdtempSync(join(tmpdir(), "skill-check-distribution-"));
-		build = buildCreatorBundle();
+		build = await buildCreatorBundle();
 		writeFileSync(join(temporary, "package-cli.mjs"), build.cli);
 		copyFileSync(distributed, join(temporary, "creator-cli.mjs"));
 	}, 30_000);
@@ -109,9 +111,16 @@ describe("Creator 独立检查器", () => {
 	it("生成副本与重建字节相同并保留 shebang 和依赖许可证，缺件或漂移均可检出", () => {
 		expect(creatorBundleStatus(distributed, build.creator)).toBe("current");
 		expect(build.creator.startsWith("#!/usr/bin/env node\n")).toBe(true);
-		expect(build.creator).toMatch(/^\/\/ yaml@[\d.]+\/dist\//m);
-		expect(build.creator).not.toMatch(/^(?:\/\/ |  ").*(?:\/\.pnpm\/|\/links\/@\/|[A-Za-z]:\/).*node_modules\//m);
-		for (const license of ["@ruan-cat/skill-check", "yaml@", "fdir@", "tinyglobby@", "picomatch@", "acorn@"]) {
+		expect(build.creator).not.toMatch(/^\/\/ (?:.*node_modules[/\\]|[A-Za-z]:[/\\]|\/)/m);
+		for (const license of [
+			"@ruan-cat/skill-check",
+			"yaml@",
+			"fdir@",
+			"tinyglobby@",
+			"picomatch@",
+			"acorn@",
+			"rolldown@",
+		]) {
 			expect(build.creator).toContain(` * ${license}`);
 		}
 		const copy = join(temporary, "missing.mjs");
@@ -120,6 +129,45 @@ describe("Creator 独立检查器", () => {
 		writeFileSync(copy, `${build.creator}\n// changed\n`);
 		expect(creatorBundleStatus(copy, build.creator)).toBe("drift");
 		expect(readFileSync(copy, "utf8")).toMatch(/\/\/ changed\n$/);
+	});
+
+	it("拒绝缺失或空许可、未知模块及未内联依赖，忽略无输出的模块", () => {
+		const dependency = join(temporary, "licenses/node_modules/example");
+		mkdirSync(dependency, { recursive: true });
+		writeJson(join(dependency, "package.json"), {
+			name: "example",
+			version: "1.0.0",
+		});
+		const input = join(dependency, "index.js");
+		const chunk = {
+			fileName: "cli.js",
+			imports: ["node:fs"],
+			dynamicImports: [],
+			modules: { [input]: { renderedLength: 1 } },
+		};
+		expect(() => licenseNotices(chunk)).toThrow("缺少 example@1.0.0 许可证");
+		writeFileSync(join(dependency, "LICENSE"), "  ");
+		expect(() => licenseNotices(chunk)).toThrow("空许可证");
+		writeFileSync(join(dependency, "LICENSE"), "test-license");
+		writeFileSync(join(dependency, "NOTICE"), "test-notice");
+		expect(licenseNotices(chunk)).toContain("example@1.0.0\ntest-license\n\ntest-notice");
+		expect(() => licenseNotices({ ...chunk, imports: ["example"] })).toThrow("未内联");
+		expect(() => licenseNotices({ ...chunk, dynamicImports: ["example"] })).toThrow("未内联");
+		expect(() => licenseNotices({ ...chunk, modules: { unknown: { renderedLength: 1 } } })).toThrow("模块来源");
+		expect(licenseNotices({ ...chunk, modules: { unknown: { renderedLength: 0 } } })).not.toContain("example@");
+	});
+
+	it("只替换本包 fdir 对 picomatch 的探测，探测方式改变时停止", () => {
+		const tiny = createRequire(import.meta.resolve("tinyglobby"));
+		const path = join(dirname(tiny.resolve("fdir/package.json")), "dist/index.mjs");
+		const source = readFileSync(path, "utf8");
+		const plugin = staticFdirPicomatch();
+		expect(plugin.transform(source, path)?.code).toContain('import pm from "picomatch";');
+		expect(plugin.transform(source, join(temporary, "other.mjs"))).toBeUndefined();
+		expect(() => plugin.transform(source.replace("__require.resolve", "other.resolve"), path)).toThrow(
+			"探测代码已改变",
+		);
+		expect(build.cli).not.toContain('__require.resolve("picomatch")');
 	});
 
 	it("同一业务夹具的 API、包 CLI 和离开仓库的 Creator 返回同一版本、发现和退出码", { timeout: 20_000 }, async () => {
@@ -314,11 +362,18 @@ it.skipIf(!skillsEntry)(
 			const previous = join(sandbox, "previous", "packages", "skill-check");
 			mkdirSync(previous, { recursive: true });
 			copyFileSync(join(repository, "tsconfig.base.json"), join(previous, "../../tsconfig.base.json"));
-			for (const file of ["tsup.config.ts", "tsconfig.json"])
+			copyFileSync(join(repository, "LICENSE.md"), join(previous, "../../LICENSE.md"));
+			mkdirSync(join(previous, "scripts"));
+			for (const file of [
+				"tsdown.config.ts",
+				"tsconfig.json",
+				"scripts/fdir-static-picomatch.mjs",
+				"scripts/creator-bundle.mjs",
+			])
 				copyFileSync(join(packageDir, file), join(previous, file));
 			cpSync(join(packageDir, "src"), join(previous, "src"), { recursive: true });
 			const manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
-			for (const dep of ["tsup", "typescript", "@types/node", ...Object.keys(manifest.dependencies)]) {
+			for (const dep of ["tsdown", "typescript", "@types/node", ...Object.keys(manifest.dependencies)]) {
 				const link = join(previous, "node_modules", dep);
 				mkdirSync(dirname(link), { recursive: true });
 				symlinkSync(
@@ -329,7 +384,7 @@ it.skipIf(!skillsEntry)(
 			}
 			const oldVersion = "0.0.0";
 			writeJson(join(previous, "package.json"), { ...manifest, version: oldVersion });
-			const previousBundle = buildCreatorBundle(previous).creator;
+			const previousBundle = (await buildCreatorBundle(previous)).creator;
 			const sourceSkill = join(source, "skills", name);
 			mkdirSync(join(sourceSkill, "scripts"), { recursive: true });
 			const commit = (checker: string, skillVersion: string) => {
