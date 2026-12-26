@@ -1,9 +1,67 @@
-# 03-26-1225-upgrade-typescript-7-1 交接快照
+# TypeScript 7.1.2 交接快照
 
-- 检查点为规划待审。实施未启动，0/52，无已派批次、PR 或候选 SHA。
-- 当前任务为无。唯一任务源见 [任务清单](tasks.md)，起点为 1.1。
-- 最近验证仅涉及规划，环境、模型、构建和测试均未验证。
-- 阻塞为前一阶段尚未通过。审核由 Dot A18（Astra，X High）负责。
-- 用户已正式授权。确认前阶段通过后，由 Dot 核对交接 SHA 和首项试点。
-- 恢复时由 Dot 核对分支、SHA、批号、在途执行和实际模型。Codex 只收短报。
-- 证据索引为空。每批覆盖此快照，最多保留三项索引。
+## 运行环境与提交
+
+- 实施分支 `upgrade/ts71-tsdown-vpx` → `dev`，[PR #179](https://github.com/ruan-cat/monorepo/pull/179)。Windows x64，Node 24.24.0、pnpm 12.31.0，锁文件 SHA-256 `cd4b3392896b5496e4c3db141f903748fb37f4e26dedde344a591b9baaf47eda`。
+- `e662d049` 统一编译器，`a64f873b` 复核测试夹具，`cfb11c2f` 修正文档站与外部依赖，`84de120c` 修正异步测试，`4e616cf5` 限定 Volar 使用的内部编译器，`bf44a43c` 修复 TS 5.0 的 CJS 声明。私有根包在 [94fdd77e](https://github.com/ruan-cat/monorepo/commit/94fdd77e96a174377f9a8ff91dc726636e1d2fba) 升到 5.0.0。未改变公开包的版本和 peer 承诺。
+- 验收索引：[脚本](../01-26-1225-migrate-tsx-to-vpx/agent-progress.md)、[12 包独立消费](../02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1226-tar-consumers.md)、[当前风险与未通过项](agent-findings.md)。任务状态以 [tasks.md](tasks.md) 为准。
+
+## 版本与生成物
+
+`pnpm -r list typescript --depth 0` 及各包 `pnpm exec tsc -v` 确认 16 份直接开发依赖均精确锁定为 7.1.2。含根的 28 个工作区实际运行均返回 7.1.2，Windows 原生编译器为 @typescript/typescript-win32-x64。4 个需要显式补齐编译器的包为 Commitlint、Taze、Domains、VitePress preset。12 包清空产物后重新打包，再次构建输出一致；11 包实际记录到 25 次 TS 7.1.2 声明生成，VuePress 保留公开源码类型。
+
+旧版 JS API 仅限单独验证过的工具。Vue 语言服务、vue-tsc 2.2.12、TypeDoc 0.28.20、unplugin-dts 1.1.2 和 Twoslash 的内部兼容版本为 5.9.3。预设站单独给 compiler-sfc 注册对应 JS API，未全局替换 tsc。Utils 用 7.1.2 与独立 vue-tsc 各生成同名 56 份声明，TypeDoc 返回 0，保留 20 条文档警告。两份练习项目真实 Vite 构建通过，组件生成类型和样式。旧版支持范围内的 Utils 和 Release Toolkit CJS 声明分别用 TS 5.0.4、5.9.3、7.1.2 复测，正例通过，错误入参仍被拒绝。
+
+## 候选回放
+
+独立 Windows 检出 `94fdd77e` 按 README 顺序复核，锁文件与 Git 状态保持不变。冻结安装、根与子包版本检查正常。Turbo 构建 23/23、文档任务 13/13，均无缓存命中。Vitest 单 worker 通过 668 项、跳过 4 项。首次并发测试的 4 处超时和文档插件的 Git 配置锁竞争在原超时、串行重跑下均未再出现。三站 102 项、附加复放 12 项、预设站 Chrome 4 项通过，另见 [GitHub 浏览器检查](https://github.com/ruan-cat/monorepo/actions/runs/51965199838/job/160667330623)。
+
+用 `commitlint --from a23ff0d4 --to 4f303fe8 --strict` 回验 83 个实施提交，退出码 0。根变更含破坏性说明；阶段 01 的脚本提交、阶段 02 的压缩包和阶段 03 的编译器对应关系见本页及前两阶段快照。候选后续提交由 PR 记录最新 SHA、检查结论及未验证范围，避免记录本身反复更改验收输入。
+
+| 附注标签候选                    | 核对结果                                                 |
+| ------------------------------- | -------------------------------------------------------- |
+| `toolchain/v4.1.1-before`       | `a23ff0d442bdd272647049509bc75331b5a9427c`，私有根 4.1.1 |
+| `toolchain/v5.0.0-after`        | 仅在全部门槛通过后选取最终提交，当前待定                 |
+| `@ruan-cat-monorepo/root@5.0.0` | 与 after 指向同一提交，当前待定                          |
+
+本地及远端均未发现同名标签。未执行打标、合并或发布。
+
+## 33 份配置
+
+下表记录 `4e616cf5` 对应工作区的实际检查。每行分别运行 `tsc -p <文件> --pretty false`，附加 `--showConfig`、`--listFilesOnly` 或 `--noEmit`，增量输出隔离。退出码 0 表示命令完成。引用项目要检查叶子，不能把空输入算作类型通过。后续根版本和声明内联调整在 PR 中单列候选复验。
+
+| 配置                                                       | 展开 | 列出文件 | 不输出 | 说明                           |
+| ---------------------------------------------------------- | ---: | -------: | -----: | ------------------------------ |
+| `packages/skill-router-mcp/tsconfig.json`                  |    0 |        0 |      0 | 通过                           |
+| `learn-create-compoents-lib/components/tsconfig.json`      |    0 |        0 |      2 | Vue 宿主通过，原生检查 TS2307  |
+| `packages/utils/tsconfig.build.json`                       |    0 |        0 |      2 | TS2694、TS2307、TS1343、TS2616 |
+| `tsconfig.base.json`                                       |    0 |        1 |      2 | TS2540、TS2322、TS2307、TS7006 |
+| `tsconfig.json`                                            |    0 |        0 |      2 | TS2304、TS2307、TS7006、TS2353 |
+| `tsconfig.path.json`                                       |    0 |        0 |      2 | TS2769、TS2339、TS2740、TS2531 |
+| `tsconfig.test.json`                                       |    0 |        0 |      2 | TS6307、TS2769、TS2307、TS2339 |
+| `tsconfig.md.json`                                         |    1 |        1 |      2 | TS18003                        |
+| `tsconfig.vite-node.json`                                  |    0 |        1 |      2 | TS6059                         |
+| `demos/gh.zou-hong-run.dobang/tsconfig.json`               |    0 |        0 |      0 | 通过                           |
+| `learn-create-compoents-lib/test-app/tsconfig.json`        |    0 |        0 |      0 | 仅引用，另验两个叶子           |
+| `vite-plugins/vite-plugin-ts-alias/tsconfig.json`          |    0 |        0 |      0 | 通过                           |
+| `packages/cf-build-notifier/tsconfig.json`                 |    0 |        0 |      0 | 通过                           |
+| `packages/claude-notifier/tsconfig.json`                   |    0 |        0 |      0 | 通过                           |
+| `packages/docs-enhance/tsconfig.json`                      |    0 |        0 |      0 | 通过                           |
+| `packages/release-toolkit/tsconfig.json`                   |    0 |        0 |      0 | 通过                           |
+| `packages/skill-check/tsconfig.json`                       |    0 |        0 |      0 | 通过                           |
+| `packages/utils/tsconfig.json`                             |    0 |        0 |      0 | 通过                           |
+| `packages/vercel-deploy-tool/tsconfig.json`                |    0 |        0 |      0 | 通过                           |
+| `configs-package/commitlint-config/tsconfig.json`          |    0 |        0 |      0 | 通过                           |
+| `configs-package/taze-config/tsconfig.json`                |    0 |        0 |      0 | 通过                           |
+| `fork/vitepress-demo-plugin/tsconfig.json`                 |    0 |        0 |      2 | Vue 宿主通过，原生检查 TS2307  |
+| `packages/domains/tsconfig.json`                           |    0 |        0 |      0 | 通过                           |
+| `packages/vuepress-preset-config/tsconfig.json`            |    0 |        0 |      0 | 通过                           |
+| `tests/tsconfig.json`                                      |    0 |        0 |      0 | 通过                           |
+| `tests/monorepo-1/tsconfig.json`                           |    0 |        0 |      0 | 通过                           |
+| `tests/useIconEffect/tsconfig.json`                        |    0 |        0 |      0 | 通过                           |
+| `learn-create-compoents-lib/components/tsconfig.node.json` |    0 |        0 |      0 | 通过                           |
+| `learn-create-compoents-lib/test-app/tsconfig.app.json`    |    0 |        0 |      2 | Vue 宿主通过，原生检查 TS2307  |
+| `learn-create-compoents-lib/test-app/tsconfig.node.json`   |    0 |        0 |      0 | 通过                           |
+| `packages/generate-code-workspace/tsconfig.node.json`      |    0 |        0 |      0 | 通过                           |
+| `packages/utils/tsconfig.types.json`                       |    0 |        0 |      0 | 通过                           |
+| `packages/vitepress-preset-config/tsconfig.build.json`     |    0 |        0 |      2 | TS2307、TS2834、TS2835、TS2694 |

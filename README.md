@@ -58,6 +58,8 @@ pnpm exec vitest run --reporter=default
 pnpm run build:docs
 ```
 
+Windows 上若多个文档站同时写 Git 配置导致锁冲突，可用 `pnpm exec turbo run build:docs --concurrency=1` 串行复测。测试在高负载时超时，可用 `pnpm exec vitest run --reporter=default --maxWorkers=1` 重跑，保留原超时和断言。
+
 本次升级分三步。先把仓内 TypeScript 脚本改为 `pnpm exec vpx <脚本路径>`，需要预加载时用 `node --import vite-plus/register`。再将 12 个包的构建命令改为 tsdown 0.23.12，入口、模块格式和分包策略见各包的 `tsdown.config.ts`。最后统一到 TypeScript 7.1.2，检查上面两条版本命令的输出。pnpm 仍管理依赖，Turbo 仍负责调度。
 
 TypeScript 7 已改变编译器的 JavaScript 接口。旧版 Vue 工具、TypeDoc 和 Twoslash 所需的 5.9.3 通过 [工作区设置](./pnpm-workspace.yaml) 限定在相应依赖内。VitePress 预设的示例站单独向 Vue 编译器注册兼容版本。升级这些工具时，先复验组件声明、外部 props 和文档站，再删除对应例外。独立分发的模板保留自己的工具版本。
