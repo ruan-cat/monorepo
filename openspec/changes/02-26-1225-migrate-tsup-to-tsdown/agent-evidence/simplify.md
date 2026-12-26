@@ -10,7 +10,8 @@
 | vite-plugin-ts-alias    |             19→10 |          0 |         -9 | 配置独立复验；旧宿主严格红         |
 | vercel-deploy-tool      |             36→12 |          0 |        -24 | 配置独立复验；未真实部署           |
 | skill-check             |             30→23 |          0 |         -7 | 配置独立复验；Creator 未切换       |
-| 其余 6 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| docs-enhance            |            100→53 |          0 |        -47 | 配置独立复验；真实视觉未测         |
+| 其余 5 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
 
 ## utils
 
@@ -45,3 +46,7 @@
 ## skill-check
 
 30→23 行，净 -7 无新增辅助。移除固定版本重复默认与 Node builtin 的显式 neverBundle；独立双入口、不拆包、onlyImport:[]、真实固定 fdir 转换、shebang/banner、声明/后缀及许可守卫全保留（源转换是已证真实兼容需求，不挪至别处）。实际原/简 build0/4.020、4.648s，pack0，4dist/25tar 完全同，整 311993B SHA `f589a59bc44607bd8fa74336a495449f351a701079dab23dccb2b5ef1de1d853`，实际真实图所有 bare 均 Node builtin，动态 import/require 无非内置外部。两真实包各 7CLI+4API 共 22/22，12 外部哨兵 0；固定 fdir 源变、移除变换、额外 runtime 三实际负控均拒，TS5.9.3 strict 正 2/2 rc0、坏 2/2 rc2 各 TS2322/2345。独立复验两真实 tar25 项同，实际源/许可证 14 项哈希相同；新消费者完全无 node_modules 的 4 命令每版共 8/8 预期 0/0/0/2（真实 checkSnapshot/glob/缺证据），输出 SHA 逐项同，CJS 外部探针 0。配置 SHA `ac96821a0b572fa2ab553c0ea3efe5ad5a0666ae362f3fafbc78db360259668a`、汇总 `99f1e066ca24f91eb445d8499496e016e6098553c96e5c2c1dde58f9e5037340`。未改正式 manifest/锁或 Creator 生成器/产物；不代签 4.1–4.5。
+
+## docs-enhance
+
+100→53 行，净 -47 无新增辅助。删除清单重复外置与默认，保留真实 DiagView 内联/许可、React use client、onlyBundle/onlyImport、声明及资源；Rolldown 真实正贡献才输出完整真实两许可，不保留固定版本/哈希表或逐引用说明展示。真原/简/观察 build0/3.606、3.611、4.213s，pack0；30dist/56tar，除 THIRD-PARTY-BUILD-NOTICES 外其余 29dist/55tar 逐字节 mode 完全同，新/观察整 168213B tar SHA `c7a6d5371fecbd436e947ffc7e970604539ba40f6e8f1f007ba118aacac45f8b`。34 实际正贡献、7 实际锁定 DiagView 物理模块，0 其他第三方、真实 400B Rolldown runtime；官网完整两许可及原 DiagView MIT 原字节均完整，9 公开 exports/CSS，React 首句 use client 不变。AST 两版 18JS、37 相对边闭合、23 个实际 literal dynamic site，无新增未知外置；独立 Markdown 真实两 tar2/2（表格、亮暗图、非法图源码回退），实际 HTML/CSS 逐字同。简单 stateDiagram 首轮误设回退，两版均渲染，另非法图验证原回退，保留误设。真实 hook 正 1、无 runtime/零贡献 2 不 emit、缺 LICENSE/空白/软链/缺补充许可/错版本 5 负 0emit；非空后置改文动态读取可 emit，独立原字节比对拒绝，明确信任边界。原 4 源 108hunk 真实 patch SHA 与锁一致，GNU reverse 首轮 2 hunk 不匹配、过时 index 头 3/4 后像，未伪称新逆向全部通过；引用已验 REAL20 四前像及本轮 55 非 notice 全同。若改变 patch 重新验证。配置 SHA `ccff93acd17d322148c75e0e426ae762d52e66d705a6fdfecc8eb45f8bed4338`、汇总 `f534056be0b9f48612b6d70179e9aebeaed0e5e12ffd674dcec482a80588e94a`、图许可 `145589545ccda91c7518373f9a147a89464ea63f90e953f7a22a6e8b6d92371f`、hook `bd32a930dd3423db10d8e2701caae2cd7c1c988cf98b70e9e7d7e40e65998e17`。未重新跑全 strict 或真实浏览器，未改正式 manifest/锁，不代签 3.8/3.9/6.x。
