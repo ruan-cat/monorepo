@@ -34,6 +34,17 @@ packageExtensions:
   "@shikijs/vitepress-twoslash@3.23.0":
     dependencies:
       typescript: 5.9.3
+  # VitePress 插件直接引用的 Markdown 类型。
+  "vitepress-demo-plugin@1.8.1":
+    dependencies:
+      "@types/markdown-it": 14.1.2
+  "vitepress-plugin-llms@1.15.0":
+    dependencies:
+      "@types/markdown-it": 14.1.2
+  "vitepress-theme-teek@1.6.3":
+    dependencies:
+      "@types/markdown-it": 14.1.2
+      "@types/markdown-it-container": 4.0.1
 
 overrides:
   # 只在依赖旧 JS API 的工具中使用上面声明的编译器。
@@ -49,6 +60,10 @@ overrides:
   vuepress-shared@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
 
 patchedDependencies:
+  "vitepress@1.6.4": packages/vitepress-preset-config/patches/vitepress@1.6.4.patch
+  "@leelaa/vitepress-plugin-extended@1.0.7": packages/vitepress-preset-config/patches/leelaa-vitepress-plugin-extended@1.0.7.patch
+  "@nolebase/vitepress-plugin-git-changelog@2.21.1": packages/vitepress-preset-config/patches/nolebase-vitepress-plugin-git-changelog@2.21.1.patch
+  "vitepress-theme-teek@1.6.3": packages/vitepress-preset-config/patches/vitepress-theme-teek@1.6.3.patch
   # Node 22/24 的 stream/web 未导出该类型，沿用浏览器宿主的 DOM 定义。
   happy-dom@20.14.6: packages/docs-enhance/patches/happy-dom@20.14.6.patch
   diagview@1.2.0: packages/docs-enhance/patches/diagview@1.2.0.patch

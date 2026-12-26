@@ -1,0 +1,11 @@
+diff --git a/dist/client/index.d.ts b/dist/client/index.d.ts
+index df48e32..13ff6b3 100644
+--- a/dist/client/index.d.ts
++++ b/dist/client/index.d.ts
+@@ -4,4 +4,4 @@
+ import { InjectionKey } from './constants';
+-export { default as NolebaseGitChangelog } from './components/Changelog.vue';
+-export { default as NolebaseGitContributors } from './components/Contributors.vue';
++export declare const NolebaseGitChangelog: import('vue').DefineComponent;
++export declare const NolebaseGitContributors: import('vue').DefineComponent;
+ export * from './composables';

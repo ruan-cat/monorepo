@@ -78,6 +78,7 @@
 	"devDependencies": {
 		"@types/lodash-es": "^4.17.12",
 		"@types/markdown-it": "14.1.2",
+		"@types/web-bluetooth": "0.0.22",
 		"automd": "^0.4.3",
 		"element-plus": "^2.13.6",
 		"markdown-it": "^14.0.0",
