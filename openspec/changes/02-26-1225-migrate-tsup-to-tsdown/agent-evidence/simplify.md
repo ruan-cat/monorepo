@@ -7,7 +7,8 @@
 | utils                   |           307→178 |        102 |        -27 | 配置独立复验；正式迁移未做         |
 | vitepress-preset-config |             54→16 |          0 |        -38 | 配置独立复验；既有宿主严格错误保留 |
 | taze-config             |              18→9 |          0 |         -9 | 配置独立复验；缺模板既有红         |
-| 其余 9 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| vite-plugin-ts-alias    |             19→10 |          0 |         -9 | 配置独立复验；旧宿主严格红         |
+| 其余 8 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
 
 ## utils
 
@@ -30,3 +31,7 @@
 ## taze-config
 
 18→9 行，净 -9 无辅助代码。去掉四个正则（实际 manifest 依赖及 peer 自动外置）、冗余默认及自定义扩展函数，显式 fixedExtension:false 保留.js/.d.ts、node16、经典 tsc、shims。真实冻结同一 importer 原/简 build0/4.012s 与 2.608s、pack0/0.202/0.201s，双方整包 7526B SHA `bd1d71dd3576cdcab067e0db9009d8c430added41076be56de37abf62c32c3ee`、9/9 成员和 2dist 全部字节 mode 同，实际模块图、CLI 外置相同，源码入口、0755/shebang、声明不变。实际解包合成 CLI 十场对照：help/version/坏参/init/缺模板退出 0/0/1/0/0，真实生成模板、已有脚本哨兵均正确；缺模板无实际文件却退出 0 的既有红保留。异人独立 6 场 help/version/坏参全部预期、两份实际模板相同。配置 SHA `28204d0423054790852bba8a0b90709f86a2250aed2df4aa909648f25e7877c7`、汇总 SHA `ad6a3d5b557be37260b33ab7b95ee5f0b7a13d88182bbd24c5af9c976b88adca`。不运行真实更新；未启 save-tool、未改正式 manifest/锁、不代签 2.1/2.2。
+
+## vite-plugin-ts-alias
+
+19→10 行，净 -9，无新增辅助。去默认与重复外置，保留 node16、minify:false、经典 tsc、fixedExtension:false 以及旧不拆包边界。真实同冻结原/简构建 0/3.420、2.840s，pack0/0.202s，各 2dist、6tar 及真实模块图逐字节 mode 一致，完整 3679B tar SHA `e14aecc69cb3ce1f9e682ab032d0f48303bda2a463476141dd92327e43dd64df` 相同。JS 仅 upath/load-tsconfig/consola 外置，DTS 仅 vite。首次缺文件负控因只读 Node 权限被拒属于夹具，保留；改成独占实际存在但缺 paths 配置，对两版真实别名解析、缺 paths、缺 consola 负控，TS5.9.3 skipLibCheck=false 正 0 坏 rc2 同 TS2322，哨兵不改。独立两版合成多别名/无 paths 2/2 输出相同；额外真实 Vite6.1.6 加载 Rollup native addon 被权限拒 ERR_DLOPEN_DISABLED，未解除保护、未到插件，不计新宿主成功。保留既有 Vite6/8 与 Vite8+TS4.9 宿主严格红边界，不代签正式 2.9/2.10。配置 SHA `e00d1cfd150667eced39a358384cfac00219803abdecf0227494827025b38f55`，摘要 `1697de58c61d0ee5163c4f265a654311c041f8bd40dd0d3a5c7b401a0269b8ac`，实测复验 `0b8b8591b269c77f705087962eb814631caa89e8f72d6b51f91dc06ee5dc98e6`。
