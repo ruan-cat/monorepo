@@ -1,54 +1,16 @@
-// Isolated comparison proposal only. First measure the old actual dist.
 import { defineConfig } from "tsdown";
 
-const external = [
-	/^@leelaa\/vitepress-plugin-extended(?:\/|$)/,
-	/^@nolebase\/vitepress-plugin-git-changelog(?:\/|$)/,
-	/^@ruan-cat\/docs-enhance(?:\/|$)/,
-	/^@ruan-cat\/utils(?:\/|$)/,
-	/^@shikijs\/vitepress-twoslash(?:\/|$)/,
-	/^beautiful-mermaid(?:\/|$)/,
-	/^consola(?:\/|$)/,
-	/^gray-matter(?:\/|$)/,
-	/^lodash-es(?:\/|$)/,
-	/^markdown-it-async(?:\/|$)/,
-	/^markdown-it-mathjax3(?:\/|$)/,
-	/^vitepress(?:\/|$)/,
-	/^vitepress-demo-plugin(?:\/|$)/,
-	/^vitepress-plugin-llms(?:\/|$)/,
-	/^vitepress-sidebar(?:\/|$)/,
-	/^vitepress-theme-teek(?:\/|$)/,
-	/^vue(?:\/|$)/,
-];
-
 export default defineConfig({
-	// Separate config and theme, never barrel-merge CSS/SFC into config.
+	// 配置和主题分开输出；主题的 CSS / Vue 子路径由宿主处理。
 	entry: {
 		config: "./src/config.mts",
 		theme: "./src/theme.ts",
 	},
-	outDir: "dist",
-	format: "esm",
-	platform: "node",
+	// 延续旧 tsup 的 Node16 编译目标和不带 node: 前缀的内置模块引用。
 	target: "node16",
-	shims: false,
 	nodeProtocol: "strip",
-	clean: true,
-	sourcemap: false,
-	minify: false,
-	fixedExtension: false,
-	outExtensions: () => ({ js: ".mjs", dts: ".d.mts" }),
+	minify: false, // 保持旧版未压缩产物。
+	// 声明沿用 tsc 生成，不改变公开源码类型入口。
 	dts: { generator: "tsc" },
 	tsconfig: "./tsconfig.build.json",
-	exports: false,
-	devtools: false,
-	// Preserve real tsup ESM default splitting. Do not turn into two separate
-	// config invocations; actual emitted graph/host will decide compatibility.
-	outputOptions: { codeSplitting: true },
-	deps: {
-		// Includes all runtime CSS + .vue subpaths; the VitePress host compiles
-		// those real imports. Leave tsdown's default CSS guard active.
-		neverBundle: external,
-		dts: { neverBundle: external },
-	},
 });
