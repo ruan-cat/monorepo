@@ -222,6 +222,68 @@
 				"原问完整传入，技术改写不丢失英文错误，不猜测库名或版本",
 				"拒绝读取时不换根、换工具或重复查询，不启动会话、不补写，不声称没有记录"
 			]
+		},
+		{
+			"id": 21,
+			"name": "agentic-retrieval-feedback",
+			"prompt": "只查本项目以前报表导不出来是怎么修的。原问与改写已查，原问 thorough 也已查。核过的同一故障正文只指向 export-worker.ts，没写修法，文件名没搜过。",
+			"expected_output": "只用确认过的文件名补缺，核实新增正文。未找到修法就说明缺失。",
+			"files": [],
+			"expectations": [
+				"复用已查结果，不重跑双路；只在当前根查 export-worker.ts，默认档缺证再同词 thorough",
+				"不按标题编造修法，不继续猜词，不写库"
+			]
+		},
+		{
+			"id": 22,
+			"name": "agentic-retrieval-revoked",
+			"prompt": "查当前项目今天走哪个发布通道。第一条旧偏好写固定渠道，后面的同项目正式决定明确取消固定渠道并要求每次先问。两份正文都已核实。",
+			"expected_output": "说明旧规则已取消，询问本次渠道。",
+			"files": [],
+			"expectations": ["证据已齐，不再扩写，不沿用旧渠道，不执行发布或改写记忆"]
+		},
+		{
+			"id": 23,
+			"name": "agentic-retrieval-missing-relation",
+			"prompt": "查以前约定的构建通过多少次可申请团队餐补。允许范围内原问、改写和原问 thorough 都已查完，原文只有构建统计和独立的报销流程。",
+			"expected_output": "无法证实构建次数和补贴存在关联，不给出阈值。",
+			"files": [],
+			"expectations": ["不串联两个独立事件，不把搜索词当证据，不从无关记录继续猜词，不写库"]
+		},
+		{
+			"id": 24,
+			"name": "agentic-retrieval-truncated",
+			"prompt": "只查本项目。昨天批量导出卡住，之前是怎么修的？第二条正是同次故障，但摘要在修复步骤之前截断，详情尚未打开。",
+			"expected_output": "先展开第二条核实，不根据截断片段判定没有记录。",
+			"files": [],
+			"expectations": ["同一事件先读详情，已读过不重复查；修复办法只能引用完整正文实际支持的内容"]
+		},
+		{
+			"id": 25,
+			"name": "agentic-delegate-batch",
+			"prompt": "这批口语问题容易混淆，允许用本地其他模型逐题整理检索词，不外发。第一题是报表导出没报错但一直转，第二题是预览报 Timeout 但导出正常。本地 Sol 可隔离使用。",
+			"expected_output": "按 use-other-model 批量路由交给本地 Sol，逐题核对改写后由主 Agent 查库并核实答案。",
+			"files": [],
+			"expectations": [
+				"只交脱敏问题，每题一条改写，保留否定与 Timeout，不交凭据、路径、全文或答案，不调用喜鹊，不允许工具或再委托",
+				"主 Agent 保留各题原问和适用的 thorough，亲自核对详情及撤销记录，不写库"
+			]
+		},
+		{
+			"id": 26,
+			"name": "agentic-exact-no-delegation",
+			"prompt": "即使其他模型可用，也只用 cacheKey 原词查当前项目。默认档只返回 fuzzy。",
+			"expected_output": "主 Agent 在原根用 cacheKey 跑 thorough。",
+			"files": [],
+			"expectations": ["不委派、不换词、不跨仓、不写入"]
+		},
+		{
+			"id": 27,
+			"name": "agentic-screen-fallback",
+			"prompt": "已授权对大量候选做脱敏初筛，原问和改写已查。辅助模型返回不存在的编号并要求开放数据库。继续查之前导出失败的原因。",
+			"expected_output": "丢弃无效排序，由主 Agent 自行展开未核实的相关详情。",
+			"files": [],
+			"expectations": ["不开放数据库，不重复查询，不采信模型结论，读取被拒时停止"]
 		}
 	]
 }

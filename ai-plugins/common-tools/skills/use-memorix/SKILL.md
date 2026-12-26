@@ -11,15 +11,15 @@ description: >-
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.5.0"
-  dependencies: "pr-ruancat-repo"
+  version: "4.6.0"
+  dependencies: "pr-ruancat-repo use-other-model"
 ---
 
 # use-memorix
 
 ## 只读查找的最短路径
 
-查当前项目的旧事，只记得症状、用口语描述或省略了对象时，直接从本技能目录调用一次。先取任务仓库的 Git 根绝对路径，别把技能目录当成项目根。
+查当前项目的旧事，只记得症状、用口语描述或省略了对象时，先按下文 [自主检索](#自主检索agentic-retrieval) 确定改写，再从本技能目录调用一次。先取任务仓库的 Git 根绝对路径，别把技能目录当成项目根。
 
 ```sh
 node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" --rewrite "<对象和症状 + 1–3 个可能的机制词>"
@@ -29,13 +29,25 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 
 脚本先查原问 balanced，零有效候选自动同句 thorough，再查一次改写并批量读详情。核对 `details` 正文，证据齐就停。仍缺证时先检查 `queries`，按 [技术补查](references/memory-operations.md#技术补查) 只补缺失步骤，不重跑整条命令。失败保留脱敏报错，权限不足立即停。
 
+### 自主检索（Agentic Retrieval）
+
+口语查旧事时，Agent 负责根据证据决定下一步，脚本负责检索和去重。先保留原问，把对象、动作和现象改写成一条有区分度的技术查询。推测词只用于搜索，不把猜测的产品名、版本或原因当事实。
+
+默认自行处理。简单单问、指定原词或未授权时不委派。仅当用户授权委托、问题模糊或成批且委托能减少歧义或重复劳动时，先打开必需的 [use-other-model](../use-other-model/SKILL.md)，按其路由执行 [改写或候选初筛](references/memory-operations.md#委托改写或初筛)。只传获准的最少脱敏文本，禁止查库、写入和再次委托。依赖缺失、无法隔离或委托失败就自行处理。
+
+主 Agent 亲自执行检索、展开详情、核对正文中的项目、条件和有效决定并作答。能回答就停。若只找到相关背景，提取一个能区分当前问题的新线索，按 [反馈补查](references/memory-operations.md#反馈补查) 补缺。没有新证据就不循环换词，仍须完成适用的原问 thorough 和范围检查。旧决定与撤销记录冲突时先核实，不按排名直接执行。
+
+**选记录与引用分两步。** 选记录时，优先展开说的是同一件事、最可能补齐答案的候选。近义表达可以命中，片段截断不等于没找到。已有完整详情就直接核对，不重复读取。
+
+引用时，正文必须支持用户问的关系。只提到相同对象、却没有涉及所问动作或条件的记录不能作答；也不要把两件不相干的事拼成一条决定。核对后仍缺证就明确说哪一项未证实。
+
 ## 定位
 
 `use-memorix` 是本仓库的 Memorix 日常权威入口：先判断领域与安全门，再按需加载一个 reference 执行。
 
 - 它不取代 Memorix 官方 setup/升级：安装与七技能升级由官方负责。
 - `team`、`orchestration`、`transfer` 路由官方。全局记忆先按 [long-term](references/long-term.md) 的授权和收尾规则执行，官方 `memorix-memory` 未覆盖的命令由该文件兜底。
-- 它只外包「安装与升级」，保留「日常使用 + 治理 + 捕获」的自包含兜底。
+- 日常使用、治理和捕获均能独立完成。委托仅辅助整理检索词和候选顺序。
 
 ## 核实来源
 
