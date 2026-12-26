@@ -52,6 +52,16 @@
 - **WHEN** 图表渲染成功或抛错
 - **THEN** 成功时可复制源码、查看、缩放、复制图片与导出 PNG/SVG，失败时保留可读源码且无失效控件
 
+#### Scenario: 状态图的默认布局触发已知压缩异常
+
+- **WHEN** remark 或 Markdown-it 编译带有多个起点和转移标签的 `stateDiagram-v2`，默认渲染抛出 `Invalid hitboxes for scanline constraint calculation`
+- **THEN** 共享渲染器 SHALL 在不改写输入的前提下最多重试一次。成功时亮暗两图均保留独立起点、节点、转移方向与标签，复制结果与原文一致；失败时保留宿主原有回退链。
+
+#### Scenario: 状态图重试不影响正常图和其他错误
+
+- **WHEN** 默认渲染成功、图种不匹配、发生其他异常或返回无效尺寸
+- **THEN** SHALL 不启动间距重试，保留原有成功输出、源码或宿主专用渲染器，不产生重复卡片。
+
 #### Scenario: 图形引擎返回零尺寸
 
 - **WHEN** 生成的任一主题 SVG 画布宽或高为零

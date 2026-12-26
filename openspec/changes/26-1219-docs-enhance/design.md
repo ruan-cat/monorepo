@@ -14,6 +14,30 @@
 4. 显式组件变量优先，宿主适配器选择 --ui-_、--color-fd-_、--vp-c-*，缺失时使用本地亮暗回退。图片本身不继承父 CSS，预渲染双色与任意品牌换色分开验收。
 5. 同一份合成文章由三个真框架消费。无 JS 先查 HTML，程序检查通过再在 Dot 做浏览器矩阵。对打包 tarball 单独安装，确保无 monorepo 隐式依赖。
 
+## 状态图布局兼容性调研（2026-12-26）
+
+在 [renderDiagram](../../../packages/docs-enhance/src/diagram.ts) 处理布局异常。remark 和 Markdown-it 都调用它，在宿主生成 HTML、挂载 DiagView 之前即可复现。QQ Bot Task 仍负责静态正文的复制交互和专有时间线，无需为状态图分叉渲染器。
+
+以下为可公开复现的输入。用 `beautiful-mermaid@1.1.3` 的 `renderMermaidSVG` 直接渲染即可触发。使用文本围栏，避免阅读本文时重现渲染错误。
+
+```text
+stateDiagram-v2
+[*] --> A: abc
+[*] --> B: 测试标签测试标签
+```
+
+| 单变量实验                      | 合成图和原故障图的结果                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 默认布局，elkjs 0.11.1          | 两者均抛出 `Invalid hitboxes for scanline constraint calculation`。仅增加无标签的起点数量未复现                                                                                          |
+| 只在隔离进程替换为 elkjs 0.12.2 | 同样失败。该版本超出 [1.1.3 声明的依赖范围](https://registry.npmjs.org/beautiful-mermaid/1.1.3)，不覆盖锁文件                                                                            |
+| 改用横向 LR 或 RL               | 能出图，但改变作者布局意图，不自动改写方向                                                                                                                                               |
+| 仅将内部后压缩策略改成 NONE     | 默认方向可渲染，提示布局压缩阶段参与触发。此选项未公开，不修改依赖源码                                                                                                                   |
+| 只传公开参数 `nodeSpacing`      | 28、24、16、15、14 均失败，13、12、8、4 均成功。12、8、4 在两个样本的亮暗 SVG 中均保留节点 ID、有向边、箭头及标签，Chromium 未测到节点间、边标签间或标签与节点间的包围盒重叠，文字未越界 |
+
+[类型注释](https://github.com/lukilabs/beautiful-mermaid/blob/65f4e0ab8c289e9691a9e5bc4f9eac7108cf449b/src/types.ts#L154-L155) 写的是 24，[实际默认值](https://github.com/lukilabs/beautiful-mermaid/blob/65f4e0ab8c289e9691a9e5bc4f9eac7108cf449b/src/layout-engine.ts#L45) 为 28。上游 [elkjs #396](https://github.com/kieler/elkjs/issues/396) 报错相同，但其嵌套布局使用 EDGE_LENGTH，本例使用 [LEFT_RIGHT_CONSTRAINT_LOCKING](https://github.com/lukilabs/beautiful-mermaid/blob/65f4e0ab8c289e9691a9e5bc4f9eac7108cf449b/src/layout-engine.ts#L210)。尚未找到明确覆盖本例的已发布修复。
+
+**实现策略**　仅当识别为 `stateDiagram-v2` 且首次渲染任一主题抛出上述特定布局错误时，保持源码不变，用 `nodeSpacing: 12` 将亮暗两套图一起重试一次。12 是本轮通过浏览器几何检查的三个候选值中间距最大的一个，不能推断所有图都适用。成功路径不加参数；其他错误、无效尺寸或重试失败沿用原回退链。上游修复后用同一组用例复验，再决定移除重试。
+
 ## VitePress 预设回接
 
 预设直接依赖工作区的 docs-enhance 与构建所需的 beautiful-mermaid。保留原有 Mermaid Vue 组件，在 Markdown-it 中先安装旧围栏处理器，再由新插件捕获支持的图。新插件无法渲染时才委托旧处理器。普通代码围栏继续交给原链路。独立配置表格与 Mermaid，保留用户最后注册或完全接管的能力。主题端在正文就绪后挂载，切页释放，同页关闭查看器时避免重建焦点目标。保留 Teek、已有应用和路由回调。

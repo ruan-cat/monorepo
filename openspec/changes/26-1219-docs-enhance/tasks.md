@@ -1,6 +1,6 @@
 ## 当前进度（2026-12-26）
 
-组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。仅剩 [Common 站点](#私有站点) 的正式回接与实测，暂缓推进。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
+组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。[状态图兼容性](#状态图布局兼容性) 已在 `dev` 修复并通过回归，尚未发布新版 npm 包。[Common 站点](#私有站点) 回接暂缓。本变更继续开放，后续在 `dev` 迭代，工作方式见 [当前执行约定](#当前执行约定)。
 
 - [x] [发布] packages/docs-enhance/package.json - 手动首发 0.1.0 后，已通过 Changesets 和 GitHub Actions OIDC 发布 [0.2.0](https://www.npmjs.com/package/@ruan-cat/docs-enhance/v/0.2.0)。
 - [x] [发布] packages/vitepress-preset-config/package.json - 已发布 [3.3.0](https://www.npmjs.com/package/@ruan-cat/vitepress-preset-config/v/3.3.0)，实际 tarball 中对增强包的依赖为 `^0.2.0`。
@@ -122,6 +122,17 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
   - Windows 独立站接入 `@ruan-cat/docs-enhance@0.2.0`。保留静态 MDX 和时间线解析，表格与图表统一挂载和清理。目录标题在服务端转成可序列化的 HTML，修复 TS2322，`pnpm run types:check` 通过。
   - 原站合成基线 9/9。接入后在站点的 web 目录运行 `node --test tests/mermaid.test.mjs` 通过 4/4，`pnpm run test:visual` 通过 10/10，覆盖换页与后退、查看器单例、Esc 还焦及表格焦点框四边像素。设置 `QQ_VISUAL_DIR` 可保留截图。
   - Windows 本机 Chromium 抽验 4 篇历史文章，覆盖桌面、触屏窄屏与亮暗主题，16 组均无页面横向溢出，20 次弹窗操作均能关闭并还焦。一个 `stateDiagram-v2` 样本在新旧渲染器均触发 `Invalid hitboxes`，实测完整保留源码，不计为已渲染图。私有样本与截图不入公共仓库。验收范围为组件接入，不含 Worker 部署。
+
+### 状态图布局兼容性
+
+- [x] [调研] design.md - [记录上游证据、最小复现和参数对照](./design.md#状态图布局兼容性调研2026-12-26)。已在隔离进程验证候选参数，未修改已发布包或消费者。
+- [x] [测试] packages/docs-enhance/tests/core.test.ts - 旧版 Markdown-it 未生成图卡，remark 保留代码块。修复后验证 4 个节点、2 条有向边、独立起点、转移标签、原文、方向与嵌套状态。`state-retry.test.ts` 验证配色、重试次数及错误回退。
+- [x] [修复] packages/docs-enhance/src/diagram.ts - 仅对已知状态图布局异常用 `nodeSpacing: 12` 重试一次，保持主题成对、原有 SVG 校验与源码回退。
+- [x] [验证] packages/docs-enhance - 独立临时项目安装本地 tarball，remark 与 Markdown-it 均通过合成图及原故障样本（8 个节点、5 条有向边）的双色输出检查。私有站仍消费已发布版本，未切换依赖。
+  - `f471fc9e` 修复共享渲染，`52414d00` 加入三站共用样例和浏览器断言。[四站 CI](https://github.com/ruan-cat/monorepo/actions/runs/51954371835) 通过组件库单测 17/17、预设 14/14、浏览器 17/17。三站状态图检查覆盖桌面与窄屏、明暗、节点与标签重叠、箭头引用、搜索 B、复制源码和 PNG 下载。第四站复验原有预设行为。
+
+  - 2026-12-26，Dot 任务 `STATE-52414D` 在三个生产演示站验证真实 SVG 3/3、亮暗视觉 6/6、中文查看器搜索 B 3/3。VitePress 复制源码 50 字符逐字一致，导出 PNG 820 × 880。独立 Chromium 在桌面亮色与窄屏暗色补验三站 6/6。
+  - 独立观察项：VitePress 新开 `/cases`，首次打开全屏再关闭后焦点可能落到 BODY。Dot 观察到图面点击异常，独立 Chromium 在原流程图与状态图上还复现了键盘入口异常。焦点曾返回原画布，随后三个画布全部脱离 DOM，页面仍显示三个新画布。同页再次打开可正常还焦。后续应核对首次重挂载及旧版基线，本轮未改查看器或路由，尚不能确定引入时间。
 
 ## 真实浏览器验收
 
