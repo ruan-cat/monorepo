@@ -26,3 +26,5 @@
 - mitigated-pilot｜Notifier 3.1 真实初版 watch 误删空 CLI 声明；精确官方 watch-only hook 保留首次 clean，真实正向双入口、既有及新增合成资源和恢复、声明稳定、退出均过，实际许可双入口补齐。旧 watch 无响应、删除 watch 副本残留、新增独立触发与新目录仍未证，普通 clean 通过。仅签试点范围，正式锁/默认/Windows 不勾。
 
 - mitigated-pilot｜Vite alias 2.8 实际独立构建、双宿主真实配置运行、旧 TS4.9+Vite6 严格通过；Vite8+4.9 宿主本身真红，与含插件同六条 TS2691，无新增错误，保留完整 strict 组合红。原 Vite8 宿主自动 fallback 非插件能力。正式 2.9/2.10/全阶段未勾。
+
+- mitigated-pilot｜Utils 3.16 初版源码 map 含临时路径/缺第三方许可，两轮虚拟声明来源红均留；精确实际来源和 map 原件、官方路径转换、四独立许可、实际 hook 负控通过，终版真实两地/三包完全同、严格声明/公开入口通过。旧 dereference 及 TS 源码入口、fdir 动态 probe 保留明确边界；只签 3.16 独立配置，不签正式 3.17/3.18。
