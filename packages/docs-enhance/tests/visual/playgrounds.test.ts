@@ -137,6 +137,54 @@ for (const site of sites) {
 	}
 }
 
+// Start each entry on a fresh article. Opening a flowchart first can mask the dual-start diagram's first-close bug.
+for (const diagram of ["flowchart LR", "stateDiagram-v2"]) {
+	for (const via of ["SVG", "Enter", "工具栏"]) {
+		it(`VitePress 首次还焦 ${diagram} ${via}`, async () => {
+			const page = await browser.newPage();
+			page.setDefaultTimeout(8_000);
+			try {
+				const url = new URL("/cases", origins.get("vitepress")).href;
+				await page.goto(url);
+				const card = page.locator(".rdi-diagram").filter({ hasText: diagram });
+				const canvas = card.locator(".rdi-viewer-canvas");
+				await canvas.scrollIntoViewIfNeeded();
+				await card.locator(".rdi-viewer-canvas[data-diagview-init]").waitFor();
+				const svg = canvas.locator(":scope > svg");
+				await svg.waitFor();
+				if (via === "工具栏") await canvas.hover();
+				const trigger = via === "工具栏" ? card.getByRole("button", { name: "全屏查看" }) : canvas;
+				const opener = await trigger.elementHandle();
+				if (!opener) throw new Error("缺少查看器触发节点");
+				expect(page.url()).toBe(url);
+				if (via === "SVG") await svg.click();
+				else if (via === "Enter") await canvas.press("Enter");
+				else await trigger.click();
+				const modal = page.locator("#diagview-modal.open");
+				await modal.getByRole("textbox", { name: "搜索图中节点" }).waitFor();
+				await page.waitForFunction(() => history.state?.diagviewModal);
+				await page.keyboard.press("Escape");
+				await modal.waitFor({ state: "hidden" });
+				await page.waitForFunction(() => !history.state?.diagviewModal);
+				// VitePress may replace the article after popstate and the first focus event.
+				await page.waitForTimeout(600);
+				expect(page.url()).toBe(url);
+				const focus = await opener.evaluate((el) => ({
+					connected: el.isConnected,
+					focused: document.activeElement === el,
+				}));
+				expect(focus).toEqual({ connected: true, focused: true });
+			} catch (error) {
+				const path = resolve(shots, `vitepress-first-focus-${diagram}-${via}-failure.png`);
+				await page.screenshot({ path, animations: "disabled" }).catch(() => {});
+				throw error;
+			} finally {
+				await page.close();
+			}
+		});
+	}
+}
+
 it("三站原版交互回归（复制、图表工具栏、中文查看器、导出、快捷键与换页）", async () => {
 	const urls = sites.map((site) => new URL(site.base, origins.get(site.name)).href);
 	await promisify(execFile)(process.execPath, ["tests/browser-parity.mjs", ...urls], {
