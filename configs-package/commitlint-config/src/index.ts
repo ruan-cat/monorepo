@@ -81,7 +81,7 @@ function getInitScopes() {
  */
 function setScopesInUserConfig(params: { scopes: ScopesType; userConfig: UserConfig }) {
 	const { scopes, userConfig } = params;
-	userConfig.prompt.scopes = scopes;
+	userConfig.prompt!.scopes = scopes;
 }
 
 export type GetUserConfigParams = {
@@ -142,7 +142,9 @@ export function getUserConfig(params: GetUserConfigParams = {}) {
 			userScopesInScopesTypeItem = userScopes as ScopesTypeItem[];
 		} else if (isScopesItemWithDesc(item)) {
 			// 如果是 ScopesItemWithDesc 类型，转换为 ScopesTypeItem
-			userScopesInScopesTypeItem = userScopes.map<ScopesTypeItem>(ScopesItemWithDesc_To_ScopesTypeItem);
+			userScopesInScopesTypeItem = userScopes.map((scope) =>
+				isScopesItemWithDesc(scope) ? ScopesItemWithDesc_To_ScopesTypeItem(scope) : scope,
+			);
 		} else {
 			throw new Error("userScopes 的类型不正确，请检查配置。");
 		}

@@ -21,6 +21,10 @@ function assertEqual<T>(actual: T, expected: T, message: string) {
 	}
 }
 
+function errorMessage(error: unknown) {
+	return error instanceof Error ? error.message : String(error);
+}
+
 // changelogen 的提交解析正则表达式（从源码复制）
 const ConventionalCommitRegex =
 	/(?<emoji>:.+:|(\uD83C[\uDF00-\uDFFF])|(\uD83D[\uDC00-\uDE4F\uDE80-\uDEFF])|[\u2600-\u2B55])?( *)?(?<type>[a-z]+)(\((?<scope>.+)\))?(?<breaking>!)?: (?<description>.+)/i;
@@ -138,7 +142,7 @@ function testEmojiCommitParsing() {
 			passedTests++;
 		} catch (error) {
 			console.error(`❌ Test #${index + 1} failed: "${commit}"`);
-			console.error(`   → ${error.message}\n`);
+			console.error(`   → ${errorMessage(error)}\n`);
 		}
 	});
 
@@ -162,7 +166,7 @@ function testInvalidCommitMessages() {
 			passedTests++;
 		} catch (error) {
 			console.error(`❌ Invalid test #${index + 1} failed: "${commit}"`);
-			console.error(`   → ${error.message}`);
+			console.error(`   → ${errorMessage(error)}`);
 		}
 	});
 
@@ -191,7 +195,7 @@ function testBreakingChanges() {
 		return 1;
 	} catch (error) {
 		console.error(`❌ Breaking change test failed: "${breakingCommit}"`);
-		console.error(`   → ${error.message}`);
+		console.error(`   → ${errorMessage(error)}`);
 		return 0;
 	}
 }
@@ -218,7 +222,7 @@ function testPullRequestReferences() {
 		return 1;
 	} catch (error) {
 		console.error(`❌ PR reference test failed: "${commitWithPR}"`);
-		console.error(`   → ${error.message}`);
+		console.error(`   → ${errorMessage(error)}`);
 		return 0;
 	}
 }
@@ -253,7 +257,7 @@ function testSupportedFormats() {
 			passedTests++;
 		} catch (error) {
 			console.error(`❌ Format ${index + 1} failed: ${supportedFormats[index]}`);
-			console.error(`   → ${error.message}\n`);
+			console.error(`   → ${errorMessage(error)}\n`);
 		}
 	});
 

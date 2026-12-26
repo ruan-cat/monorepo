@@ -12,11 +12,6 @@ export interface TsAliasConfig {
 	tsConfigName?: string;
 }
 
-interface CompilerOptions {
-	baseUrl?: string;
-	paths?: Record<string, string[]>;
-}
-
 export function tsAlias({ tsConfigName = "tsconfig.json" }: TsAliasConfig = {}): Plugin {
 	return {
 		name: "vite-plugin-ts-alias",
@@ -31,10 +26,10 @@ export function tsAlias({ tsConfigName = "tsconfig.json" }: TsAliasConfig = {}):
 				return;
 			}
 
-			const { baseUrl, paths } = (loaded.data.compilerOptions || {}) as CompilerOptions;
+			const { baseUrl = path.dirname(loaded.path), paths } = loaded.data.compilerOptions ?? {};
 
-			if (!baseUrl || !paths) {
-				consola.error("vite-plugin-ts-alias: baseUrl or paths not found");
+			if (!paths) {
+				consola.error("vite-plugin-ts-alias: paths not found");
 				return;
 			}
 

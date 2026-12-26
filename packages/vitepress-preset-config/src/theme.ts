@@ -62,7 +62,7 @@ export interface DefineRuancatPresetThemeParams {
  * 这个函数预期应该作为一个内部函数 不应该对外暴露使用
  * @private
  */
-function defaultEnhanceAppPreset({ app, router, siteData }: EnhanceAppContext) {
+function defaultEnhanceAppPreset({ app }: EnhanceAppContext) {
 	app.use(NolebaseGitChangelogPlugin);
 	app.use(TwoslashFloatingVue);
 	app.component("Mermaid", Mermaid);

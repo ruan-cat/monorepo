@@ -1,10 +1,10 @@
 {
 	"compilerOptions": {
-		"baseUrl": ".",
 		"target": "es2018",
 		"module": "esnext",
 		"lib": ["esnext", "DOM"],
-		"moduleResolution": "node",
+		"types": ["node"],
+		"moduleResolution": "Bundler",
 		"esModuleInterop": true,
 		"strict": true,
 		"strictNullChecks": true,
@@ -12,8 +12,8 @@
 		"skipLibCheck": true,
 		"skipDefaultLibCheck": true,
 		"paths": {
-			"tslib": ["node_modules/tslib/tslib.d.ts"],
-			"@/*": ["src/*"]
+			"tslib": ["./node_modules/tslib/tslib.d.ts"],
+			"@/*": ["./src/*"]
 		}
 	},
 	"include": ["src/**/*.vue", "src/**/*.ts", "src/**/*.d.ts"],

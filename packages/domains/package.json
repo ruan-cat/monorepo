@@ -68,6 +68,7 @@
 		"@ruan-cat/vuepress-preset-config": "workspace:^",
 		"automd": "^0.4.3",
 		"tsdown": "0.23.12",
+		"typescript": "7.1.2",
 		"vitepress": "^1.6.4",
 		"vitest": "^4.1.12",
 		"wrangler": "^4.151.1"

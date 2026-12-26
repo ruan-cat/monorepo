@@ -3,12 +3,9 @@
 	// 废弃 不考虑为vitest实现特定的路径别名设置
 	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
-		"baseUrl": "./",
 		"moduleResolution": "bundler",
 		// 本文件被其他的 tsconfig.json 组合 ，用于提供test配置
-		"composite": true,
-		// 忽略 baseUrl 的过时配置
-		"ignoreDeprecations": "6.0"
+		"composite": true
 	},
 	"include": [
 		// 匹配本项目内 全部的测试用例文件

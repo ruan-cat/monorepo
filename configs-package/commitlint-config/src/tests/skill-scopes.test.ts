@@ -127,7 +127,7 @@ it("包、用户、公共和技能同值去重，交互、枚举和查询一致�
 	expect(query().allowed).not.toContain("custom");
 	const legacy = getUserConfig({ config: { isPrintScopes: false } });
 	expect(legacy.parserPreset).toBeUndefined();
-	expect(legacy.rules!["scope-enum"]![0]).toBe(1);
+	expect(legacy.rules!["scope-enum"]).toHaveProperty("0", 1);
 	expect(Reflect.has(legacy, Symbol.for("@ruan-cat/commitlint-config/queryScopes"))).toBe(false);
 });
 
@@ -178,7 +178,7 @@ it("局部配置支持多个根和嵌套项目，逐份配置独立应用默认�
 	expect(defaults.allowed).toContain("local");
 	expect(defaults.allowed).not.toContain("app-skill");
 	const legacy = getUserConfig({ skillScopes: false, config: { isPrintScopes: false } });
-	expect(legacy.rules!["scope-enum"]![0]).toBe(1);
+	expect(legacy.rules!["scope-enum"]).toHaveProperty("0", 1);
 	expect(Reflect.has(legacy, Symbol.for("@ruan-cat/commitlint-config/queryScopes"))).toBe(false);
 });
 

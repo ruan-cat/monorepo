@@ -94,7 +94,7 @@
 		"turbo": "^2.9.3",
 		"type-fest": "^4.41.0",
 		"type-plus": "^7.6.2",
-		"typescript": "^5.9.3",
+		"typescript": "7.1.2",
 		"typescript-lodash": "^0.2.2",
 		"vite": "^8.3.5",
 		"vite-plus": "1.12.0",

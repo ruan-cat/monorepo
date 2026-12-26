@@ -8,7 +8,7 @@ export default defineConfig({
 	target: "node16",
 	sourcemap: true,
 	fixedExtension: false,
-	dts: { generator: "tsc" },
+	dts: true,
 	format: {
 		esm: {},
 		cjs: { outputOptions: { esModule: true, generatedCode: { symbols: false } } },

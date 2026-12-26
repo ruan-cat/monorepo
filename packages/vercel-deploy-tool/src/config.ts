@@ -134,7 +134,6 @@ export interface Config {
 // 拓展返回值
 declare module "@dotenvx/dotenvx" {
 	interface DotenvParseOutput {
-		[name: string]: string;
 		/**
 		 * token
 		 * @description

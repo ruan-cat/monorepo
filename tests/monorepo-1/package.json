@@ -24,7 +24,8 @@
 		"@ruan-cat/vuepress-preset-config": "workspace:^",
 		"consola": "^3.4.2",
 		"vitepress": "^1.6.4",
-		"vitepress-carbon": "^1.6.0"
+		"vitepress-carbon": "^1.6.0",
+		"vitepress-sidebar": "^1.33.1"
 	},
 	"engines": {
 		"node": ">=24.24.0"

@@ -11,6 +11,8 @@ export default defineConfig({
 	nodeProtocol: "strip",
 	minify: false, // 保持旧版未压缩产物。
 	// 声明沿用 tsc 生成，不改变公开源码类型入口。
-	dts: { generator: "tsc" },
+	dts: true,
+	// 保持主题声明对宿主 Vite 类型的引用，避免内联整条构建依赖链。
+	deps: { dts: { neverBundle: ["vite"] } },
 	tsconfig: "./tsconfig.build.json",
 });

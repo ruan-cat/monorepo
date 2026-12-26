@@ -7,7 +7,7 @@
 	// "extends": "../test-app/tsconfig.json",
 	"include": ["./src/**/*", "./types/index.d.ts"],
 	"compilerOptions": {
-		"moduleResolution": "node",
-		"baseUrl": "."
+		"module": "ESNext",
+		"moduleResolution": "Bundler"
 	}
 }

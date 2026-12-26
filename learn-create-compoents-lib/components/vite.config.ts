@@ -1,6 +1,4 @@
 // 在 components 下 新建一个vite.config.ts文件，配置和说明如下：
-import { uniqueId } from "lodash-es";
-
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as fs from "node:fs";
@@ -10,7 +8,6 @@ import type { UserConfig } from "vite";
 import Components from "unplugin-vue-components/vite";
 import vue from "@vitejs/plugin-vue";
 import dts from "vite-plugin-dts";
-import { GieResolver } from "@giegie/resolver";
 import { createPlugin } from "vite-plugin-autogeneration-import-file";
 
 const { autoImport, resolver } = createPlugin();
@@ -32,6 +29,7 @@ export default defineConfig(() => {
 			lib: {
 				// 指定入口文件
 				entry: "./src/index.ts",
+				cssFileName: "style",
 				// 模块名
 				name: "GIE_COMPONENTS",
 			},
@@ -72,15 +70,15 @@ export default defineConfig(() => {
 		},
 
 		plugins: [
-			vue(),
+			// Vue 解析外部 props 类型时需要文件读取接口，TS 7 已移除 ts.sys。
+			vue({ script: { fs: { fileExists: fs.existsSync, readFile: (file) => fs.readFileSync(file, "utf8") } } }),
 
 			dts({
+				processor: "vue",
 				// 输出目录
-				outDir: ["types"],
+				outDirs: ["types"],
 				// 将动态引入转换为静态（例如：`import('vue').DefineComponent` 转换为 `import { DefineComponent } from 'vue'`）
 				staticImport: true,
-				// 将所有的类型合并到一个文件中
-				rollupTypes: true,
 			}),
 
 			autoImport([

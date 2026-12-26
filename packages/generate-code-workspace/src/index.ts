@@ -1,5 +1,4 @@
-import { dirname, resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import * as fs from "node:fs";
 
 import { consola } from "consola";
@@ -11,7 +10,7 @@ import { parse as parseJSONC } from "jsonc-parser";
 import { pathChange } from "@ruan-cat/utils/node-cjs";
 
 import { type PackageJson } from "pkg-types";
-import { type PnpmWorkspace } from "./types/pnpm-workspace.yaml.shim";
+import { type PnpmWorkspace } from "./types/pnpm-workspace.yaml.shim.ts";
 
 const defCodeWorkspaceFilename = <const>"vscode";
 
@@ -23,9 +22,6 @@ program
 const options = program.opts();
 
 consola.info(" 查看命令行提供的参数 ", options);
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 /** 工作区文件的目录配置类型 */
 interface Folder {

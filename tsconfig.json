@@ -1,6 +1,7 @@
 {
 	"exclude": ["**/dist", "**/node_modules", "./scripts", "./ai-plugins"],
 	"compilerOptions": {
+		"rewriteRelativeImportExtensions": true,
 		"outDir": "**/dist"
 		// "rootDir": "./",
 		// "baseUrl": "./"

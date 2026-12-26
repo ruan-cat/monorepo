@@ -3,7 +3,7 @@ import { defineConfig, type UserConfig } from "tsdown";
 const shared = {
 	target: "node18",
 	minify: false,
-	dts: { generator: "tsc", sourcemap: false },
+	dts: { sourcemap: false },
 	shims: true,
 	fixedExtension: false,
 	outputOptions: { codeSplitting: false },

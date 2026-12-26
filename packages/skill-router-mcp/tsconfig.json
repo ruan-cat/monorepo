@@ -11,7 +11,6 @@
 		"isolatedModules": true,
 		"skipLibCheck": true,
 		"types": ["node", "vitest/globals"],
-		"baseUrl": ".",
 		"paths": {
 			"@skill-router-mcp/*": ["./*"],
 			"@skill-router-mcp": ["./index.ts"]

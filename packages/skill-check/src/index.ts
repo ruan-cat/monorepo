@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { version } from "../package.json";
+import { version as packageVersion } from "../package.json";
 import { analyzeDependencies } from "./dependencies";
 import { discover, readWorktree, registryPath, sameContent, type Snapshot } from "./discover";
 import { compare, readBaseline } from "./history";
@@ -10,7 +10,7 @@ import { dependencyImpacts } from "./impact";
 import { validate } from "./validate";
 import type { Finding } from "./lifecycle";
 
-export { version };
+export const version: string = packageVersion;
 export type { Finding, Question } from "./lifecycle";
 export type { Snapshot };
 export interface CheckOptions {

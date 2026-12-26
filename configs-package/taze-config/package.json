@@ -64,7 +64,8 @@
 	"devDependencies": {
 		"automd": "^0.4.3",
 		"taze": "^19.11.0",
-		"tsdown": "0.23.12"
+		"tsdown": "0.23.12",
+		"typescript": "7.1.2"
 	},
 	"peerDependencies": {
 		"taze": ">=19"

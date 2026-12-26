@@ -19,6 +19,8 @@
 		// Change the file extension from ".js" to ".ts"
 		"./packages/**/*.ts",
 		"./packages/**/*.js",
+		"./packages/skill-check/scripts/*.mjs",
+		"./packages/domains/docs/.vitepress/project-navigation.ts",
 		"./packages/*/**/.vuepress/**/*.ts",
 		"./packages/**/src",
 		"./tests/**/src",
