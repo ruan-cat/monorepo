@@ -10,7 +10,8 @@ export default {
 		const router = useRouter();
 		const previousBeforePageLoad = router.onBeforePageLoad;
 		let mountedPage: string | undefined;
-		const pageKey = (url: URL) => url.origin + url.pathname + url.search;
+		const pageKey = (url: URL) =>
+			url.origin + url.pathname.replace(/(^|\/)index(\.html)?$/, "$1").replace(/\.html$/, "") + url.search;
 		let mountedContent: Element | null = null;
 		const guardSameDocument = (href: string) => {
 			// DiagView pops a synthetic history entry without changing the article URL.

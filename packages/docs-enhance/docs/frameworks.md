@@ -135,7 +135,8 @@ export default {
 		const router = useRouter();
 		const previousBeforePageLoad = router.onBeforePageLoad;
 		let mountedPage: string | undefined;
-		const pageKey = (url: URL) => url.origin + url.pathname + url.search;
+		const pageKey = (url: URL) =>
+			url.origin + url.pathname.replace(/(^|\/)index(\.html)?$/, "$1").replace(/\.html$/, "") + url.search;
 		let mountedContent: Element | null = null;
 		const guardSameDocument = (href: string) => {
 			// 关闭 DiagView 会回退一条历史记录，同页时保留原来的触发节点。
@@ -178,4 +179,6 @@ export default {
 };
 ```
 
-`onContentUpdated` 在客户端内容更新后执行。同一正文节点保持原实例，正文替换时先清理再挂载。路由守卫保留图表交互时的焦点，并在卸载时恢复原守卫。
+`onContentUpdated` 在客户端内容更新后执行。同一正文节点保持原实例，正文替换时先清理再挂载。卸载时恢复原守卫。
+
+首次直达 `/cases` 后关闭查看器，VitePress 可能把历史记录中的地址规范为 `/cases.html`。`pageKey` 只在比较时统一 `.html` 后缀和目录首页，避免重新挂载正文导致触发按钮失焦。它保留来源和查询参数，不改写浏览器地址或锚点。不同文章和查询参数变化仍交给原路由处理。
