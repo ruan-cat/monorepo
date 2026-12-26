@@ -2,17 +2,20 @@
 
 用户授权逐包精简，不将复杂度搬到其他文件，不改变公开契约；此前已通过范围与新候选分别核验。正式 manifest 与单锁不切换、未通过的任务不勾选。本轮使用 Node24.24.0/pnpm12.31.0/tsdown0.23.12，实际全 28 冻结且锁 SHA `a6c9119caea0054835a5248b78333b68daa5bc9d862dbd97aece8d67f8ddd21d` 未变。
 
-| 包                      | 原配置 → 新配置行 | 新增辅助行 | 合计净变化 | 范围                               |
-| ----------------------- | ----------------: | ---------: | ---------: | ---------------------------------- |
-| utils                   |           307→178 |        102 |        -27 | 配置独立复验；正式迁移未做         |
-| vitepress-preset-config |             54→16 |          0 |        -38 | 配置独立复验；既有宿主严格错误保留 |
-| taze-config             |              18→9 |          0 |         -9 | 配置独立复验；缺模板既有红         |
-| vite-plugin-ts-alias    |             19→10 |          0 |         -9 | 配置独立复验；旧宿主严格红         |
-| vercel-deploy-tool      |             36→12 |          0 |        -24 | 配置独立复验；未真实部署           |
-| skill-check             |             30→23 |          0 |         -7 | 配置独立复验；Creator 未切换       |
-| docs-enhance            |            100→53 |          0 |        -47 | 配置独立复验；真实视觉未测         |
-| claude-notifier         |           157→124 |          0 |        -33 | 配置独立复验；未真实发送通知       |
-| 其余 4 包               |        待逐包实测 |          — |          — | 静态核过；未宣称通过               |
+| 包                      | 原配置 → 新配置行 | 新增辅助行 |  合计净变化 | 范围                               |
+| ----------------------- | ----------------: | ---------: | ----------: | ---------------------------------- |
+| utils                   |           307→178 |        102 |         -27 | 配置独立复验；正式迁移未做         |
+| vitepress-preset-config |             54→16 |          0 |         -38 | 配置独立复验；既有宿主严格错误保留 |
+| taze-config             |              18→9 |          0 |          -9 | 配置独立复验；缺模板既有红         |
+| vite-plugin-ts-alias    |             19→10 |          0 |          -9 | 配置独立复验；旧宿主严格红         |
+| vercel-deploy-tool      |             36→12 |          0 |         -24 | 配置独立复验；未真实部署           |
+| skill-check             |             30→23 |          0 |          -7 | 配置独立复验；Creator 未切换       |
+| docs-enhance            |            100→53 |          0 |         -47 | 配置独立复验；真实视觉未测         |
+| claude-notifier         |           157→124 |          0 |         -33 | 配置独立复验；未真实发送通知       |
+| domains                 |    tsup13→候选 84 |          0 | 0（未入仓） | IIFE 未绑定全局及浏览器未测        |
+| commitlint-config       |    tsup11→候选 18 |          0 | 0（未入仓） | 严格声明红、新运行时缺许可         |
+| vuepress-preset-config  |    tsup14→候选 84 |          0 | 0（未入仓） | 真实宿主及严格红                   |
+| release-toolkit         |    tsup21→候选 45 |          0 | 0（未入仓） | 真实 watch 改善、严格新增错误      |
 
 ## utils
 
@@ -55,3 +58,33 @@
 ## claude-notifier
 
 157→124 行、净 -33、无辅助。删除固定版本/许可哈希表及四个重复 manifest 外置表达式和默认；保留两独立 CJS、node18、minify:false、named、声明和 onlyBundle/onlyImport、自有 regular 素材树与目录 watch、清理策略及实际完整许可。剩余逻辑各项承担真实素材/监听/声明/许可，独审不建议为了行数损害现有证据或搬家。真实同一冻结原 157 构建 0/4.814s、简 4.610s、简直接 2.811s，全部 pack0，实际 13dist/39tar（以本次原包为分母不套旧历史 38），三整包 SHA `55cf6079cf73755011b7f084709ce838173a115faa27b6e19ab489f252708447` 完全同。两 CJS 真实模块图同，runtime 各 1010，外部仅四个清单依赖、7 真实素材以及两完整许可和动态摘要原字节同。真实两包 27 exports 及纯 API，根和 6 命令 help14/14 同、缺真实 node-notifier rc1；异人新独占只读消费者 8/8（含缺外部、只读权限禁止 child/write），未真实发送通知/播放/读取真实配置。实际 watch5/5：冷、源变/CLI 声明保持、已有素材、新目录、恢复；SIGINT -2 无残留、删除素材直至普通 clean 仍旧留的原边界保持、普通 clean 复建字节同、copy 软链接拒。真实许可 hook 正/无 runtime 正常；缺 MIT、空 THIRD 各 1 零 emit；非空后置异文会 emit 而独立原字节对照明确拒绝，不宣称动态读文件能防任意事后篡改。固定官方源/实际图/原件复核。候选 SHA `9c3b316777bf12a1908d313314b4e68ddfb884d4d02778e032ec4cfffd95499e`，汇总 SHA `8817ab66cb2cb2df467dd7eef32469ef23d4709f2ea095891a91100120c09da4`，watch `294b3d7b9d457506302ac0a1fba397fc449434ba243f7fd72fa1294db07bd6e5`、hook `62bc41705719fefbc8944296ef0188d5c2e6ae3d06c879c066f6d4507964fe62`。不代签 3.2/3.3、正式迁移或 Windows 真实通知。
+
+## 未放行的四个包
+
+四包以前未在 Git 跟踪 tsdown 候选，私有旧候选已随云机回收，无法冒称恢复。此次使用实际旧 tsup、manifest 重新设计并实测；表格中列旧 tsup 和本轮未通过候选行数，Git 实际净变化为零。12/12 均真实尝试，8 个已追踪候选独立减负通过并集成。正式包转换不等同于减负验收。
+
+### domains
+
+原 tsup 13 行，本轮新 84 行（未跟踪、三格式及实际许可必要逻辑）。真实旧 8 dist/17 tar，初版默认新 index.iife.js 与原 index.global.js 不符，局部恢复文件名一次真实 4.416s build/pack0，新 8 原文件+实际完整许可/18 tar，111167B SHA `d18166ea06fec7c8753bfa3493c6ead198a6ac30cc93018b867f9f04b03c71dc`。独立 Acorn 静态验证：原 IIFE 0 个显式实参，新 5 个未绑定实参 node_util/node_path/node_process/node_tty/node_readline，包内没有定义。未执行 IIFE、未以 Node VM 冒充浏览器。官方 Consola 3366B、Rolldown LICENSE 1302B 和 THIRD-PARTY-LICENSE 28720B 原文字节均完整，五个 Consola 映射源逐字一致。两版 ESM/CJS 实际 21 项目 49 域数据相同、严格正 0 负 2，异人实际 4/4：两个消费者正常，两个缺 consola 真 rc1，未访问真实域名。候选 SHA `5a7234eb4b2add6413208231a2035db4be90c395a3785af0f1d81b4f9df7a5ed`，执行汇总 `75cdc7f544f60d794940b5167e708691a4912ec146ed2a3560d66a44e9d71881`。本轮候选许可仍含固定三份 SHA，因 IIFE 红不晋升；后续若解 IIFE 再进行动态真实许可减负，不删必要许可。1.2/2.3/2.4 未签。
+
+### commitlint-config
+
+原 tsup 11 行、本轮 18 行未跟踪候选。真实旧/新 build 6.020/3.814s、pack0/0，四个原 dist 路径保留、无共享 chunk、非 dist 字节/mode 同；真实 14 场安全纯 CJS/CLI 消费、15 导出及合成 init。strict 正两版 rc2 同 4 诊断：dev-only pkg-types TS2307、cz-git/inquirer TS7016×3；坏导出额外 TS2614。历史 REAL16 实际异人 40/40 观察和 runtime32/32，但 strict 正 0/4；不把临时补依赖或降低 strict 当作修复。本轮新 cli/index 各 1010B 真实运行时缺完整许可；拟按实际模块贡献仅动态核官方 Rolldown 物理来源与完整 LICENSE/THIRD-PARTY-LICENSE，缺失拒绝，按入口唯一 notice。启动前 transport 断开、未执行，不冒称许可通过。初版实际执行汇总 SHA `fdfabaca90f445953d3c2447191f65f4f3f5e8133720499d75c4211a37d39df2`；初稿候选 `787afd19457a365cd561f6b8416f3a9efec88a39214a73b1b313ece0a7d2e7e0`。云机后续回收，异人本轮只能核既有真实证据和当前回执，未重复独立包运行。2.5/2.6/2.7 不签。
+
+### vuepress-preset-config
+
+原 tsup14 行、本轮 84 行未跟踪候选，不冒称旧候选复原。真实旧/新 build1.403/0.604s、pack0，18→19 成员、2→3dist（仅新增许可 notice），16 非 dist 逐字 mode 同；两 map 97/97 源（96 Lodash+ 自身）原文同，实际 96 正贡献，完整 MIT1952B SHA `f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc`。真实 hook 缺/空许可、map 异文、未知 runtime 四负零 emit，后置非空异文由独立官方原件参考拒绝；没有任意事后篡改可自动检测的保证。实际旧/新 packed import 及完全独立 Hope direct import 均 rc1 缺 helper getRootLang；异人直接导入实际 Hope 再现同错误（非权限阻断），本轮不重跑已证同一根因的旧 SSR。strict 三组 23/22/24 旧新日志逐字同且坏 2 条准确诊断，旧公开依赖缺口保留。候选 SHA `25785b20c695215419cd7f7d8df578799e4097cd65f2508b008b6c1ba9603fc2`，执行检查 SHA `e38efaa09c6a1b0a83edb2c9a6a99c73e278d74b902a45d615a6dcdb507b3bfd`。3.13/3.14/3.15 不签。
+
+### release-toolkit
+
+原 tsup21 行、本轮最终 45 行未跟踪候选。首 45 行多输入配合 codeSplitting:false 实际 INVALID_OPTION；拆独立入口后生成声明的 dev-only @changesets/types 触发 onlyBundle[]，第三仅声明显式外置、不增加公开依赖，真实旧/新 build5.209/6.221s、pack0。24 构建产物、26tar 成员（18dist，既有规则排除 6 测试成员），8 非 dist 逐字同；旧包 SHA `3d07d9c23ad0aefa92d42834c92b9f70b2144fdaf9b297dd5b8d64260eff3970`、新 `024f31beca8c557208de6e2bbc096c946659b1f78fa3afa7140b012a65ba6eb1`。原四入口双格式，仅根 CJS define import.meta.url=undefined 维持旧根 guard 不可达，ESM 保留真实 import.meta.url；从未 import 或执行 root/sync/release。真实纯 plugin formatter、runner 两版 16/16，独立 4/4 安全样本，归档 6maps 原 15/新 14 实际本包来源且字节相等。strict 正旧 13→新 15、坏 17→19（4 条故意错）；根 .d.ts/.d.cts 新增两条缺 @changesets/types 的 TS2307。
+
+watch 首轮测量器枚举与读取间遇瞬时 FileNotFound，保留失败并仅修稳定采样。旧实测初 24/7.901s、test/plugin 各 22s 未观察到目标 JS 标记，最终 24 真实恢复，不计旧本轮 watch 通过。新初 24/5.856s，test 变 2.085s 仍 24 且 8 声明在，双 runner 真实 15/16 rc1，到恢复 1.825s 双 16/16；plugin 变 3.276s、实际语法错误 0.201s watch 仍存活，最终 24 逐字恢复 7.699s，两组 -15 无残留。异人复算 38 观察事件、25 JS 重建事件/8 唯一运行文件，以及 51 条正贡献全自身源；runtime ID 存在于观测字段但真实运行时模块正贡献 0，无新增第三方 runtime 许可。真实改善不能抵消严格新增错误。
+
+最终候选 SHA `891e8d855ce34ed2cb7a9187ed955d602d77c82bb9cdae48750e6e0ee49fa726`；build 汇总 `d6defb64a80a5cea9a676023c84ef113a0ae26b2ded25f4fadb813b31e888c8d`；consumer/strict `2c07894f387f6cf9aaaf0111b5a05160b01f90dcd9c60ed5b9a21ceeae999761`；watch `c8006d24ecda058e54b2f0138a73ce4de7d88d819776ea4ba254e8b6f8901553`；graph `1f845ee54a9ef444c40d55d98c9854beebe30f68f52540209ae79360e598e1c0`。2.11/2.12/2.13 未签，不入 Git。
+
+## 总结与剩余正式门禁
+
+**12/12 逐个真实尝试，8/12 已独立减负通过并集成，4/12 真实反例未放行。** 生产配置净减 296 行、102 行必要显式回归，整体净减 194 行（不含记录实测的 Markdown）。不提交失败候选、二进制或压缩包。正式 142 任务仍 46（38/42、8/48、0/52），正式构建迁移 0/12，锁 a6c9119c、manifest 及原 tsup 不变。用户要求的其余独立减负已经逐个复验，未降低公开兼容门禁。
+
+后续正式迁移不能用盲锁覆盖：12.31.0 实际 peer 共享锁仍有无关漂移，Taze 单锁 CLI 工具模式是尚未授权的窄试验，须证实际隔离 TS 5.9.3 及 27 非目标闭包全同。真实生产三站 Dot 本机 Chromium 缺底层二进制、官方 Chromium151 下载超时、托管浏览器访问真实 Shell 回环被拒；没有授权新 CI、暴露服务或替代环境。无独立可验收的剩余工作时保留当前断点，不重复已过或已知同条件失败测试。
