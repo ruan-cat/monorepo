@@ -26,6 +26,7 @@
 - [2026-12-11 · Claude Code 启动弹窗](./26-1211-use-other-model-claude-console-window.md) — use-other-model 在无控制台宿主里用 `Start-Process` 启动 `claude.exe` 且不带 `-WindowStyle Hidden`，每个进程一扇空黑窗。修复是两套 PowerShell 模板补上 `Hidden`，并用 `scripts/smoke-claude-no-window.ps1` 锁住。
 - [2026-12-20 · docs-enhance 放大表格后焦点框被裁切](./26-1220-docs-enhance-table-focus-clipping.md) — 跨框架抽取前逐项对照原站。弹窗关闭后核对焦点、滚动容器裁切和四边实拍，避免只检查焦点归属而漏掉视觉退化。
 - [2026-12-26 · 单款技能升版漏同步注册表和目录导致 CI 连续失败](./26-1226-skill-registry-drift.md) — 遇到 version-coherence 失败，核对 SKILL.md、skill-registry.json 和 skills-catalog.md，分别复验工作区与提交索引。
+- [2026-12-26 · UI/UX 验收漏掉首次退出查看器后的焦点丢失](./26-1226-vitepress-viewer-focus-remount.md) — VitePress 同页退栈替换画布。对照四个交互状态，区分节点替换、焦点丢失和轮廓裁切。
 
 ## 项目例外与证据
 
