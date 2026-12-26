@@ -545,20 +545,20 @@ pnpm run test:cli:task-complete:help
 
 **`src/scripts/remove-task.ts`**（v0.9.0+）
 
-对外源码入口保留原有 tsx 使用方式，调用方自行准备运行器。完整源码检出中使用 Bash 删除任务的示例：
+脚本以普通源码文件分发。首行使用 `vpx`，自行赋予执行权限后直接运行需要在 `PATH` 中提供 `vpx`。外部调用方仍可显式使用已安装的 `tsx`，例如在完整源码检出中执行：
 
 ```bash
 # 在 task-complete-notifier.sh 中使用
 tsx packages/claude-notifier/src/scripts/remove-task.ts /path/to/project
 ```
 
-本仓库已声明本地 `vite-plus` 开发依赖。使用仓库指定的 Node.js 24.24.0 与 pnpm 12.4.1 安装工作区依赖后，可以从仓库根目录执行：
+本仓库已声明本地 `vite-plus` 开发依赖。按根 `package.json` 指定的 Node.js 和 pnpm 版本安装工作区依赖后，可以从仓库根目录执行：
 
 ```bash
 pnpm --dir packages/claude-notifier exec vpx ./src/scripts/remove-task.ts "/path/to/project"
 ```
 
-该命令的运行目录为 `packages/claude-notifier`，建议显式传入目标项目的绝对路径（如果省略参数，脚本默认使用其当前工作目录）。安装包的公开脚本入口及旧 tsx 例子不变；普通消费者不必为此安装 vite-plus。
+该命令的运行目录为 `packages/claude-notifier`，建议显式传入目标项目的绝对路径（如果省略参数，脚本默认使用其当前工作目录）。安装包的消费者也可以执行 `tsx ./node_modules/@ruan-cat/claude-notifier/src/scripts/remove-task.ts "/path/to/project"`，无需额外安装 `vite-plus`。
 
 **特性**：
 

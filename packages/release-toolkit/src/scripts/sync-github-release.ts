@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 
 import { Octokit } from "@octokit/rest";
 import { readFileSync, existsSync } from "fs";
@@ -241,7 +241,7 @@ async function runSync() {
 }
 
 // 在本仓库根目录可使用 pnpm exec vpx ./packages/release-toolkit/src/scripts/sync-github-release.ts。
-// 独立消费者仍可使用自行安装的 tsx；不改变此前的公开解释器约定。
+// 包外可显式执行 tsx ./node_modules/@ruan-cat/release-toolkit/src/scripts/sync-github-release.ts。
 // 如果直接运行此脚本，执行同步
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	runSync();

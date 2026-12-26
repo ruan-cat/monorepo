@@ -126,7 +126,7 @@ export default changelogConfig;
 
 ### 3. 更新 GitHub Actions 工作流
 
-以下同步步骤及脚本是消费项目的可选接入示例，保留 `tsx` 运行方式。直接执行 `tsx` 需要消费项目自行安装并使 `tsx` 命令在 PATH 中可用。仓内开发测试使用的 `vpx` 与此示例无关。
+以下同步步骤及脚本是消费项目的可选接入示例，调用方需自行安装 `tsx` 并使其在 `PATH` 中可用。包内的 `src/scripts/sync-github-release.ts` 以普通源码文件分发，首行使用 `vpx`，自行赋予执行权限后直接运行需要在 `PATH` 中提供 `vpx`。外部项目仍可显式执行 `tsx ./node_modules/@ruan-cat/release-toolkit/src/scripts/sync-github-release.ts`，无需额外安装 `vite-plus`。
 
 在 `.github/workflows/release.yml` 中添加 GitHub Release 同步步骤：
 
