@@ -22,7 +22,7 @@
 		"test": "vitest --ui --watch --api.port=4000",
 		"build:docs": "turbo build:docs",
 		"ci": "pnpm run build && pnpm run build:docs",
-		"typecheck": "pnpm run typecheck:fixtures && pnpm run typecheck:vue && tsc -b --noEmit --force",
+		"typecheck": "pnpm run typecheck:fixtures && pnpm run typecheck:vue && tsc -b --noEmit --force . packages/cf-build-notifier demos/docs-enhance-docus/.nuxt/tsconfig.node.json",
 		"typecheck:fixtures": "pnpm --dir demos/docs-enhance-docus exec nuxt prepare && pnpm --dir fork/vitepress-demo-plugin exec vite build && pnpm --dir learn-create-compoents-lib/components run build:vite && pnpm --dir learn-create-compoents-lib/test-app exec vite build",
 		"typecheck:vue": "vue-tsc -p fork/vitepress-demo-plugin --noEmit && vue-tsc -p learn-create-compoents-lib/components --noEmit && vue-tsc -p learn-create-compoents-lib/test-app/tsconfig.app.json --noEmit false --declaration --emitDeclarationOnly --outDir .cache/types/test-app && vue-tsc -p tsconfig.test.json --emitDeclarationOnly",
 		"typecheck:ai-plugins": "tsc --noEmit -p ai-plugins/tsconfig.json",
