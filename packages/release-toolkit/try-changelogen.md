@@ -48,7 +48,7 @@ packages/release-toolkit/
 │   │   └── changelogen.config.ts            # changelogen配置
 │   └── index.ts                             # 统一导出
 ├── package.json
-├── tsup.config.ts                           # 构建配置
+├── tsdown.config.ts                           # 构建配置
 └── README.md
 ```
 
@@ -205,7 +205,7 @@ export default config;
 ## 实施步骤
 
 1. **创建 @ruan-cat/release-toolkit 子包**
-   - 设置 TypeScript + tsup 构建配置
+   - 设置 TypeScript + tsdown 构建配置
    - 实现三个核心模块
    - 配置 package.json 双模式导出
 

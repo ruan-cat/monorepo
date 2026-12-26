@@ -16,11 +16,11 @@
 
 使用仓库锁定的 Node.js 24.24.0、pnpm 12.4.1，在 monorepo 根目录完成 `pnpm install --frozen-lockfile`。
 
-全新工作区的内部依赖没有构建产物时，需要先生成 `@ruan-cat/utils` 的产物，再生成 `@ruan-cat/commitlint-config` 的产物。技能提交、变更日志、插件冒烟及构建本包均需要这些依赖，单独直接运行 TypeScript 的 Emoji 解析测试无需提前构建。以下命令从根目录调用各包现有的本地 `tsup`，只准备依赖产物，不触发 `prebuild` 的文档生成步骤。
+全新工作区的内部依赖没有构建产物时，需要先生成 `@ruan-cat/utils` 的产物，再生成 `@ruan-cat/commitlint-config` 的产物。技能提交、变更日志、插件冒烟及构建本包均需要这些依赖，单独直接运行 TypeScript 的 Emoji 解析测试无需提前构建。以下命令从根目录调用各包本地构建工具，只准备依赖产物，不触发 `prebuild` 的文档生成步骤。
 
 ```bash
 pnpm --dir packages/utils exec tsup
-pnpm --dir configs-package/commitlint-config exec tsup
+pnpm --dir configs-package/commitlint-config exec tsdown
 ```
 
 ### 技能提交和变更日志

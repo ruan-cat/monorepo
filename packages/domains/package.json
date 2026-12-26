@@ -51,7 +51,7 @@
 		"docs:dev": "vitepress dev docs",
 		"build:docs": "vitepress build docs",
 		"deploy": "wrangler deploy",
-		"build": "tsup",
+		"build": "tsdown",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"prebuild": "node ../../scripts/run-automd.cjs",
@@ -67,7 +67,7 @@
 		"@ruan-cat/vitepress-preset-config": "workspace:^",
 		"@ruan-cat/vuepress-preset-config": "workspace:^",
 		"automd": "^0.4.3",
-		"tsup": "^8.5.1",
+		"tsdown": "0.23.12",
 		"vitepress": "^1.6.4",
 		"vitest": "^4.1.12",
 		"wrangler": "^4.151.1"

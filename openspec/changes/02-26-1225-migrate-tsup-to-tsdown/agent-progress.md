@@ -1,5 +1,10 @@
 # 02-26-1225-migrate-tsup-to-tsdown 交接快照
 
+- 本地第一批正式切换（基于 1d556d2c）。Taze、Domains、Commitlint、Release Toolkit 四包使用 tsdown 0.23.12。移除各自旧配置，用包内 CLI 从空 dist 重建后执行 pnpm pack，分别为 9、17、21、26 个包成员。Taze CLI 帮助通过、Vitest 7/7。Domains 浏览器文件 SHA256 8662b550637df55bbff7a9aaab29ead5d6f102bc9fcfda7a68a101c94f91001c 与试点相同。
+- Commitlint 双 CJS 入口独立构建，附实际 Rolldown 许可。CLI 帮助、根配置加载及 112/112 用例通过。pkg-types 和 @changesets/types 随公开声明安装，补充 inquirer 类型。独立 tar 消费者以 pnpm 默认提升及声明 peer 严格检查源码和产物通过，禁用提升时 cz-git 仍有 5 条上游引用问题。Release Toolkit 四入口、双格式保持 24 个产物；双 runner 各 16/16，watch 增量、故意破坏、恢复等 5 项通过，旧 Windows watch 未响应变更。未执行根同步入口。
+- pnpm 12.31.0 install --ignore-scripts --frozen-lockfile 成功，锁摘要 13cb4841。28 个 importer 中 23 个文本变化，仅上述 4 个有直接依赖变化。Nuxt 间接 Rolldown 1.4.0 → 1.6.0，Vite 可选 tsx 4.23.15 → 4.21.0。新锁下三站生产复建通过，Chrome 交互再验 13/13。仍需完成其余受影响宿主验证及 peer 诊断，不能推断全仓通过。
+- 先前 94 对截图独审，7 对为个别像素微小色差，1 对为演示模式临时提示，未发现交互回归。VuePress 临时宿主用四处精确的 helper rc80 对照通过旧新 SSR 和两页浏览器截图，严格检查仍各有 19 条既有诊断，未切正式依赖。
+
 - 2026-12-26 本地接管，以 ee543e56 为起点。下方 Dot 记录仅供追溯。Windows Node 24.24.0、pnpm 12.31.0。docs-enhance 旧 tsup 与独立 tsdown 0.23.12 各完成 Docus、Fumadocs、VitePress 生产构建。Chrome 159.0.8154.113 运行 playgrounds.test.ts 各 13/13，94 对截图中 86 对字节相同。尚待 8 对差异复核及完整页面矩阵，未签 6.1 至 6.4。
 - Domains 1.2 用独立 tsdown 0.23.12 构建并装包，8 个 dist、17 个包成员。真实 Chrome 隔离 iframe 无预置 Node 全局，旧版 util 动态加载失败，Node 目标对照缺 node_util，浏览器目标匿名 IIFE 零异常且无新增全局。核对 consola 许可与两份源映射，ESM/CJS 及 tgz 运行数据一致，TS 5.9.3 严格消费正反各 6 项，Vitest 17/17。CJS 保留 __esModule，导出属性描述符有差异。正式脚本与依赖切换另验。
 
