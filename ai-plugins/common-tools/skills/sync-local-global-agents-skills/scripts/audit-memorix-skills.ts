@@ -34,7 +34,7 @@ function main(): void {
 		}
 		if (arg === "--skills-root") {
 			skillsRoot = args[++index];
-			if (!skillsRoot) {
+			if (!skillsRoot || skillsRoot.startsWith("-")) {
 				console.error("Error: --skills-root requires a path argument.");
 				process.exit(1);
 			}
