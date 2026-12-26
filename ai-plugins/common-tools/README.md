@@ -192,7 +192,11 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 
 ### Hooks （钩子）
 
-提供基于 Claude Code 各个生命周期事件的通知系统：
+提供基于 Claude Code 各个生命周期事件的通知系统。
+
+> 当前 `hooks/hooks.json` 的 Stop 钩子通过 `task-complete-notifier.sh` 调用 `claude-notifier task-complete --message "任务已完成"`；UserPromptSubmit 钩子通过 `user-prompt-logger.sh` 使用 grep 和 Node.js 解析输入。这两个实现目前不调用 `parse-hook-data.ts`、`transcript-reader.ts`、tsx 或 Gemini 自动摘要。下方涉及自动摘要、过往事件和 v0.7/v0.8 架构的说明保留为历史背景；两份 TypeScript 辅助脚本仍可手动执行。
+
+历史功能：
 
 - `Stop`: 任务完成时触发通知，支持 Gemini AI 智能生成任务摘要
   - ✨ **智能总结**: 从对话历史中提取上下文，生成有意义的任务摘要
@@ -209,7 +213,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 
 ⚠️ **v0.8.0 架构变更**: Stop 钩子不再使用 `check-and-notify`，改为在 `task-complete-notifier.sh` 中直接删除任务，避免 stdin 竞争问题。
 
-#### 任务总结功能详情
+#### 任务总结功能详情（历史架构）
 
 **钩子系统架构**（v0.8.0）：
 
@@ -239,12 +243,12 @@ Stop              ──→  task-complete-notifier.sh
    - 完整读取 Claude Code 的对话历史
    - 提取用户消息、Agent 响应、工具调用
    - 支持三种输出格式：summary（摘要）、full（完整）、keywords（关键词）
-   - 使用 `tsx` 运行，确保与 ES Module 环境兼容
+   - 手动运行继续支持原 `tsx` 用法；也可显式使用已安装的 `vpx`
 
 2. **parse-hook-data.ts** - JSON 钩子数据解析器
    - 解析 Claude Code 钩子传入的 JSON 数据
    - 支持 Windows 路径自动转义
-   - 提取 session_id、transcript_path、cwd 等字段
+   - 提取 session_id、transcript_path、cwd 等字段；手动执行时使用 `tsx` 或已明确安装的 `vpx`
 
 3. **user-prompt-logger.sh** - UserPromptSubmit 钩子
    - 初始化会话日志
@@ -271,7 +275,7 @@ Stop              ──→  task-complete-notifier.sh
 
 ⚠️ **从 v0.7.0 开始，插件需要预安装全局依赖**（解决进程堆积问题）
 
-**必需依赖**：
+**当前钩子与手动辅助脚本的依赖**：
 
 ```bash
 # 1. 安装 claude-notifier（必需）
@@ -279,7 +283,7 @@ pnpm add -g @ruan-cat/claude-notifier
 # 或使用 npm
 npm install -g @ruan-cat/claude-notifier
 
-# 2. 安装 tsx（必需）
+# 2. 如需手动运行独立 TypeScript 辅助脚本，可安装 tsx（当前 Bash 钩子不依赖它）
 pnpm add -g tsx
 # 或使用 npm
 npm install -g tsx
@@ -288,7 +292,7 @@ npm install -g tsx
 **可选依赖**：
 
 ```bash
-# 安装 gemini CLI（用于 AI 智能摘要，可选）
+# 安装 gemini CLI（历史 AI 智能摘要用法，可选；当前 Stop 钩子不调用）
 npm install -g @google/generative-ai-cli
 ```
 
@@ -299,6 +303,19 @@ claude-notifier --version
 tsx --version
 gemini --version  # 如果安装了 gemini
 ```
+
+### 手动运行两个 TypeScript 辅助脚本
+
+从插件目录执行，使用自己已安装的运行器。原有 `tsx` 命令保持兼容；若已安装 Vite+ 1.12.0，也可以手动使用 `vpx`。该版本支持 Node.js `^22.18.0 || ^24.11.0 || >=26.0.0`，不要求独立插件用户为了现有 `tsx` 用法升级 Node.js。缺少对应运行器时不会自动下载；无需仅为当前 Bash 钩子额外安装 Vite+。
+
+离线验证可使用自己创建的合成 JSON/JSONL 文件，例如：
+
+```sh
+printf '%s\n' '{"session_id":"synthetic-001"}' | vpx scripts/parse-hook-data.ts session_id
+vpx scripts/transcript-reader.ts ./synthetic-transcript.jsonl --format=full
+```
+
+第二条需要先在插件目录准备自己的 JSONL 文件。解析器保留原有容错：`parse-hook-data.ts` 遇到无效 JSON 会在 stderr 报错并输出空行（退出 0）；`transcript-reader.ts` 会跳过无法解析的行并报告错误，路径不存在时退出 1。其他技能的运行依赖仍以各自说明为准。
 
 ### 通过插件市场安装
 
@@ -427,7 +444,7 @@ tail -f /tmp/claude-code-task-complete-notifier-logs/$(ls -t /tmp/claude-code-ta
    grep "Gemini" $TEMP/claude-code-task-complete-notifier-logs/*.log
    ```
 
-#### 问题：上下文提取为空
+#### 问题：手动提取上下文为空（或排查历史自动摘要）
 
 **排查步骤**：
 
@@ -461,7 +478,7 @@ npm install -g tsx
 pnpm add -g tsx
 ```
 
-脚本会在 tsx 不可用时自动降级到使用 grep/sed 提取，但功能会受限。
+当前 Bash 钩子直接使用 grep/sed 或 Node.js，不经这两个辅助脚本。手动调用 `tsx` 时如果找不到命令，应先安装或改用已安装的兼容 `vpx`；辅助脚本本身不会自动切换运行器。
 
 ## 问题报告
 
