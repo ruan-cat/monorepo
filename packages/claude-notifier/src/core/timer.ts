@@ -66,6 +66,58 @@ export function formatTimeDiff(startTime: string, endTime?: string): string {
 	return `${minutes}分${seconds}秒`;
 }
 
+function isValidTaskRecord(cwd: string, task: unknown): boolean {
+	if (!task || typeof task !== "object" || Array.isArray(task)) {
+		return false;
+	}
+	const record = task as Partial<TaskState>;
+	return (
+		typeof record.cwd === "string" &&
+		record.cwd === cwd &&
+		typeof record.addedTime === "string" &&
+		typeof record.startTime === "string" &&
+		typeof record.lastCheckTime === "string" &&
+		Array.isArray(record.triggeredIndexes) &&
+		record.triggeredIndexes.every((index) => typeof index === "number" && Number.isFinite(index))
+	);
+}
+
+function parseTimerState(content: string, strict = false): TimerStateFile {
+	const data = JSON.parse(content);
+	const invalidState = (): TimerStateFile => {
+		if (strict) {
+			throw new Error("定时器状态格式无效");
+		}
+		return { tasks: {} };
+	};
+
+	// 公开读取接口保留旧的兼容行为；CLI 严格路径不能把未知格式当成不存在的任务。
+	if (!data || typeof data !== "object" || (strict && Array.isArray(data))) {
+		return invalidState();
+	}
+
+	// 旧格式（sessions）仍视为无当前任务。新旧字段并存时，严格路径无法判断哪个有效。
+	if ("sessions" in data) {
+		if (strict && "tasks" in data) {
+			return invalidState();
+		}
+		return { tasks: {} };
+	}
+
+	if (!data.tasks || typeof data.tasks !== "object" || (strict && Array.isArray(data.tasks))) {
+		return invalidState();
+	}
+	if (strict && Object.entries(data.tasks).some(([cwd, task]) => !isValidTaskRecord(cwd, task))) {
+		return invalidState();
+	}
+
+	return data as TimerStateFile;
+}
+
+function writeTimerState(stateFile: TimerStateFile): void {
+	writeFileSync(TIMER_STATE_FILE, JSON.stringify(stateFile, null, 2), "utf-8");
+}
+
 /**
  * 加载所有任务状态
  * @returns 状态文件对象
@@ -75,25 +127,7 @@ export function loadAllTasks(): TimerStateFile {
 		if (!existsSync(TIMER_STATE_FILE)) {
 			return { tasks: {} };
 		}
-		const content = readFileSync(TIMER_STATE_FILE, "utf-8");
-		const data = JSON.parse(content);
-
-		// 兼容性检查：确保数据格式正确
-		if (!data || typeof data !== "object") {
-			return { tasks: {} };
-		}
-
-		// 如果是旧格式（sessions），忽略并返回空
-		if ("sessions" in data) {
-			return { tasks: {} };
-		}
-
-		// 确保 tasks 字段存在且是对象
-		if (!data.tasks || typeof data.tasks !== "object") {
-			return { tasks: {} };
-		}
-
-		return data as TimerStateFile;
+		return parseTimerState(readFileSync(TIMER_STATE_FILE, "utf-8"));
 	} catch (error) {
 		console.error("加载定时器状态失败:", error);
 		return { tasks: {} };
@@ -106,7 +140,7 @@ export function loadAllTasks(): TimerStateFile {
  */
 export function saveAllTasks(stateFile: TimerStateFile): void {
 	try {
-		writeFileSync(TIMER_STATE_FILE, JSON.stringify(stateFile, null, 2), "utf-8");
+		writeTimerState(stateFile);
 	} catch (error) {
 		console.error("保存定时器状态失败:", error);
 	}
@@ -141,6 +175,28 @@ export function removeTask(cwd: string): void {
 	if (stateFile.tasks[cwd]) {
 		delete stateFile.tasks[cwd];
 		saveAllTasks(stateFile);
+	}
+}
+
+/**
+ * @internal 供显式删除任务的 CLI 使用。保留公开 removeTask 的容错契约，让 CLI 能报告实际读写失败。
+ */
+export function removeTaskStrict(cwd: string): void {
+	let content: string;
+	try {
+		content = readFileSync(TIMER_STATE_FILE, "utf-8");
+	} catch (error) {
+		// 状态文件不存在是无任务的正常情形；不能将权限错误等其他失败视为成功。
+		if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+			return;
+		}
+		throw error;
+	}
+
+	const stateFile = parseTimerState(content, true);
+	if (Object.hasOwn(stateFile.tasks, cwd)) {
+		delete stateFile.tasks[cwd];
+		writeTimerState(stateFile);
 	}
 }
 
