@@ -19,12 +19,11 @@
 		// 	"src",
 		// 	"tests"
 		// ],
-		"baseUrl": ".",
 		"rootDir": ".",
 		"paths": {
-			"@/*": ["src/*"],
-			"src/*": ["src/*"],
-			"tests/*": ["tests/*"]
+			"@/*": ["./src/*"],
+			"src/*": ["./src/*"],
+			"tests/*": ["./tests/*"]
 		},
 		"composite": false,
 		"incremental": false

@@ -8,7 +8,7 @@ function bundle(name: string, format: UserConfig["format"] = ["esm", "cjs"]): Us
 		fixedExtension: false,
 		sourcemap: true,
 		treeshake: false,
-		dts: { generator: "tsc", cjsDefault: false },
+		dts: { cjsDefault: false },
 		outputOptions: { codeSplitting: false },
 		// 保留 tsup 的行为，直接执行 CJS 主入口时也不触发 GitHub Release 同步。
 		define: name === "index" && format === "cjs" ? { "import.meta.url": "undefined" } : undefined,

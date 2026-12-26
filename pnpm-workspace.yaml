@@ -8,8 +8,29 @@ packages:
   - learn-create-compoents-lib/*
   - configs-package/*
 
+# 这些工具依赖旧版 TypeScript JS API，编译工作区源码仍使用 7.1.2。
+packageExtensions:
+  "@vue/language-core@3.4.1":
+    dependencies:
+      typescript: 5.9.3
+  "vue-tsc@2.2.12":
+    dependencies:
+      typescript: 5.9.3
+  "typedoc@0.28.20":
+    dependencies:
+      typescript: 5.9.3
+  "unplugin-dts@1.1.2":
+    dependencies:
+      typescript: 5.9.3
+  "@shikijs/vitepress-twoslash@3.23.0":
+    dependencies:
+      typescript: 5.9.3
+
 # Hope rc73 所在的 VuePress rc20 宿主需要仍导出 getRootLang 的 helper。
 overrides:
+  "vue-tsc@2.2.12>typescript:peer": "-"
+  "typedoc@0.28.20>typescript:peer": "-"
+  "unplugin-dts@1.1.2>typescript:peer": "-"
   vuepress-theme-hope@2.0.0-rc.73>@vuepress/helper: 2.0.0-rc.80
   vuepress-plugin-components@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
   vuepress-plugin-md-enhance@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80

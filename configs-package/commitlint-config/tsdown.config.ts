@@ -13,7 +13,7 @@ export default defineConfig(
 		format: "cjs" as const,
 		target: "node16",
 		shims: true,
-		dts: { generator: "tsc" as const },
+		dts: true,
 		outputOptions: { codeSplitting: false },
 		footer: { js: notices.map((text) => "/*! " + text.replaceAll("*/", "* /") + " */").join("\n") },
 	})),

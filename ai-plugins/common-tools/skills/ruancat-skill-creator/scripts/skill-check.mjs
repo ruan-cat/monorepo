@@ -801,7 +801,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 }) : target, mod));
 var __require = /* #__PURE__ */ (() => createRequire(import.meta.url))();
 
-var version$1 = "0.2.0";
+var version$2 = "0.2.0";
 
 var require_identity = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const ALIAS = Symbol.for("yaml.alias");
@@ -15526,10 +15526,10 @@ pp.readWord = function() {
 	if (this.keywords.test(word)) type = keywords[word];
 	return this.finishToken(type, word);
 };
-var version = "8.19.0";
+var version$1 = "8.19.0";
 Parser.acorn = {
 	Parser,
-	version,
+	version: version$1,
 	defaultOptions,
 	Position,
 	SourceLocation,
@@ -16337,6 +16337,7 @@ function dependencyImpacts(history, oldRoots, before, current) {
 	});
 }
 
+const version = version$2;
 function discoverRoots(files, single) {
 	return discover(files, single);
 }
@@ -16414,7 +16415,7 @@ function checkSnapshot(files, old, single, unavailable, incremental = false) {
 	});
 	const level = (severity) => findings.some((f) => f.severity === severity);
 	return {
-		version: version$1,
+		version,
 		behavior: "not_run",
 		history: old ? "compared" : "structure-only",
 		skills,
@@ -16471,7 +16472,7 @@ async function run() {
 		}
 	});
 	if (values.version) {
-		console.log(version$1);
+		console.log(version);
 		return 0;
 	}
 	if (values.help) {
@@ -16485,7 +16486,7 @@ async function run() {
 	});
 	if (values.json) console.log(JSON.stringify(result));
 	else {
-		console.log("skill-check", version$1, "技能", result.skills.length, result.history === "compared" ? "已对照历史" : "仅检查当前结构", "受影响调用方", result.impacts.length, "行为未测");
+		console.log("skill-check", version, "技能", result.skills.length, result.history === "compared" ? "已对照历史" : "仅检查当前结构", "受影响调用方", result.impacts.length, "行为未测");
 		const location = (path = "", line) => JSON.stringify(line ? `${path}:${line}` : path);
 		for (const { path, sources } of result.impacts) {
 			console.log("复核调用接口", JSON.stringify(path));

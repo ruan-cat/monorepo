@@ -2,12 +2,9 @@
 	"compilerOptions": {
 		"target": "ES2022",
 		"lib": ["ES2023"],
-		"module": "ESNext",
+		"module": "NodeNext",
 		"skipLibCheck": true,
-		/* Bundler mode */
-		// 对应的文件 不经过vite
-		// "moduleResolution": "bundler",
-		"moduleResolution": "Node",
+		"moduleResolution": "NodeNext",
 		"allowImportingTsExtensions": true,
 		"isolatedModules": true,
 		"moduleDetection": "force",

@@ -107,9 +107,15 @@ function notices(group: string): TsdownPlugin {
 				const map = chunk.map;
 				if (!options.dir || !map?.sourcesContent || map.sources.length !== map.sourcesContent.length)
 					throw new Error("缺少源码映射：" + chunk.fileName);
-				const dir = resolve(options.dir, dirname(chunk.sourcemapFileName ?? chunk.fileName), map.sourceRoot ?? "");
+				const dir = resolve(
+					options.dir,
+					dirname(chunk.sourcemapFileName ?? chunk.fileName),
+					"sourceRoot" in map && typeof map.sourceRoot === "string" ? map.sourceRoot : "",
+				);
 				map.sources.forEach((id, i) => {
-					if (map.sourcesContent![i] != null) source(resolve(dir, id));
+					if (map.sourcesContent![i] == null) return;
+					if (id == null) throw new Error("内嵌源码缺少路径：" + chunk.fileName);
+					source(resolve(dir, id));
 				});
 			}
 

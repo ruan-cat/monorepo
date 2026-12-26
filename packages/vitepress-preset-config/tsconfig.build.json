@@ -1,7 +1,9 @@
 {
 	"compilerOptions": {
 		"module": "NodeNext",
+		"rootDir": "./src",
 		"moduleResolution": "nodenext",
+		"types": ["node", "vitepress/client"],
 		"allowImportingTsExtensions": true
 	},
 	"include": [

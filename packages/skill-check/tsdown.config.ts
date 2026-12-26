@@ -9,7 +9,7 @@ export default defineConfig(
 		entry: { [name]: `./src/${name}.ts` },
 		target: "node22",
 		fixedExtension: false,
-		dts: { generator: "tsc" },
+		dts: true,
 		minify: false,
 		plugins: [staticFdirPicomatch(), entryNotices(name)],
 		deps: {

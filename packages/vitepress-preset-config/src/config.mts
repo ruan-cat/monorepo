@@ -2,18 +2,16 @@ import { defineConfig, type DefaultTheme, type UserConfig } from "vitepress";
 export { defineConfig };
 import { generateSidebar } from "vitepress-sidebar";
 
-import { GitChangelog, GitChangelogMarkdownSection } from "@nolebase/vitepress-plugin-git-changelog/vite";
 import { vitepressDemoPlugin } from "vitepress-demo-plugin";
 
 import { merge, isUndefined, cloneDeep } from "lodash-es";
-import consola from "consola";
 import type { ExtraConfig } from "./types.ts";
 
 export { addChangelog2doc, copyReadmeMd, copyClaudeFiles } from "./config/index.ts";
 
 import { transformerTwoslash } from "@shikijs/vitepress-twoslash";
 
-import llmstxt, { copyOrDownloadAsMarkdownButtons } from "vitepress-plugin-llms";
+import { copyOrDownloadAsMarkdownButtons } from "vitepress-plugin-llms";
 
 import {
 	defaultTeekConfig,
@@ -198,7 +196,7 @@ export function setUserConfig(
 			const engine = md as unknown as Parameters<typeof docsEnhance>[0];
 			if (features !== false && features?.table !== false) engine.use(docsEnhance);
 			// fence 按注册的逆序处理。增强插件仅在渲染失败时委托旧组件。
-			if (mode !== false) MermaidPlugin(engine);
+			if (mode !== false) MermaidPlugin(engine as Parameters<typeof MermaidPlugin>[0]);
 			if (mode === "auto") engine.use(renderMermaid);
 			// @ts-ignore 保留原有 LLMS 插件的类型兼容处理。
 			md.use(copyOrDownloadAsMarkdownButtons);

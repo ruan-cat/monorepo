@@ -7,11 +7,11 @@
 	"compilerOptions": {
 		// 项目的根目录
 		"rootDir": ".",
-		// 项目基础目录
-		"baseUrl": "./src",
 		// tsc 编译产物输出目录
 		"outDir": "dist",
 		"target": "ES2015",
+		"lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker.ImportScripts", "ScriptHost"],
+		"rewriteRelativeImportExtensions": true,
 		"module": "commonjs",
 		// 模块解析策略
 		// "moduleResolution": "ESNext",

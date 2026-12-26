@@ -42,7 +42,7 @@ export default defineConfig({
 	entry: ["src/*.ts"],
 	target: "es2022",
 	minify: false,
-	dts: { generator: "tsc" },
+	dts: true,
 	outExtensions: () => ({ js: ".js", dts: ".d.ts" }),
 	plugins: [runtimeNotice()],
 	deps: {

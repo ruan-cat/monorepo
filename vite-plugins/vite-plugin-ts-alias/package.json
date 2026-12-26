@@ -60,7 +60,7 @@
 	"devDependencies": {
 		"automd": "^0.4.3",
 		"tsdown": "0.23.12",
-		"typescript": "5.9.3",
+		"typescript": "7.1.2",
 		"vite": "^8.3.5"
 	},
 	"peerDependencies": {

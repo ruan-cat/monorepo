@@ -16,7 +16,6 @@ function GieResolver_2(name: string) {
 		return {
 			name: "Gie" + partialName,
 			from: `@giegie/components`,
-			sideEffects: `@giegie/components/es/${partialName}/style/index.css`,
 		};
 	}
 }

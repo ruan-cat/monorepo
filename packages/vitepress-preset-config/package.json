@@ -82,6 +82,7 @@
 		"element-plus": "^2.13.6",
 		"markdown-it": "^14.0.0",
 		"tsdown": "0.23.12",
+		"typescript": "7.1.2",
 		"vitepress": "^1.6.4",
 		"wrangler": "^4.151.1"
 	},

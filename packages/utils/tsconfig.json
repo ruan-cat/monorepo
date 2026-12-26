@@ -3,8 +3,6 @@
 		"composite": true,
 		// 项目的根目录
 		"rootDir": ".",
-		// 项目基础目录
-		"baseUrl": ".",
 		"declaration": true,
 		// "allowImportingTsExtensions": true,
 		// "noEmit": true,
