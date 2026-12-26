@@ -1,8 +1,8 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 /**
  * 删除任务脚本
  *
- * 删除指定 cwd 的任务。安装包公开源码入口保留 tsx 解释器，避免给消费者增加 vite-plus 运行时要求。
+ * 删除指定 cwd 的任务。仓内用 vpx，包外仍可显式调用已有的 tsx。
  *
  * 仓库内使用（已安装工作区依赖、从仓库根目录执行，建议传入目标项目的绝对路径）：
  *   pnpm --dir packages/claude-notifier exec vpx ./src/scripts/remove-task.ts "/path/to/project"
