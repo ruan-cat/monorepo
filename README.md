@@ -2,7 +2,7 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ruan-cat/monorepo)
 
-阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。Node.js 要求 `>=24.24.0`，包管理器是 `pnpm@12.4.1`。
+阮喵喵把包、三套 AI 插件和五个 VitePress 文档站放在同一个 pnpm 仓库里。包在 `packages/`、`configs-package/` 和 `vite-plugins/`。插件在 `ai-plugins/`，没有写进 `pnpm-workspace.yaml`，不会跟着工作区一起安装。文档站和 skill-router 在 Cloudflare 上。Node.js 要求 `>=24.24.0`，包管理器是 `pnpm@12.31.0`。
 
 主要的包和其他包之间，谁依赖谁：
 
@@ -42,6 +42,27 @@ flowchart TB
 `skill-router-mcp`、`cf-build-notifier`、`dsh-tool-set-session-title`、`vite-plugin-ts-alias` 的 `package.json` 里没有指向这批包的 `workspace:` 依赖。箭头指向被依赖的包。`运行` 来自 `dependencies`，`开发` 来自 `devDependencies`。
 
 先 `pnpm install`，再 `pnpm build`。npm 包通过 Changesets 发布，正式版默认使用 `latest` 标签。维护约定在 [AGENTS.md](./AGENTS.md)。
+
+## 5.0.0 开发工具链
+
+5.0.0 是私有根包的版本。各发布包仍按自己的公开接口和版本号管理。
+
+从干净检出开始，使用 Node.js 24.24.0 或更高版本和 pnpm 12.31.0。在仓库根目录依次运行：
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec tsc -v
+pnpm -r --include-workspace-root exec tsc -v
+pnpm run build
+pnpm exec vitest run --reporter=default
+pnpm run build:docs
+```
+
+本次升级分三步。先把仓内 TypeScript 脚本改为 `pnpm exec vpx <脚本路径>`，需要预加载时用 `node --import vite-plus/register`。再将 12 个包的构建命令改为 tsdown 0.23.12，入口、模块格式和分包策略见各包的 `tsdown.config.ts`。最后统一到 TypeScript 7.1.2，检查上面两条版本命令的输出。pnpm 仍管理依赖，Turbo 仍负责调度。
+
+TypeScript 7 已改变编译器的 JavaScript 接口。旧版 Vue 工具、TypeDoc 和 Twoslash 所需的 5.9.3 通过 [工作区设置](./pnpm-workspace.yaml) 限定在相应依赖内。VitePress 预设的示例站单独向 Vue 编译器注册兼容版本。升级这些工具时，先复验组件声明、外部 props 和文档站，再删除对应例外。独立分发的模板保留自己的工具版本。
+
+需要对照旧行为时，在独立检出使用升级前的 `a23ff0d4` 及其锁文件。若要回退已集成的改动，在修复分支按相反顺序还原编译器、构建和脚本批次，连同各自锁文件一起恢复，再执行冻结安装、构建和测试。
 
 ## 文档站
 
