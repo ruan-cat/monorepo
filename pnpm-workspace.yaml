@@ -10,7 +10,10 @@ packages:
 
 # 这些工具依赖旧版 TypeScript JS API，编译工作区源码仍使用 7.1.2。
 packageExtensions:
-  "@vue/language-core@3.4.1":
+  "@vue/compiler-sfc@3.5.47":
+    dependencies:
+      typescript: 5.9.3
+  "@vue/language-core@3.4.1 || 3.4.3":
     dependencies:
       typescript: 5.9.3
   "vue-tsc@2.2.12":
