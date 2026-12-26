@@ -12,6 +12,7 @@ function main() {
 
 	if (!field || field === "--help" || field === "-h") {
 		console.error("Usage: tsx parse-hook-data.ts <field_name>");
+		console.error("Alternative (installed Vite+): vpx parse-hook-data.ts <field_name>");
 		console.error("Available fields: session_id, transcript_path, cwd, cwd_sanitized");
 		process.exit(field ? 0 : 1);
 	}
