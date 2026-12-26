@@ -25,6 +25,8 @@ metadata:
 
 在技能目录运行命令。仅做离线分析时使用用户提供的脱敏资料。扫描和复查会访问 Vercel，扫描还会写本地报告；需要在线核对时先确定目标团队。
 
+独立分发保留原有 `pnpm dlx tsx` 运行方式（dlx 可能下载运行器，不能视为离线）。脚本使用顶层 await，需要 ESM 模块上下文。若独立目录在 tsx 下出现 CJS 顶层 await 的错误，先停止，不要反复尝试带真实凭据的命令。仅在完整仓库已用 Node.js 24.24.0 与 pnpm 12.4.1 安装工作区依赖时，可以从技能目录将下方命令的 `pnpm dlx tsx` 前缀替换为 `pnpm exec vpx`，其余参数、授权与确认条件保持不变；不得要求独立技能消费者安装仓库的 vite-plus 开发依赖作为新前提。
+
 1. **扫描**：`pnpm dlx tsx src/cli.ts scan --team-id <id> --out report.json`。预检核对 token 身份、团队归属和 OWNER/DEVELOPER 角色，失败即停。通过后报告记录 canonical team ID、扫描时间和 preflight 证据。每项目保留创建时间最新的 production 和最新的 READY production，并列条目全部保留。项目 ID 缺失、状态未知或正在 `BUILDING`、`QUEUED`、`INITIALIZING` 的条目不删。清单范围超出请求或保留对象有疑问时，先查清再提交删除范围。
 2. **确认**：交付报告路径、总数、待删数、每项目分布、保留与跳过项、预检身份与角色。只读请求在此停止；没有待删项也无需执行删除。任何删除前须确认用户授权覆盖团队、报告和执行范围。PASS 只代表权限预检通过。`execute` 核对报告与预检团队 ID 一致，重新核验当前身份和团队，并与当前候选核对。发现原候选仍存在但已不满足删除条件时停止；报告之外的部署不会自动纳入删除。凭据、团队或范围变化时，重新扫描并提交变更后的范围供用户审核。
 3. **删除**：获授权后用 `pnpm dlx tsx src/cli.ts execute --report report.json --limit 10` 从原报告取前 10 条 `DELETE` 再复核，真实删除其中仍符合条件的条目。`--limit` 必须是正整数；已从当前清单消失的 UID 跳过并计数，不递补，也不把跳过计为删除成功。检查 `execution-report.json` 的失败、数量和 UID，再用独立的只读 API 或 MCP 逐条复查试删 UID、核对保留项。证据不足、试删有失败或保留项异常时停止升级到全量。保留试跑回执，同目录下一次执行会覆盖 `execution-report.json`。只有复查成功、清单仍适用且授权涵盖全量，才用 `pnpm dlx tsx src/cli.ts execute --report report.json`。默认并发 3，上限也为 3。DELETE 返回 404/NOT_FOUND 时归为已删除；执行失败后停止派发新任务，等待在途操作结束，写报告并退出非零。按 UID 复查已发出的删除，确认现状前不要重跑或进入治理。

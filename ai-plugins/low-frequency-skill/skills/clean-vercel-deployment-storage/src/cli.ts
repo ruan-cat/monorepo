@@ -1,4 +1,4 @@
-/** 入口：tsx src/cli.ts <scan|execute|retention|verify>。只做参数解析与 IO 编排。 */
+/** 独立分发保留 tsx 入口（需要 ESM 模块上下文）；完整仓库安装工作区依赖后可在技能目录用 pnpm exec vpx src/cli.ts <scan|execute|retention|verify>。只做参数解析与 IO 编排。 */
 import { writeFileSync, readFileSync } from "node:fs";
 import { resolveToken, createClient } from "./api.ts";
 import { buildPlan, judgePreflight, reviewTargets } from "./core.ts";
