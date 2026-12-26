@@ -1,5 +1,6 @@
 # 02-26-1225-migrate-tsup-to-tsdown 风险索引
 
-- active｜构建和视觉复核须覆盖同一候选，不能沿用旧截图。依据见 [设计](design.md)。由 Dot A13 核实，缺口未消除前不放行。
-
-仅保留影响下一步的结论、证据、状态和动作。重复问题原位更新，状态用 active、superseded、resolved。当前无执行失败记录。
+- active｜完整构建与视觉须覆盖同一候选，不沿用旧图。Shell Chromium 目标缺失、官方 CDN403，平台托管浏览器拒 data 且无法访问 Shell 仅回环服务（ERR_CONNECTION_REFUSED、GET0）。不关沙箱、不借用真实生产页替代；阶段视觉门槛保持。
+- active｜Taze 1.1 独立对照通过，但旧/新缺模板均 rc0 虚报成功，夹具依据实际文件而判失败。不是迁移新增，不改变公开合同；真正正式 devDependency、脚本、旧配置删除及包消费/Windows 仍待。
+- active｜skill-check 1.3 严格自包含拒绝：真实旧/常规新 CLI 暴露 fdir 内部可选 require/picomatch，合成哨兵证真实加载。精确同版本 CJS 入口 alias 只解决执行、非 builtin require.resolve 仍可达；实际输出 metadata 未列 alias probe，不得只依赖 import 列。旧严格 DTS TS1046/1039 既有。真实模块图/许可门禁须保留，缺许可、额外 external、未知路径均拒；禁止伪造数据或改生成物掩盖失败。
+- active｜正式 tsdown 0.23.12 已独立官方安装验版本、完整性，当前未接 12 包开发依赖到工作区锁，不能以 Vite+ 内置 0.23.11 替代。工作盘接近守卫；先旧/新单包真实 pack 对照，重构建串行，保持新/旧运行合同及完整回退证据。
