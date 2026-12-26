@@ -48,6 +48,6 @@ pnpm --filter @ruan-cat/docs-enhance run test:visual
 
 ### 独立复验指定站点
 
-DiagView 中文补丁位于 [patches](https://github.com/ruan-cat/monorepo/blob/dev/packages/docs-enhance/patches/diagview@1.2.0.patch)，由 pnpm 在安装时应用到锁定版本的 DiagView。tsup 将修订后的 ESM 打入异步分块，消费方无需安装补丁。升级时核对 [第三方许可](../THIRD-PARTY-NOTICES.md)、补丁和浏览器行为。不要在同一正文重复初始化宿主和包内查看器。
+DiagView 中文补丁位于 [patches](https://github.com/ruan-cat/monorepo/blob/dev/packages/docs-enhance/patches/diagview@1.2.0.patch)，由 pnpm 在安装时应用到锁定版本的 DiagView。tsdown 将修订后的 ESM 打入异步分块，消费方无需安装补丁。升级时核对 [第三方许可](../THIRD-PARTY-NOTICES.md)、补丁和浏览器行为。不要在同一正文重复初始化宿主和包内查看器。
 
 在包含 Playwright Chromium 的环境中设置 `RDI_SHOTS` 为独立截图目录的绝对路径，执行 `node packages/docs-enhance/tests/browser-parity.mjs`。默认检查三个生产站；验证候选提交必须依次传入 Docus（含 /docs）、Fumadocs、VitePress 的基础页 URL。脚本检查实际图标尺寸、按钮间距、复制反馈、图面入口、搜索、菜单、旋转、演示和换页。另需人工核对亮暗截图、移动端和导出文件。

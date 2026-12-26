@@ -53,8 +53,8 @@
 	},
 	"pnpmCatalogLens.enabled": true,
 	"code-runner.executorMap": {
-		// https://nodejs.org/en/learn/typescript/run#registering-tsx-via-node
-		"typescript": "pnpm dotenvx run -- tsx $fullFileName"
+		// 按 .nvmrc 安装工作区开发依赖。Code Runner 会给 $fullFileName 加上双引号。
+		"typescript": "pnpm dotenvx run -- vpx $fullFileName"
 	},
 	/**
 		让volar对md提供基础的类型支持

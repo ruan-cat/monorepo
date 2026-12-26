@@ -1,0 +1,81 @@
+{
+	"schema_version": 1,
+	"policy": "仅保留轻量文本证据；候选补丁由 Dot 隔离任务保留，仓库不包含压缩包或二进制验收文件。记录仅证明独立试验，不是正式迁移或放行。",
+	"entries": [
+		{
+			"batch": "REAL17",
+			"scope": "Creator 4.1/4.2",
+			"status": "isolated_validation_passed_formal_lock_blocked",
+			"patch_sha256": "897db575730df2082c4cb10ba93c4814b9aa30c02230006b330516c1eed2ba18",
+			"receipt_sha256": "a383d62eef413099252a33563db65105dd2f65c44da159ec62251df34595f6c9",
+			"observations": {
+				"api": "9/9",
+				"creator_states": "9/9",
+				"provenance": "4/4",
+				"distribution": "7 pass, 1 skip",
+				"independent": "16 observations, 71 assertions"
+			},
+			"source_patch_bytes": 36480,
+			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL16",
+			"scope": "Commitlint 2.5",
+			"status": "blocked_strict_declarations",
+			"patch_sha256": "0e1b58b6fec3c793f971c341c08991e1fc388515ca1f79201106effb61f22c81",
+			"receipt_sha256": "a1a2a7126e686bf7b9cb7361c12b80d9dbb0155339beb669328a94dddd2ed951",
+			"observations": {
+				"runtime": "32/32 independent",
+				"strict_positive": "0/4",
+				"failure": "pkg-types TS2307; inquirer TS7016"
+			},
+			"source_patch_bytes": 1041,
+			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL26",
+			"scope": "VuePress 3.13",
+			"status": "blocked_real_host_import_and_ssr",
+			"patch_sha256": "a2aaf0f22479600536545f6f604b048bc7913a3d537806bfc640c1506083dae1",
+			"receipt_sha256": "7ad4814d6b9a4be4cbf764bb2648cca43a0184947ebf56fb3f4f68ce2bd65390",
+			"observations": {
+				"build_pack": "old/new rc0",
+				"host": "old/new rc1, getRootLang missing",
+				"license": "5/5",
+				"strict": "22 diagnostics, 21 with explicit lodash provider"
+			},
+			"source_patch_bytes": 5435,
+			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL27",
+			"scope": "Release Toolkit 2.11",
+			"status": "blocked_watch_and_strict_declarations",
+			"patch_sha256": "778537997e512a52e300ff7160970aa26b7c661491544ab90535bf09156ecb29",
+			"receipt_sha256": "d9f42ed0ff2430824dec6d0d65362c5bcaf9df8902327990e9aa69cb12d83fa3",
+			"observations": {
+				"one_shot": "24/24",
+				"initial_cjs_guard": "unsafe direct-run expansion, not executed",
+				"guard_candidate": "static compatibility verified",
+				"strict": "18 old / 19 new diagnostics",
+				"watch": "23 new vs 24 old; run-tests.d.cts missing"
+			},
+			"source_patch_bytes": 2323,
+			"apply_check_rc": 0
+		},
+		{
+			"batch": "REAL28",
+			"scope": "Domains 1.2",
+			"status": "blocked_iife_global_difference_and_browser_unavailable",
+			"patch_sha256": "40192f9e16588bfb8aaf4452814a4e36fdaf50210f8e9b8002f327c6bd020089",
+			"receipt_sha256": "1c7bd4e3ba5e7569f755131a9808ba796b5f15956138f05a612919867dbd1038",
+			"observations": {
+				"build_pack": "old/new three formats rc0",
+				"ESM_CJS": "20+15 independent process observations",
+				"IIFE": "five new unbound environment globals; real browser untested",
+				"license": "old/new missing complete Consola, new runtime needs attribution"
+			},
+			"apply_check_rc": 0
+		}
+	]
+}

@@ -17,7 +17,7 @@ metadata:
 ## 快速执行
 
 1. 先核对用户要同步的是 **skills 目录链接**，以及全量同步是否符合要求。主脚本运行时遍历 `src/platforms.ts` 的整个 `DEFAULT_PLATFORMS`。如果只点名部分平台、源目录不明确或要求接入新客户端，先按下方边界处理，不能直接全量应用。
-2. 从技能根目录运行 `tsx scripts/sync.ts --dry-run`。需要自定义源时使用 `tsx scripts/sync.ts --source "<源目录绝对路径>" --dry-run`。确认各平台目标和 `status`，查看 `previousType` 所示的替换对象。若用户只要预览，到此交付。预览中的 `created` / `replaced` 是计划，尚未创建链接或备份。
+2. 从技能根目录选择已准备好的运行器：如 `vpx` 已单独安装并在 PATH 中可用，且 Node.js 满足所安装 Vite+ 的要求，运行 `vpx scripts/sync.ts --dry-run`；原有环境仍可运行 `tsx scripts/sync.ts --dry-run`。需要自定义源时，在上述同一运行器命令中传入 `--source "<源目录绝对路径>" --dry-run`。不要因技能安装成功而假定 `vpx` 已安装，也不要隐式下载运行器。确认各平台目标和 `status`，查看 `previousType` 所示的替换对象。若用户只要预览，到此交付。预览中的 `created` / `replaced` 是计划，尚未创建链接或备份。
 3. 执行已授权且与预览一致的全量同步时，用同一条命令去掉 `--dry-run`，保留默认备份。主脚本或运行环境失败时才查看兜底路径，先核对已成功平台和备份，避免未经检查重复写入。
 4. 通读每条平台结果和退出码。有任一 `error` 就按部分失败报告；保留已有备份并指出具体平台和错误。执行成功后用相同参数再次预览，确认预期平台均为 `skipped`；仍计划变更的目标需检查实际链接类型和指向。
 
@@ -81,7 +81,15 @@ WorkBuddy 分国内版与国际版，两者用户级配置目录相互独立，�
 
 ### 主脚本（推荐）
 
-在技能安装目录（例如 `~/.agents/skills/sync-local-global-agents-skills/`）下运行：
+在技能安装目录（例如 `~/.agents/skills/sync-local-global-agents-skills/`）下运行。本技能没有仓库级依赖，原有 `tsx` 环境不必升级或切换；如已在 PATH 中提供 `vpx`，可按下例预览（验证组合为 Vite+ 1.12.0 / Node.js 24.24.0；对于其他版本，遵守对应运行器的 Node.js 要求）。
+
+```bash
+vpx scripts/sync.ts --help
+vpx scripts/sync.ts --dry-run
+vpx scripts/sync.ts --source "<源目录绝对路径>" --dry-run
+```
+
+以下原有 `tsx` 用法仍可使用：
 
 ```bash
 # 使用 tsx 运行
@@ -147,7 +155,7 @@ bash fallback/sync.sh --dry-run
 
 `missing` 或 `invalid` 只给出「请使用 Memorix 官方 setup/升级」的路由，不自动修复。同步器仍可把 `~/.agents/skills` 整体链接到已验证平台，但不能改变源目录中的官方 Memorix skills。
 
-独立审计脚本：`scripts/audit-memorix-skills.ts`（支持 `--json`、`--skills-root`）。
+独立审计脚本：`scripts/audit-memorix-skills.ts`（支持 `--json`、`--skills-root`）。在技能目录内可运行 `vpx scripts/audit-memorix-skills.ts --json`（需预先具备 `vpx`），或使用原有 `tsx` 运行器执行同一入口。
 
 ## 相关文件
 

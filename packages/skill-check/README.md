@@ -4,7 +4,7 @@
 
 ## 两个使用入口
 
-- [中央工作流](../../.github/workflows/skill-check.yml) 检出 monorepo，执行 `pnpm install --frozen-lockfile`。根清单的 `workspace:^` 将包链接到本目录，第三方依赖照常从缓存或 registry 获取。构建与测试通过后，工作流用 `node --import tsx packages/skill-check/src/central.ts` 加上 `public` 或 `private` 参数，直接运行检出的源码。
+- [中央工作流](../../.github/workflows/skill-check.yml) 检出 monorepo，执行 `pnpm install --frozen-lockfile`。根清单的 `workspace:^` 将包链接到本目录，第三方依赖照常从缓存或 registry 获取。构建与测试通过后，工作流使用根工作区安装的 `vite-plus`，用 `node --import vite-plus/register packages/skill-check/src/central.ts` 加上 `public` 或 `private` 参数，直接运行检出的源码，不依赖全局 tsx。
 - [Creator](../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md) 随技能分发内联运行依赖的 [独立脚本](../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs)。从已安装的 Creator 目录执行 `node scripts/skill-check.mjs <目标仓库或技能目录> --json`。业务仓无需安装本包、复制脚本或新增工作流。
 
 修改检查逻辑后，在 monorepo 根执行 `pnpm --filter @ruan-cat/skill-check run creator:bundle`，再用 `pnpm --filter @ruan-cat/skill-check run creator:check` 检查生成物。普通构建只生成包内的 `dist/`。
@@ -18,6 +18,15 @@ pnpm --filter @ruan-cat/skill-check run build
 node packages/skill-check/dist/cli.js . --json
 node packages/skill-check/dist/cli.js .agents/skills/package-linter --base HEAD
 ```
+
+仅在完整仓库内进行源码开发时，可在使用 Node.js 24.24.0 与 pnpm 12.4.1 安装工作区依赖后，从仓库根目录运行本地 vpx，不需要先生成 dist：
+
+```sh
+pnpm exec vpx packages/skill-check/src/cli.ts --help
+pnpm exec vpx packages/skill-check/src/cli.ts "./path/to/skill" --json
+```
+
+其中第二条路径应替换为需要检查的技能目录。上述 vpx 与中央工作流预加载均为本仓库的开发/执行入口；已构建的内部 `dist/cli.js` 和 Creator 随技能分发的独立脚本仍可按原方式运行。Creator 消费者无需安装 vite-plus 或 tsx。
 
 构建后也可以在已声明 workspace 依赖的模块中调用 API。
 

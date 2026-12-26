@@ -62,12 +62,12 @@
 		"prebuild": "node ../../scripts/run-automd.cjs",
 		"test:cli:prod": "node dist/cli.cjs --help",
 		"test:cli:task-complete:with-icon:prod": "node dist/cli.cjs task-complete -s manbo -i alice/timeout.gif",
-		"test:cli:task-complete:with-icon": "tsx src/cli.ts task-complete -s manbo -i alice/timeout.gif",
-		"test:cli:task-complete": "tsx src/cli.ts task-complete",
-		"test:cli:error": "tsx src/cli.ts error",
-		"test:cli:timeout": "tsx src/cli.ts timeout",
-		"test:cli:interaction-needed": "tsx src/cli.ts interaction-needed",
-		"test:cli:task-complete:help": "tsx src/cli.ts task-complete -h"
+		"test:cli:task-complete:with-icon": "vpx ./src/cli.ts task-complete -s manbo -i alice/timeout.gif",
+		"test:cli:task-complete": "vpx ./src/cli.ts task-complete",
+		"test:cli:error": "vpx ./src/cli.ts error",
+		"test:cli:timeout": "vpx ./src/cli.ts timeout",
+		"test:cli:interaction-needed": "vpx ./src/cli.ts interaction-needed",
+		"test:cli:task-complete:help": "vpx ./src/cli.ts task-complete -h"
 	},
 	"dependencies": {
 		"commander": "^13.1.0",
@@ -82,6 +82,7 @@
 		"automd": "^0.4.3",
 		"tsup": "^8.5.1",
 		"typescript": "^5.9.3",
+		"vite-plus": "1.12.0",
 		"vitepress": "^1.6.4",
 		"wrangler": "^4.151.1"
 	},

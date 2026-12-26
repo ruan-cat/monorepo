@@ -8,12 +8,17 @@ function printHelp(): void {
 Options:
   -d, --dry-run          Preview mode; do not write any files
   -c, --config <path>    Additional MCP config file (can be used multiple times)
+                         Prefix relative filenames starting with "-" with "./".
   -h, --help             Show this help message
 
 Examples:
   tsx install-mcp.ts
   tsx install-mcp.ts --dry-run
   tsx install-mcp.ts -c ~/.my-tool/mcp.json -c ~/.my-tool/extra.toml
+
+  # From the full monorepo root, with its workspace dependencies already installed
+  # (Node.js 24.24.0, pnpm 12.4.1); no additional global runner needed:
+  pnpm exec vpx ai-plugins/common-tools/skills/use-memorix/scripts/install-mcp.ts --dry-run
 `);
 }
 
@@ -32,7 +37,7 @@ function parseArgs(argv: string[]): { options: InstallMcpOptions; help: boolean 
 			case "-c":
 			case "--config": {
 				const next = argv[++i];
-				if (!next) {
+				if (!next || next.startsWith("-")) {
 					console.error(`Error: ${arg} requires a path argument.`);
 					process.exit(1);
 				}

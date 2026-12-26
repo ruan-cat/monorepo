@@ -1,8 +1,9 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 
 /**
  * 测试 changelog-with-changelogen 插件的功能
  */
+import { pathToFileURL } from "node:url";
 import { consola } from "consola";
 import { generateChangelogFromGitHistory, generateHybridChangelog } from "../plugins/changelog-with-changelogen.js";
 
@@ -72,6 +73,9 @@ async function testChangelogPlugin() {
 			consola.warn("⚠️ 未能生成最近提交变更日志");
 		}
 
+		if (!gitChangelog || !hybridChangelog || !recentChangelog) {
+			throw new Error("至少一个测试范围未生成变更日志");
+		}
 		consola.success("🎉 所有测试完成！插件集成 changelogen 功能正常");
 	} catch (error) {
 		consola.error("❌ 测试过程中出现错误:", error);
@@ -80,6 +84,6 @@ async function testChangelogPlugin() {
 }
 
 // 运行测试
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	testChangelogPlugin();
 }

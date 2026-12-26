@@ -1,10 +1,10 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env vpx
 
 /**
  * 简单的测试运行器
  *
  * 运行方式：
- * - pnpm exec tsx src/tests/run-tests.ts
+ * - pnpm exec vpx ./src/tests/run-tests.ts
  * - node dist/tests/run-tests.js (构建后)
  */
 
