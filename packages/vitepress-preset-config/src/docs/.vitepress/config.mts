@@ -1,8 +1,14 @@
+import { registerTS } from "vue/compiler-sfc";
+import ts from "typescript-sfc";
+
 // 避免直接使用自己的包
 // import { setUserConfig, setGenerateSidebar, addChangelog2doc } from "@ruan-cat/vitepress-preset-config/config";
 // @ts-ignore
 import { setUserConfig, setGenerateSidebar, addChangelog2doc } from "../../config.mts";
 import { description } from "../../../package.json";
+
+// Vue 3.5 编译外部 props 依赖旧版 TypeScript 模块解析 API。
+registerTS(() => ts);
 
 addChangelog2doc({
 	target: "./src/docs",
