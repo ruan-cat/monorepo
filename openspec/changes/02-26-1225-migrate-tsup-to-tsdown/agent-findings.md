@@ -17,3 +17,6 @@
 - candidate-only｜Creator 4.1/4.2 真实隔离生成、许可与前置拒绝副作用、独立哨兵均通过；现有真实 skills CLI 一项跳过，正式锁和生成物仍未切换。补丁仅为任务证据，不改变现有执行路径，4.1–4.5 不勾。
 - active｜Taze 私有 Docus 双 pin 恢复旧 1592 节点，但公开 VitePress 与 components 仍出现实际 peer 闭包漂移，拒绝候选 18bd2808，不 freeze、不继续新增 pin 或手拼锁。
 - active｜Debian 官方签名 InRelease GET 超时，无法取得已验证浏览器包来源。真实浏览器能力仍未验，未关闭安全机制。
+
+- mitigated-pilot｜Docs-enhance 3.7 真实旧新构建/核心/独立严格声明通过；初版真实缺 Rolldown runtime 许可，精确来源/实际贡献生成额外许可及双 SHA guard 通过，终版完整 tar 完全一致。仅试点，不替代正式锁与三站真实视觉。
+- active｜固定 Playwright1.58.2 默认可加 --no-sandbox，真实验收需显式 chromiumSandbox:true、核实际启动参数/本地 marker GET；目前二进制/可达性均阻塞。
