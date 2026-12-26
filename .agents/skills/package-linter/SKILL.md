@@ -1,6 +1,6 @@
 ---
 name: package-linter
-description: 校验和规范化 monorepo 中 Node 包的 package.json、tsup.config.ts、tsconfig.json 配置。在创建新包、修改包配置、审查包规范合规性、初始化新的工作区子包时使用。触发关键词：新建包、创建包、package.json、tsup 配置、包校验、包规范、初始化子包。
+description: 校验和规范化 monorepo 中 Node 包的 package.json、tsdown.config.ts、tsconfig.json 配置。在创建新包、修改包配置、审查包规范合规性、初始化新的工作区子包时使用。触发关键词：新建包、创建包、package.json、tsdown 配置、旧 tsup 配置迁移、包校验、包规范、初始化子包。
 metadata:
   author: github.com/ruan-cat/monorepo
 ---
@@ -13,7 +13,7 @@ metadata:
 
 - 在 monorepo 中创建全新的子包
 - 审查现有包的 `package.json` 是否符合规范
-- 修改包的构建配置（tsup、tsconfig）
+- 修改包的构建配置（tsdown、tsconfig）
 - 检查工作区依赖声明是否正确
 - 确保发布配置的一致性
 
@@ -28,7 +28,7 @@ Task Progress:
 - [ ] Step 3: 校验字段排序
 - [ ] Step 4: 校验统一字段值（author/bugs/repo/publishConfig/files）
 - [ ] Step 5: 校验 exports 和构建入口一致性
-- [ ] Step 6: 校验 tsup.config.ts 配置
+- [ ] Step 6: 校验 tsdown.config.ts 配置
 - [ ] Step 7: 校验 tsconfig.json 继承
 - [ ] Step 8: 校验目录结构
 - [ ] Step 9: 确认根 package.json 已声明工作区引用
@@ -97,7 +97,7 @@ Task Progress:
 		"directory": "<workspace-dir>/<package-name>",
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsdown",
 		"prebuild": "automd",
 	},
 	"exports": {
@@ -322,7 +322,7 @@ Task Progress:
 
 ### bin 字段（CLI 包）
 
-bin 指向的文件扩展名必须与 tsup 的 `format` 配置一致：
+bin 指向打包后真实存在的文件。以下示例适用于 `type: "module"` 且设置 `fixedExtension: false` 的包：
 
 - `format: ["cjs"]` → `.cjs`
 - `format: ["esm"]` → `.js`
@@ -354,9 +354,9 @@ CLI 工具包（支持简写别名，如 vercel-deploy-tool）：
 
 | 脚本名       | 用途       | 示例                                 |
 | ------------ | ---------- | ------------------------------------ |
-| `build`      | 构建       | `tsup`                               |
+| `build`      | 构建       | `tsdown`                             |
 | `prebuild`   | 构建前处理 | `automd`                             |
-| `dev`        | 开发模式   | `tsup --watch`                       |
+| `dev`        | 开发模式   | `tsdown --watch`                     |
 | `test`       | 运行测试   | `vitest run`                         |
 | `test:watch` | 监听测试   | `vitest`                             |
 | `test:cli`   | CLI 测试   | `node dist/cli.cjs init`             |
@@ -365,21 +365,21 @@ CLI 工具包（支持简写别名，如 vercel-deploy-tool）：
 
 ### 必要的 devDependencies
 
-使用 tsup 构建的发布包，以下开发依赖应在包**本地** devDependencies 中声明（不要仅依赖根包的提升）：
+使用 tsdown 构建的发布包，以下开发依赖应在包**本地** devDependencies 中声明（不要仅依赖根包的提升）：
 
 ```json
 {
 	"devDependencies": {
 		"automd": "^0.4.3",
-		"tsup": "^8.5.0",
-		"typescript": "^5.9.3"
+		"tsdown": "0.23.12",
+		"typescript": "7.1.2"
 	}
 }
 ```
 
-- `tsup`：构建工具，`build` 脚本依赖（必须本地声明）
+- `tsdown`：构建工具，`build` 脚本依赖（必须本地声明）
 - `automd`：文档自动生成，`prebuild` 脚本依赖（必须本地声明）
-- `typescript`：类型检查（可选，许多包依赖根包提升的 typescript，如不需要特定版本可省略）
+- `typescript`：生成声明的包直接声明与根目录一致的精确版本，核对实际生成器的编译器版本
 
 如果包有文档站点，还需添加：
 
@@ -405,58 +405,34 @@ CLI 工具包（支持简写别名，如 vercel-deploy-tool）：
 }
 ```
 
-## tsup.config.ts 规范
+## tsdown.config.ts 规范
 
-### 基本模板（ESM 单入口）
+### ESM 单入口
 
 ```typescript
-import { defineConfig } from "tsup";
+import { defineConfig } from "tsdown";
 
 export default defineConfig({
-	entry: ["./src/index.ts"],
-	outDir: "dist",
-	format: ["esm"],
-	clean: true,
+	entry: ["src/index.ts"],
+	fixedExtension: false,
 	dts: true,
-	sourcemap: true,
 });
 ```
 
-### 常用配置选项
+本例的包声明 `"type": "module"`，输出 `dist/index.js` 和 `dist/index.d.ts`。保留旧包的真实文件名、格式和公开入口。构建后从压缩包核对，不能只检查配置。
 
-| 选项        | 默认值   | 说明                                       |
-| ----------- | -------- | ------------------------------------------ |
-| `entry`     | 必填     | 入口文件数组                               |
-| `outDir`    | `"dist"` | 输出目录，统一为 `dist`                    |
-| `format`    | 必填     | `["esm"]` 或 `["esm", "cjs"]` 或 `["cjs"]` |
-| `clean`     | `true`   | 构建前清理                                 |
-| `dts`       | `true`   | 生成类型声明                               |
-| `sourcemap` | `true`   | 生成 sourcemap                             |
-| `splitting` | `false`  | 代码分割（多入口时建议关闭）               |
-| `shims`     | -        | Node.js 环境垫片（Node 专用包使用）        |
-| `target`    | -        | 目标环境（如 `"node18"`）                  |
+- **双格式**　添加 `format: ["esm", "cjs"]`，分别核对 `import`、`require` 和对应的类型声明。参考 `packages/domains`，IIFE 的目标平台设为浏览器。
+- **命令行**　按清单添加 `src/cli.ts`，保留 Node shebang 和可执行权限。允许共享分块时使用多入口。要求单文件时将入口分开配置，各自设置 `outputOptions: { codeSplitting: false }`，参考 `packages/vercel-deploy-tool`。
+- **插件和依赖**　先依赖清单的默认外置行为。只有实际构建或消费证明需要例外时才设置 `deps.alwaysBundle` 或 `deps.neverBundle`。内联代码应包含对应许可。不要复制旧打包器的开关或枚举所有依赖。
+- **声明和资源**　默认让声明生成器匹配包内 TypeScript。仅在有需要时设置 `tsconfig`、`target`、`shims`、`sourcemap` 和 `copy`。同一输出目录只清理一次，检查二次构建和 watch 的声明及资源是否仍完整。
 
-### 配置模式选择
+### 入口与清单
 
-**创建新包时？** → 使用 "ESM 单入口"模板
+逐项核对对外入口与 `exports`、`bin`。包内测试入口和内部共享分块不对外导出。
 
-**需要 CJS 兼容？** → 设置 `format: ["esm", "cjs"]`
-
-**有 CLI 入口？** → 添加 `entry: ["./src/index.ts", "./src/cli.ts"]`，设置 `splitting: false`
-
-**Node.js 专用包？** → 添加 `shims: true` 和 `target: "node18"`
-
-**Vite 插件？** → 添加 `external: ["vite"]` 和 `skipNodeModulesBundle: true`
-
-### entry 与 exports 对应关系
-
-tsup 的 `entry` 数组中每个入口文件必须在 `package.json` 的 `exports` 中有对应的导出路径。
-
-示例对应：
-
-- `entry: ["./src/index.ts"]` → `".": { "import": "./dist/index.js" }`
-- `entry: ["./src/cli.ts"]` → `bin` 字段指向 `./dist/cli.js`（ESM）或 `./dist/cli.cjs`（CJS），取决于 `format`
-- `entry: ["./src/plugins/foo.ts"]` → `"./plugins/foo": { "import": "./dist/plugins/foo.js" }`
+- `src/index.ts` 对应 `".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }`。
+- `src/cli.ts` 对应清单中实际的 bin 文件。用临时目录装包并验证 `--help`，不执行部署、通知或发布命令。
+- `entry: { "plugins/foo": "src/plugins/foo.ts" }` 保持嵌套路径。实际导出需要 `"./plugins/foo"` 时核对文件名和声明位置。
 
 ## tsconfig.json 规范
 
@@ -471,7 +447,7 @@ tsup 的 `entry` 数组中每个入口文件必须在 `package.json` 的 `export
 }
 ```
 
-根目录 `tsconfig.base.json` 已预设：`composite`、`incremental`、`declaration`、`declarationMap`、`emitDeclarationOnly`、`strict`、`target: "ESNext"`、`module: "ESNext"`、`moduleResolution: "node"`、`allowImportingTsExtensions: true`、`allowJs: true`。
+根目录 `tsconfig.base.json` 已预设：`composite`、`incremental`、`declaration`、`declarationMap`、`emitDeclarationOnly`、`strict`、`target: "ESNext"`、`module: "ESNext"`、`moduleResolution: "Bundler"`、`allowImportingTsExtensions: true`、`allowJs: true`。
 
 ### 独立配置模式
 
@@ -494,7 +470,7 @@ tsup 的 `entry` 数组中每个入口文件必须在 `package.json` 的 `export
 ├── templates/              # 模板文件（CLI 配置工具包）
 ├── package.json            # 必需
 ├── tsconfig.json           # 必需
-├── tsup.config.ts          # 使用 tsup 构建时必需
+├── tsdown.config.ts          # 使用 tsdown 构建时必需
 └── README.md               # 必需
 ```
 
@@ -520,7 +496,7 @@ tsup 的 `entry` 数组中每个入口文件必须在 `package.json` 的 `export
 1. 在合适的工作区目录创建包目录
 2. 创建 `package.json`（按上述规范填写所有必填字段）
 3. 创建 `tsconfig.json`（继承 `tsconfig.base.json`）
-4. 创建 `tsup.config.ts`（选择合适的配置模式）
+4. 创建 `tsdown.config.ts`（选择合适的配置模式）
 5. 创建 `src/index.ts` 主入口文件
 6. 创建 `README.md`
 7. 在根 `package.json` 的 `devDependencies` 中添加 `workspace:^` 引用
