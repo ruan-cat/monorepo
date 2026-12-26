@@ -20,7 +20,7 @@
 
 - active｜REAL-06 真包消费者确认 generate-code-workspace 可选 tsx@4.19.3 保留：未安装 peer 不妨碍装包，但 Node 原生执行未编译 node_modules TS 失败；安装后显式 --import tsx 两新增文档命令通过，真实旧 tsx CLI 启动 IPC EPERM 未执行业务，Windows 未测。公开用法不统一替换为仓内 dev 运行器。冻结的 tar 来自文档更新前同字节实现；不称最终文档包已发布。
 
-- active｜REAL-07 2.7/2.8 均属于公开 files:src、exports ./src/* 入口，vite-plus 是 dev-only 且 Node25 合同未改，保留 tsx。2.7 真实合成读坏 JSON 及 EACCES 写失败仍退出 0，不能代签；2.8 的 pathToFileURL 路径错误单独修复，不代表公开解释器迁移。2.6 根调用仅本地模拟，旧 403 局部失败继续/坏形状静默等行为不改变。
+- resolved｜REAL-07 的坏 JSON 和写入失败假成功由 `f4914be2d` 修正，中文及空格路径由 `11e7b3239` 修正。2.7、2.8 的源码仍随包分发。两份脚本均为 0644，未注册为 bin。首行切至 vpx，调用方可继续显式用 tsx，vite-plus 仍为开发依赖。自行赋予执行权限后直接运行需要 PATH 可找到 vpx。模拟 403 仍按原行为记录错误后继续，详见 [本地复验](agent-progress.md#本地复验)。
 - resolved（文档范围）｜release-toolkit 真实冒烟在清洁安装缺 dist 时失败；C 补先 utils 后 commitlint-config 本地 tsup 前置，实际无 dist 串行重建与独审正反验证通过。原全面 build/watch/Vitest 与发布未验。Vercel 两个 CI 示例仅静态语法/顺序验收，未执行线上工作流。
 
 - active｜REAL-08 保留公开独立技能 tsx/Node 旧契约（Vite+1.12.0 最低范围排除旧 Node18、22.17、25），仅可用已准备的 vpx 替代，不以已安装技能等于已安装 runner。3.1 坏 JSON 空行退出 0；3.3 历史批 PR 模板 help/缺 workdir 读取与写报告仍 0；3.4 缺参数吞下一 flag；3.6 可能吞 dry-run 保护，双 dry-run 安全负控证实误解析，危险组合未执行；3.7 独立 CJS 顶层 await 及 help 先凭据。未勾这些失败项，真实账号/操作未触。2.1 根私有 clear 退出状态已窄修，root tsx 仍保留。4.1 合成预加载两岗通过；4.2/4.6 仅静态命中分类，不代签清洁 PATH 全矩阵。
