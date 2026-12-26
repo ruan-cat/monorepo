@@ -19,3 +19,6 @@
 - resolved（REAL-05 限内部 smoke 入口）｜上批两个失败信号反例在独立返工后修复：缺历史、部分范围、缺模块均退出 1；保留部分成功诊断，合法共享插件空区间仍空串退出 0。24/24 独审，原反例 7/7 重现。两源码不入当前 pack 干跑载荷、不在 tsup entry；未验正式构建 tarball，也未改变共享插件或公开消费者合同。
 
 - active｜REAL-06 真包消费者确认 generate-code-workspace 可选 tsx@4.19.3 保留：未安装 peer 不妨碍装包，但 Node 原生执行未编译 node_modules TS 失败；安装后显式 --import tsx 两新增文档命令通过，真实旧 tsx CLI 启动 IPC EPERM 未执行业务，Windows 未测。公开用法不统一替换为仓内 dev 运行器。冻结的 tar 来自文档更新前同字节实现；不称最终文档包已发布。
+
+- active｜REAL-07 2.7/2.8 均属于公开 files:src、exports ./src/* 入口，vite-plus 是 dev-only 且 Node25 合同未改，保留 tsx。2.7 真实合成读坏 JSON 及 EACCES 写失败仍退出 0，不能代签；2.8 的 pathToFileURL 路径错误单独修复，不代表公开解释器迁移。2.6 根调用仅本地模拟，旧 403 局部失败继续/坏形状静默等行为不改变。
+- resolved（文档范围）｜release-toolkit 真实冒烟在清洁安装缺 dist 时失败；C 补先 utils 后 commitlint-config 本地 tsup 前置，实际无 dist 串行重建与独审正反验证通过。原全面 build/watch/Vitest 与发布未验。Vercel 两个 CI 示例仅静态语法/顺序验收，未执行线上工作流。

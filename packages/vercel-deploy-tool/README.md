@@ -72,9 +72,15 @@ Vercel 部署接口要求 CLI 版本至少为 `50.5.0`。推荐使用 `vercel@la
 
 ## 🔧 环境要求
 
-- Node.js >= 18
+- Node.js >= 24.24.0（与当前包的 `engines.node` 一致）
 - pnpm >= 9 （推荐）
 - Vercel CLI >= 50.5.0（peerDependency，推荐安装 `vercel@latest`）
+
+使用方的 `vercel-deploy-tool` 与 `vdt` 均运行包内已构建的 `dist/cli.js`，无需为它们安装全局 `tsx` 或 `vpx`。只有维护本仓库的源码脚本才使用工作区安装的 `vpx`。完成工作区依赖安装和 `@ruan-cat/utils` 构建后，可在仓库根目录仅查看部署子命令帮助，不会部署：
+
+```sh
+pnpm --dir packages/vercel-deploy-tool exec vpx ./src/cli.ts deploy --help
+```
 
 ## 🚀 快速开始
 

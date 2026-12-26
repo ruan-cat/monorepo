@@ -18,19 +18,19 @@
 - [x] [修改] `packages/utils/package.json` - 2.3 声明本地 vite-plus，用 vpx 迁移移动输出命令，只在临时目录核对文件位置。
 - [x] [修改] `packages/vercel-deploy-tool/package.json` - 2.4 声明本地 vite-plus，用 vpx 迁移开发及 dotenvx 配置命令，使用模拟环境核对两份变量文件优先级，禁用部署。
 - [x] [验证] `packages/generate-code-workspace/package.json` - 2.5 查证可选 peer 的消费者，分别安装带与不带 tsx 的样本，保留兼容性并记录结论。
-- [ ] [修改] `scripts/sync-github-release.ts` - 2.6 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
+- [x] [修改] `scripts/sync-github-release.ts` - 2.6 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/claude-notifier/src/scripts/remove-task.ts` - 2.7 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/release-toolkit/src/scripts/sync-github-release.ts` - 2.8 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [x] [修改] `packages/release-toolkit/src/tests/run-tests.ts` - 2.9 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [x] [修改] `packages/release-toolkit/src/tests/simple-test.ts` - 2.10 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [x] [修改] `packages/release-toolkit/src/tests/test-changelog-plugin.ts` - 2.11 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
-- [ ] [修改] `packages/claude-notifier/README.md` - 2.12 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `packages/claude-notifier/README.md` - 2.12 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `packages/generate-code-workspace/README.md` - 2.13 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `packages/release-toolkit/README.md` - 2.14 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `packages/release-toolkit/src/tests/README.md` - 2.15 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `packages/release-toolkit/README.md` - 2.14 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `packages/release-toolkit/src/tests/README.md` - 2.15 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [ ] [修改] `packages/skill-check/README.md` - 2.16 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [x] [修改] `packages/utils/src/node-esm/scripts/move-vercel-output-to-root/index.md` - 2.17 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `packages/vercel-deploy-tool/README.md` - 2.18 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `packages/vercel-deploy-tool/README.md` - 2.18 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 
 ## 3. 独立分发脚本
 
@@ -54,8 +54,8 @@
 - [ ] [修改] `.github/workflows/skill-check.yml` - 4.1 替换 public 与 private 预加载命令，用可信夹具验证两条分支及退出码。
 - [ ] [修改] `.github/actions/setup-monorepo/action.yml` - 4.2 移除全局 tsx，在清洁 PATH 验证所有工作流调用可解析。
 - [ ] [修改] `pnpm-lock.yaml` - 4.3 由 pnpm 同步本阶段依赖，冻结重装并排除无关升级。
-- [ ] [核查] `packages/vercel-deploy-tool/src/docs/ci/simple-github-workflow.yaml` - 4.4 核对对外示例的全局 tsx 要求，按真实消费者依赖更新说明，静态核对命令和安装顺序。
-- [ ] [核查] `packages/vercel-deploy-tool/src/docs/ci/github-workflow-with-turbo.yaml` - 4.5 核对 Turbo 示例的运行前置条件，验证示例未依赖仓库全局工具。
+- [x] [核查] `packages/vercel-deploy-tool/src/docs/ci/simple-github-workflow.yaml` - 4.4 核对对外示例的全局 tsx 要求，按真实消费者依赖更新说明，静态核对命令和安装顺序。
+- [x] [核查] `packages/vercel-deploy-tool/src/docs/ci/github-workflow-with-turbo.yaml` - 4.5 核对 Turbo 示例的运行前置条件，验证示例未依赖仓库全局工具。
 - [ ] [验证] `.github/workflows/ci.yaml` - 4.6 云端重放脚本矩阵，扫描活跃自有调用，逐项解释 peer、模板和历史命中，附可回退 SHA。
 
 ## 5. Dot 交接与独立复核
