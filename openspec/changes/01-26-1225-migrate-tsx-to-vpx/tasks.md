@@ -17,7 +17,7 @@
 - [x] [修改] `packages/release-toolkit/package.json` - 2.2 声明本地 vite-plus，用 vpx 运行 test，检查 changelog 样本与退出码。
 - [x] [修改] `packages/utils/package.json` - 2.3 声明本地 vite-plus，用 vpx 迁移移动输出命令，只在临时目录核对文件位置。
 - [x] [修改] `packages/vercel-deploy-tool/package.json` - 2.4 声明本地 vite-plus，用 vpx 迁移开发及 dotenvx 配置命令，使用模拟环境核对两份变量文件优先级，禁用部署。
-- [ ] [验证] `packages/generate-code-workspace/package.json` - 2.5 查证可选 peer 的消费者，分别安装带与不带 tsx 的样本，保留兼容性并记录结论。
+- [x] [验证] `packages/generate-code-workspace/package.json` - 2.5 查证可选 peer 的消费者，分别安装带与不带 tsx 的样本，保留兼容性并记录结论。
 - [ ] [修改] `scripts/sync-github-release.ts` - 2.6 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/claude-notifier/src/scripts/remove-task.ts` - 2.7 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/release-toolkit/src/scripts/sync-github-release.ts` - 2.8 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
@@ -25,7 +25,7 @@
 - [x] [修改] `packages/release-toolkit/src/tests/simple-test.ts` - 2.10 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [x] [修改] `packages/release-toolkit/src/tests/test-changelog-plugin.ts` - 2.11 迁移解释器行与用法，隔离模拟外部操作，核对参数和失败退出码。
 - [ ] [修改] `packages/claude-notifier/README.md` - 2.12 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
-- [ ] [修改] `packages/generate-code-workspace/README.md` - 2.13 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
+- [x] [修改] `packages/generate-code-workspace/README.md` - 2.13 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [ ] [修改] `packages/release-toolkit/README.md` - 2.14 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [ ] [修改] `packages/release-toolkit/src/tests/README.md` - 2.15 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。
 - [ ] [修改] `packages/skill-check/README.md` - 2.16 同步仍生效的运行命令与前置条件，在独立样本核对路径和参数；保留历史示例。

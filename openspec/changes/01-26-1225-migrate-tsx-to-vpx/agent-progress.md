@@ -1,5 +1,10 @@
 # 01-26-1225-migrate-tsx-to-vpx 交接快照
 
+- 批次 `TC71-179-REAL-06`，输入 `c4e7049da03f0bd71f6994df198855f8a51c7192`。2.5 已证安装兼容契约；2.13 更新真实前置条件与新增 README 运行方式通过独审。阶段 01 累计 12/42，后两阶段 0/48、0/52。
+- 原生执行 `tc71_real01_exec`、独审 `tc71_real01_review`，GPT-6.2 Astra X High。Node 24.24.0/pnpm 12.4.1 真实冻结过滤 3/28、3215 条供应链检查通过，44.8 秒、退出 0。首轮 pack 缺 workspace 解析，真实冻结后生成器 0.8.4 与实际已构建 utils4.26.0 分别 pack 退出 0。tgz SHA-256 为 `59976c3f5a811636da8fc38e55d10d77b96cdd55ad5a5aed05cb5dd19ad29926`、`c8bd41070fa340a810d7718964d3a4fe5a67dcb727e4b3bf3531f87eaf9ae92d`；workspace: ^ 正常转为对应版本范围，不用链接工作区或假依赖。
+- 两岗各用同一对真实 tar，分离装可选 peer tsx 4.19.3 与不装的消费者，安装均退出 0，实际路径在各自 node_modules，依赖/源字节一致。无 tsx 的原生 Node 两调用均拒绝 node_modules 类型剥离并无产物；独审核两条 --import tsx 也均找不到模块、退出 1。有 tsx 的两种 README 新命令实际运行退出 0，合成中文/空格路径、命名包与设置 JSON 逐字段相等；独审额外缺设置文件场景退出 0。独审运行 7/7、21/21，安装 2/2、peer 探针 2/2；初次纯离线因 agent-base 元数据缺失退出 1，在线复检通过且下载 0、锁不漂移。
+- 原 README 两条 tsx CLI 在执行岗实际触发 IPC listen EPERM、退出 1，源未运行；不再重复、保留旧示例，不把加载器等同于旧 CLI 全绿。仅新增已验 Node --import tsx、精确 peer 与工作区前置条件，不更改 exports、peer、engine、源、锁，正式新 README 包未重打、Windows/其他 Node 版本未测。[回退输入](https://github.com/ruan-cat/monorepo/commit/c4e7049da03f0bd71f6994df198855f8a51c7192)。
+
 - 批次 `TC71-179-REAL-05`，输入 `9c101b73b75154d9c357736f8ddafa2a31fa85ff`。2.10、2.11 内部测试入口失败语义修复并通过独审。阶段 01 累计 10/42，后两阶段 0/48、0/52。
 - 新原生返工 `tc71_real05_rework` 与独立审核 `tc71_real01_review`，GPT-6.2 Astra X High，复用实际冻结 Node 24.24.0/pnpm 12.4.1 环境。包 files 排除这两测试源码，tsup entry 不包含；两岗 npm pack dry-run 当前未构建载荷 7 文件均无两份源码，清单、公开插件、exports、peer 不变。仅两个内部入口 5 插入/1 删除：simple 捕获失败后设 exitCode=1，multi 保留三段诊断但任一结果缺失即错误退出、不宣称全成功。不改变插件合法空范围返回空串。
 - 返工红 13 场 7/13，6 真红；绿 23/23；独审候选 24/24，基线反例 7/7 重现。0/1/3/4/5/6/10/11/12 条独立合成 Git 提交，simple 4 条起 3/3 真实短 SHA、之前均退出 1；multi 11/12 条 18/18 有序短 SHA 退出 0，4/5 条保留 3 链接，6/10 条保留 8 链接、均退出 1。缺导入退出 1，中文空格合成 shebang、原 2.9 runner16/16、合法 HEAD..HEAD 插件空结果退出 0 均通过。真实 Windows、全量构建发布物、真实发布未测。
