@@ -6,7 +6,7 @@
 
 任何路由都可以读本文件，包括没有开 PR 的时候。读本文件是在取本机路径，不是进入 pull-request 流程。
 
-`use-memorix` 做跨项目 observation 检索时，直接读「本地目录」列。格子是 `未检出`，或磁盘上已经没有这个目录，就跳过该行。
+`use-memorix` 做跨项目 observation 检索时，直接读「本地目录」列，包括「启用」为 ❌ 的行。「启用」只控制批量操作。格子是 `未检出`，或磁盘上已经没有这个目录，就跳过该行。
 
 **目标分支**：不按仓库配置。各仓库 PR 的目标分支由 `SKILL.md`「阶段 3」中的**全局分支探测规则**决定（`dev` → `main` → `master`），本表不重复维护。
 
@@ -34,6 +34,8 @@
 |     16     | `ruan-cat/stars-list`                      |  ✅  | `D:/code/ruan-cat/stars-list`                      |
 |     17     | `ruan-cat/hzx10`                           |  ✅  | `D:/code/ruan-cat/hzx10`                           |
 |     18     | `ruan-cat/rm-monorepo`                     |  ✅  | 未检出                                             |
+|     19     | `ruan-cat/common`                          |  ❌  | `D:/code/ruan-cat/common`                          |
+|     20     | `ruan-cat/qq-bot-task`                     |  ❌  | `D:/code/ruan-cat/qq-bot-task`                     |
 
 五个仓库的目录名带 `01s-` 前缀：`08mes`、`09oa`、`10wms`、`11comm`、`12psi`。其余已检出仓库的目录名等于仓库名。
 
