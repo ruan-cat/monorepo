@@ -33,10 +33,10 @@ const fixture = new Map([
 function setup() {
 	const api = {
 		list: async () => [repo],
-		repo: vi.fn(async () => repo),
+		repo: vi.fn(async (_owner: string, _name: string) => repo),
 		head: async () => ({ branch: "dev", sha: "a".repeat(40) }),
 		treeKey: async () => "b".repeat(64),
-		snapshot: vi.fn(async () => fixture),
+		snapshot: vi.fn(async (_current: { id: number }) => fixture),
 		ancestor: async () => true,
 	};
 	const source = { repository: "owner/central", workflow: "check.yml", branch: "main" };

@@ -19,7 +19,7 @@ import { dirname, isAbsolute, join, parse } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildCreatorBundle, creatorBundleStatus, licenseNotices } from "../scripts/creator-bundle.mjs";
-import { staticFdirPicomatch } from "../scripts/fdir-static-picomatch.mjs";
+import { transformFdir } from "../scripts/fdir-static-picomatch.mjs";
 import { checkSkills, version } from "../src/index";
 
 const packageDir = fileURLToPath(new URL("../", import.meta.url));
@@ -161,12 +161,9 @@ describe("Creator 独立检查器", () => {
 		const tiny = createRequire(import.meta.resolve("tinyglobby"));
 		const path = join(dirname(tiny.resolve("fdir/package.json")), "dist/index.mjs");
 		const source = readFileSync(path, "utf8");
-		const plugin = staticFdirPicomatch();
-		expect(plugin.transform(source, path)?.code).toContain('import pm from "picomatch";');
-		expect(plugin.transform(source, join(temporary, "other.mjs"))).toBeUndefined();
-		expect(() => plugin.transform(source.replace("__require.resolve", "other.resolve"), path)).toThrow(
-			"探测代码已改变",
-		);
+		expect(transformFdir(source, path)?.code).toContain('import pm from "picomatch";');
+		expect(transformFdir(source, join(temporary, "other.mjs"))).toBeUndefined();
+		expect(() => transformFdir(source.replace("__require.resolve", "other.resolve"), path)).toThrow("探测代码已改变");
 		expect(build.cli).not.toContain('__require.resolve("picomatch")');
 	});
 

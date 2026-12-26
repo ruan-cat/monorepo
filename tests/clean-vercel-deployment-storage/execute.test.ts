@@ -42,7 +42,20 @@ async function run(...args: string[]) {
 	};
 	vi.stubGlobal("process", Object.create(process, Object.getOwnPropertyDescriptors(host)));
 	await import("../../ai-plugins/low-frequency-skill/skills/clean-vercel-deployment-storage/src/cli.ts");
+	// CLI 自行捕获异步错误，模块加载完成时执行结果可能还没写出。
+	await vi.waitFor(() => expect(process.exitCode !== 0 || fake.write.mock.calls.length > 0).toBe(true));
 	return process.exitCode;
+}
+
+async function expectRefusal(message: RegExp, ...args: string[]) {
+	const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
+	try {
+		expect(await run("execute", ...args)).toBe(1);
+		expect(stderr).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringMatching(message) }));
+		expect(fake.remove).not.toHaveBeenCalled();
+	} finally {
+		stderr.mockRestore();
+	}
 }
 
 beforeEach(() => {
@@ -69,13 +82,11 @@ describe("离线执行边界", () => {
 		["--concurrency", "0"],
 		["--team-id", "other"],
 	])("拒绝无效参数 %s %s", async (...args) => {
-		await expect(run("execute", ...args)).rejects.toThrow();
-		expect(fake.remove).not.toHaveBeenCalled();
+		await expectRefusal(/必须为正整数|不支持的写操作参数|必须提供唯一值|团队 ID 不一致/, ...args);
 	});
 	test("同团队身份变化时停止", async () => {
 		fake.identity.mockResolvedValue({ username: "other" });
-		await expect(run("execute")).rejects.toThrow("身份");
-		expect(fake.remove).not.toHaveBeenCalled();
+		await expectRefusal(/身份/);
 	});
 	test("已消失项目不补位，不越过已批准的前两项", async () => {
 		fake.list.mockResolvedValue(["c", "b", "d"].map(preview));
@@ -85,8 +96,7 @@ describe("离线执行边界", () => {
 	});
 	test("已变成 production 的候选使整批停止", async () => {
 		fake.list.mockResolvedValue([preview("a"), { ...preview("b"), target: "production" }]);
-		await expect(run("execute")).rejects.toThrow("已变化");
-		expect(fake.remove).not.toHaveBeenCalled();
+		await expectRefusal(/已变化/);
 	});
 	test("单 worker 请求异常后保留未派发项和失败退出码", async () => {
 		fake.remove.mockRejectedValueOnce(new Error("offline"));
