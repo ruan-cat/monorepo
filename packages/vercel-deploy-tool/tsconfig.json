@@ -1,10 +1,5 @@
 {
 	"extends": "../../tsconfig.base.json",
-	"references": [
-		{
-			"path": "../../tsconfig.md.json"
-		}
-	],
 	"compilerOptions": {
 		"target": "ESNext",
 		"module": "ESNext",
