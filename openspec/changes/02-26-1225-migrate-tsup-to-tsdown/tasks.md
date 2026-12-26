@@ -45,7 +45,7 @@
 - [ ] [新增] `packages/vuepress-preset-config/tsdown.config.ts` - 3.13 显式配置并对照旧产物验证 ESM 入口与原声明策略，检查 VuePress 加载。
 - [ ] [修改] `packages/vuepress-preset-config/package.json` - 3.14 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证 ESM 入口与原声明策略，检查 VuePress 加载。
 - [ ] [删除] `packages/vuepress-preset-config/tsup.config.ts` - 3.15 新配置通过后删除，确认无旧配置引用并从空目录复建。
-- [ ] [新增] `packages/utils/tsdown.config.ts` - 3.16 显式配置并对照旧产物验证四组目录、yaml 外置、兼容依赖内联及 CLI，连续构建不互删。
+- [x] [新增] `packages/utils/tsdown.config.ts` - 3.16 显式配置并对照旧产物验证四组目录、yaml 外置、兼容依赖内联及 CLI，连续构建不互删。
 - [ ] [修改] `packages/utils/package.json` - 3.17 替换本包 tsup 开发依赖及 build、已有 watch 调用，保留前后处理，装包验证四组目录、yaml 外置、兼容依赖内联及 CLI，连续构建不互删。
 - [ ] [删除] `packages/utils/tsup.config.ts` - 3.18 新配置通过后删除，确认无旧配置引用并从空目录复建。
 
