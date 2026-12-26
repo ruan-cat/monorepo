@@ -4,6 +4,17 @@
 
 查阅 [全局指令全文](./global-ai-instructions.md)、[指令维护说明](../ai-plugins/docs/ai-instructions.md) 和 [技能开发指南](../ai-plugins/docs/skills-development.md)。更新分发清单时，先生成并校验 [Registry](../ai-plugins/skill-registry.json)，再生成并校验 [技能目录](../ai-plugins/docs/skills-catalog.md)，最后检查文档链接。
 
+单款技能也可能影响两份清单。先执行下方最后一条只读检查。通过就保留原文件。发现过期时先检查其他会话的源码和清单改动，确认可独立生成后从过期环节开始执行，每步成功再继续。注册表和目录分别是 `ai-plugins/skill-registry.json` 与 `ai-plugins/docs/skills-catalog.md`，不要手改或混入无关条目。
+
+```sh
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs --apply
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --apply
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
+```
+
+上述命令读取工作区。获准提交后用 `git diff --cached` 核实源码及对应生成差异都已纳入，再用 `node scripts/check-staged-skills.mjs` 复验当前索引。遇到同条目冲突先保留现场。同步生成物不要求发版或安装。
+
 - `.agents/skills/` 面向本仓任务，`ai-plugins/{common-tools,dev-skills,low-frequency-skill}/skills/` 面向分发。安装后的目录是 `~/.agents/skills/<name>/`。脚本、资源、兜底实现都留在技能自己的目录，命令示例从该目录使用相对路径。分发文档不引用 monorepo 内的 CI、测试、开发期报告或本机绝对路径，设计文档随实现同步。
 - MCP 和技能的配置目标分别查 [install-mcp](../ai-plugins/common-tools/skills/install-mcp/SKILL.md) 和 [install-skills](../ai-plugins/common-tools/skills/install-skills/SKILL.md)。未经验证的安装目标只列作候选，分享边界与实装由对应专项技能负责。
 - 按 [release-ai-plugins](../ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md) 同步受影响插件版本、registry 与平台清单、安装更新卸载文档及 CHANGELOG。Claude、Cursor、Codex 各自使用其 schema 和安装入口，市场入口分别为 [.claude-plugin](../.claude-plugin/marketplace.json)、[.cursor-plugin](../.cursor-plugin/marketplace.json)、[.agents/plugins](../.agents/plugins/marketplace.json)。用户安装入口见 [AI Plugins 使用总览](../ai-plugins/docs/README.md)。
@@ -98,6 +109,8 @@ flowchart TD
 本仓的 [Commitlint 配置](../commitlint.config.cjs) 显式启用 [skillScopes](../configs-package/commitlint-config/README.md#按项目启用技能范围)。例如单改 `.agents/skills/package-linter/SKILL.md` 时用 `📃 docs(package-linter): 补充配置示例`。批量技能维护的聚合名为 `skills`，插件发版为 `ai-plugins`。提交前按 [只读查询步骤](../configs-package/commitlint-config/README.md#只读查询范围) 复核实际暂存文件。
 
 Git 依次运行三个钩子。`pre-commit` 用根目录 `lint-staged.config.js` 处理暂存文件。`commit-msg` 调用 Commitlint 严格校验提交信息，警告也会阻止提交。`post-commit` 在提交成功后处理换行差异。修改范围规则看 Commitlint 配置，修改执行命令才需要更新钩子。
+
+格式化成功后，[暂存检查](../scripts/check-staged-skills.mjs) 只在本次索引涉及分发技能入口 `SKILL.md`、注册表、目录页或生成脚本时校验。它从当前 Git 索引提取生成所需的文件到独立临时目录，用目录生成器只读复查，再清理副本。不替你生成或暂存文件。即使工作区已修复，漏暂存仍会阻止提交。无关提交跳过，未暂存的技能编辑不会进入检查。
 
 [云端 PR 格式化](../.github/workflows/cloud-pr-prettier.yml) 同样从 `scopes --staged` 的技能和测试匹配结果选择标题范围。调整规则后，按 [两组测试入口](../packages/release-toolkit/src/tests/README.md#技能提交和变更日志) 分别核对提交校验和日志输出。
 
