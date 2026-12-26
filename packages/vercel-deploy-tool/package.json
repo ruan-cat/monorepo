@@ -62,8 +62,8 @@
 		"prebuild": "node ../../scripts/run-automd.cjs",
 		"test:cli": "node dist/cli.js deploy",
 		"test:prod": "node ./dist/index.js",
-		"test:dev": "tsx ./src/cli.ts deploy",
-		"test:config": "dotenvx run -f .env.test -f .env.test-2 -- tsx ./tests/config.check.ts"
+		"test:dev": "vpx ./src/cli.ts deploy",
+		"test:config": "dotenvx run -f .env.test -f .env.test-2 -- vpx ./tests/config.check.ts"
 	},
 	"dependencies": {
 		"@dotenvx/dotenvx": "^1.59.1",
@@ -88,6 +88,7 @@
 		"execa": "^9.6.1",
 		"tsup": "^8.5.1",
 		"typescript": "^5.9.3",
+		"vite-plus": "1.12.0",
 		"vitepress": "^1.6.4",
 		"wrangler": "^4.151.1"
 	},
