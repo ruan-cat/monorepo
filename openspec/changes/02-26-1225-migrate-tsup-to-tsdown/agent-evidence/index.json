@@ -1,0 +1,22 @@
+{
+	"schema_version": 1,
+	"policy": "仅保留轻量文本证据；候选补丁由 Dot 隔离任务保留，仓库不包含压缩包或二进制验收文件。记录仅证明独立试验，不是正式迁移或放行。",
+	"entries": [
+		{
+			"batch": "REAL17",
+			"scope": "Creator 4.1/4.2",
+			"status": "isolated_validation_passed_formal_lock_blocked",
+			"patch_sha256": "897db575730df2082c4cb10ba93c4814b9aa30c02230006b330516c1eed2ba18",
+			"receipt_sha256": "a383d62eef413099252a33563db65105dd2f65c44da159ec62251df34595f6c9",
+			"observations": {
+				"api": "9/9",
+				"creator_states": "9/9",
+				"provenance": "4/4",
+				"distribution": "7 pass, 1 skip",
+				"independent": "16 observations, 71 assertions"
+			},
+			"source_patch_bytes": 36480,
+			"apply_check_rc": 0
+		}
+	]
+}

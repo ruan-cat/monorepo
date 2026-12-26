@@ -13,3 +13,7 @@
 - pending｜第三阶段预取识别未列出的 ai-plugins/tsconfig.json（既有 noCheck:true）与 ai-plugins/tsconfig.use-memorix.json（严格），两者需按漏项规则补录；旧 TypeDoc peer 不含 TS7.1，必须实证，尚未执行。
 
 - active｜Commitlint-config 2.5：实际旧新运行对照与 tar/真实 Commitlint 通过，严格声明正例均红（公开签名引用 dev-only pkg-types、cz-git/inquirer TS7016）；初次多 runtime chunk 已隔离修复，但 2.5 仍不能签。不得用显式临时补依赖或 skipLibCheck 假装真实公开消费成立。正式新安装/锁未通过，候选保留供最小兼容修复评估。
+
+- candidate-only｜Creator 4.1/4.2 真实隔离生成、许可与前置拒绝副作用、独立哨兵均通过；现有真实 skills CLI 一项跳过，正式锁和生成物仍未切换。补丁仅为任务证据，不改变现有执行路径，4.1–4.5 不勾。
+- active｜Taze 私有 Docus 双 pin 恢复旧 1592 节点，但公开 VitePress 与 components 仍出现实际 peer 闭包漂移，拒绝候选 18bd2808，不 freeze、不继续新增 pin 或手拼锁。
+- active｜Debian 官方签名 InRelease GET 超时，无法取得已验证浏览器包来源。真实浏览器能力仍未验，未关闭安全机制。
