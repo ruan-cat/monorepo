@@ -125,3 +125,17 @@
 - 临时项目离线安装七个 tarball，沿用仓库 VuePress helper 版本约束。安装后的 `dist` 与各自压缩包逐文件一致。16 个 ESM 入口、7 个 CJS 入口与 3 个 CLI 的 `--help` 通过。通知包 7 个素材文件齐全，浏览器单文件在无宿主依赖的 JS 上下文中通过别名回退和告警检查。
 - VuePress 预设直接导入已声明的 `lodash-es`，用户配置合并与实例隔离通过。Domains 的 VuePress 站点生成 9 页，仍有 `ProjectDomainDisplay` 未注册警告。Utils 沿用 Node 24 工作区软链兼容范围（`9f1d1a2a`、`ea6b229f`）、传递依赖及仅开发期安装的 `js-yaml`，不改变旧版 CJS 声明边界。
 - Utils 与 Release Toolkit 重建前后 29、24 个文件分别逐字节一致。Utils 验收覆盖 12 份映射、56 项源码。六包定向测试共 157 项通过，含首次超时后按原限制单跑和整包重跑通过的 Commitlint 用例。
+
+## 10. 依赖配置复审
+
+- [x] [修改] `packages/claude-notifier/tsdown.config.ts` - 10.1 对照默认外置行为，移除重复的依赖表，验证双入口和素材。
+- [x] [修改] `packages/docs-enhance/tsdown.config.ts` - 10.2 验证开发依赖 DiagView 的默认内联和安装后运行，删除冗余选项。
+- [x] [核对] `packages/domains/tsdown.config.ts` - 10.3 检查浏览器独立脚本是否仍需显式依赖规则，复测告警。
+- [x] [核对] `packages/utils/tsdown.config.ts` - 10.4 检查同类重复声明及传递依赖，保留可复现的入口与声明兼容要求。
+- [x] [修改] `packages/utils/package.json` - 10.5 核实 js-yaml 的实际依赖位置，消除仅由失配的可选 peer 标记引起的构建覆盖。
+
+### 复验结果（基线 0d038087）
+
+- 12 份配置不再维护 `onlyImport` 或 `onlyBundle` 清单。通知包按运行时依赖默认外置，Docs Enhance 的开发依赖 DiagView 默认内联。Domains 去掉内联后在独立环境报 `ReferenceError: consola is not defined`，仅浏览器 IIFE 保留整体打包。
+- Utils 的 `js-yaml` 仅列于开发依赖，多余的可选 peer 标记使 tsdown 将它外置。删除该标记后无需强制内联。移除 `picomatch` 例外则产物引用未声明的 `picomatch/posix`，因此保留。无需手列 fdir。
+- 以上四包重建的 77 个文件与基线逐字节一致。七包重新打包并离线安装，16 个 ESM 入口、7 个 CJS 入口、3 个 CLI 帮助和浏览器脚本的别名告警均通过。

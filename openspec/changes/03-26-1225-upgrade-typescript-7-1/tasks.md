@@ -101,3 +101,24 @@
 - Commitlint 旧配置原先按第一项推断整个数组。首项为 name 时，后续带 desc 的项原样泄露到选项。两种模式现共用逐项转换，核对两种顺序和构建后的 CJS 入口，范围测试 19 项通过。未修改 ESM 债务实施状态。
 - VitePress 直接注册 Markdown 插件，恢复 Teek 回调推断。Mermaid 组件的默认集合与具名导出实际同一对象。插件要求 fence 必填而 MarkdownIt 声明为可选，保留单处参数类型说明。Twoslash 仍有 Shiki 3.23 与 2.5 的类型差异，未扩大升级。实测 auto、legacy、关闭三种模式及表格渲染，生产页浏览器检查见两张静态图、一个旧时间线 SVG。
 - 运行别名包的 6 项路径测试。load-tsconfig 0.2.5 实包缺清单所列声明；试验替换库在绝对配置路径及旧式相对路径上有差异，保留现实现。根命令使用 tsc -b，单跑根 tsc -p 不能证明项目引用已检查。准备生成输入后，tsconfig.path.json 与 tsconfig.test.json 均只剩同一组已延期的 9 条测试错误。
+
+## 8. 根入口与类型忽略复审
+
+- [x] [验证] `packages/vitepress-preset-config/src/config/teek.ts` - 8.1 检查 Teek 赋值和同包移除的忽略，区分源码错误和第三方声明错误。
+- [x] [验证] `packages/vitepress-preset-config/src/docs/.vitepress/config.mts` - 8.2 确认文档配置被真实检查且相对源码导入有类型。
+- [x] [修改] `package.json` - 8.3 缩短根类型检查入口，保留工作区准备顺序、Vue 声明生成、完整项目引用图和失败退出码。
+- [x] [修改] `vitest.config.ts` - 8.4 核对 UI、普通运行及项目选择，保持类型检查与测试运行相互独立。
+- [x] [修改] `demos/docs-enhance-docus/package.json` - 8.5 在宿主目录生成 Nuxt 配置。
+- [x] [修改] `fork/vitepress-demo-plugin/package.json` - 8.6 保留示例插件构建与 Vue 源码检查。
+- [x] [修改] `learn-create-compoents-lib/components/package.json` - 8.7 复用已有构建命令，检查组件后再准备测试应用。
+- [x] [修改] `learn-create-compoents-lib/test-app/package.json` - 8.8 生成自动导入和测试应用声明。
+- [x] [修改] `learn-create-compoents-lib/test-app/tsconfig.app.json` - 8.9 由编译配置明确声明输出位置，保留检查范围。
+- [x] [新增] `tsconfig.check.json` - 8.10 组合原有三个检查入口，对照 TypeScript 的实际项目列表。
+- [x] [修改] `pnpm-lock.yaml` - 8.11 复用已有 vue-tsc 版本，避免引入其他依赖变动。
+- [x] [修改] `README.md` - 8.12 说明测试与类型检查各自的入口及准备条件。
+
+### 复验结果（基线 0d038087）
+
+- Teek 赋值由包配置和根测试项目检查。文档配置由根测试项目检查，允许直接导入 .mts。用 vue-tsc 依赖的 TypeScript 5.9.3 和根测试项目配置在内存中将原四处忽略换为 `@ts-expect-error`，四处均报 TS2578。Teek 返回类型仍为上游的 `UserConfig<any>`。包内 TypeScript 7.1.2 源码检查通过，额外检查第三方声明时仍有 17 条诊断。
+- 根命令按拓扑顺序准备四个项目，测试应用在组件库之后运行，三份声明与基线逐字节一致。新旧 `tsc -b --dry` 的 32 个项目及顺序完全一致。根命令前后均在 vue-tsc 阶段退出 1，仍为延期的 9 条 Docs Enhance 测试诊断。单独执行 `pnpm exec tsc -b tsconfig.check.json --noEmit --force` 退出 2，两个项目报同一组 9 条诊断，未将其计为通过。
+- 新旧 Vitest 均发现 10 个项目的同一批 74 个测试文件。UI 在端口 4000 返回 HTTP 200，保持监听。根 Vitest 定向运行 21 项，通知包和 Docs Enhance 另跑 18 项，全部通过。
