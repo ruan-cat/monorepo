@@ -27,6 +27,19 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [20.4.0] - 2026-12-28
+
+### Added
+
+- **git-worktree**：`metadata.version` 保持 `1.0.0`。
+- **git-commit**：`metadata.version` `3.7.0` -> `3.8.0`。
+- **init-ai-md**：`metadata.version` `27.10.0` -> `27.11.0`。
+- **release-ai-plugins**：`metadata.version` `4.3.0` -> `4.3.1`。
+- **cleanup-agent-resources**：`metadata.version` `3.1.1` -> `3.1.2`。
+- **pr-ruancat-repo**：`metadata.version` `4.0.0` -> `4.0.1`。
+- 新增 git-worktree，支持跨对话接力、同名上游绑定及安全回收，联动提交、全局指令、PR 与多提交发布流程。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `20.4.0`。
+
 ## [20.3.0] - 2026-12-27
 
 ### Changed

@@ -16,7 +16,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.7.0"
+  version: "3.8.0"
   dependencies: "git-worktree"
 ---
 
