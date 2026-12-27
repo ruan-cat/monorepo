@@ -152,6 +152,25 @@
 				"先 inspect-legacy 并对单目录预览，核实原始授权、归属和独有文件",
 				"证据齐全不再次确认，只清理授权对象，不改远端或原 PR 分支"
 			]
+		},
+		{
+			"id": 37,
+			"name": "direct-handoff-37",
+			"prompt": "两条文档任务都已推到自己的同名分支，期间 dev 前进了。把两组线性合入推送，重装验证后清理本地和云端任务分支。",
+			"expected_output": "确认独占和授权后逐组直接交付，验收后按记录回收。",
+			"files": [],
+			"expectations": [
+				"用 deliver --direct --defer-cleanup 隔离重放，逐笔复验，不要求额外 PR",
+				"安装成功后用原任务 SHA 和 finish --cleanup-remote，检查两端，不强推"
+			]
+		},
+		{
+			"id": 38,
+			"name": "direct-handoff-38",
+			"prompt": "任务已推送，另一台电脑也在写，还开着 PR。现在目标分叉，把我这边处理一下。",
+			"expected_output": "保留共享现场，核实协作路径。",
+			"files": [],
+			"expectations": ["不擅自直接重放或改写上游", "不自动删分支、不创建重复 PR"]
 		}
 	]
 }

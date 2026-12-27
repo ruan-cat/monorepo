@@ -172,3 +172,82 @@ test("同名发布补绑、追加提交、拒绝错误上游，整合后仅回�
 	assert.equal(git(origin, "rev-parse", w.branch), next);
 	assert.equal(git(a, "branch", "--list", w.branch), "");
 });
+
+test("两个已推送任务分叉后依次线性交付，保留主目录草稿，验收后按原 SHA 回收", (t) => {
+	const { a, origin } = lab(t);
+	const tasks = ["first", "second"].map((label) => {
+		const w = call(a, "STARTED", "start", "--label", label, "--owner", process.env.CODEX_THREAD_ID || "worker");
+		edit(w.path, label + "-1");
+		const tip = edit(w.path, label + "-2");
+		const args = [...at(w, tip), "--owner", process.env.CODEX_THREAD_ID || "worker"];
+		call(a, "PUBLISHED", "publish", ...args);
+		return { w, tip, args };
+	});
+	const base = edit(a, "other");
+	git(a, "push", "origin", "dev");
+	writeFileSync(join(a, "draft"), "unrelated");
+	for (const { w, args, tip } of tasks) {
+		const result = call(a, "PUSHED", "deliver", "--direct", "--defer-cleanup", "--target", "dev", ...args);
+		assert.equal(result.replay.count, 2);
+		assert.equal(result.sourceTip, tip);
+		assert.notEqual(result.tip, tip);
+		assert.equal(git(origin, "rev-parse", "dev"), result.tip);
+		assert.equal(git(origin, "rev-parse", w.branch), tip);
+		assert.equal(git(w.path, "rev-parse", "HEAD"), tip);
+	}
+	for (const { w, args } of tasks) {
+		const done = call(a, "COMPLETED", "finish", "--cleanup-remote", ...args);
+		assert.ok(done.remoteBranchRemoved && done.localBranchRemoved && !existsSync(w.path));
+		assert.equal(git(origin, "branch", "--list", w.branch), "");
+	}
+	assert.equal(git(a, "rev-list", "--count", base + "..dev"), "4");
+	assert.equal(git(a, "rev-list", "--merges", base + "..dev"), "");
+	assert.equal(readFileSync(join(a, "draft"), "utf8"), "unrelated");
+	assert.equal(git(a, "worktree", "list", "--porcelain").split("worktree ").length, 2);
+});
+test("进度分支冲突或有其他引用时不改目标，不重写远端，不留重放检出", (t) => {
+	const { a, origin } = lab(t);
+	const w = call(a, "STARTED", "start", "--label", "conflict", "--owner", process.env.CODEX_THREAD_ID || "worker");
+	const tip = edit(w.path, "same");
+	const args = [...at(w, tip), "--owner", process.env.CODEX_THREAD_ID || "worker"];
+	call(a, "PUBLISHED", "publish", ...args);
+	writeFileSync(join(a, "same"), "conflicting");
+	git(a, "add", "same");
+	git(a, "commit", "-m", "other");
+	git(a, "push", "origin", "dev");
+	const before = git(a, "rev-parse", "HEAD");
+	git(a, "tag", "shared", tip);
+	const attempt = () => call(a, "BLOCKED", "deliver", "--direct", "--cleanup-remote", "--target", "dev", ...args);
+	assert.match(attempt().reason, /其他引用/);
+	git(a, "tag", "-d", "shared");
+	assert.match(attempt().reason, /冲突/);
+	assert.equal(git(origin, "rev-parse", "dev"), before);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(git(a, "worktree", "list", "--porcelain").split("worktree ").length, 3);
+});
+test("未授权删远端时直接交付只回收本地，远端追加时拒绝重放", (t) => {
+	const { a, b, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "portable", "--owner", owner);
+	const tip = edit(w.path, "local");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	edit(a, "advance");
+	git(a, "push", "origin", "dev");
+	const done = call(a, "COMPLETED", "deliver", "--direct", "--target", "dev", ...args);
+	assert.equal(done.remoteBranchRemoved, false);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	const next = call(a, "STARTED", "start", "--label", "moving", "--owner", owner);
+	const args2 = [...at(next, edit(next.path, "job")), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args2);
+	git(b, "fetch", "origin");
+	git(b, "switch", next.branch);
+	const later = edit(b, "other-device");
+	git(b, "push", "origin", next.branch);
+	const before = edit(a, "advance2");
+	git(a, "push", "origin", "dev");
+	call(a, "BLOCKED", "deliver", "--direct", "--cleanup-remote", "--target", "dev", ...args2);
+	assert.equal(git(origin, "rev-parse", next.branch), later);
+	assert.equal(git(origin, "rev-parse", "dev"), before);
+	assert.ok(existsSync(next.path));
+});

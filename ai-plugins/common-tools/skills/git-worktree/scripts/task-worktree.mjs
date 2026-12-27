@@ -16,7 +16,16 @@ import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { taskBranch, resume, publish, verifyRemote, requireTarget, pushTarget, retire } from "./task-remote.mjs";
+import {
+	taskBranch,
+	resume,
+	publish,
+	verifyRemote,
+	requireTarget,
+	pushTarget,
+	retire,
+	checkPullRequests,
+} from "./task-remote.mjs";
 
 import view from "./task-view.cjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
@@ -106,6 +115,57 @@ function changes(root, base, tip) {
 		base + ".." + tip,
 	);
 }
+// Keep the published source immutable. Each prefix must produce exactly the reviewed merge tree.
+function replaySeries(root, data, source, before, existing) {
+	linear(root, data.base, source);
+	check(git(root, "merge-base", before, source) === data.base, "目标已部分包含任务，需核实范围");
+	const series = (start, end) => git(root, "rev-list", "--reverse", start + ".." + end).split("\n");
+	const originals = series(data.base, source);
+	const allowed = ["refs/heads/" + data.branch, "refs/remotes/origin/" + data.branch];
+	const refs = git(
+		root,
+		"for-each-ref",
+		"--contains",
+		originals[0],
+		"--format=%(refname)",
+		"refs/heads",
+		"refs/remotes",
+		"refs/tags",
+	).split("\n");
+	check(
+		refs.every((ref) => allowed.includes(ref)) && allowed.every((ref) => refs.includes(ref)),
+		"任务有其他引用或上游缺失",
+	);
+	const expected = originals.map((sha) => {
+		const result = run(root, ["merge-tree", "--write-tree", before, sha], [0, 1]);
+		check(result.status === 0, "提交 " + sha + " 与目标有冲突，请核实该组改动");
+		return result.stdout.split("\n")[0];
+	});
+	const dir = join(dirname(root), basename(root) + "-replay-" + randomBytes(8).toString("hex"));
+	if (!existing) {
+		git(root, "worktree", "add", "--detach", dir, before);
+		context.replayPath = dir;
+		git(dir, "-c", "rerere.enabled=false", "cherry-pick", "--no-edit", ...originals);
+	}
+	const end = existing || head(dir);
+	linear(root, before, end);
+	const copies = series(before, end);
+	check(copies.length === originals.length, "重放提交数量不符");
+	const meta = (sha) => git(root, "show", "-s", "--format=%an%x00%ae%x00%at%x00%B", sha);
+	for (const [i, sha] of copies.entries()) {
+		check(
+			git(root, "rev-parse", sha + "^{tree}") === expected[i] && meta(sha) === meta(originals[i]),
+			"重放文件树、作者或说明变化",
+		);
+	}
+	if (!existing) {
+		clean(dir, true);
+		check(head(dir) === end && run(dir, ["symbolic-ref", "-q", "HEAD"], [0, 1]).status === 1, "重放目录已变化");
+		git(root, "worktree", "remove", "--", dir);
+		delete context.replayPath;
+	}
+	return { before, tip: end, count: copies.length };
+}
 function save(file, data) {
 	data.updatedAt = new Date().toISOString();
 	const tmp = file + ".new";
@@ -156,6 +216,7 @@ function inventory(root, common, registered) {
 				state,
 				remote: data.remote?.name,
 				publishedTip: data.remote?.tip,
+				replay: data.replay,
 			});
 		} catch (error) {
 			if (error.code !== "ENOENT") tasks.push({ task, state: "CHECK" });
@@ -220,9 +281,9 @@ async function main() {
 				"update --task <task> --tip <sha> --reviewer <thread>",
 				"wrap --task <task> --tip <sha> [--evidence <committed-file>]",
 				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
-				"deliver --target <branch> --task <task> --tip <reviewedSHA>",
+				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
 				"integrate --task <task> --tip <reviewedSHA>",
-				"finish --task <task> --tip <finalSHA>",
+				"finish --task <task> --tip <sourceSHA> [--cleanup-remote]",
 			],
 		};
 	const { values } = parseArgs({
@@ -249,6 +310,9 @@ async function main() {
 				].map((k) => [k, { type: "string" }]),
 			),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
+			direct: { type: "boolean" },
+			"cleanup-remote": { type: "boolean" },
+			"defer-cleanup": { type: "boolean" },
 			confirmed: { type: "boolean" },
 			temporary: { type: "boolean" },
 			label: { type: "string" },
@@ -276,6 +340,10 @@ async function main() {
 	);
 	const statusOnly = action === "status" && !args.length;
 	const delivering = action === "deliver";
+	const cleanupRemote = values["cleanup-remote"];
+	const defer = values["defer-cleanup"];
+	check(!(values.direct || defer) || delivering, "仅 deliver 可指定直接交付或延后清理");
+	check(!cleanupRemote || ((delivering || action === "finish") && !defer), "仅在实际收尾时指定远端清理");
 	const update = action === "update",
 		wrap = action === "wrap";
 	const owner = process.env.CODEX_THREAD_ID || values.owner;
@@ -616,9 +684,42 @@ async function main() {
 			if (run(root, ["show-ref", "--verify", "--quiet", tracking], [0, 1]).status === 0)
 				check(git(root, "rev-parse", tracking) === tip, "本地记录显示远端已变化");
 		}
+		let replay = data.replay;
+		const ownCheckpoint = () => {
+			check(
+				data.createdAt &&
+					owner &&
+					data.createdBy === owner &&
+					data.owner === owner &&
+					!data.history?.length &&
+					!data.reviewers?.length &&
+					data.kind === "work" &&
+					data.remote?.name === branch &&
+					data.remote.originId &&
+					verifyBranch(root, branch, tip, data.remote) &&
+					git(root, "rev-parse", "refs/remotes/origin/" + branch) === tip,
+				"非本线程独占的同名进度分支，保留并核对协作范围",
+			);
+			verifyRemote(root, data.remote);
+			checkPullRequests(root, branch);
+		};
+		if (cleanupRemote || (values.direct && data.remote)) ownCheckpoint();
+		if (replay) {
+			check(
+				action === "finish" &&
+					data.delivered === tip &&
+					data.requirePush &&
+					/^[0-9a-f]{40,64}$/.test(replay.before) &&
+					/^[0-9a-f]{40,64}$/.test(replay.tip),
+				"已重放，使用原任务 SHA 执行 finish",
+			);
+			ownCheckpoint();
+			replaySeries(root, data, tip, replay.before, replay.tip);
+		}
 		const finish = async (end) => {
+			const accepted = replay?.tip ?? tip;
 			check(!data.delivered || data.delivered === tip, "与已整合提交不符");
-			if (!archive) ancestor(root, tip, end);
+			if (!archive) ancestor(root, accepted, end);
 			clean(path, true);
 			check(!existsSync(join(data.gitDir, "commit-message.txt")), "本次提交说明仍在，核对归属后再收尾");
 			const { runWorktreeCleanup } = await import("../../cleanup-agent-resources/scripts/worktree-cleanup.mjs");
@@ -637,7 +738,7 @@ async function main() {
 			);
 			verify(tip);
 			clean(path, true);
-			if (!archive) ancestor(root, tip, primary());
+			if (!archive) ancestor(root, accepted, primary());
 			else {
 				primary();
 				save(file, {
@@ -645,10 +746,14 @@ async function main() {
 					archivePending: { tip, evidence: values.evidence },
 				});
 			}
-			if (data.remote?.temporary) {
+			if (replay) {
+				ownCheckpoint();
+				requireTarget(root, target, end);
+			}
+			if (!replay && (data.remote?.temporary || cleanupRemote)) {
 				// Only detach our verified temporary tracking pair. Shared branches keep their upstream until local deletion.
 				const detach = verifyBranch(root, branch, tip, data.remote);
-				retire(root, data, tip);
+				retire(root, data, tip, tip, cleanupRemote);
 				context.remoteBranchRemoved = true;
 				if (detach && verifyBranch(root, branch, tip, data.remote))
 					git(root, "branch", "--unset-upstream", "--", branch);
@@ -691,15 +796,22 @@ async function main() {
 					localBranchRemoved: false,
 				};
 			}
-			ancestor(root, tip, primary());
+			ancestor(root, accepted, primary());
 			verifyBranch(root, branch, tip, data.remote);
 			git(root, "branch", "-d", "--", branch);
 			run(root, ["show-ref", "--verify", "--quiet", "refs/heads/" + branch], [1]);
+			if (replay && (data.remote.temporary || cleanupRemote)) {
+				context.worktreeRemoved = true;
+				context.localBranchRemoved = true;
+				retire(root, data, tip, accepted, cleanupRemote);
+				context.remoteBranchRemoved = true;
+			}
 			unlinkSync(file);
 			return {
 				...context,
 				status: "COMPLETED",
-				tip,
+				tip: accepted,
+				...(replay ? { sourceTip: tip, replay } : {}),
 				worktreeRemoved: true,
 				localBranchRemoved: true,
 				remoteBranchRemoved: context.remoteBranchRemoved ?? data.remoteBranchRemoved ?? false,
@@ -719,7 +831,7 @@ async function main() {
 					tip,
 				};
 			}
-			if (data.requirePush) requireTarget(root, target, tip);
+			if (data.requirePush) requireTarget(root, target, before);
 			return await finish(before);
 		}
 		if (delivering) {
@@ -733,8 +845,12 @@ async function main() {
 		);
 		const fork = git(root, "merge-base", before, tip);
 		const rebased = fork !== before;
-		if (rebased) {
-			check(!data.remote, "已共享任务与目标分叉，保留现场并走 Rebase and merge PR，不改写远端");
+		if (rebased && data.remote && values.direct) {
+			replay = replaySeries(root, data, tip, before);
+			context.sourceTip = tip;
+			context.replay = replay;
+		} else if (rebased) {
+			check(!data.remote, "已推送任务与目标分叉。获准直接交付的自有进度分支用 deliver --direct，其他情况核实共享边界");
 			check(fork === data.base, "部分提交已经共享，停止变基");
 			check(
 				!git(
@@ -775,11 +891,14 @@ async function main() {
 			data.base = before;
 			save(file, data);
 		}
-		linear(root, before, tip);
-		git(root, "diff", "--check", before, tip);
+		const accepted = replay?.tip ?? tip;
+		linear(root, before, accepted);
+		git(root, "diff", "--check", before, accepted);
 		const prior = git(root, "status", "--porcelain", "-z", "-uall");
 		const staged = git(root, "diff", "--cached", "--raw", "--no-abbrev", "-z");
-		const touched = git(root, "diff", "--no-renames", "--name-only", "-z", before, tip).split("\0").filter(Boolean);
+		const touched = git(root, "diff", "--no-renames", "--name-only", "-z", before, accepted)
+			.split("\0")
+			.filter(Boolean);
 		const local = git(root, "status", "--porcelain", "-z", "--no-renames", "--ignored=matching", "-uall")
 			.split("\0")
 			.filter(Boolean)
@@ -789,28 +908,33 @@ async function main() {
 			"目标文件存在重叠改动",
 		);
 		verify(tip);
+		if (replay) {
+			verifyRemote(root, data.remote);
+			requireTarget(root, target, before);
+		}
 		check(primary() === before, "目标已变化");
-		git(root, "merge", "--ff-only", "--no-autostash", "--no-overwrite-ignore", tip);
+		git(root, "merge", "--ff-only", "--no-autostash", "--no-overwrite-ignore", accepted);
 		check(
-			primary() === tip &&
+			primary() === accepted &&
 				git(root, "diff", "--cached", "--raw", "--no-abbrev", "-z") === staged &&
 				git(root, "status", "--porcelain", "-z", "-uall") === prior,
 			"合后目标或原有差异变化，请核实，勿重试",
 		);
-		linear(root, before, tip);
-		save(file, { ...data, delivered: tip, requirePush: delivering });
+		linear(root, before, accepted);
+		save(file, { ...data, delivered: tip, replay, requirePush: delivering });
 		if (delivering) {
 			Object.assign(context, {
 				target,
 				before,
-				tip,
+				tip: accepted,
 				rebased,
 				linearHistory: true,
 				localIntegrated: true,
 			});
-			pushTarget(root, target, before, tip);
+			pushTarget(root, target, before, accepted);
 			context.targetPushed = true;
-			return await finish(tip);
+			if (defer) return { ...context, status: "PUSHED", tip: accepted, sourceTip: tip };
+			return await finish(accepted);
 		}
 		return {
 			...context,

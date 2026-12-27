@@ -76,7 +76,7 @@ export function pushTarget(root, target, before, tip) {
 	remote(root, "push", "--no-follow-tags", "--recurse-submodules=no", "origin", tip + ":refs/heads/" + target);
 	requireTarget(root, target, tip);
 }
-function checkPullRequests(root, name) {
+export function checkPullRequests(root, name) {
 	const url = origin(root);
 	if (isAbsolute(url)) return; // Local bare repositories have no hosted PRs.
 	const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(url);
@@ -109,11 +109,11 @@ function checkPullRequests(root, name) {
 		if (prs.status !== 0 || prs.stdout.trim() !== "[]") throw Error("存在开放 PR 或无法确认，保留任务分支");
 	}
 }
-export function retire(root, data, tip) {
+export function retire(root, data, tip, delivered = tip, authorized = false) {
 	const { name, temporary, originId } = data.remote;
 	checkName(name);
 	if (
-		!temporary ||
+		(!temporary && !authorized) ||
 		name !== data.branch ||
 		name === data.target ||
 		tip !== data.remote.tip ||
@@ -122,7 +122,7 @@ export function retire(root, data, tip) {
 		throw Error("临时分支归属或远端变化");
 	const target = head(root, data.target);
 	if (!target) throw Error("远端目标不存在");
-	remote(root, "merge-base", "--is-ancestor", tip, target);
+	remote(root, "merge-base", "--is-ancestor", delivered, target);
 	const primary = remote(root, "ls-remote", "--symref", "origin", "HEAD");
 	if (!primary.startsWith("ref: refs/heads/") || primary.startsWith("ref: refs/heads/" + name + "\t"))
 		throw Error("不能删除默认分支或默认分支未知");

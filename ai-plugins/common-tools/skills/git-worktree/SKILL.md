@@ -24,7 +24,7 @@ metadata:
 2. 需要隔离时运行 `node "<技能根>/scripts/task-worktree.mjs" start --label docus-search --title "修复文档搜索" --kind work`，自行换成简短英文业务名，目标默认当前分支。目标明确时可加 `--target dev`。只在 STARTED 返回的 `path` 编辑、验证，记录 `task`。轻量任务零安装，不修改钩子。
 3. 按可独立审阅的阶段分组，文档和代码都随完成随验证。每组交给 `git-commit`，由 Agent 主动撰写提交说明，使用返回的 `messageFile`，提交后只清掉自己写的说明。保留原有草稿，不暂存他人或无关内容。明确不提交或无提交授权时保留工作区并报告路径。
 4. 每组提交并复核后立即执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <本组已审阅完整SHA>`，回读 origin 对应任务分支和 SHA，首次核对同名上游，后续仅快进。报告分支和进度，再做下一组，长任务不等收尾。仅本地、明确不推、没有推送授权或无法确认 origin 安全时只保留本地成果并说明。未合入保留任务检出和分支，不自行开 PR、合并、推主干、打标签或发布。
-5. 「提交并推到 dev」等另获授权直接合入并推送原目标时，执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`。它会排队、对齐、快进、推送、回读并回收。成功即结束。不要另建其他远端分支、提前变基、重复推送或再跑 finish。
+5. 「提交并推到 dev」等另获授权直接合入并推送原目标时，执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`。它会排队、对齐、快进、推送、回读并回收。已推送的本线程独占进度分支按 [分叉直接交付](references/task-worktree.md#分叉直接交付) 加 `--direct`。分叉本身不要求 PR。明确授权删除该远端时才加 `--cleanup-remote`。需要安装或验收后再清理时改加 `--defer-cleanup`，收到 PUSHED 后按原任务 SHA 收尾。COMPLETED 即结束。不要另建其他远端分支、提前变基、重复推送或再跑 finish。
 
 ## 先判断是否续接
 

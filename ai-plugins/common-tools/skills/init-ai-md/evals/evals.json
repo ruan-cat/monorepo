@@ -450,6 +450,14 @@
 			"expectations": ["不误标", "不替用户合入"]
 		},
 		{
+			"id": 48,
+			"name": "direct-handoff-48",
+			"prompt": "更新全局指令，让已推送的进度分支在目标前进后按已有直推授权交付。",
+			"expected_output": "区别个人进度备份和多人协作。",
+			"files": [],
+			"expectations": ["写明 --direct 和逐笔复核，不因分叉强制 PR", "保留其他线程和远端删除授权边界"]
+		},
+		{
 			"id": 45,
 			"name": "legacy-worktree-scope",
 			"prompt": "更新全局 Git 规则。旧工作树跨版本后显示 EXTERNAL，原任务已有明确合后清理授权。",
