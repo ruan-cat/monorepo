@@ -2,17 +2,25 @@
 
 > 当需要编写破坏性变更提交时，参考此文件获取完整上下文和示例。
 
+## 用户只说“把这组提交了”
+
+旧版明确要求用户确认后才推送。新版同一句“帮我改一下”会把成果推到远端。即使只改 Markdown，依赖本地草稿流程的人也要改变用法。
+
+```text
+✨ feat(init-ai-md)!: 独立工作树默认逐组推送任务分支
+
+BREAKING CHANGE: 原来只要求修改会保留草稿，现在已验证成果自动提交并推送。
+需要本地提交的用户请指定“不推送”，要保留草稿请指定“不提交”。
+```
+
+若只是记录已有推送流程，执行结果未变，使用普通 docs。若第一笔新增 mode 且兼容 legacy，第二笔只迁移内部调用，第三笔才移除公开 legacy，只有第三笔用双标记。判断时检查可用性，不能按文件类型或是否出现“移除”自动定性。
+
 ## 示例：从项目提取技能并重构为通用版本
 
 ```text
 🦄 refactor(nitro-api-development)!: 从 11comm 项目提取技能并重构为通用版本
 
-BREAKING CHANGE: 删除了 reference.md 和 templates.md，替换为 references/ 和 templates/ 子目录结构。
-
-- 移除 reference.md
-- 移除 templates.md
-- 新增 references/ 子目录（含 7 个专项文档）
-- 新增 templates/ 子目录（含 2 个可复用 TypeScript 文件）
+BREAKING CHANGE: 旧版公开的 reference.md 和 templates.md 已删除。引用旧路径的脚本请改为读取 references/ 和 templates/ 下的对应文件。
 ```
 
 ## 示例对比：短 vs 长

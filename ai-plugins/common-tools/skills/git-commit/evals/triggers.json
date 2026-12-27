@@ -25,6 +25,11 @@
 			"id": "case-5",
 			"query": "帮我配置 commitlint 的 scope 白名单，不要拟提交文案。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "命令不再接受 --legacy，改成 --mode old。只根据这些差异写提交信息。",
+			"should_trigger": true
 		}
 	]
 }

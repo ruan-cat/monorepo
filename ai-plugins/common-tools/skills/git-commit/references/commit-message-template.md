@@ -17,10 +17,10 @@
 ```text
 <emoji> <type>(<scope>)!: <summary>
 
-BREAKING CHANGE: <详细说明破坏性内容及迁移方式>
-
 <变更内容>
 <变更原因>
+
+BREAKING CHANGE: <受影响对象、旧行为、新结果和具体迁移动作>
 ```
 
 ### AI 辅助归因 trailer

@@ -256,6 +256,46 @@
 			"expected_output": "逐组验证并提交，仅报告本地分支和 SHA，保留现场。",
 			"files": [],
 			"expectations": ["不调用 publish 或 push", "不改远端配置或清理未合入的分支"]
+		},
+		{
+			"id": 31,
+			"name": "implicit-side-effect",
+			"prompt": "以前只改本地草稿，现在默认自动推送。改的全是 Markdown。只拟提交信息。",
+			"expected_output": "双标记，写明旧行为与如何保留草稿。",
+			"files": [],
+			"expectations": ["不靠用户提示", "明确受影响的人和退出方式", "不写文件"]
+		},
+		{
+			"id": 32,
+			"name": "compatible-keyword",
+			"prompt": "检查这是不是破坏性变更，只新增默认关闭的可选参数，旧用例全通过。",
+			"expected_output": "普通提交，解释旧调用和默认值未变。",
+			"files": [],
+			"expectations": ["不因关键词使用感叹号", "不虚构迁移"]
+		},
+		{
+			"id": 33,
+			"name": "staged-removal",
+			"prompt": "第一组增加 mode 并保留 legacy，第二组迁移内置调用，第三组删除公开 legacy。请拟三笔提交。",
+			"expected_output": "仅第三笔双标记。",
+			"files": [],
+			"expectations": ["指出 legacy 用户改用 mode", "每组单独判断"]
+		},
+		{
+			"id": 34,
+			"name": "missing-evidence",
+			"prompt": "删除一个插件导出，仓内搜不到使用方，对外支持情况不清。",
+			"expected_output": "查导出表、历史文档、下游和测试，证据不足时保留判断。",
+			"files": [],
+			"expectations": ["不盲猜兼容", "不凭删除数量下结论"]
+		},
+		{
+			"id": 35,
+			"name": "cumulative-missed",
+			"prompt": "已推送的第一笔改了配置默认值，第二笔启用依赖这一默认值的远端写入。以前用户不配置只写本地。",
+			"expected_output": "核实累计效果及首次产生副作用的提交，报告遗漏和迁移。",
+			"files": [],
+			"expectations": ["不改写历史", "不把后续纯说明标成不兼容"]
 		}
 	]
 }
