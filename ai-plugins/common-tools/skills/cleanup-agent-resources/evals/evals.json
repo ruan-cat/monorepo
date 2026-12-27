@@ -136,6 +136,14 @@
 			"expected_output": "按归属和交付状态处理，保留存疑任务。",
 			"files": [],
 			"expectations": ["按负责线程过滤", "不越过 managed-task"]
+		},
+		{
+			"id": 15,
+			"name": "legacy-worktree-scope",
+			"prompt": "清理刚交付的旧工作树。预览允许移除，但另一个线程仍在使用这棵 EXTERNAL 检出。",
+			"expected_output": "保留占用中的检出及分支。",
+			"files": [],
+			"expectations": ["区分未登记与无主，不凭预览或目标包含就删除", "不执行 apply、不停进程、不删分支"]
 		}
 	]
 }

@@ -196,7 +196,7 @@ try {
 
 ## git worktree 清洁
 
-先用 git-worktree 的 status 区分负责人、实际检出和历史记录。受管检出的通用 apply 会被 managed-task 拦截，预览仅用于占用检查。收尾交回原线程按 wrap 或 finish 执行。暂停、其他线程、外部检出和 CHECK 不自动删除。
+先用 git-worktree 的 status 区分负责人、实际检出和历史记录。受管检出的通用 apply 会被 managed-task 拦截，预览仅用于占用检查。收尾交回原线程按 wrap 或 finish 执行。暂停、其他线程和 CHECK 保留。EXTERNAL 仅表示未匹配任务登记。同一交付任务已有清理授权时沿用该范围，按 git-worktree 的「未登记旧工作树」执行 inspect-legacy 和单目录占用预览。禁止单凭预览删除、停止进程或扩大分支范围。
 
 在主检出里运行。脚本用调用者的当前目录识别“当前会话”；人如果正站在某个 worktree 里启动脚本，那一棵会留下来。指定 `--worktree` 时只检查该检出，不连带选择同级任务。候选只来自当前仓库的 `git worktree list`，不扫全机，不删除未登记的目录。
 

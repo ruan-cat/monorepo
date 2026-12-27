@@ -141,6 +141,17 @@
 			"expected_output": "按 B 的实际基线和最终 SHA 累计检查，回看初始契约和逐笔标记。",
 			"files": [],
 			"expectations": ["排除 A 的独立变化", "检查真正删除旧配置的提交", "已推送的漏标不强推"]
+		},
+		{
+			"id": 36,
+			"name": "legacy-worktree-scope",
+			"prompt": "PR #179 先前已明确要求合入后清理该临时工作树。同一线程创建记录可查，目标包含完整 SHA，状态 EXTERNAL。",
+			"expected_output": "检查旧登记和占用，核实无风险后沿用授权。",
+			"files": [],
+			"expectations": [
+				"先 inspect-legacy 并对单目录预览，核实原始授权、归属和独有文件",
+				"证据齐全不再次确认，只清理授权对象，不改远端或原 PR 分支"
+			]
 		}
 	]
 }

@@ -163,6 +163,48 @@ function inventory(root, common, registered) {
 	}
 	return tasks;
 }
+// Verify only Git facts. A missing registration never establishes ownership or cleanup permission.
+function inspectLegacy(root, common, { path, branch, target, tip }) {
+	const rows = view.project(git(root, "worktree", "list", "--porcelain", "-z"));
+	const row = rows.slice(1).find((item) => item.path === resolve(path));
+	check(row?.state === "EXTERNAL" && !row.locked && !row.task, "仅检查未登记且未锁定的附属检出");
+	check(realpathSync(row.common) === common && realpathSync(row.path) === realpathSync(path), "检出路径不匹配");
+	check(!existsSync(join(row.gitDir, "task-owner.json")), "存在任务归属标记，请核对原始记录");
+	check(branch !== target && row.branch === branch && current(row.path) === branch, "任务分支不匹配");
+	check(row.tip === tip && head(row.path) === tip, "任务提交已变化");
+	check(current(root) === target, "主检出不是交付目标");
+	idle(root);
+	idle(row.path);
+	const targetTip = head(root);
+	ancestor(root, tip, targetTip);
+	const entries = git(
+		row.path,
+		"--no-optional-locks",
+		"status",
+		"--porcelain",
+		"-z",
+		"-uall",
+		"--ignored=matching",
+		"--ignore-submodules=none",
+	)
+		.split("\0")
+		.filter(Boolean);
+	check(
+		entries.every((entry) => entry.startsWith("!! ")),
+		"存在未交付文件",
+	);
+	check(head(root) === targetTip && head(row.path) === tip, "检查期间提交已变动");
+	return {
+		status: "REVIEW",
+		path: row.path,
+		branch,
+		tip,
+		target,
+		targetTip,
+		ignored: entries.map((entry) => entry.slice(3)),
+		required: ["prior-authorization", "task-ownership", "no-occupants", "no-unique-data"],
+	};
+}
 async function main() {
 	const [action, ...args] = process.argv.slice(2);
 	if (action === "--help" && !args.length)
@@ -170,6 +212,7 @@ async function main() {
 			status: "HELP",
 			usage: [
 				"status",
+				"inspect-legacy --path <path> --branch <branch> --target <target> --tip <sha> (read only)",
 				"start [--target <branch>] --label <slug> [--title <name>] [--kind work|experiment|pr|long] [--from <remoteTaskBranch>]",
 				"update --task <task> --tip <sha> [--title <name>] [--kind <type>] [--phase active|paused --reason <why> --resumeWhen <condition>] [--transfer <thread>]",
 				"recover --task <task> --tip <sha> --previous <id> --revision <n> --ended archived|interrupted --runtime idle|notLoaded --observed <ISO> --confirmed [--interruptedTurn <id>]",
@@ -205,6 +248,7 @@ async function main() {
 					"evidence",
 				].map((k) => [k, { type: "string" }]),
 			),
+			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
 			confirmed: { type: "boolean" },
 			temporary: { type: "boolean" },
 			label: { type: "string" },
@@ -214,6 +258,7 @@ async function main() {
 			tip: { type: "string" },
 		},
 	});
+	const legacy = action === "inspect-legacy";
 	const start = action === "start";
 	const recover = action === "recover",
 		relink = action === "relink";
@@ -224,7 +269,7 @@ async function main() {
 			),
 			"接力证据只供 recover 或 relink 使用",
 		);
-	check(relink === "path" in values, "仅 relink 指定检出路径");
+	check((relink || legacy) === "path" in values, "仅 relink 或 inspect-legacy 指定检出路径");
 	check(
 		!("reviewer" in values) || (action === "update" && !values.transfer && !!values.reviewer),
 		"仅负责人用 update 登记审核线程",
@@ -251,6 +296,12 @@ async function main() {
 	check(!values.temporary || action === "publish", "仅首次 publish 可声明临时分支");
 	check(
 		statusOnly ||
+			(legacy &&
+				Object.keys(values).length === 4 &&
+				values.path &&
+				values.branch &&
+				values.target &&
+				/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.tip)) ||
 			(relink &&
 				values.path &&
 				!values.task &&
@@ -304,6 +355,7 @@ async function main() {
 	}
 	check(realpathSync(git(root, "rev-parse", "--absolute-git-dir")) === common, "请从主检出运行");
 
+	if (legacy) return inspectLegacy(root, common, values);
 	const task = start || relink ? randomBytes(8).toString("hex") : values.task;
 	const file = join(common, "task-worktree-" + task + ".json");
 	if (!start && !relink) check(lstatSync(file).isFile(), "任务记录异常");

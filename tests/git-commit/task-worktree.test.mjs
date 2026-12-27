@@ -404,3 +404,44 @@ test("旧版外部工作树仅更新跳转，不能取得管理权限", (t) => {
 	assert.equal(row.history[0].id, from);
 	assert.equal(git(folder, "rev-parse", "HEAD"), base);
 });
+
+test("PR 179 旧检出只核验交付事实，不授予清理权或接管其他任务", (t) => {
+	const { root, git, base, commit, call } = setup(t);
+	const path = join(root, "..", "legacy");
+	git(root, "worktree", "add", "-b", "task-pr179", path, "dev");
+	function inspect(tip = base, branch = "task-pr179", dir = path) {
+		const out = spawnSync(
+			process.execPath,
+			[entry, "inspect-legacy", "--path", dir, "--branch", branch, "--target", "dev", "--tip", tip],
+			{ cwd: root, encoding: "utf8" },
+		);
+		return JSON.parse(out.stdout);
+	}
+	const result = inspect();
+	assert.equal(result.status, "REVIEW");
+	assert.ok(result.required.includes("task-ownership"));
+	assert.equal(inspect(base, "other").status, "BLOCKED");
+	git(root, "worktree", "lock", path);
+	assert.equal(inspect().status, "BLOCKED");
+	git(root, "worktree", "unlock", path);
+	writeFileSync(join(path, "draft"), "mine");
+	assert.equal(inspect().status, "BLOCKED");
+	const tip = commit(path, "draft", "unique");
+	assert.equal(inspect().status, "BLOCKED");
+	assert.equal(inspect(tip).status, "BLOCKED");
+	git(root, "merge", "--ff-only", "task-pr179");
+	writeFileSync(join(root, ".git", "info", "exclude"), "local-only\n");
+	writeFileSync(join(path, "local-only"), "preserve");
+	assert.deepEqual(inspect(tip).ignored, ["local-only"]);
+	assert.ok(existsSync(join(path, "local-only")));
+	const managed = call("start");
+	assert.equal(inspect(managed.tip, managed.branch, managed.path).status, "BLOCKED");
+	assert.ok(existsSync(managed.path));
+	rmSync(join(path, "local-only"));
+	assert.deepEqual(inspect(tip).ignored, []);
+	git(root, "worktree", "remove", "--", path);
+	git(root, "branch", "-d", "--", "task-pr179");
+	assert.equal(existsSync(path), false);
+	assert.ok(existsSync(managed.path));
+	assert.equal(git(root, "branch", "--list", "task-pr179"), "");
+});

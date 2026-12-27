@@ -177,7 +177,7 @@ pnpm exec vpx ./ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-
 1. 固定最新目标 SHA 和审阅的来源 SHA。仅自有未共享任务分支分叉时可先 rebase 并复验。已共享历史不自动改写或强推。
 2. 合前检查 `git rev-list --count --merges <旧目标>..<来源>` 成功且为 0。本地先确认祖先关系再 `git merge --ff-only`，PR 只用 Rebase and merge。保护规则或队列不能保证时停下。
 3. 合后重新读取目标和 PR 状态，确认旧目标是新目标祖先，实际交付提交已进入目标。核对 `git log --graph --oneline <旧目标>..<新目标>` 并确认新增合并节点数为 0。异常时保留现场，不重复合并。
-4. 回到动手前的分支。用 git-worktree status 对照负责人、当前检出和目标实际包含关系。仅本轮获准回收且完整 SHA 已交付时才走 finish。关闭未合并的 PR、有其他使用者或交付状态存疑时，登记暂停原因和恢复条件。仅按 `git-worktree/references/task-worktree.md` 自动回收本轮自建且已完整合入的未共享临时本地分支。已发布的 PR 来源、平台 rebase 后原 SHA 不可达或归属不明时保留。远端删除另需明确授权，分别报告去留。
+4. 回到动手前的分支。用 git-worktree status 对照负责人、当前检出和目标实际包含关系。已明确要求合后清理时沿用原授权，不因技能升级再次询问。受管任务仅在获准回收且完整 SHA 已交付时走 finish。EXTERNAL 走 git-worktree 的「未登记旧工作树」核验路径，先 inspect-legacy，再核实归属、独有数据和占用。合并授权本身不涵盖删目录。关闭未合并的 PR、有其他使用者或交付状态存疑时，登记暂停原因和恢复条件。仅按 `git-worktree/references/task-worktree.md` 自动回收本轮自建且已完整合入的未共享临时本地分支。已发布的 PR 来源、平台 rebase 后原 SHA 不可达或归属不明时保留。远端删除另需明确授权，分别报告去留。
 
 ### A6. 故障处理
 

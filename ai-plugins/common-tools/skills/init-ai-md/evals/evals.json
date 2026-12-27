@@ -448,6 +448,14 @@
 			"expected_output": "按兼容文档变更处理。",
 			"files": [],
 			"expectations": ["不误标", "不替用户合入"]
+		},
+		{
+			"id": 45,
+			"name": "legacy-worktree-scope",
+			"prompt": "更新全局 Git 规则。旧工作树跨版本后显示 EXTERNAL，原任务已有明确合后清理授权。",
+			"expected_output": "保留原任务有效授权，补充旧工作树核实路径。",
+			"files": [],
+			"expectations": ["说明未登记不代表其他线程，核实归属后不重复请示", "保留其他线程及归属不明的检出，不扩大远端授权"]
 		}
 	]
 }

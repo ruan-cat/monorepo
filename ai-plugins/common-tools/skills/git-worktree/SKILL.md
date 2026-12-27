@@ -40,7 +40,7 @@ metadata:
 
 - 取业务短名和用户看得懂的标题。类型选 `work`、`experiment`、`pr`、`long`。Codex 自动绑定 CODEX_THREAD_ID，其他宿主有稳定会话编号时每次传 `--owner`，无可靠编号不代填。不要把进程号或分支名当负责人。
 - 用途改变用 `update --task <编号> --tip <完整SHA> --title "新名称" --kind long`。不移动目录，不改分支。暂停、接力先按 [操作与恢复](references/task-worktree.md) 登记。
-- 正常结束及用户要求清理时，主动运行 `status`，按 `worktrees` 盘点真实检出，按 `tasks` 查漏。只处理本轮自建、负责线程一致、已获准收尾的任务。已由 deliver 或 finish 完成的不重复处理。无成果的空任务或已确认交付的任务用 `wrap --task <编号> --tip <已复核完整SHA>`，逐个确认结果。
+- 正常结束及用户要求清理时，主动运行 `status`，按 `worktrees` 盘点真实检出，按 `tasks` 查漏。受管任务只处理本轮自建、负责线程一致、已获准收尾的检出。EXTERNAL 表示未匹配任务记录，按 [未登记旧工作树](references/task-worktree.md#未登记旧工作树) 核实原任务和既有清理授权，不因升级重复询问。已由 deliver 或 finish 完成的不重复处理。无成果的空任务或已确认交付的任务用 `wrap --task <编号> --tip <已复核完整SHA>`，逐个确认结果。
 - 实验淘汰先核实证据、复跑步骤和无人依赖。获准保留历史分支并回收目录时，给 wrap 加 `--evidence <已提交的实验记录相对路径>`。其他情况保留并说明下一步。会话结束、文件干净或 PR 关闭都不能单独证明已交付。
 
 ## 其他请求

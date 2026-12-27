@@ -34,14 +34,23 @@ node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完�
 
 ## 任务身份、交接与回收
 
-`status.worktrees` 包含 Git 所有检出，PRIMARY 为主检出，EXTERNAL 为外部检出。按 Git 管理目录关联，不凭文件夹尾缀认领。改过路径或分支的记录按 CHECK 保护，先对比 tasks 中原路径、原分支和 actualPath、actualBranch，再联系负责线程。孤立记录仅留在 tasks。可选的本机 `~/.agents/worktree-labels.json` 使用 gitDir、branch、title、thread 作为历史显示提示，relatedThread 不授予写权限。状态描述脚本进度，不表示对话在线。
+`status.worktrees` 包含 Git 所有检出，PRIMARY 为主检出，EXTERNAL 为未匹配任务登记的检出，不能据此判断创建时间或负责人。按 Git 管理目录关联，不凭文件夹尾缀认领。改过路径或分支的记录按 CHECK 保护，先对比 tasks 中原路径、原分支和 actualPath、actualBranch，再联系负责线程。孤立记录仅留在 tasks。可选的本机 `~/.agents/worktree-labels.json` 使用 gitDir、branch、title、thread 作为历史显示提示，relatedThread 不授予写权限。状态描述脚本进度，不表示对话在线。
 
 从主检出执行。以下操作都带 `--task <编号> --tip <完整SHA>`，只在已核实本线程归属和授权后执行。其他客户端无 CODEX_THREAD_ID 时用相同的可信 `--owner`，它只用于防止误操作。
 
 1. 需要保留时执行 `update --phase paused --reason "等待评审" --resumeWhen "评审通过"`。PAUSED 禁止交付和回收。复工用 `update --phase active`。只有双方已明确交接才由原负责人执行 `update --transfer <接手线程ID>`，接手方核对状态和 SHA。跨设备仍需 publish，元数据不随 Git 推送。
 2. 标准交付沿用 deliver 或 finish。其余可收尾任务执行 wrap。COMPLETED 表示目录及本轮临时本地分支已回收。RETAINED 或 BLOCKED 时保留并报告原因。未交付、已共享或仍被其他人使用时不得借空任务路径回收。
 3. 仅本地 experiment 的归档允许保留独有提交。记录必须在 tip 内，先核对该文件确实包含结果、版本和复跑方法。执行 `wrap --evidence docs/result.md`，ARCHIVED 仅移除检出，保留本地分支及 Git 公共目录下的 worktree-archive- 编号.json 回执。它不删除远端、不等于已合并。实验转产品先 update 标题和类型，禁止继续按淘汰方案处理。
-4. 异常退出不触发删除。下次进入仓库先查 status，只有负责线程复核后再收尾，不按时间批删。旧记录、外部检出、归属不明或变基改写的 PR 只提示，不能自动接管。
+4. 异常退出不触发删除。下次进入仓库先查 status，只有负责线程复核后再收尾，不按时间批删。不自动接管其他任务、登记漂移或归属不明的检出。变基后原提交不可达时单独复核，不能按已包含处理。
+
+### 未登记旧工作树
+
+适用于同一任务跨版本执行。例如 PR #179 的对话已明确要求合并后回收该任务工作树。升级、上下文压缩或重新加载技能不撤销可核实的原授权。仅要求合并、只读盘点、PR 关闭、目录干净或已有对话链接都不足以授权删除。
+
+1. 对照原始请求和后续限制，核实清理范围。用本任务创建记录或持续使用与明确交接证据，交叉核对仓库、路径、分支、PR 和最终提交。确认没有其他持有人、活跃线程或受管记录冲突。仅凭目录名、EXTERNAL 或关联提示不能认领，不能伪造登记或用 relink 取得权限。
+2. 从主检出执行 `node scripts/task-worktree.mjs inspect-legacy --path "<绝对路径>" --branch <临时分支> --target <已检出目标> --tip <完整SHA>`（脚本路径相对 git-worktree 技能根）。REVIEW 只确认 Git 事实，不写入、不授权。核对目标和远端交付结果。BLOCKED 保留，尤其是锁定、独有提交、草稿、登记异常、原 SHA 不可达。
+3. 用 cleanup-agent-resources 的 `node scripts/worktree-cleanup.mjs --repo "<主检出>" --worktree "<绝对路径>"` 单目录预览。确认选中同一目录、进程观测已知、无占用或待停进程。逐项核实 ignored，只在已有授权内清理本任务可重建产物，保留本地配置、未知数据和链接目标。重新检查直至 ignored 为空、预览无阻碍。不要用通用 apply 顺带操作分支。
+4. 已有授权覆盖且证据齐全时，不再询问。紧邻操作再核对归属、占用、路径、锁和两端提交未变，用 `git worktree remove -- "<绝对路径>"` 正常移除单个目录。仅限本任务自建、有证据、获准回收且未共享的本地临时分支，在检出消失、分支仍指向原 SHA、目标完整包含、无其他占用后用 `git branch -d -- <临时分支>`。回读 worktree list 和本地引用。保留原 PR 来源、共享分支、远端和标签。失败不强删，报告实际去留。发现风险仅暂停受影响对象，只询问无法自行核实的授权缺口。
 
 ## 脚本管理的任务
 
