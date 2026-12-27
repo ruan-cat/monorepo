@@ -19,9 +19,19 @@ related_skills: []
 
 代理把类型检查通过和防御所有极端情况当成迁移目标，忽略了框架已有的类型推断和构建器已有的复制能力。另一个独立问题出在 utils 的生产编译范围。测试引入 Vitest，再经 optional-types 引入 happy-dom，指定 `types` 仍会沿依赖链加载这些声明。
 
+### tsdown 配置为何反复返工
+
+**规划把独立检查器的失败条件写得过宽，执行又把验收手段写进了每次构建。** 以 `packages/claude-notifier/tsdown.config.ts` 为例，沿合入后的 Git 历史可以区分三处决策。
+
+1. **规划。** 初版 [02 设计](https://github.com/ruan-cat/monorepo/blob/a23ff0d442bdd272647049509bc75331b5a9427c/openspec/changes/02-26-1225-migrate-tsup-to-tsdown/design.md#L13-L15) 要求逐包翻译选项，12 个包的任务都写了“显式配置”。其中只有 skill-check 明确要求从模块清单追溯许可，但 [缺失许可场景](https://github.com/ruan-cat/monorepo/blob/a23ff0d442bdd272647049509bc75331b5a9427c/openspec/changes/02-26-1225-migrate-tsup-to-tsdown/specs/package-build-outputs/spec.md#L21-L33) 把来源不明就拒绝生成、保护旧产物写成了通用要求。普通包和独立检查器的边界在这里丢失了。
+2. **执行。** [通知包任务 3.1](https://github.com/ruan-cat/monorepo/blob/a23ff0d442bdd272647049509bc75331b5a9427c/openspec/changes/02-26-1225-migrate-tsup-to-tsdown/tasks.md#L33) 要求保留 CJS、node-notifier 外置、素材和监听。[试点记录](https://github.com/ruan-cat/monorepo/blob/deb65746365f760481a57da9568e1c968a03b1f1/openspec/changes/02-26-1225-migrate-tsup-to-tsdown/agent-progress.md#L3) 确认两个入口各内联了 1,010 字节的 Rolldown 运行时代码，值得核对随包说明。实现又在构建时 [锁死两份许可文件的哈希](https://github.com/ruan-cat/monorepo/blob/73217220d887f6b85720547d9d878a4cf8869438/packages/claude-notifier/tsdown.config.ts#L61-L72)，并 [重列四项依赖](https://github.com/ruan-cat/monorepo/blob/73217220d887f6b85720547d9d878a4cf8869438/packages/claude-notifier/tsdown.config.ts#L145-L148)。初版工件没有指定这两种做法。
+3. **复核。** 试点记录了独立复核和产物通过，未给出默认外置或静态随包说明无法满足要求的对照。后续 [改用内置复制](https://github.com/ruan-cat/monorepo/commit/12ad9fe1d34f0bc315fdd920972094eb2a26b177) 时仍保留许可处理和依赖表，直到两轮人工复审才分别移除。主代理在推广前漏查了这些例外是否必要。
+
+类型问题另有证据。[03 初版设计](https://github.com/ruan-cat/monorepo/blob/a23ff0d442bdd272647049509bc75331b5a9427c/openspec/changes/03-26-1225-upgrade-typescript-7-1/design.md#L14-L15) 已要求区分存量与新增，保留原检查范围。手写 Nitro 泛型和修补第三方声明是实现选择。把已运行的核查全部勾选、仅在复验段落保留失败结果，又让未解决的诊断从待办中消失。
+
 ## 有效修复
 
-[修复快照](https://github.com/ruan-cat/monorepo/commit/08ac1cf6d9c15223c31440b3db418969cb1f25d8) 保留通知服务的回调写法，将 `packages/skill-router-mcp` 下的 `server/routes/favicon.ico.get.ts` 和 `server/api/mcp.post.ts` 恢复到 dev 原文。图标路由直接表达跳转语义。
+[合入历史中的修复快照](https://github.com/ruan-cat/monorepo/commit/be5ef8c8f4a933f512b9eb34a4472456c8af249b) 保留通知服务的回调写法，将 `packages/skill-router-mcp` 下的 `server/routes/favicon.ico.get.ts` 和 `server/api/mcp.post.ts` 恢复到 dev 原文。图标路由直接表达跳转语义。
 
 ```ts
 export default defineHandler(() => redirect("/favicon.svg", 302));
@@ -31,13 +41,17 @@ export default defineHandler(() => redirect("/favicon.svg", 302));
 
 把普通资源复制交还给 tsdown 的 `copy`，删除重复的许可扫描和构建钩子。六份配置从 369 行降至 203 行，没有把逻辑搬到新的辅助文件。通知素材的链接检查仍保留，因为直接复制会把指向素材树外的链接带入产物。
 
-内联依赖的许可文件随包分发。实测 pnpm 12.31.0 将 `dist` 子目录中名为 `LICENSE` 的第三方文件当成包自身的许可，导致 `docs-enhance` 和 `utils` 的压缩包漏掉仓根 `LICENSE.md`。仅给第三方许可文件名加上包名前缀，重新装包即同时保留两者。
+第一轮仍复制内联依赖的许可文件。实测 pnpm 12.31.0 将 `dist` 子目录中名为 `LICENSE` 的第三方文件当成包自身的许可，导致 `docs-enhance` 和 `utils` 的压缩包漏掉仓根 `LICENSE.md`。当时给第三方文件名加上包名前缀，重新装包即同时保留两者。
+
+后续 [七包删除构建期许可收集](https://github.com/ruan-cat/monorepo/commit/6435b5a871e0c5a8e6c6ce3d4ddfd2d27ba02143)，保留必要的静态说明，直接核对压缩包。再 [删除重复依赖表](https://github.com/ruan-cat/monorepo/commit/7d759e2a7e9237940ef31c458a491f9d127db6cf)。通知包首版试点 157 行，改用内置复制后 39 行，去掉许可处理后 31 行，去掉重复依赖表后 30 行。
 
 ## 复验实证
 
 在 Node 24.24.0 新进程中运行 `pnpm run ci`，代码构建 23/23、文档构建 13/13 通过。用 `pnpm pack` 打出 12 个包并独立安装，逐包比对根许可原文，验证 11 个 CLI 和 37 个运行时及源码入口。MCP 单测 41 项、Worker 测试 2 项、集成测试 4 项通过。健康检查返回 200，图标请求返回 302，目标为 `/favicon.svg`。
 
-本案例解决的是迁移引入的额外复杂度和接口可读性问题。`pnpm run typecheck` 仍有 9 条已知测试诊断，装包类型正例仍有 5 组延期，原始结果保留在 PR 中。
+[后两轮复验](https://github.com/ruan-cat/monorepo/blob/4364e0ef6e66067c6f2ee61de9491cd1c29898ae/openspec/changes/02-26-1225-migrate-tsup-to-tsdown/tasks.md#L122-L141) 分开比较。七包移除许可处理后，压缩包根许可与仓库原文一致，离线安装验证 16 个 ESM 入口、7 个 CJS 入口和 3 个 CLI。随后精简依赖配置，四包重建的 77 个文件与该轮基线逐字节一致。反例是 Domains 浏览器脚本，去掉内联会报 `ReferenceError: consola is not defined`，因此仅该 IIFE 保留整体内联。
+
+此处解决的是迁移引入的额外复杂度和接口可读性问题。`pnpm run typecheck` 仍有 9 条已知测试诊断，装包类型正例仍有 5 组延期，分别见 [03 未完成任务](https://github.com/ruan-cat/monorepo/blob/9ca9cbd156482281a309470d791a5a80564a2871/openspec/changes/03-26-1225-upgrade-typescript-7-1/tasks.md#L156-L177)。
 
 ## 后续约束
 
@@ -45,3 +59,4 @@ export default defineHandler(() => redirect("/favicon.svg", 302));
 2. 每次只改一个变量。先查公开类型入口、编译范围与测试依赖引入链，再决定是否需要显式类型或补丁。生产和测试分开时核对原文件仍受检。
 3. 先试工具自带能力。审查配置和辅助脚本的总复杂度。每个特殊分支都应能回答「删掉它，哪个真实用例会失败」。确实要保留的补丁应记录触发条件、复验方法和移除条件。
 4. 解开压缩包核对许可、静态资源和导出，再独立安装并调用真实入口。构建成功只能证明构建步骤通过。
+5. 写迁移工件时，分清普通包要交付的结果和独立工具才需要的失败处理。试点通过后先用默认配置做对照，再决定哪些例外值得推广。已复现但延期的故障保留为未勾选任务。
