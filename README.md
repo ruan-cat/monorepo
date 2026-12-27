@@ -63,7 +63,9 @@ pnpm run build:docs
 
 `pnpm test` 在端口 4000 启动 Vitest UI。只跑一次测试用 `pnpm exec vitest run`。
 
-`pnpm run typecheck` 会先通过 `pretypecheck` 按工作区依赖顺序执行各示例的 `prepare:types`，生成 Nuxt 配置和组件声明并检查 Vue 文件。随后 `vue-tsc` 检查根测试项目，TypeScript 7.1.2 按 [tsconfig.check.json](./tsconfig.check.json) 检查根项目引用、Nitro 和 Nuxt。单跑 `tsc -p tsconfig.json` 不会遍历子项目。技能模板仍由各自的目标项目验证。
+`pnpm run typecheck` 先由 Turbo 调度各示例的 `prepare:types`。输入未变时复用构建与 Vue 检查结果，缺失的配置和声明从缓存恢复。随后 `vue-tsc` 检查根测试项目，TypeScript 7.1.2 按 [tsconfig.check.json](./tsconfig.check.json) 检查根项目引用、Nitro 和 Nuxt。单跑 `tsc -p tsconfig.json` 不会遍历子项目。技能模板仍由各自的目标项目验证。
+
+排查缓存问题时，可用 `pnpm run pretypecheck --force` 重跑准备任务。准备完成后，用 `pnpm exec tsc -b tsconfig.check.json --noEmit --force` 强制复核 TypeScript 项目图。
 
 Windows 上若多个文档站同时写 Git 配置导致锁冲突，可用 `pnpm exec turbo run build:docs --concurrency=1` 串行复测。测试在高负载时超时，可用 `pnpm exec vitest run --reporter=default --maxWorkers=1` 重跑，保留原超时和断言。
 
