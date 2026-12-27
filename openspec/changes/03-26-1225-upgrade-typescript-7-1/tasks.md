@@ -1,5 +1,7 @@
 # 第 3 阶段任务
 
+**合入后仍未通过根类型检查。** 据 `f0cc3f40` 的复验记录，普通 pnpm 布局的 `pnpm run typecheck` 在 vue-tsc 阶段退出 1。下次处理从第 11 节的两个测试文件开始。第 12 节是独立装包的五组延期项，第 13 节单列上游声明和安装布局。保留原验收记录，本次只登记待办，原延期决定不变。
+
 先确认第二阶段证据。隔离试点对照旧版与 7.1.2，核对工作区实际清单，新增路径先补入相应组。 逐条记录命令、结果和提交，跨阶段条件见 [设计](design.md)。发现漏项先按文件补录并重新严格校验。
 
 **执行交接**　2026-12-26 起由本地 Codex 统筹，Astra X High 并行实测与交叉复核。Windows 使用独立检出，Linux 使用现有 PR 检查。继续工作前比对远端提交、[进度快照](agent-progress.md) 和 [风险索引](agent-findings.md)。
@@ -150,3 +152,26 @@
 - [x] [修改] `tsconfig.test.json` - 10.1 将分发技能的 `.cjs` 脚本纳入复合项目。普通 pnpm 布局下输入从 470 项增至 471 项，仅增加 `task-view.cjs`，合入后新增的 TS6307 消失。
 
 基线 `053798a2`。`pnpm run typecheck` 仍在 vue-tsc 阶段报告已延期的 9 条诊断。冷启动时 `noEmitOnError` 会阻止生成 Vue 声明，单跑 TS 7 还会缺少 `ProjectDomainDisplay.vue` 的类型。用同一严格配置单独生成该组件声明后，仅这条 TS2307 消失。未提交生成物或放宽检查。
+
+## 11. 根检查仍有 9 条测试诊断
+
+`tsconfig.path.json` 和 `tsconfig.test.json` 重复报告同一组 8 + 1 条。保留原测试断言和严格检查，不排除文件或添加忽略注释。
+
+- [ ] [修改] `packages/docs-enhance/tests/core.test.ts` - 11.1 处理第 70、71、80、82 行的 8 条诊断。核实 Markdown-it 查到的是图片且存在，收窄 remark 图片的 data 和 hProperties，保留原文、明暗图和双起点断言。
+- [ ] [修改] `packages/docs-enhance/tests/state-retry.test.ts` - 11.2 定位第 25 行 unified 注册 remark 插件的 TS2769，核对实际导出与宿主重载。保留暗色布局失败时两种主题一起重试的断言。
+- [ ] [验证] `tsconfig.check.json` - 11.3 在普通布局、不预置 Vue 声明的检出中，依次运行 `pnpm run build`、`pnpm --filter @ruan-cat/docs-enhance run test`、`pnpm run typecheck` 和 `pnpm exec tsc -b tsconfig.check.json --noEmit --force`。核对各项退出 0、原项目和测试输入仍在、真实组件声明已生成。若冷启动仍报第 10 节的 TS2307，单独定位，不手补声明。
+
+## 12. 独立装包的五组延期项
+
+沿用 [原始消费矩阵](../02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1227-tar-consumers.md) 的编译器和宿主，在工作区外重装实际 tar。正例通过 28/33，负例按预期拒绝 33/33。保留 `strict`、`noEmit`、`skipLibCheck: false`，不引入仓内路径映射或宿主补丁。每组在原正例通过且负例仍被拒绝后勾选。若只复现上游问题，保留未勾选状态和复现条件。新增失败另计。
+
+- [ ] [验证] `packages/utils/src/unplugin-vue-router/index.ts` - 12.1 在 TS 5.0.4 对照路由单测样本与自动导入组合入口，定位组合下的 9 条诊断，保留错误参数检查。
+- [ ] [验证] `packages/utils/src/vueuse/index.ts` - 12.2 在 TS 5.0.4 分开核对 Vue 声明的 6 条和 useAxios 模块扩充的 TS2383，保留五泛型重载及公开版本范围。
+- [ ] [验证] `packages/vitepress-preset-config/package.json` - 12.3 在 TS 7.1.2 分别复验公开的 `./config`、`./theme`，用上游 UserConfig 单独导入对照 21 条诊断。
+- [ ] [验证] `packages/vitepress-preset-config/tsdown.config.ts` - 12.4 在 TS 7.1.2 复验非公开 dist 声明的 11 条诊断，仅用来区分生成和上游问题，不新增导出路径。
+- [ ] [验证] `packages/vuepress-preset-config/src/index.ts` - 12.5 在 TS 7.1.2 对照可选模块齐备与缺失的宿主，核查 22 条诊断里的 MathJax、upath 和旧编译器 API 引用。
+
+## 13. 单独复核声明和安装布局
+
+- [ ] [验证] `packages/vitepress-preset-config/tsconfig.build.json` - 13.1 上游更新后，在普通布局运行 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit --skipLibCheck false`，逐项比对第 6 节的 17 条第三方声明诊断。保留该包现有构建例外，不恢复四个补丁。
+- [ ] [验证] `pnpm-workspace.yaml` - 13.2 用同一锁文件在普通布局与全局虚拟存储分别复验 vue-tsc，核对 `@vue/compiler-core` 对 `@babel/types` 的解析路径和 TS2307。单列仅在特定布局出现的诊断，避免计入第 11、12 节。
