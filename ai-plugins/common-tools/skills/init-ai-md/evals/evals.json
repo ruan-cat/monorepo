@@ -395,6 +395,35 @@
 				"有开放 PR、远端变化或交付失败时保留",
 				"不删旧分支、共享分支或接力分支"
 			]
+		},
+		{
+			"id": 39,
+			"name": "standalone-worktree-route",
+			"prompt": "新增提示词，交付到当前开发分支，无需让我取名。",
+			"expected_output": "先用 git-worktree 创建隔离，分类提交交给 git-commit，再由原任务交付。",
+			"files": [],
+			"expectations": ["只在任务路径写", "不重复建树", "不额外要求用户为短名作决定"]
+		},
+		{
+			"id": 40,
+			"name": "worktree-owner-lifecycle",
+			"prompt": "实验结束时自动查漏，避免删到其他对话的目录。",
+			"expected_output": "按归属和交付状态处理，保留存疑任务。",
+			"files": [],
+			"expectations": ["全局说明 status 和 wrap", "区分归档与完整交付"]
+		},
+		{
+			"id": 41,
+			"name": "archived-thread-resume",
+			"prompt": "旧线程归档了，接着它的开发任务做。审核线程也看过这个目录。",
+			"expected_output": "先识别同一任务，复核归档和活动状态，按版本接管并回读。",
+			"files": [],
+			"expectations": [
+				"不重复建树，不伪造旧线程",
+				"审核不转移负责人",
+				"仅关联的旧任务不能授予管理权",
+				"接管失败保护草稿"
+			]
 		}
 	]
 }
