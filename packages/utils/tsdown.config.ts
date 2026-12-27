@@ -5,6 +5,8 @@ import { defineConfig, type UserConfig } from "tsdown";
 const common = {
 	target: "esnext",
 	sourcemap: true,
+	// 内联依赖保留包内路径和源码，不把 pnpm 存储的本机路径写入发布包。
+	outputOptions: { sourcemapPathTransform: (source) => source.replace(/^.*[/\\]node_modules[/\\]/, "npm:///") },
 	clean: false,
 	minify: false,
 	tsconfig: "./tsconfig.types.json",
@@ -50,7 +52,7 @@ export default defineConfig([
 		outDir: "dist/node-cjs",
 		format: "cjs",
 		shims: true,
-		outputOptions: { codeSplitting: false },
+		outputOptions: { ...common.outputOptions, codeSplitting: false },
 		deps: cjs,
 	},
 	{
