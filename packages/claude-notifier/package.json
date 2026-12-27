@@ -60,6 +60,7 @@
 		"deploy": "wrangler deploy",
 		"dev": "tsdown --watch",
 		"prebuild": "node ../../scripts/run-automd.cjs",
+		"test": "node --test tests/remove-task.test.mjs",
 		"test:cli:prod": "node dist/cli.cjs --help",
 		"test:cli:task-complete:with-icon:prod": "node dist/cli.cjs task-complete -s manbo -i alice/timeout.gif",
 		"test:cli:task-complete:with-icon": "vpx ./src/cli.ts task-complete -s manbo -i alice/timeout.gif",

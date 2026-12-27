@@ -21,17 +21,14 @@
 import { removeTaskStrict } from "../core/timer.ts";
 import path from "node:path";
 
-// 获取 cwd 参数
-const cwdArg = process.argv[2];
-const cwd = cwdArg ? path.resolve(cwdArg) : process.cwd();
-
-try {
-	// 删除任务
-	removeTaskStrict(cwd);
-	console.log(`✅ Task removed successfully for: ${cwd}`);
-	process.exit(0);
-} catch (error) {
-	console.error(`❌ Failed to remove task for: ${cwd}`);
-	console.error(error);
-	process.exit(1);
+if (import.meta.main) {
+	const cwd = path.resolve(process.argv[2] || ".");
+	try {
+		removeTaskStrict(cwd);
+		console.log(`✅ Task removed successfully for: ${cwd}`);
+	} catch (error) {
+		console.error(`❌ Failed to remove task for: ${cwd}`);
+		console.error(error);
+		process.exitCode = 1;
+	}
 }
