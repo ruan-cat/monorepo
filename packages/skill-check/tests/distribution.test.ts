@@ -95,6 +95,21 @@ it("检查器仅供工作区与 Creator 使用，禁止 npm 发布", () => {
 	expect(manifest).not.toHaveProperty("publishConfig");
 });
 
+it.each([
+	["scripts/creator-bundle.mjs", "用法 node scripts/creator-bundle.mjs"],
+	["src/central.ts", "中央巡检未完成"],
+])("通过工作区链接执行 %s 不能静默跳过参数检查", (entry, message) => {
+	const file = join(repository, "node_modules/@ruan-cat/skill-check", entry);
+	const args = entry.endsWith(".ts") ? ["--import", "vite-plus/register"] : [];
+	const result = spawnSync(process.execPath, [...args, file, "--invalid"], {
+		cwd: repository,
+		encoding: "utf8",
+		env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP },
+	});
+	expect(result.status, result.stderr).toBe(2);
+	expect(result.stderr).toContain(message);
+});
+
 describe("Creator 独立检查器", () => {
 	let temporary: string;
 	let build: Awaited<ReturnType<typeof buildCreatorBundle>>;

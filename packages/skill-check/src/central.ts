@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { Github, GithubListError, type Repo } from "./github";
 import {
 	baselineFor,
@@ -510,7 +509,7 @@ async function main() {
 		);
 	if (status.exitCode) process.exitCode = status.exitCode;
 }
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main) {
 	main().catch(() => {
 		console.error("中央巡检未完成，请核对可信配置、额度和访问范围。");
 		process.exitCode = 2;

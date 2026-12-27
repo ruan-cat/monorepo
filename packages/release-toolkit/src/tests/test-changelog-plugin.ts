@@ -3,7 +3,6 @@
 /**
  * 测试 changelog-with-changelogen 插件的功能
  */
-import { pathToFileURL } from "node:url";
 import { consola } from "consola";
 import { generateChangelogFromGitHistory, generateHybridChangelog } from "../plugins/changelog-with-changelogen.js";
 
@@ -84,6 +83,6 @@ async function testChangelogPlugin() {
 }
 
 // 运行测试
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
 	testChangelogPlugin();
 }
