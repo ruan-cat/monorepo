@@ -1,5 +1,14 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
@@ -7,6 +16,79 @@ import { expect, test } from "vitest";
 
 const root = resolve(import.meta.dirname, "../..");
 const formattingFiles = ["lint-staged.config.js", ".rumdl.toml", ".oxfmtrc.json"];
+
+test("轻量 Worktree 提交 SQL、文档和提示词，不调用包管理器或改变主检出", async () => {
+	const hooks = (await import("../../simple-git-hooks.mjs")).default;
+	const sandbox = mkdtempSync(join(tmpdir(), "hook without install "));
+	const main = join(sandbox, "main repo");
+	const linked = join(sandbox, "other checkout");
+	const env = isolatedEnv(main);
+	delete env.NODE_PATH;
+	const git = (cwd: string, ...args: string[]) =>
+		execFileSync("git", args, { cwd, env, encoding: "utf8", stdio: "pipe" }).trim();
+	try {
+		mkdirSync(main);
+		git(main, "init", "-q", "--template=");
+		git(main, "config", "user.name", "Hook Fixture");
+		git(main, "config", "user.email", "fixture@example.invalid");
+		writeFileSync(join(main, "package.json"), '{"name":"fixture","private":true,"type":"module"}');
+		mkdirSync(join(main, "ai-plugins"));
+		const roots = ["common-tools", "dev-skills", "low-frequency-skill"].map((name) => `ai-plugins/${name}/skills`);
+		writeFileSync(
+			join(main, "ai-plugins/skill-registry.json"),
+			JSON.stringify({ schemaVersion: "1", roots, skills: [] }),
+		);
+		for (const file of [...formattingFiles, "commitlint.config.cjs"]) copyFileSync(join(root, file), join(main, file));
+		git(
+			main,
+			"add",
+			"--",
+			"package.json",
+			"ai-plugins/skill-registry.json",
+			...formattingFiles,
+			"commitlint.config.cjs",
+		);
+		git(main, "commit", "-qm", "base");
+		const index = git(main, "write-tree");
+		mkdirSync(join(main, "node_modules/@ruan-cat"), { recursive: true });
+		for (const name of [".bin", "lint-staged", "commitlint", "rumdl", "oxfmt", "@ruan-cat/commitlint-config"]) {
+			symlinkSync(join(root, "node_modules", name), join(main, "node_modules", name), "junction");
+		}
+		const trap = join(sandbox, "trap");
+		mkdirSync(trap);
+		for (const tool of ["pnpm", "npm", "npx"]) {
+			writeFileSync(join(trap, tool), "#!/bin/sh\ntouch attempted-install\nexit 99\n", { mode: 0o755 });
+		}
+		env.PATH = [trap, process.env.PATH].join(delimiter);
+		mkdirSync(join(main, ".git/hooks"), { recursive: true });
+		for (const [name, script] of Object.entries(hooks)) {
+			writeFileSync(join(main, ".git/hooks", name), "#!/bin/sh\n" + script + "\n", { mode: 0o755 });
+		}
+		git(main, "worktree", "add", "-q", "-b", "test-lite", linked, "HEAD");
+		writeFileSync(join(linked, "migration.sql"), "SELECT 1;\n");
+		writeFileSync(join(linked, "guide.md"), "##    中文ABC\n");
+		writeFileSync(join(linked, "task.prompt.md"), "#    提示词Git\n");
+		git(linked, "add", "--", "migration.sql", "guide.md", "task.prompt.md");
+		const rejected = spawnSync("git", ["commit", "-qm", "invalid"], { cwd: linked, env, encoding: "utf8" });
+		expect(rejected.status).toBe(1);
+		expect(rejected.stdout + rejected.stderr).toMatch(/subject-empty|type-empty/);
+		git(linked, "commit", "-qm", "📃 docs(root): 调整轻量任务文档");
+		expect(git(linked, "show", "HEAD:guide.md")).toBe("## 中文 ABC");
+		expect(git(linked, "show", "HEAD:task.prompt.md")).toBe("# 提示词 Git");
+		expect(git(linked, "show", "HEAD:migration.sql")).toBe("SELECT 1;");
+		expect(git(main, "write-tree")).toBe(index);
+		expect(existsSync(join(main, "guide.md"))).toBe(false);
+		writeFileSync(join(linked, "pnpm-lock.yaml"), "different");
+		expect(() => git(linked, "hook", "run", "pre-commit")).toThrow(/Worktree differs/);
+		rmSync(join(linked, "pnpm-lock.yaml"));
+		expect(existsSync(join(linked, "node_modules"))).toBe(false);
+		expect(git(linked, "status", "--porcelain", "--ignored")).toBe("");
+		git(main, "worktree", "remove", "--", linked);
+		expect(existsSync(linked)).toBe(false);
+	} finally {
+		rmSync(sandbox, { recursive: true, force: true });
+	}
+}, 30000);
 
 function isolatedEnv(cwd: string): NodeJS.ProcessEnv {
 	const env = { ...process.env };
@@ -50,9 +132,9 @@ test("提交技能模板时只使用仓库根的 lint-staged 配置", async () =
 		writeFileSync(join(cwd, "literal1.md"), "unrelated\n");
 		git("--literal-pathspecs", "add", "--", "literal[1].md");
 
-		const [format, gate] = hooks["pre-commit"].split(" && ");
+		const [format, gate] = hooks["pre-commit"].split("fi && ");
 		expect(gate).toContain("node scripts/check-staged-skills.mjs");
-		const command = format.split(" ");
+		const command = format.split("\n")[1].trim().split(" ");
 		expect(command[0]).toBe("GIT_NOGLOB_PATHSPECS=1");
 		expect(command).toContain("lint-staged");
 		const args = command.slice(command.indexOf("lint-staged") + 1);
@@ -76,7 +158,7 @@ test("安装后的 commit-msg 按实际索引校验带空格的消息文件，li
 	const skill = join(root, "ai-plugins/common-tools/skills/init-prettier-git-hooks");
 	const installer = join(skill, "scripts/install-simple-git-hooks.mjs");
 	const hooks = (await import("../../simple-git-hooks.mjs")).default;
-	expect(hooks["commit-msg"]).toBe('pnpm exec commitlint --edit "${1}" --strict');
+	expect(hooks["commit-msg"]).toContain('pnpm exec commitlint --edit "${1}" --strict');
 	const sandbox = mkdtempSync(join(tmpdir(), "commit hook "));
 	const cwd = join(sandbox, "main checkout");
 	const env = isolatedEnv(cwd);
@@ -107,6 +189,8 @@ test("安装后的 commit-msg 按实际索引校验带空格的消息文件，li
 		for (const file of ["commitlint.config.cjs", "simple-git-hooks.mjs", ...formattingFiles]) {
 			copyFileSync(join(root, file), join(cwd, file));
 		}
+		const template = "ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs";
+		write(template, readFileSync(join(root, template), "utf8"));
 		execFileSync(process.execPath, [installer], { cwd, env });
 		const hook = join(cwd, ".git/hooks/commit-msg");
 		const installed = readFileSync(hook, "utf8");

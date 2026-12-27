@@ -137,6 +137,10 @@ export default {
 
 ### lint-staged 与 Hooks
 
+轻量 Worktree 使用 [模板](templates/simple-git-hooks.mjs) 的 `worktreeHook` 包装已核实的 lint-staged 和 Commitlint 命令。合并模板时一起保留函数定义，按实际暂存任务声明必需的工具（如 oxfmt、rumdl 或 prettier）。只在主检出获授权安装一次。既有自定义命令保留，检查其中是否另有安装入口。缺少工具或清单不匹配时阻断并说明，不退回自动安装。
+
+linked Worktree 直接运行已有 CLI，优先当前检出，缺少本地工具目录时核对主检出的清单和锁文件后复用主检出工具。保持当前目录、配置、文件名和 Git 索引。仅给命令设置 PATH、NODE_PATH 与 pnpm 依赖检查开关。不要链接整棵 node_modules。验收时从无依赖检出正常提交 SQL、Markdown 和提示词，检查错误消息被拒绝、格式化生效、主检出不变、没有新依赖及锁文件，并从目录外正常回收。
+
 两个方案都要核对暂存文件实际命中的配置。仓库内分发的 `templates/lint-staged.config.mjs` 也可能被自动发现。若确认仅由根配置管理，在已有钩子的 lint-staged 调用处写成 `GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.<实际后缀> --concurrent false`，按真实后缀调整，保留其他命令。该变量只作用于这次 lint-staged，不改全局 Git 配置。它关闭 Git 对 pathspec 的 glob，避免 `literal[1].md` 把相似兄弟文件带进暂存区；这不是任意 pathspec 的绝对防护。PR 工作流仍须使用 `--literal-pathspecs`。存在有意分工的子包配置时不要强制全仓使用根配置。隔离验证普通文件和模板各自触发的命令，确认无重复格式化、无误用模板。Oxfmt 的 Markdown 暂存组覆盖 `.md` / `.markdown` 大小写，先 rumdl 再 Oxfmt。
 
 Prettier 的 `lint-staged.config.mjs` 使用 `prettier --experimental-cli --write --no-parallel`。Prettier 与 Oxfmt 共用 [simple-git-hooks 模板](templates/simple-git-hooks.mjs)，默认只启用 `pre-commit`。遇到 Husky、lefthook、自定义 `core.hooksPath` 或其他 Hook 管理器时停止并请用户决定，不得覆盖。

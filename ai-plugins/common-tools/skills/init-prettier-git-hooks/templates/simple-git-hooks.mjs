@@ -7,18 +7,50 @@
  * 每次修改该文件后，在主工作区并经用户明确授权后，执行一次本技能的 `scripts/install-simple-git-hooks.mjs`。
  * linked worktree 会把钩子写进共享主仓，不要在那里安装，也不要把这份脚本复制进目标项目。
  */
+// 安装时展开成独立的 sh 命令。运行时始终留在提交所在目录，继承 Git 传入的索引。
+export function worktreeHook(command, required = []) {
+	const match = /^(GIT_NOGLOB_PATHSPECS=1 )?pnpm exec (lint-staged|commitlint) (.+)$/.exec(command);
+	if (!match || !required.every((name) => /^[a-z0-9-]+$/.test(name))) throw Error("无效的提交工具命令");
+	const [, prefix = "", tool, args] = match;
+	return `if test ! -f .git; then
+  ${command}
+else
+  export PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+  tools="$PWD/node_modules"
+  if ! test -d "$tools/.bin"; then
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+    case "$common" in */.git) ;; *) echo "Cannot locate primary checkout" >&2; exit 1 ;; esac
+    primary=$(cd "$common/.." && pwd -P) || exit 1
+    for file in package.json pnpm-lock.yaml pnpm-workspace.yaml; do
+      if test -f "$file" || test -f "$primary/$file"; then
+        cmp -s "$file" "$primary/$file" || { echo "Worktree differs: $file. Check dependencies before committing." >&2; exit 1; }
+      fi
+    done
+    tools="$primary/node_modules"
+  fi
+  for tool in ${[tool, ...required].join(" ")}; do
+    test -x "$tools/.bin/$tool" || { echo "Missing hook tool: $tool. No dependencies installed." >&2; exit 1; }
+  done
+  export PATH="$tools/.bin:$PATH"
+  ${prefix}NODE_PATH="$tools" "$tools/.bin/${tool}" ${args}
+fi`;
+}
+
 export default {
 	/**
 	 * @see https://juejin.cn/post/7381372081915166739#heading-8
 	 * @see https://fabric.modyqyw.top/zh-Hans/guide/git/commitlint.html#%E6%95%B4%E5%90%88-simple-git-hooks
 	 */
 	// 按目标仓库实际根配置后缀调整 .mjs / .js / .cjs。子包有意分工时不要强制全仓使用这一条。
-	"pre-commit": "GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
+	"pre-commit": worktreeHook(
+		"GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
+		["prettier"],
+	),
 	// Prettier 与 Oxfmt 共用。已有命令原样保留。项目已有有效配置和本地 CLI，且获准新增校验时才按策略二选一。
 	// 普通项目沿用自己的配置和警告级别。
-	// "commit-msg": 'pnpm exec commitlint --edit "${1}"',
+	// "commit-msg": worktreeHook('pnpm exec commitlint --edit "${1}"'),
 	// 项目已启用增强范围校验并要求严格模式时，沿用当前 Git 索引，校验失败即阻断提交。
-	// "commit-msg": 'pnpm exec commitlint --edit "${1}" --strict',
+	// "commit-msg": worktreeHook('pnpm exec commitlint --edit "${1}" --strict'),
 
 	/**
 	 * [可选，默认关闭] post-commit：只恢复本次提交里「内容相同、仅行尾不同」的文件。

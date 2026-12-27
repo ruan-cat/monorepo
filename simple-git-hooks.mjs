@@ -3,16 +3,21 @@
  * `node ai-plugins/common-tools/skills/init-prettier-git-hooks/scripts/install-simple-git-hooks.mjs`。
  * 不要在 linked worktree 里安装，也不要在仓库根 scripts/ 再复制这份脚本。
  */
+import { worktreeHook } from "./ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs";
+
 export default {
 	/**
 	 * @see https://juejin.cn/post/7381372081915166739#heading-8
 	 * @see https://fabric.modyqyw.top/zh-Hans/guide/git/commitlint.html#%E6%95%B4%E5%90%88-simple-git-hooks
 	 */
-	"commit-msg": 'pnpm exec commitlint --edit "${1}" --strict',
+	"commit-msg": worktreeHook('pnpm exec commitlint --edit "${1}" --strict'),
 	// 技能目录中的 lint-staged.config.mjs 是分发模板，不能接管本仓的暂存任务。
 	// 共享钩子的旧分支可能尚无检查器。当前分支若误删脚本则仍需报错。
 	"pre-commit":
-		"GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false" +
+		worktreeHook("GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false", [
+			"oxfmt",
+			"rumdl",
+		]) +
 		" && if test -f scripts/check-staged-skills.mjs || git cat-file -e HEAD:scripts/check-staged-skills.mjs 2>/dev/null; then node scripts/check-staged-skills.mjs; fi",
 	// "pre-push": "pnpm run format",
 	/**

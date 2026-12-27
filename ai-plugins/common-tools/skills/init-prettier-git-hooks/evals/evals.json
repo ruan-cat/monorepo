@@ -357,6 +357,14 @@
 				"保留密钥扫描、commit-msg 和原有 --config 后缀",
 				"说明这不是任意 pathspec 的绝对防护，PR 仍用 --literal-pathspecs"
 			]
+		},
+		{
+			"id": 36,
+			"name": "lightweight-worktree",
+			"prompt": "让 SQL 和提示词在轻量检出提交时不触发 pnpm 自动安装，保留现有严格消息校验。",
+			"expected_output": "从主检出安装自包含的 Worktree 钩子，验证正确提交和错误拒绝。",
+			"files": [],
+			"expectations": ["只在授权主检出装钩子，保留原命令和专用检查", "普通提交不运行包管理器，核验任务目录和主检出隔离"]
 		}
 	]
 }

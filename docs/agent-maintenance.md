@@ -110,6 +110,8 @@ flowchart TD
 
 Git 依次运行三个钩子。`pre-commit` 用根目录 `lint-staged.config.js` 处理暂存文件。`commit-msg` 调用 Commitlint 严格校验提交信息，警告也会阻止提交。`post-commit` 在提交成功后处理换行差异。修改范围规则看 Commitlint 配置，修改执行命令才需要更新钩子。
 
+主检出安装时，[根配置](../simple-git-hooks.mjs) 从 [技能模板](../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs) 展开 Worktree 命令。轻量检出无需安装项目依赖，保留本目录的暂存任务和 Commitlint 配置，复用同仓工具。主检出需已准备 lint-staged、rumdl、oxfmt、commitlint 和本地 commitlint-config 及 utils 构建产物。工具缺失、依赖清单不同或配置解析失败时检查原因，不跳过钩子。修改模板和根配置后从主检出重新安装并运行 `tests/init-prettier-git-hooks/root-config.test.ts`。
+
 格式化成功后，[暂存检查](../scripts/check-staged-skills.mjs) 只在本次索引涉及分发技能入口 `SKILL.md`、注册表、目录页或生成脚本时校验。它从当前 Git 索引提取生成所需的文件到独立临时目录，用目录生成器只读复查，再清理副本。不替你生成或暂存文件。即使工作区已修复，漏暂存仍会阻止提交。无关提交跳过，未暂存的技能编辑不会进入检查。
 
 [云端 PR 格式化](../.github/workflows/cloud-pr-prettier.yml) 同样从 `scopes --staged` 的技能和测试匹配结果选择标题范围。调整规则后，按 [两组测试入口](../packages/release-toolkit/src/tests/README.md#技能提交和变更日志) 分别核对提交校验和日志输出。

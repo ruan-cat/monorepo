@@ -292,10 +292,11 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		const hooks = (
 			await import("../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs")
 		).default;
-		expect(hooks).toEqual({
-			"pre-commit": "GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
-		});
-		const examples = [...simpleGitHooksTemplate.matchAll(/^\s*\/\/\s*"commit-msg":\s*'([^']+)',/gm)];
+		expect(Object.keys(hooks)).toEqual(["pre-commit"]);
+		expect(hooks["pre-commit"]).toContain(
+			"GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.mjs --concurrent false",
+		);
+		const examples = [...simpleGitHooksTemplate.matchAll(/^\s*\/\/\s*"commit-msg":\s*worktreeHook\('([^']+)'\),/gm)];
 		expect(examples.map((match) => match[1])).toEqual([
 			'pnpm exec commitlint --edit "${1}"',
 			'pnpm exec commitlint --edit "${1}" --strict',
@@ -308,7 +309,7 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		const hooks = (
 			await import("../../ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/simple-git-hooks.mjs")
 		).default;
-		const command = hooks["pre-commit"].split(" ");
+		const command = hooks["pre-commit"].split("\n")[1].trim().split(" ");
 		expect(command[0]).toBe("GIT_NOGLOB_PATHSPECS=1");
 		expect(command).not.toContain("GIT_LITERAL_PATHSPECS=1");
 		expect(command.slice(1)).toEqual([
