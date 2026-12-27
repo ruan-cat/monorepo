@@ -21,7 +21,7 @@ const currPath = "src/configs/vp-hope";
  * @see https://vuejs.press/zh/reference/config.html#通用配置项
  */
 
-const config: ReturnType<typeof defineRuanCatVuepressConfig> = defineRuanCatVuepressConfig({
+export default defineRuanCatVuepressConfig({
 	title: "monorepo-1-vp-hope主题",
 	base: `/${name}/`,
 	dest: `dist/${name}`,
@@ -29,5 +29,3 @@ const config: ReturnType<typeof defineRuanCatVuepressConfig> = defineRuanCatVuep
 	temp: `.temp/${name}`,
 	public: `${currPath}/public`,
 });
-
-export default config;
