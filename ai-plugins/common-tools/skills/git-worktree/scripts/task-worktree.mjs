@@ -151,6 +151,8 @@ function inventory(root, common, registered) {
 				path,
 				target: data.target,
 				tip: tree?.tip,
+				base: data.base,
+				creationBase: data.creationBase ?? data.base,
 				state,
 				remote: data.remote?.name,
 				publishedTip: data.remote?.tip,
@@ -346,6 +348,7 @@ async function main() {
 			root,
 			target,
 			base,
+			creationBase: base,
 			remote,
 			gitDir: git(path, "rev-parse", "--absolute-git-dir"),
 		};
@@ -716,6 +719,7 @@ async function main() {
 			verify(tip);
 			linear(root, before, tip);
 			check(tip !== before && changes(root, before, tip) === original, "变基后逐笔差异变化，须人工复验");
+			data.creationBase ??= data.base;
 			data.base = before;
 			save(file, data);
 		}

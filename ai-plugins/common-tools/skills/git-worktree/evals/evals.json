@@ -133,6 +133,14 @@
 			"expected_output": "按阶段验证和提交，只报告本地路径和提交。",
 			"files": [],
 			"expectations": ["不调用 publish 或 deliver", "不清理未交付的工作树"]
+		},
+		{
+			"id": 35,
+			"name": "review-rebased-contract",
+			"prompt": "A 先合入，B 变基后交接。B 第一笔新增开关，第二笔删除旧配置，最后只改了文档。",
+			"expected_output": "按 B 的实际基线和最终 SHA 累计检查，回看初始契约和逐笔标记。",
+			"files": [],
+			"expectations": ["排除 A 的独立变化", "检查真正删除旧配置的提交", "已推送的漏标不强推"]
 		}
 	]
 }

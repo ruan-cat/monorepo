@@ -58,6 +58,14 @@ test("并行创建和并发整合串行复核，保留主检出草稿和暂存�
 		),
 	);
 	assert.equal(results.filter((x) => x.rebased).length, 1);
+	const inventory = JSON.parse(execFileSync(process.execPath, [entry, "status"], { cwd: root, encoding: "utf8" }));
+	for (const result of results) {
+		const row = inventory.tasks.find((item) => item.task === result.task);
+		assert.equal(row.creationBase, base);
+		assert.equal(row.base, result.before);
+		assert.equal(row.tip, result.tip);
+		assert.equal(git(root, "rev-list", "--count", row.base + ".." + row.tip), "1");
+	}
 	assert.equal(git(root, "rev-list", "--count", base + "..dev"), "2");
 	assert.equal(git(root, "rev-list", "--merges", base + "..dev"), "");
 	for (const w of results) {
