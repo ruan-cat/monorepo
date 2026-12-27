@@ -166,6 +166,13 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(git).toMatch(/本任务自建.*无独有数据和占用.*平台托管.*只读查漏/);
 		expect(git).not.toContain("未经用户明确要求，不创建 worktree");
 		const guide = readFileSync(resolve(skillRoot, "../git-commit/references/task-worktree.md"), "utf8");
+		expect(git).toMatch(/自有未共享.*rebase.*合前合后.*无合并提交/);
+		expect(git).toMatch(/检出安全移除后.*本轮自行创建.*最终 SHA 未变.*目标已完整包含.*无占用.*branch -d/);
+		expect(guide).toMatch(/合前和合后.*rev-list --merges.*rev-list --merges.*输出为空/);
+		expect(guide).toMatch(/登记和磁盘路径都已消失[\s\S]*仍占用[\s\S]*有 upstream 就保留/);
+		expect(guide).toMatch(
+			/merge-base --is-ancestor <最终SHA> refs\/heads[\s\S]*完全一致.*branch -d --.*show-ref.*禁止强删/,
+		);
 		expect(guide).toContain("worktree add --no-track");
 		expect(guide).toContain("--no-overwrite-ignore");
 		expect(guide).toContain("status --porcelain --ignored");

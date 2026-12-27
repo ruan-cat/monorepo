@@ -77,6 +77,11 @@ export function syncMain(sha, expected, apply, source = "dev", requireRemote = t
 	inspect();
 	const ancestor = git(["merge-base", expected, sha]);
 	ensure(ancestor === expected, "分支已分叉或 main 领先");
+	// 可快进只证明旧提交可达，待交付链中仍可能包含合并节点。
+	function verifyLinear(tip) {
+		ensure(git(["rev-list", "--count", "--merges", expected + ".." + tip]) === "0", "本次 main 新增区间含合并提交");
+	}
+	verifyLinear(sha);
 	const transaction = (write) =>
 		git(
 			["update-ref", "--no-deref", "--stdin"],
@@ -106,6 +111,7 @@ export function syncMain(sha, expected, apply, source = "dev", requireRemote = t
 		"同步后本地引用变化",
 	);
 	if (release) git(["merge-base", "--is-ancestor", sha, ref]);
+	verifyLinear(read("refs/heads/main"));
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

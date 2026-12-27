@@ -25,11 +25,11 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要执行、续跑、交接或验收同目录含 spec.md、plan.md、handoff.md 的任务包时使用，包括任务包、交接文档、 docs/plan、docs/prompts、docs/one-use、简易长任务，以及大约 30 分钟到 1.5 小时、通常一次上下文就能做完的实施计划。 当复杂开发、修复、重构、迁移、验证或 OpenSpec change 需要跨 checkpoint 持续推进、上下文恢复，或需要把进度与失败记录 存放在具体 OpenSpec change 或 archive 目录内时也使用。当用户要求生成 Claude Code \`/goal\`、Codex \`/goal\` 或 do-long-task 长任务提示词时也使用。不要用于一次性短改、问答、简单格式化、changeset、发版日志，或尚未开始执行的纯计划讨论。 Use when executing, resuming, handing off, or accepting a task package that contains sibling spec.md, plan.md, and handoff.md, including docs/plan, docs/prompts, docs/one-use, and 30-minute to 1.5-hour implementation packages. Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or archive directory. Also use when asked to generate a Claude Code \`/goal\`, Codex \`/goal\`, or do-long-task prompt. Do not use for one-off edits, Q&amp;A, formatting, changesets, release notes, or pure planning that has not started execution.
 
-- [`git-commit`](../common-tools/skills/git-commit/SKILL.md) · 版本 `3.3.0` · 必要依赖 无
+- [`git-commit`](../common-tools/skills/git-commit/SKILL.md) · 版本 `3.4.0` · 必要依赖 无
 
   用途 创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息 （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、 暂存变更或将工作拆分为多个提交时使用此技能。当用户提及【破坏性变更】关键词时， 必须按照本技能的 BREAKING CHANGE 规范使用感叹号格式编写提交信息。 优先针对 git 暂存区（staged）中的文件进行提交，只有当暂存区为空时才考虑整个工作树。 当用户提及【分门别类】关键词时，必须按照本技能的多提交拆分规范， 从文件类型、业务模块、修改类型、修改范围四个维度认真拆分多个提交。 本技能只追加 Assisted-by，不再生成、审核或拦截 Co-authored-by。 emoji/type 只读取本技能 references/commit-types.ts，不要联网查询。 多个 agent 共用同一工作副本时，按 references/shared-worktree-race.md 用 git stash 保存、排序、弹出并清掉自己的提交；提交失败先看状态和 HEAD， 禁止盲目重试或强推。
 
-- [`init-ai-md`](../common-tools/skills/init-ai-md/SKILL.md) · 版本 `27.6.0` · 必要依赖 无
+- [`init-ai-md`](../common-tools/skills/init-ai-md/SKILL.md) · 版本 `27.7.0` · 必要依赖 无
 
   用途 按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式按事实维护项目根或明确指定的局部 AGENTS.md， 迁移模式先预览再逐项确认。只问答时不写文件。 触发：初始化记忆文件、更新 AGENTS.md、迁移 CLAUDE.md/GEMINI.md、同步 AI 记忆、init-ai-md。 Use when initializing or updating project AI memory, editing an authorized instruction source, or previewing a migration. Read-only questions do not write.
 
@@ -53,11 +53,11 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when 用户需要安装、卸载、盘点、规划或分发 AI agent skills，确认全局 skills 来源、目录级链接目标、项目级候选目录或特殊安装策略，或排查清除 Kimi Desktop（Daimon）等第三方供应器对全局技能目录的污染时。 也用于接入 MiniMax Code、Kimi Code 等新客户端的全局技能和 Magpie 公共指令。
 
-- [`pr-ruancat-repo`](../common-tools/skills/pr-ruancat-repo/SKILL.md) · 版本 `3.0.1` · 必要依赖 无
+- [`pr-ruancat-repo`](../common-tools/skills/pr-ruancat-repo/SKILL.md) · 版本 `4.0.0` · 必要依赖 无
 
   用途 对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。 调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。 只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。 交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。 授权执行后禁止停在工件、禁止等用户再催一次提交。 本技能是仓库名到本机目录的唯一登记处，允许写入会过期的 Windows 绝对路径；use-memorix 跨项目检索只读 references/target-repos.md，不另抄地址。 触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交、仓库本地路径、克隆目录。
 
-- [`rebase2main`](../common-tools/skills/rebase2main/SKILL.md) · 版本 `0.5.0` · 必要依赖 无
+- [`rebase2main`](../common-tools/skills/rebase2main/SKILL.md) · 版本 `0.6.0` · 必要依赖 无
 
   用途 将已审阅的开发分支提交同步到 main。默认只快进，不切分支、不收走工作区。遇到竞态或分叉交回模型。 暂存区非空、stash 里已有 git-commit 的 gcq 队列、或已有未弹回的 rebase2main 条目时停止。 当用户提及「同步到 main」「rebase 到 main」「更新 main」 「推送到主分支」「把 dev 合到 main」等关键词时使用此技能。 即使用户没有明确说 rebase，只要意图是把开发分支内容同步到 main，就应触发此技能。
 
@@ -65,7 +65,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要求在 bug 已经定位并修复后，记录排错经验、事故结论、AI 记忆更新、 复盘摘要或本地 MCP 记忆时使用。这个技能只负责沉淀 \"发生了什么、为什么会发生、如何修好、以后要记住什么\"， 不要把它用于实际修复 bug。 也用于只读查询项目历史事故、预览或按授权迁移旧事故记录。仅安装技能或提炼规则时不触发。
 
-- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.2.0` · 必要依赖 `git-commit`、`rebase2main`、`init-ai-md`
+- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.2.1` · 必要依赖 `git-commit`、`rebase2main`、`init-ai-md`
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 

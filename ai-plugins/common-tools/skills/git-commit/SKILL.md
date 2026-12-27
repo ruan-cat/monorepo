@@ -16,7 +16,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.3.0"
+  version: "3.4.0"
 ---
 
 # Git Commit
@@ -27,7 +27,7 @@ metadata:
 
 ## 先确定停止点
 
-独立任务首次写入、整合或回收时看 [任务 Worktree](references/task-worktree.md)。仅使用该指引不代表获准提交。用户要求提交现有改动时留在改动所在的检出，核对归属，不另开空目录。多个独立 Worktree 各自拥有暂存区，只有实际共用同一工作副本时才走共享竞态流程。
+独立任务首次写入、整合或回收时看 [任务 Worktree](references/task-worktree.md)。获准整合时保持新增历史线性，交付后按指引自动回收本轮自建且已完整合入的本地临时任务分支。仅使用该指引不代表获准提交。用户要求提交现有改动时留在改动所在的检出，核对归属，不另开空目录。多个独立 Worktree 各自拥有暂存区，只有实际共用同一工作副本时才走共享竞态流程。
 
 - **只拟文案或分类建议**：用已有差异或只读检查，按下方分类和文案规则返回文本即止。不得写消息文件、暂存、stash、提交或推送。
 - **仅暂存**：只处理授权内容，审查实际 staged diff 后停止。工作区已有无关暂存时不要擅自清空或重新暂存。

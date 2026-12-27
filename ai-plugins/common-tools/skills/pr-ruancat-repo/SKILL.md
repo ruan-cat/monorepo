@@ -11,7 +11,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.0.1"
+  version: "4.0.0"
 ---
 
 # PR ruan-cat Repo
@@ -117,7 +117,7 @@ metadata:
 
 ### 工作副本
 
-`pull-request` 若必须使用来源分支，切换共享工作副本之前先确认用户授权和工作树状态，结束前切回动手前的分支。切回失败就停在原地并报告，禁止覆盖他人改动。任务分支只有在改动已经进入目标分支，或用户确认放弃后，才删除本地分支和远端分支。开 PR 的授权不包含合并。不得把仓库留在任务分支上。
+`pull-request` 若必须使用来源分支，切换共享工作副本之前先确认用户授权和工作树状态，结束前切回动手前的分支。切回失败就停在原地并报告，禁止覆盖他人改动。开 PR 的授权不包含合并或删除远端分支。PR 来源分支已发布，不能当作未共享的本地临时分支自动删除。
 
 ## 首要原则（仅 pull-request）
 
@@ -443,7 +443,7 @@ metadata:
    - `cd batch-pr-<YY-MMDD> && npx tsx batch-pr.ts --dry-run`（先预览效果）
    - `cd batch-pr-<YY-MMDD> && npx tsx batch-pr.ts`（实际执行）
    - 或从其他目录通过 `--workdir` 指定：`npx tsx /path/to/batch-pr.ts --workdir ./batch-pr-<YY-MMDD>`
-   - 合并模式：`npx tsx batch-pr.ts merge --dry-run` 预览，`npx tsx batch-pr.ts merge` 实际合并
+   - 合并模式先按 [合并与清理策略](references/workflow-and-template.md#a5-分支合并与清理策略) 逐仓固定 `reviewedPR` 编号和两端 SHA，再用 `npx tsx batch-pr.ts merge --dry-run` 预览，获准后用 `npx tsx batch-pr.ts merge` 实际合并
 3. 告知用户预期结果：脚本执行后将生成 `execution-summary.md` 汇总报告；合并模式生成 `merge-summary.md`。
 4. 请用户执行完毕后反馈 `execution-summary.md` 内容，或告知执行结果。
 
@@ -508,10 +508,8 @@ metadata:
 
 1. 回显本次统一输入（标题、来源分支、commit 摘要）供用户复核。
 2. 若用户要求二次执行（重试失败仓库），只对失败仓库重跑阶段 3。
-3. 合并 PR 时优先保持线性历史：
-   - GitHub PR 页面优先使用 rebase 合并。
-   - 本地合并优先使用不产生额外合并节点的方式，例如 `git merge --ff-only`。
-4. 改动已经进入目标分支，或用户确认放弃后，删除远程来源分支与本地来源分支，并确认工作副本停在动手前的分支。
+3. 获准合入后保持唯一线性历史。PR 使用 Rebase and merge，本地仅快进。合前合后均按 [合并与清理策略](references/workflow-and-template.md#a5-分支合并与清理策略) 核对新增区间，不改写已共享历史。
+4. 复核动手前的分支和工作副本。仅自动回收本轮自建、未共享且目标完整包含的临时本地分支，来源已发布或归属不明时保留，删除远端另需明确授权。
 5. 若用户要求扩容/缩容默认仓库，提示修改 `references/target-repos.md`。
 
 ## 子代理调度规范（仅 pull-request）
@@ -545,7 +543,7 @@ metadata:
 
 ### 仅 pull-request
 
-- 不得把共享工作副本留在任务分支上。工作副本回到动手前的分支，按「工作副本」的条件删除本次任务分支的本地和远端引用。
+- 不得把共享工作副本留在任务分支上。工作副本回到动手前的分支，分别报告本地及远端引用去留。
 - 批量开 PR 或用户明确要求跟踪时，按「云流水线跟踪」核对 GitHub Actions、Cloudflare Worker 和 Vercel。
 - 必须先评估目标仓库复杂度，再决定 PR 执行手段。
 - 本地路径先读 `references/target-repos.md`。只有 `未检出` 或磁盘上已经没有的那几条，才向用户要路径；整表都要不到时才降级为远程识别。
@@ -553,8 +551,8 @@ metadata:
 - 批量跨仓库 PR 的默认高效模式是本地 Bash 循环 + 远程 GitHub API/MCP。
 - 来源分支名在所有仓库保持一致。
 - 单仓库失败不影响整体任务，继续处理剩余仓库。
-- 分支合并优先保持线性历史，避免产生额外 merge commit。
-- PR 合并完成后必须及时清理远程来源分支与本地来源分支。
+- 不引入新的 merge commit。保护规则或合并队列无法保证线性时停止，不自动改选其他合并方式。
+- PR 合并成功不证明原 SHA 已进入目标，也不自动授权删除已发布的来源分支。
 - 若用户要求"增删目标仓库"或改本机目录，只更新 `references/target-repos.md`，不在 `SKILL.md` 内硬编码路径。
 - `references/target-repos.md` 任何路由都可以读，它登记会过期的本机地址。`references/workflow-and-template.md` 仍只在 `pull-request` 时读取。`local-commit` 不读 workflow 文件。
 - 每次开 PR 前必须先读取 `git-commit` 技能与 `references/commit-types.ts`，再生成 `commitMessage`。

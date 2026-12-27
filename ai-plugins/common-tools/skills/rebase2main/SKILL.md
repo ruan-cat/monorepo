@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Rebase to Main
@@ -33,6 +33,8 @@ metadata:
 4. **脚本报错、分叉或状态有变**：进入 [模型接管](#模型接管)。记下固定输入、最后成功步骤与脱敏后的错误。先回读远端，已到目标时停止重推，核对本地与发布状态。
 
 ## 共享目录默认路径
+
+只检查本轮新增历史。即使可快进，`git rev-list --count --merges <main基线>..<源SHA>` 也必须成功且为 0。脚本在推送前、更新本地引用后都核验。若命中合并节点，保留现场，不能为整理历史重写已共享提交。仅在自有未共享任务分支可先 rebase 到最新目标，复验后重新审阅。
 
 先核对仓库和推送授权。固定本次审阅的分支名、提交和 main 基线，不在执行时重新取值。核对 `git log --oneline main..dev` 和远端 origin。普通未暂存及未跟踪文件原地保留。已有暂存、提交队列、未完成 Git 操作或 main 被检出时停止。无需新建 worktree。
 
@@ -63,6 +65,8 @@ node $scriptPath $source $sha $base --apply
 3. 下方仅适用于用户明确选择传统 rebase 且确认独占的情况。先确认结果允许普通 push。工作区共享时禁止执行。
 
 ## 独占目录的传统手动流程
+
+同样执行上述线性检查。固定并核对原 main 基线，推送前检查基线到本地新 main 的祖先关系及新增合并节点数，失败即停。推送后回读远端 SHA 并检查 `git log --graph --oneline <基线>..<新SHA>`。禁止将旧历史已有的合并节点作为改写依据。
 
 1. **记录当前分支，并更新远端引用**
 

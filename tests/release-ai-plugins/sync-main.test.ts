@@ -38,7 +38,18 @@ describe("共享目录快进", () => {
 			rmSync(cwd, { recursive: true, force: true });
 		}
 	}, 20000);
-	test.each(["dirty", "staged", "locked", "remote", "diverged", "branch", "afterPush", "release"])(
+	test.each([
+		"dirty",
+		"staged",
+		"locked",
+		"remote",
+		"diverged",
+		"branch",
+		"afterPush",
+		"release",
+		"mergedTip",
+		"oldMerge",
+	])(
 		"%s",
 		(scenario) => {
 			const cwd = mkdtempSync(join(tmpdir(), "sync-main-"));
@@ -57,6 +68,12 @@ describe("共享目录快进", () => {
 				git("config", "commit.gpgsign", "false");
 				git("config", "core.hooksPath", ".git/hooks");
 				git("commit", "--allow-empty", "-m", "base");
+				if (scenario === "oldMerge") {
+					git("checkout", "-b", "history");
+					git("commit", "--allow-empty", "-m", "previous work");
+					git("checkout", "main");
+					git("merge", "--no-ff", "-m", "historic merge", "history");
+				}
 				let base = git("rev-parse", "HEAD");
 				git("branch", "dev");
 				if (scenario === "diverged") {
@@ -70,6 +87,15 @@ describe("共享目录快进", () => {
 				writeFileSync(file, "base");
 				git("add", "personal.txt");
 				git("commit", "-m", "release");
+				if (scenario === "mergedTip") {
+					git("checkout", "-b", "side");
+					git("commit", "--allow-empty", "-m", "parallel");
+					git("checkout", "dev");
+					git("merge", "--no-ff", "-m", "merged", "side");
+					git("commit", "--allow-empty", "-m", "linear tip hides merge");
+					expect(git("rev-list", "--count", "--merges", base + "..HEAD")).toBe("1");
+					git("merge-base", "--is-ancestor", base, "HEAD");
+				}
 				const sha = git("rev-parse", "HEAD");
 				if (scenario === "release") {
 					git("push", "origin", "dev");
@@ -109,11 +135,12 @@ describe("共享目录快进", () => {
 						{ cwd },
 					);
 					expect(git("rev-parse", "HEAD")).toBe(tip);
-				} else if (scenario === "dirty") expect(apply()).toContain("已核对 main");
+				} else if (scenario === "dirty" || scenario === "oldMerge") expect(apply()).toContain("已核对 main");
+				else if (scenario === "mergedTip") expect(apply).toThrow(/新增区间含合并提交/);
 				else expect(apply).toThrow();
-				expect(git("rev-parse", "main")).toBe(["dirty", "release"].includes(scenario) ? sha : base);
+				expect(git("rev-parse", "main")).toBe(["dirty", "release", "oldMerge"].includes(scenario) ? sha : base);
 				expect(git("ls-remote", "origin", "refs/heads/main").split(/\s/)[0]).toBe(
-					["dirty", "remote", "afterPush", "release"].includes(scenario) ? sha : base,
+					["dirty", "remote", "afterPush", "release", "oldMerge"].includes(scenario) ? sha : base,
 				);
 				expect(git("branch", "--show-current")).toBe(scenario === "branch" ? "other" : "dev");
 				expect(git("diff", "--cached", "--name-only")).toBe(

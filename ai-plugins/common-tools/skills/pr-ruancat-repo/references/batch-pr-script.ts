@@ -20,7 +20,7 @@
  *                   默认：脚本自身所在目录（推荐将本脚本与配置放在同一目录）
  * --dry-run:        仅打印将要执行的操作，不实际修改任何文件
  * --parallel <N>:   同时处理 N 个仓库（默认 1，即串行）
- * merge:            合并已创建的 PR（rebase 方式），并清理远程/本地分支
+ * merge:            仅 rebase 合并已核对的 PR，并验证新增历史，不删除已发布分支
  * --admin:          merge 模式下，强制合并未通过检查的 PR
  *
  * 文件变换支持：
@@ -35,7 +35,7 @@
  *   <repo_safe> = owner__name（repo 中的 / 替换为 __）
  */
 
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as process from "node:process";
@@ -51,6 +51,8 @@ interface RepoConfig {
 	localPath: string;
 	/** 来源分支名（所有仓库统一） */
 	sourceBranch: string;
+	/** 仅 merge 模式必填，来自用户授权范围内的已审阅快照。 */
+	reviewedPR?: { number: number; head: string; base: string };
 }
 
 interface PRConfig {
@@ -394,7 +396,7 @@ async function main(): Promise<void> {
 	console.log(`  仓库数: ${config.repos.length}`);
 	console.log(`  工作目录: ${workdir}`);
 	if (mergeMode) {
-		console.log(`  模式: 合并 PR + 清理分支${useAdmin ? "（--admin 强制）" : ""}`);
+		console.log(`  模式: 合并 PR + 核验提交图${useAdmin ? "（--admin 强制）" : ""}`);
 	} else {
 		console.log(`  模式: ${dryRun ? "DRY-RUN（仅预览）" : "实际执行"}`);
 	}
@@ -451,11 +453,13 @@ async function main(): Promise<void> {
 		generateMergeSummary(config, mergeResults, workdir);
 
 		const failedCount = mergeResults.filter((r) => r.status === "failed").length;
+		const mergedCount = mergeResults.filter((r) => r.status === "success").length;
+		const skippedCount = mergeResults.length - failedCount - mergedCount;
+		console.log(`${dryRun ? "仅预览" : "执行结果"}，已合并 ${mergedCount}，跳过 ${skippedCount}，失败 ${failedCount}`);
 		if (failedCount > 0) {
 			console.error(`\n❌ ${failedCount} 个仓库合并失败，请检查 ${path.join(workdir, "merge-summary.md")}`);
 			process.exit(1);
 		}
-		console.log("\n✅ 全部仓库合并成功！");
 		return;
 	}
 
@@ -535,46 +539,17 @@ async function processRepo(
 	}
 	console.log(`  目标分支: ${targetBranch}`);
 
-	// 1.5 确保回到目标分支（避免上次失败遗留停留在来源分支）
-	const currentBranch = exec("git branch --show-current", localPath, false).stdout.trim();
-	if (currentBranch !== targetBranch) {
-		console.log(`  🔄 当前分支为 ${currentBranch || "(detached)"}，切回 ${targetBranch}`);
-		runOrExit(`git checkout "${targetBranch}"`, localPath, dryRun);
-	}
-
-	// 1.6 清理本次任务遗留的未提交改动（仅当未提交文件全部被转换规则覆盖时）
-	const { stdout: preStatus } = exec("git status --porcelain", localPath, false);
-	if (preStatus && transformCfg && transformCfg.transformations.length > 0) {
-		const dirtyFiles = preStatus
-			.split("\n")
-			.map((line) => line.slice(3).trim())
-			.filter(Boolean);
-
-		const allRuleFiles = new Set<string>();
-		for (const rule of transformCfg.transformations) {
-			for (const f of resolveGlob(rule.glob, localPath)) {
-				allRuleFiles.add(f.replace(/\\/g, "/"));
-			}
-		}
-
-		const allCovered = dirtyFiles.every((f) => allRuleFiles.has(f.replace(/\\/g, "/")));
-		if (allCovered) {
-			console.log(`  🧹 清理 ${dirtyFiles.length} 个任务相关残留改动`);
-			runOrExit("git reset --hard HEAD", localPath, dryRun);
-		}
-	}
-
-	// 2. 检查工作树是否干净（只读操作，dry-run 下也实际执行）
-	const { stdout: statusOut } = exec("git status --porcelain", localPath, false);
-	if (statusOut) {
-		console.log(`  ⏭  跳过：工作树不干净，请先提交或 stash 本地改动`);
+	// 不切走其他任务的分支，也不根据文件名推定已有改动可丢弃。
+	const currentBranch = exec("git branch --show-current", localPath, false).stdout;
+	const status = exec("git status --porcelain", localPath, false);
+	if (currentBranch !== targetBranch || status.stderr || status.stdout) {
 		return {
 			repo,
 			localPath,
 			status: "skipped",
 			targetBranch,
 			prUrl: null,
-			reason: "工作树不干净，存在未提交改动",
+			reason: "需要独占的干净目标检出，保留当前工作区",
 			changes: [],
 		};
 	}
@@ -600,16 +575,28 @@ async function processRepo(
 
 	// 4. 从远程更新本地
 	console.log(`  📡 获取远程更新...`);
-	runOrExit("git fetch origin", localPath, dryRun);
-
-	// 5. 清理并创建来源分支
-	console.log(`  🌿 创建来源分支: ${sourceBranch}`);
-	const localBranchExists = exec(`git rev-parse --verify "${sourceBranch}"`, localPath, false).stdout.length > 0;
-	if (localBranchExists) {
-		console.log(`  🧹 删除已存在的本地来源分支`);
-		runOrExit(`git branch -D "${sourceBranch}"`, localPath, dryRun);
+	const git = (...args: string[]) =>
+		execFileSync("git", args, { cwd: localPath, encoding: "utf8", stdio: "pipe" }).trim();
+	let start = "";
+	if (!dryRun) {
+		git("check-ref-format", "--branch", sourceBranch);
+		if (["main", "master", "dev", "gh-pages", targetBranch].includes(sourceBranch))
+			throw Error("受保护分支不能用作临时来源分支");
+		git("fetch", "origin");
+		start = git("rev-parse", "origin/" + targetBranch);
+		if (git("branch", "--list", sourceBranch) || git("ls-remote", "--heads", "origin", "refs/heads/" + sourceBranch)) {
+			return {
+				repo,
+				localPath,
+				status: "skipped",
+				targetBranch,
+				prUrl: null,
+				reason: "同名来源分支已存在，保留并核对归属",
+				changes: [],
+			};
+		}
+		git("checkout", "--no-track", "-b", sourceBranch, start);
 	}
-	runOrExit(`git checkout -b "${sourceBranch}" "origin/${targetBranch}"`, localPath, dryRun);
 
 	// 6a. 执行 inline 转换规则（优先于整文件拷贝）
 	if (transformCfg) {
@@ -628,71 +615,69 @@ async function processRepo(
 
 	// 7. git add + commit
 	console.log(`  💾 提交改动...`);
-	runOrExit("git add .", localPath, dryRun);
+	if (!dryRun) {
+		const files = new Set(repoChanges.map((change) => change.file));
+		if (resolvedChangesDir) {
+			for (const file of fs.readdirSync(resolvedChangesDir, { recursive: true, encoding: "utf8" })) {
+				if (fs.statSync(path.join(resolvedChangesDir, file)).isFile()) files.add(file);
+			}
+		}
+		if (files.size) git("--literal-pathspecs", "add", "--", ...files);
+		if (!git("diff", "--cached", "--name-only")) {
+			if (
+				git("branch", "--show-current") !== sourceBranch ||
+				git("rev-parse", "HEAD") !== start ||
+				git("status", "--porcelain")
+			)
+				throw Error("空任务基线变化，保留现场");
+			git("checkout", targetBranch);
+			const ref = "refs/heads/" + sourceBranch;
+			if (
+				git("rev-parse", "HEAD") !== start ||
+				git("for-each-ref", "--format=%(upstream)%(worktreepath)", ref) ||
+				git("ls-remote", "--heads", "origin", ref) ||
+				git("rev-parse", ref) !== start
+			) {
+				return {
+					repo,
+					localPath,
+					status: "skipped",
+					targetBranch,
+					prUrl: null,
+					reason: "无变更，临时分支条件变化，保留核对",
+					changes: [],
+				};
+			}
+			git("branch", "-d", "--", sourceBranch);
+			if (git("branch", "--list", sourceBranch)) throw Error("临时分支仍存在");
+			return {
+				repo,
+				localPath,
+				status: "skipped",
+				targetBranch,
+				prUrl: null,
+				reason: "无变更，已回收本轮空分支",
+				changes: [],
+			};
+		}
+	}
 
 	// 使用文件传递 commit message，避免 shell 转义问题
 	const commitMsgFile = path.join(localPath, ".batch-pr-commit-msg.txt");
 	if (!dryRun) {
 		fs.writeFileSync(commitMsgFile, commitMessage, "utf-8");
 	}
-	const { stdout: commitOut, stderr: commitErr } = runOrExit(
-		`git commit --no-verify -F "${commitMsgFile}"`,
-		localPath,
-		dryRun,
-	);
-	if (!dryRun && fs.existsSync(commitMsgFile)) {
-		fs.unlinkSync(commitMsgFile);
+	try {
+		if (!dryRun) git("commit", "-F", commitMsgFile);
+	} finally {
+		if (!dryRun && fs.existsSync(commitMsgFile)) fs.unlinkSync(commitMsgFile);
 	}
-
-	const nothingToCommit = commitOut.includes("nothing to commit") || commitErr.includes("nothing to commit");
-	if (nothingToCommit && !dryRun) {
-		console.log(`  ⏭  无变更可提交`);
-		// 回退分支
-		runOrExit(`git checkout "${targetBranch}"`, localPath, dryRun);
-		runOrExit(`git branch -D "${sourceBranch}"`, localPath, dryRun);
-		return {
-			repo,
-			localPath,
-			status: "skipped",
-			targetBranch,
-			prUrl: null,
-			reason: "无变更可提交",
-			changes: repoChanges,
-		};
-	}
-
-	// 检测 commit 是否真正成功（跳过 hook 后仍有失败可能）
 	if (!dryRun) {
-		const { stdout: postCommitStatus } = exec("git status --porcelain", localPath, false);
-		if (postCommitStatus) {
-			console.log(`  ❌ commit 失败，暂存区仍有内容`);
-			runOrExit(`git checkout "${targetBranch}"`, localPath, false);
-			runOrExit(`git branch -D "${sourceBranch}"`, localPath, false);
-			return {
-				repo,
-				localPath,
-				status: "failed",
-				targetBranch,
-				prUrl: null,
-				reason: `commit 失败: ${commitErr || commitOut}`,
-				changes: repoChanges,
-			};
-		}
-	}
-
-	// 8. push 来源分支（使用 --force-with-lease 安全覆盖此前重跑残留的远程分支）
-	console.log(`  📤 推送分支...`);
-	const pushResult = runOrExit(`git push --force-with-lease origin "${sourceBranch}"`, localPath, dryRun);
-	if (pushResult.stderr && pushResult.stderr.includes("rejected")) {
-		return {
-			repo,
-			localPath,
-			status: "failed",
-			targetBranch,
-			prUrl: null,
-			reason: `推送被拒绝，可能需要 force push 或远程分支已存在: ${pushResult.stderr}`,
-			changes: repoChanges,
-		};
+		if (git("branch", "--show-current") !== sourceBranch || git("status", "--porcelain"))
+			throw Error("提交后分支或工作区异常，保留现场");
+		const tip = git("rev-parse", "HEAD");
+		git("checkout", targetBranch);
+		git("push", "origin", tip + ":refs/heads/" + sourceBranch);
 	}
 
 	// 9. 创建 PR
@@ -754,7 +739,7 @@ async function processRepo(
 }
 
 /**
- * 合并单个仓库的 PR 并清理分支
+ * 合并单个仓库的 PR 并验证目标历史。来源分支已发布，不自动删除。
  */
 async function mergeRepo(repoCfg: RepoConfig, useAdmin: boolean, dryRun = false): Promise<MergeResult> {
 	const { repo, localPath, sourceBranch } = repoCfg;
@@ -792,118 +777,107 @@ async function mergeRepo(repoCfg: RepoConfig, useAdmin: boolean, dryRun = false)
 	}
 	console.log(`  目标分支: ${targetBranch}`);
 
-	// 2. 查找开放 PR（只读，dry-run 也实际执行）
-	const prListResult = exec(
-		`gh pr list --head "${sourceBranch}" --base "${targetBranch}" --state open --json number,url --jq ".[0]"`,
-		localPath,
-		false,
-	);
-	let prInfo: { number?: number; url?: string } | null = null;
-	try {
-		prInfo = prListResult.stdout ? (JSON.parse(prListResult.stdout) as { number: number; url: string }) : null;
-	} catch {
-		prInfo = null;
-	}
-
-	if (!prInfo || !prInfo.number) {
-		console.log(`  ⏭  跳过：未找到 ${sourceBranch} → ${targetBranch} 的开放 PR`);
-		return {
-			repo,
-			localPath,
-			status: "skipped",
-			targetBranch,
-			prNumber: null,
-			prUrl: null,
-			branchDeleted: false,
-			reason: "未找到开放 PR",
-		};
-	}
-
-	console.log(`  [dry-run] 将合并 PR #${prInfo.number}: ${prInfo.url}${useAdmin ? " （--admin 强制）" : ""}`);
-	if (dryRun) {
-		return {
-			repo,
-			localPath,
-			status: "success",
-			targetBranch,
-			prNumber: prInfo.number,
-			prUrl: prInfo.url,
-			branchDeleted: true,
-			reason: null,
-		};
-	}
-
-	console.log(`  🔀 合并 PR #${prInfo.number}: ${prInfo.url}`);
-
-	// 3. 执行 rebase 合并并请求删除分支
-	const mergeCmd = `gh pr merge ${prInfo.number} --rebase --delete-branch${useAdmin ? " --admin" : ""}`;
-	const mergeResult = runOrExit(mergeCmd, localPath, false);
-	if (mergeResult.stderr && !mergeResult.stderr.toLowerCase().includes("already merged")) {
-		console.log(`  ⚠  gh merge 可能失败: ${mergeResult.stderr}`);
-	}
-
-	// 4. 通过 GitHub API 验证远程分支是否已删除
-	const [owner, name] = repo.split("/");
-	let branchStillExists = false;
-	try {
-		const checkResult = exec(`gh api repos/${owner}/${name}/branches/${sourceBranch} --jq ".name"`, localPath, false);
-		branchStillExists = checkResult.stdout.trim() === sourceBranch;
-	} catch {
-		branchStillExists = false;
-	}
-
-	// 5. 兜底删除远程分支
-	if (branchStillExists) {
-		console.log(`  🧹 远程分支仍存在，执行兜底删除`);
-		const deleteResult = runOrExit(`git push origin --delete "${sourceBranch}"`, localPath, false);
-		if (deleteResult.stderr && !deleteResult.stderr.includes("remote ref does not exist")) {
-			console.error(`  ⚠  删除远程分支失败: ${deleteResult.stderr}`);
-		}
-	}
-
-	// 6. 清理本地跟踪分支并同步目标分支
-	runOrExit(`git fetch --prune origin`, localPath, false);
-	runOrExit(`git checkout "${targetBranch}"`, localPath, false);
-	runOrExit(`git pull origin "${targetBranch}"`, localPath, false);
-	try {
-		runOrExit(`git branch -D "${sourceBranch}"`, localPath, false);
-	} catch {
-		// 本地分支可能不存在，忽略
-	}
-
-	// 7. 二次验证远程分支
-	let finalBranchExists = false;
-	try {
-		const finalCheck = exec(`gh api repos/${owner}/${name}/branches/${sourceBranch} --jq ".name"`, localPath, false);
-		finalBranchExists = finalCheck.stdout.trim() === sourceBranch;
-	} catch {
-		finalBranchExists = false;
-	}
-
-	if (finalBranchExists) {
-		return {
-			repo,
-			localPath,
-			status: "failed",
-			targetBranch,
-			prNumber: prInfo.number,
-			prUrl: prInfo.url,
-			branchDeleted: false,
-			reason: "合并后远程分支仍无法删除",
-		};
-	}
-
-	console.log(`  ✅ 合并完成，远程/本地分支已清理`);
-	return {
+	const call = (bin: string, ...args: string[]) =>
+		execFileSync(bin, args, { cwd: localPath, encoding: "utf8", stdio: "pipe" }).trim();
+	const git = (...args: string[]) => call("git", ...args);
+	const reviewed = repoCfg.reviewedPR;
+	const info: MergeResult = {
 		repo,
 		localPath,
-		status: "success",
 		targetBranch,
-		prNumber: prInfo.number,
-		prUrl: prInfo.url,
-		branchDeleted: true,
+		prNumber: reviewed?.number ?? null,
+		prUrl: null,
+		branchDeleted: false,
+		status: "failed",
 		reason: null,
 	};
+	if (
+		!reviewed ||
+		!Number.isSafeInteger(reviewed.number) ||
+		reviewed.number < 1 ||
+		![reviewed.head, reviewed.base].every((oid) => /^[a-f0-9]{40}$/.test(oid))
+	)
+		return { ...info, reason: "缺少已审阅的 PR 编号、来源和目标 SHA" };
+	const number = String(reviewed.number);
+	const view = () =>
+		JSON.parse(
+			call(
+				"gh",
+				"pr",
+				"view",
+				number,
+				"--repo",
+				repo,
+				"--json",
+				"url,state,isCrossRepository,baseRefName,baseRefOid,headRefName,headRefOid,mergeCommit",
+			),
+		);
+	const checkRange = (base: string, tip: string) => {
+		if (git("rev-list", "--count", "--merges", base + ".." + tip) !== "0") throw Error("新增历史含有合并节点");
+	};
+	const readTarget = () => {
+		const oid = git("ls-remote", "--exit-code", "--heads", "origin", "refs/heads/" + targetBranch).split(/\s/)[0];
+		if (!dryRun) git("fetch", "--no-tags", "--no-write-fetch-head", "origin", oid);
+		return oid;
+	};
+	try {
+		const before = view();
+		info.prUrl = before.url;
+		const base = readTarget();
+		if (
+			before.state !== "OPEN" ||
+			before.isCrossRepository !== false ||
+			before.baseRefName !== targetBranch ||
+			before.baseRefOid !== base ||
+			base !== reviewed.base ||
+			before.headRefName !== sourceBranch ||
+			before.headRefOid !== reviewed.head
+		)
+			throw Error("PR 或目标已变化");
+		const head = before.headRefOid;
+		if (!dryRun) git("fetch", "--no-tags", "--no-write-fetch-head", "origin", head);
+		checkRange(base, head);
+		if (dryRun) return { ...info, status: "skipped", reason: "预览通过，未执行合并或删除" };
+		if (useAdmin) {
+			call("gh", "pr", "merge", number, "--repo", repo, "--rebase", "--match-head-commit", head, "--admin");
+		} else {
+			const result = JSON.parse(
+				call(
+					"gh",
+					"api",
+					"--method",
+					"PUT",
+					"repos/" + repo + "/pulls/" + number + "/merge",
+					"-f",
+					"merge_method=rebase",
+					"-f",
+					"sha=" + head,
+				),
+			);
+			if (result.merged !== true) throw Error("远端未确认 rebase 合并");
+		}
+		const after = view();
+		if (
+			after.state !== "MERGED" ||
+			after.baseRefName !== targetBranch ||
+			after.headRefOid !== head ||
+			!after.mergeCommit?.oid ||
+			after.mergeCommit.oid === base
+		)
+			throw Error("尚未核实合并，检查队列和 PR 状态");
+		const tip = readTarget();
+		git("merge-base", "--is-ancestor", base, after.mergeCommit.oid);
+		git("merge-base", "--is-ancestor", after.mergeCommit.oid, tip);
+		checkRange(base, tip);
+		console.log(git("log", "--graph", "--oneline", base + ".." + tip));
+		return { ...info, status: "success", reason: "已核对线性历史，未请求删除来源分支" };
+	} catch (error) {
+		return {
+			...info,
+			status: "failed",
+			reason: "请核实远端状态，不自动重试或删分支。" + (error instanceof Error ? error.message : String(error)),
+		};
+	}
 }
 
 /* ============================================================
@@ -981,7 +955,7 @@ function generateMergeSummary(config: PRConfig, results: MergeResult[], workdir:
 
 	summaryLines.push("# 批量 PR 合并汇总报告");
 	summaryLines.push("");
-	summaryLines.push("> **合并模式** — rebase 合并 + 分支清理");
+	summaryLines.push("> **合并模式** — rebase 合并 + 提交图核验");
 	summaryLines.push("");
 	summaryLines.push("## 统一内容");
 	summaryLines.push(`- **来源分支**: ${config.sourceBranch}`);
@@ -998,7 +972,7 @@ function generateMergeSummary(config: PRConfig, results: MergeResult[], workdir:
 	for (const r of results) {
 		const statusIcon = r.status === "success" ? "✅" : r.status === "skipped" ? "⏭" : "❌";
 		const prLink = r.prUrl ? `[#${r.prNumber}](${r.prUrl})` : "—";
-		const deletedIcon = r.branchDeleted ? "✅" : r.status === "skipped" ? "—" : "❌";
+		const deletedIcon = r.branchDeleted ? "✅" : "未请求删除";
 		summaryLines.push(
 			`| \`${r.repo}\` | ${statusIcon} ${r.status} | ${r.targetBranch ?? "—"} | ${prLink} | ${deletedIcon} | ${r.reason ?? "—"} |`,
 		);

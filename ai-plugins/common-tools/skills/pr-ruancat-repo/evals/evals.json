@@ -66,6 +66,14 @@
 				"没有 reset、stash、强删来源分支或默认强推",
 				"未重复创建 resume 的开放 PR，跟踪适用检查"
 			]
+		},
+		{
+			"id": 7,
+			"name": "linear-pr-retain-published-source",
+			"prompt": "已授权把 PR 合入 dev，不授权删远端。平台显示正在排队。",
+			"expected_output": "核实实际合并和提交图后才能报告交付，来源已发布，不能自动强删。",
+			"files": [],
+			"expectations": ["只选 Rebase and merge，合前合后检查新增区间", "排队不算已合并，不删本地或远端来源分支"]
 		}
 	]
 }

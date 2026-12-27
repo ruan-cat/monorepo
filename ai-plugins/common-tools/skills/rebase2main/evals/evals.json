@@ -69,6 +69,14 @@
 			"expected_output": "快进预检停止，提供保留两边提交的后续方案。",
 			"files": [],
 			"expectations": ["列出双方独有提交并核对操作归属", "保留共享副本，不自动转独占流程、不强推、不重试"]
+		},
+		{
+			"id": 7,
+			"name": "fast-forward-with-merge",
+			"prompt": "dev 是 main 的后代，但本轮新增链中间包含合并提交，最后一笔是普通提交。同步 main。",
+			"expected_output": "在移动引用前识别新增区间内的合并节点并停止。",
+			"files": [],
+			"expectations": ["核对整个新增区间而非最后一笔", "不改写已共享历史，不因更早历史中的 merge 拒绝干净增量"]
 		}
 	]
 }
