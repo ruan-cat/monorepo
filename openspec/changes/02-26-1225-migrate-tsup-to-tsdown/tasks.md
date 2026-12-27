@@ -93,3 +93,35 @@
 - 普通布局下，原 Utils 验收仅比较现有文件。现在 `node packages/utils/src/tests/verify-tsdown-artifacts.mjs` 核对公开入口、12 张映射、56 条来源和 8 份许可。令两轮对照都缺 relizy-runner 或根声明、单缺 CLI 映射、篡改依赖内嵌源码各一例，均返回 1。公开子路径测试 4 项通过。
 - 检查 12 包新旧构建清单，区分构建工具与分发物。保留 fdir 的静态导入，原分发测试覆盖探测代码改变、独立 CLI 和离线装配。creator:check 与 38 款技能注册表及目录核验通过，无需手改分发单文件。
 - 用不同盘符的依赖链接对照 Rolldown 输出。关闭软链接解析会漏内联 fdir 和 picomatch，故只用 sourcemapPathTransform 将内联依赖标为 `npm:///包名/包内路径`，源码随 sourcesContent 保留。Utils、Domains、VuePress 预设共 16 张映射、167 条来源，129 条依赖源码与原件相同，前后 JS、导入和内嵌源码逐一相等，绝对路径为零。Release Toolkit 的 8 张映射未出现此问题。
+
+## 9. 七包许可逻辑删减（2026-12-28）
+
+本节和 [当前设计](./design.md) 取代第 7、8 节旧快照中的许可文件计数及收集方式。保持业务契约，先取两个试点，再复验其余包。
+
+### 试点
+
+- [x] [修改] `packages/claude-notifier/tsdown.config.ts` - 9.1 删除运行时许可收集，保留素材复制与外部链接拒绝，实测包内素材。
+- [x] [修改] `configs-package/commitlint-config/tsdown.config.ts` - 9.2 移除读取文件和注入 JS 尾注，核对 CJS 与 CLI。
+
+### 其余配置与验收
+
+- [x] [修改] `packages/docs-enhance/tsdown.config.ts` - 9.3 去掉许可复制，确认本地化 DiagView 和原有第三方说明随包。
+- [x] [修改] `packages/domains/tsdown.config.ts` - 9.4 删除额外复制，验证浏览器脚本无需宿主预置依赖并保留告警。
+- [x] [修改] `packages/release-toolkit/tsdown.config.ts` - 9.5 移除许可查找和复制，核对双格式入口、声明与脚本执行边界。
+- [x] [修改] `packages/utils/tsdown.config.ts` - 9.6 删除许可清单和动态查找，实测四组入口并核实保留内联的依据。
+- [x] [修改] `packages/vuepress-preset-config/tsdown.config.ts` - 9.7 删除许可处理，对照宿主加载 lodash-es 与内联行为。
+- [x] [修改] `packages/utils/src/tests/verify-tsdown-artifacts.mjs` - 9.8 删除对历史许可目录的依赖，保留公开入口、源码映射及重复构建校验。
+- [x] [核对] `configs-package/commitlint-config/README.md` - 9.9 保留随 CJS 交付的互操作代码署名。
+- [x] [核对] `packages/claude-notifier/README.md` - 9.10 使用现有许可章节说明运行时来源。
+- [x] [核对] `packages/docs-enhance/THIRD-PARTY-NOTICES.md` - 9.11 沿用随包说明，保留 DiagView 原文。
+- [x] [核对] `packages/domains/README.md` - 9.12 说明浏览器单文件的内联来源。
+- [x] [核对] `packages/release-toolkit/README.md` - 9.13 说明双格式入口的声明来源。
+- [x] [核对] `packages/utils/README.md` - 9.14 保留实际内联组件的署名，复用随包 MIT 正文。
+- [x] [验证] `openspec/changes/02-26-1225-migrate-tsup-to-tsdown/tasks.md` - 9.15 记录七包真实压缩包内容、必要随附说明及消费结果，区分已验证项和风险。
+
+### 本轮验收
+
+- Node 24.24.0、pnpm 12.31.0、tsdown 0.23.12 下七包均构建成功。12 份 tsdown 配置均无许可处理。`pnpm pack` 后 Commitlint、Claude Notifier、Docs Enhance、Domains、Release Toolkit、Utils、VuePress 预设的 `dist` 分别有 4、11、29、8、18、29、2 个文件。七包根部 `LICENSE.md` 与仓库原文一致，保留既有 DiagView 说明和实际内联内容署名，未额外复制许可文件。
+- 临时项目离线安装七个 tarball，沿用仓库 VuePress helper 版本约束。安装后的 `dist` 与各自压缩包逐文件一致。16 个 ESM 入口、7 个 CJS 入口与 3 个 CLI 的 `--help` 通过。通知包 7 个素材文件齐全，浏览器单文件在无宿主依赖的 JS 上下文中通过别名回退和告警检查。
+- VuePress 预设直接导入已声明的 `lodash-es`，用户配置合并与实例隔离通过。Domains 的 VuePress 站点生成 9 页，仍有 `ProjectDomainDisplay` 未注册警告。Utils 沿用 Node 24 工作区软链兼容范围（`9f1d1a2a`、`ea6b229f`）、传递依赖及仅开发期安装的 `js-yaml`，不改变旧版 CJS 声明边界。
+- Utils 与 Release Toolkit 重建前后 29、24 个文件分别逐字节一致。Utils 验收覆盖 12 份映射、56 项源码。六包定向测试共 157 项通过，含首次超时后按原限制单跑和整包重跑通过的 Commitlint 用例。
