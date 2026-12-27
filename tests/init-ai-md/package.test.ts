@@ -170,6 +170,9 @@ describe("init-ai-md instruction delivery package", () => {
 			/第一个工具调用.*git-commit.*Skill 工具[\s\S]*task-worktree\.mjs.*禁止猜用户目录[\s\S]*STARTED.*禁止直接写主检出[\s\S]*integrate.*不自行 rebase[\s\S]*finish.*BLOCKED.*禁止绕过钩子/,
 		);
 		expect(git).toMatch(/--label.*可点击的目录[\s\S]*推送授权覆盖.*publish.*未提交.*--from.*不强推.*不自动删除远端/);
+		expect(git).toMatch(
+			/短任务自行取名.*统一交付.*deliver --target.*回收[\s\S]*publish --temporary.*中断保留.*目标远端/,
+		);
 		expect(git).toMatch(/自有未共享.*rebase.*合前合后.*无合并提交/);
 		expect(git).toMatch(/检出安全移除后.*本轮自行创建.*最终 SHA 未变.*目标已完整包含.*无占用.*branch -d/);
 		expect(guide).toMatch(/合前和合后.*rev-list --merges.*rev-list --merges.*输出为空/);

@@ -15,7 +15,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { taskBranch, resume, publish, verifyRemote } from "./task-remote.mjs";
+import { taskBranch, resume, publish, verifyRemote, requireTarget, pushTarget, retire } from "./task-remote.mjs";
 
 const context = {};
 function check(ok, message) {
@@ -97,7 +97,8 @@ async function main() {
 			status: "HELP",
 			usage: [
 				"start --target <branch> --label <slug> [--from <remoteTaskBranch>]",
-				"publish --task <task> --tip <reviewedSHA> [--label <legacySlug>]",
+				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
+				"deliver --target <branch> --task <task> --tip <reviewedSHA>",
 				"integrate --task <task> --tip <reviewedSHA>",
 				"finish --task <task> --tip <finalSHA>",
 			],
@@ -105,6 +106,7 @@ async function main() {
 	const { values } = parseArgs({
 		args,
 		options: {
+			temporary: { type: "boolean" },
 			label: { type: "string" },
 			from: { type: "string" },
 			target: { type: "string" },
@@ -113,16 +115,18 @@ async function main() {
 		},
 	});
 	const start = action === "start";
+	const delivering = action === "deliver";
+	check(!values.temporary || action === "publish", "仅首次 publish 可声明临时分支");
 	check(
 		start
 			? values.target && !values.task && !values.tip
-			: ["publish", "integrate", "finish"].includes(action) &&
+			: ["publish", "deliver", "integrate", "finish"].includes(action) &&
 					values.from === undefined &&
 					(action === "publish" || values.label === undefined) &&
-					!values.target &&
+					(delivering ? !!values.target : !values.target) &&
 					/^[0-9a-f]{16}$/.test(values.task) &&
 					/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.tip),
-		"start --target <当前分支> --label <业务短名> 或 publish|integrate|finish --task <编号> --tip <已审阅完整SHA>",
+		"start --target <当前分支> --label <业务短名> 或 deliver --target <交付目标> 或 publish|integrate|finish --task <编号> --tip <已审阅完整SHA>",
 	);
 	for (const key of [
 		"GIT_DIR",
@@ -220,7 +224,7 @@ async function main() {
 			);
 			idle(path);
 			verifyBranch(root, branch, tip, data.remote);
-			clean(path);
+			if (action !== "publish") clean(path);
 		};
 		const before = primary();
 		let tip = values.tip;
@@ -233,10 +237,10 @@ async function main() {
 				!data.delivered && (values.label === undefined || (!data.label && !data.remote)),
 				"只能为未发布的旧任务补短名",
 			);
-			const name = data.remote?.name ?? (values.label === undefined ? branch : taskBranch(task, values.label));
-			const remote = publish(root, data, name, tip);
+			const name = data.remote?.name ?? (data.label ? branch : taskBranch(task, values.label ?? "handoff"));
+			const remote = publish(root, data, name, tip, values.temporary);
 			save(file, { ...data, remote });
-			return { ...context, status: "PUBLISHED", remote: "origin/" + name, tip };
+			return { ...context, status: "PUBLISHED", remote: "origin/" + name, tip, temporary: remote.temporary };
 		}
 		if (data.remote) {
 			check(data.remote.tip === tip, "请先发布本次最新提交");
@@ -245,9 +249,9 @@ async function main() {
 			if (run(root, ["show-ref", "--verify", "--quiet", tracking], [0, 1]).status === 0)
 				check(git(root, "rev-parse", tracking) === tip, "本地记录显示远端已变化");
 		}
-		if (action === "finish") {
+		const finish = async (end) => {
 			check(!data.delivered || data.delivered === tip, "与已整合提交不符");
-			ancestor(root, tip, before);
+			ancestor(root, tip, end);
 			clean(path, true);
 			check(!existsSync(join(data.gitDir, "commit-message.txt")), "本次提交说明仍在，核对归属后再收尾");
 			const { runWorktreeCleanup } = await import("../../cleanup-agent-resources/scripts/worktree-cleanup.mjs");
@@ -263,6 +267,15 @@ async function main() {
 			verify(tip);
 			clean(path, true);
 			ancestor(root, tip, primary());
+			if (data.remote?.temporary) {
+				retire(root, data, tip);
+				context.remoteBranchRemoved = true;
+				// A later local cleanup retry must not target a newly recreated remote branch.
+				save(file, { ...data, delivered: tip, requirePush: true, remote: undefined, remoteBranchRemoved: true });
+				verify(tip);
+				clean(path, true);
+				ancestor(root, tip, primary());
+			}
 			git(root, "worktree", "remove", "--", path);
 			const list = git(root, "worktree", "list", "--porcelain", "-z").split("\0");
 			check(
@@ -276,7 +289,22 @@ async function main() {
 			git(root, "branch", "-d", "--", branch);
 			run(root, ["show-ref", "--verify", "--quiet", "refs/heads/" + branch], [1]);
 			unlinkSync(file);
-			return { ...context, status: "COMPLETED", tip, worktreeRemoved: true, localBranchRemoved: true };
+			return {
+				...context,
+				status: "COMPLETED",
+				tip,
+				worktreeRemoved: true,
+				localBranchRemoved: true,
+				remoteBranchRemoved: context.remoteBranchRemoved ?? data.remoteBranchRemoved ?? false,
+			};
+		};
+		if (action === "finish") {
+			if (data.requirePush) requireTarget(root, target, tip);
+			return await finish(before);
+		}
+		if (delivering) {
+			check(values.target === target, "交付目标不符");
+			requireTarget(root, target, before);
 		}
 		check(!data.delivered, "已经整合，请核对后执行 finish");
 		check(
@@ -349,7 +377,13 @@ async function main() {
 			"合后目标或原有差异变化，请核实，勿重试",
 		);
 		linear(root, before, tip);
-		save(file, { ...data, delivered: tip });
+		save(file, { ...data, delivered: tip, requirePush: delivering });
+		if (delivering) {
+			Object.assign(context, { target, before, tip, rebased, linearHistory: true, localIntegrated: true });
+			pushTarget(root, target, before, tip);
+			context.targetPushed = true;
+			return await finish(tip);
+		}
 		return { ...context, status: "INTEGRATED", target, before, tip, rebased, linearHistory: true };
 	} finally {
 		rmdirSync(lock);

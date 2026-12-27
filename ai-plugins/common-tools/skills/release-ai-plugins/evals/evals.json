@@ -227,6 +227,18 @@
 			"expected_output": "任务分支不能代替 dev 预检，继续走完整发布锁，不重写共享历史。",
 			"files": [],
 			"expectations": ["使用可读短名和唯一后缀", "不推未授权内容，不强推或删除远端分支", "报告分支和实际提交 SHA"]
+		},
+		{
+			"id": 23,
+			"name": "temporary-checkpoint",
+			"prompt": "已授权创建和回收短期远端任务分支，完整发布后怎样收尾？",
+			"expected_output": "首次 publish --temporary，走专用完整发布，成功复验后 finish 核对临时远端。",
+			"files": [],
+			"expectations": [
+				"仅在远端目标已包含完整成果后回收",
+				"有开放 PR、远端变化或交付失败时保留",
+				"不删旧分支、共享分支或接力分支"
+			]
 		}
 	]
 }

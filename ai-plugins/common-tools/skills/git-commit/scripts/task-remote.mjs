@@ -1,4 +1,6 @@
 // Only explicit remote operations may contact origin. Never persist a URL or change upstream.
+import { createHash } from "node:crypto";
+import { isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
 
 export function taskBranch(task, label) {
@@ -54,12 +56,89 @@ export function resume(root, name) {
 	if (head(root, name) !== tip) throw Error("接力期间远端变化");
 	return { name, tip };
 }
-export function publish(root, data, name, tip) {
-	checkName(name);
-	if (name === data.target) throw Error("任务分支不能是整合目标");
+function origin(root) {
 	const urls = remote(root, "remote", "get-url", "--push", "--all", "origin").split("\n");
 	if (urls.length !== 1 || urls[0] !== remote(root, "remote", "get-url", "origin"))
 		throw Error("origin 读写地址不唯一或不一致");
+	return urls[0];
+}
+function identity(root) {
+	return createHash("sha256").update(origin(root)).digest("hex");
+}
+export function requireTarget(root, target, expected) {
+	origin(root);
+	if (head(root, target) !== expected) throw Error("远端目标与本地基线不一致，不推送其他提交");
+}
+export function pushTarget(root, target, before, tip) {
+	requireTarget(root, target, before);
+	remote(root, "merge-base", "--is-ancestor", before, tip);
+	remote(root, "push", "--no-follow-tags", "--recurse-submodules=no", "origin", tip + ":refs/heads/" + target);
+	requireTarget(root, target, tip);
+}
+function checkPullRequests(root, name) {
+	const url = origin(root);
+	if (isAbsolute(url)) return; // Local bare repositories have no hosted PRs.
+	const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(url);
+	if (!match) throw Error("无法核实托管平台 PR，保留分支");
+	for (const side of ["--head", "--base"]) {
+		const prs = spawnSync(
+			"gh",
+			[
+				"pr",
+				"list",
+				"--repo",
+				"github.com/" + match[1],
+				"--state",
+				"open",
+				side,
+				name,
+				"--limit",
+				"1",
+				"--json",
+				"number",
+			],
+			{
+				cwd: root,
+				encoding: "utf8",
+				windowsHide: true,
+				timeout: 30000,
+				env: { ...process.env, GH_PROMPT_DISABLED: "1" },
+			},
+		);
+		if (prs.status !== 0 || prs.stdout.trim() !== "[]") throw Error("存在开放 PR 或无法确认，保留任务分支");
+	}
+}
+export function retire(root, data, tip) {
+	const { name, temporary, originId } = data.remote;
+	checkName(name);
+	if (
+		!temporary ||
+		name !== data.branch ||
+		name === data.target ||
+		tip !== data.remote.tip ||
+		originId !== identity(root)
+	)
+		throw Error("临时分支归属或远端变化");
+	const target = head(root, data.target);
+	if (!target) throw Error("远端目标不存在");
+	remote(root, "merge-base", "--is-ancestor", tip, target);
+	const primary = remote(root, "ls-remote", "--symref", "origin", "HEAD");
+	if (!primary.startsWith("ref: refs/heads/") || primary.startsWith("ref: refs/heads/" + name + "\t"))
+		throw Error("不能删除默认分支或默认分支未知");
+	checkPullRequests(root, name);
+	requireTarget(root, data.target, target);
+	const ref = "refs/heads/" + name;
+	// Exact lease guards the delete against an intervening push; never rewrite commits.
+	remote(root, "push", "--no-follow-tags", "--force-with-lease=" + ref + ":" + tip, "origin", ":" + ref);
+	if (head(root, name)) throw Error("远端临时分支仍存在");
+	requireTarget(root, data.target, target);
+}
+export function publish(root, data, name, tip, temporary = false) {
+	checkName(name);
+	if (name === data.target) throw Error("任务分支不能是整合目标");
+	const originId = identity(root);
+	if (data.remote?.originId && data.remote.originId !== originId) throw Error("origin 已变化");
+	if (temporary && (data.remote || name !== data.branch)) throw Error("不能把已有或接力分支改为临时分支");
 	const previous = head(root, name);
 	if (data.remote ? previous !== tip && previous !== data.remote.tip : previous !== "")
 		throw Error("远端任务已变化，请先核对两端进度");
@@ -80,7 +159,15 @@ export function publish(root, data, name, tip) {
 		remote(root, "merge-base", "--is-ancestor", data.base, target);
 	}
 	if (previous !== tip)
-		remote(root, "push", "--no-follow-tags", "--recurse-submodules=no", "origin", tip + ":refs/heads/" + name);
+		remote(
+			root,
+			"push",
+			"--no-follow-tags",
+			"--recurse-submodules=no",
+			...(temporary ? ["--force-with-lease=refs/heads/" + name + ":"] : []),
+			"origin",
+			tip + ":refs/heads/" + name,
+		);
 	if (head(root, name) !== tip) throw Error("推送后远端 SHA 不匹配，停止交付");
-	return { name, tip };
+	return { name, tip, originId, temporary: data.remote?.temporary ?? temporary };
 }

@@ -24,7 +24,7 @@ node $entry $sha --integrate $base --apply
 
 ## 共享目录和模型接管
 
-任务分支推送在授权范围内时，可在发布前用 `git-commit` 的 `publish` 备份已审阅提交，核对远端 SHA。它不能代替 dev 发布，已共享提交出现分叉时停止并核对交付路径，不强推。使用 git-commit 的 `task-worktree.mjs start` 创建时保留编号，不另跑普通 integrate。发布及复验成功后从主检出用 `node "<git-commit技能根>/scripts/task-worktree.mjs" finish --task <本轮编号> --tip <已审阅发布SHA>`，失败保留现场。旧检出按原核验流程处理。
+任务分支推送在授权范围内时，可在发布前用 `git-commit` 的 `publish` 备份已审阅提交，核对远端 SHA。短期检查点且授权覆盖回收时，首次使用 `publish --temporary`，发布复验后由 finish 安全回收并确认远端引用消失。完整发布不运行普通 deliver。它不能代替 dev 发布，已共享提交出现分叉时停止并核对交付路径，不强推。使用 git-commit 的 `task-worktree.mjs start` 创建时保留编号，不另跑普通 integrate 或 deliver。发布及复验成功后从主检出用 `node "<git-commit技能根>/scripts/task-worktree.mjs" finish --task <本轮编号> --tip <已审阅发布SHA>`，失败保留现场。旧检出按原核验流程处理。
 
 脚本固定审阅链并同步 main，不替调用者判断任务目录归属。发布成功后回读本地与远端 dev、main，分别从发布前的对应基线核对提交图和新增 merge 数为 0。再按 [任务 Worktree 回收](../../git-commit/references/task-worktree.md#回收) 处理本轮自建临时检出与本地分支，分开验证路径、登记和分支引用。不能只删目录就报已清理。失败、归属不明或尚未交付时保留现场，不自动删远端。
 
