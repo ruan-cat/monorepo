@@ -49,6 +49,21 @@
 			"id": "zh-unrelated-acceptance",
 			"query": "帮我检查一下设备采购合同的到货验收条件是否合理。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-revisit",
+			"query": "这个 openspec/changes/export/tasks.md 我没印象了，还值得做吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-resume",
+			"query": "继续实施上个月搁置的 OpenSpec 导出变更。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-unrelated-resume",
+			"query": "帮我接着整理上个月搁置的周会纪要。",
+			"should_trigger": false
 		}
 	]
 }
