@@ -2,6 +2,7 @@
 name: git-commit
 description: >-
   独立修改、临时插单、Git Worktree 创建、合入 dev、变基和本地任务回收也使用此技能。
+  远端任务分支、跨机接力、换电脑继续跟进任务时路由到工作树入口。
   创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息
   （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、
   暂存变更或将工作拆分为多个提交时使用此技能。当用户提及【破坏性变更】关键词时，
@@ -17,7 +18,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.5.0"
+  version: "3.6.0"
   dependencies: "cleanup-agent-resources"
 ---
 
@@ -31,9 +32,10 @@ metadata:
 
 「新增一份说明，提交并合进 dev，做完收尾」从主检出调用下列命令。把 `<技能根>` 换成本技能实际目录。各次调用独立，直接填上一步返回的值，别跨终端传变量。只读、已有改动、平台托管和指定原地任务按下节分流。
 
-1. `node "<技能根>/scripts/task-worktree.mjs" start --target dev`（换成已核对的当前目标分支）。仅在返回的 `path` 内编辑、验证和按下文提交，记录 `task`。下文 `commit-message.txt` 统一用返回的 `messageFile` 绝对路径，写入前确认不存在，提交成功仅删除该文件，不另建临时目录。审阅提交并取完整 HEAD。禁止覆盖 hooksPath 或跳过钩子。
-2. 仅在获准本地整合时执行 `node "<技能根>/scripts/task-worktree.mjs" integrate --task <task> --tip <已审阅SHA>`。目标前进也直接给脚本原始已审阅 SHA，不提前手动变基或合并。PR 或完整技能发布走各自入口，不能提前 integrate。
-3. 交付复验后执行 `node "<技能根>/scripts/task-worktree.mjs" finish --task <task> --tip <整合返回的最终tip>`。只有 COMPLETED 才可报告已回收。任何非零退出、BLOCKED、钩子异常或归属不明，立即保留现场报告，禁止继续清理或切换手工绕过。详见 [适用范围](references/task-worktree.md)。
+1. `node "<技能根>/scripts/task-worktree.mjs" start --target dev --label docus-search`（换成已核对的当前目标分支和自己提炼的业务短名）。换机继续同一任务时加 `--from <远端任务分支名>`。立即报告业务目的、可点击目录、分支与基线。仅在返回的 `path` 内编辑、验证和按下文提交，记录 `task`。下文 `commit-message.txt` 统一用返回的 `messageFile` 绝对路径，写入前确认不存在，提交成功仅删除该文件，不另建临时目录。审阅提交并取完整 HEAD。禁止覆盖 hooksPath 或跳过钩子。
+2. 需要跨机跟进时，默认按已授权范围把每个已验证的阶段提交推到独立任务分支。先核对目标、提交范围、敏感内容和自动触发项。获准推送后执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <已审阅SHA>`，报告返回的远端分支和 SHA。仅本地、无授权或无远端时跳过并标明本机状态。详情见 [跨机接力](references/task-worktree.md#跨机接力)。
+3. 仅在获准本地整合时执行 `node "<技能根>/scripts/task-worktree.mjs" integrate --task <task> --tip <已审阅SHA>`。目标前进也直接给脚本原始已审阅 SHA，不提前手动变基或合并。PR 或完整技能发布走各自入口，不能提前 integrate。
+4. 交付复验后执行 `node "<技能根>/scripts/task-worktree.mjs" finish --task <task> --tip <整合返回的最终tip>`。只有 COMPLETED 才可报告已回收。任何非零退出、BLOCKED、钩子异常或归属不明，立即保留现场报告，禁止继续清理或切换手工绕过。详见 [适用范围](references/task-worktree.md)。
 
 ## 先确定停止点
 
