@@ -16,8 +16,9 @@ Examples:
   tsx install-mcp.ts --dry-run
   tsx install-mcp.ts -c ~/.my-tool/mcp.json -c ~/.my-tool/extra.toml
 
-  # From the full monorepo root, with its workspace dependencies already installed
-  # (Node.js 24.24.0, pnpm 12.4.1); no additional global runner needed:
+  # From the full monorepo root, after installing workspace dependencies with
+  # Node.js 24.24.0 and the pnpm version set by packageManager in the root package.json.
+  # No additional global runner is needed.
   pnpm exec vpx ai-plugins/common-tools/skills/use-memorix/scripts/install-mcp.ts --dry-run
 `);
 }
