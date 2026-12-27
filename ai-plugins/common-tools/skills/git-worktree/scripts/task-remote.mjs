@@ -1,4 +1,4 @@
-// Only explicit remote operations may contact origin. Never persist a URL or change upstream.
+// Only explicit remote operations may contact origin. Never persist a URL. The caller manages local tracking after readback.
 import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -36,6 +36,7 @@ function checkName(name) {
 		throw Error("请提供可读任务分支名");
 }
 export function verifyRemote(root, remote) {
+	if (remote.originId && remote.originId !== identity(root)) throw Error("origin 已变化");
 	checkName(remote.name);
 	if (head(root, remote.name) !== remote.tip) throw Error("远端任务已变化，请核对另一台电脑的进度");
 }

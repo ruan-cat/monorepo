@@ -47,7 +47,7 @@ metadata:
 - 「找出其他线程在改哪些文件」先用 `git worktree list --porcelain` 枚举含外部创建的检出，再对目标目录用 `git --no-optional-locks -C "<路径>" status --short`。只读时不建树。若用户已装本机选择器，提示在 VS Code 执行 `Git Graph: 选择工作树`，按分支或目录搜索。分支标签无法显示未提交的文件。
 - 多个隔离技能同时触发时只执行一次。先复用本任务原生隔离，归属不清就保留，独立任务各用自己的目录和分支。仅在判断归属、接力或并行评审有疑问时查 [社区指南与分工](references/community.md)。
 - 「看一下还有哪些任务」用 `status` 只读查看。收尾复查本会话的全部任务，保留其他会话和有独有数据的检出，不按时间批删。
-- 「分阶段保存，换电脑接着做」获准后用 `publish --task <task> --tip <已审阅SHA>`。接力用 `start --label <短名> --from <任务分支>`。仅本轮新建且获准交付后删除的短期检查点首次加 `--temporary`。远端只保存已推送的提交，未提交草稿不跨机。
+- 「分阶段保存，换电脑接着做」获准后用 `publish --task <task> --tip <已审阅SHA>`。接力用 `start --label <短名> --from <任务分支>`。仅本轮新建且获准交付后删除的短期检查点首次加 `--temporary`。同名 publish 成功后自动跟踪 origin 同名任务分支，后续快进发布和交付保留合法绑定。远端只保存已推送的提交，未提交草稿不跨机。
 - 「只合到本地」用 `integrate --task <task> --tip <已审阅SHA>`。PR 和完整技能发版只走各自的整合入口。
 - 「交付已验证，清理本轮」用 `finish --task <task> --tip <最终SHA>`。仅 COMPLETED 表示收尾成功。占用预检需要同级 `cleanup-agent-resources`，缺少时保留现场，不自动安装或强删。
 

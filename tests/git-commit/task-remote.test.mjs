@@ -54,11 +54,13 @@ test("两台电脑接力同一远端任务，拒绝过期写入并保留远端�
 	const initial = git(origin, "rev-parse", "dev");
 	const result = call(a, "PUBLISHED", "publish", ...at(one, first));
 	assert.equal(result.remote, "origin/" + one.branch);
+	assert.equal(git(one.path, "rev-parse", "--symbolic-full-name", "@{upstream}"), "refs/remotes/origin/" + one.branch);
 	const two = call(b, "STARTED", "start", "--target", "dev", "--label", "docus-search", "--from", one.branch);
 	assert.equal(two.tip, first);
 	assert.equal(readFileSync(join(two.path, "first"), "utf8").trim(), "first");
 	const next = edit(two.path, "second");
 	call(b, "PUBLISHED", "publish", ...at(two, next));
+	assert.equal(git(b, "for-each-ref", "--format=%(upstream)", "refs/heads/" + two.branch), "");
 	assert.equal(git(origin, "rev-parse", "dev"), initial);
 	call(a, "BLOCKED", "integrate", ...at(one, first));
 	const stale = edit(one.path, "stale");
@@ -78,6 +80,7 @@ test("保护未发布基线、已有远端分支及共享分叉", (t) => {
 	const legacy = call(a, "STARTED", "start", "--target", "dev");
 	const v = edit(legacy.path, "legacy");
 	call(a, "PUBLISHED", "publish", ...at(legacy, v), "--label", "readable");
+	assert.equal(git(a, "for-each-ref", "--format=%(upstream)", "refs/heads/" + legacy.branch), "");
 	edit(a, "private");
 	call(a, "BLOCKED", "integrate", ...at(legacy, v));
 	assert.equal(git(legacy.path, "rev-parse", "HEAD"), v);
@@ -143,4 +146,29 @@ test("换机接力的分支不可升级为临时分支，旧端不得删除新�
 	call(a, "BLOCKED", "finish", ...at(w, tip));
 	assert.equal(git(origin, "rev-parse", w.branch), next);
 	assert.ok(existsSync(w.path));
+});
+
+test("同名发布补绑、追加提交、拒绝错误上游，整合后仅回收本地", (t) => {
+	const { a, origin } = lab(t);
+	const w = call(a, "STARTED", "start", "--label", "tracking");
+	const tip = edit(w.path, "first");
+	const check = () => git(w.path, "rev-parse", "--abbrev-ref", "@{upstream}");
+	const published = call(a, "PUBLISHED", "publish", ...at(w, tip));
+	assert.equal(published.upstream, "origin/" + w.branch);
+	assert.equal(check(), published.upstream);
+	git(w.path, "branch", "--unset-upstream");
+	call(a, "PUBLISHED", "publish", ...at(w, tip));
+	assert.equal(check(), published.upstream);
+	const next = edit(w.path, "next");
+	git(w.path, "branch", "--set-upstream-to=origin/dev");
+	call(a, "BLOCKED", "publish", ...at(w, next));
+	assert.equal(check(), "origin/dev");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	git(w.path, "branch", "--set-upstream-to=" + published.upstream);
+	call(a, "PUBLISHED", "publish", ...at(w, next));
+	assert.equal(git(w.path, "rev-parse", "@{upstream}"), next);
+	call(a, "INTEGRATED", "integrate", ...at(w, next));
+	call(a, "COMPLETED", "finish", ...at(w, next));
+	assert.equal(git(origin, "rev-parse", w.branch), next);
+	assert.equal(git(a, "branch", "--list", w.branch), "");
 });

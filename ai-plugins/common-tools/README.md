@@ -168,6 +168,7 @@ Codex 通过 `.codex-plugin/plugin.json` 只加载本插件的 `skills/`。现�
 
 通用开发辅助技能，覆盖 Git 工作流、项目初始化、AI 记忆管理等高频场景：
 
+- **git-worktree**: 隔离并行任务，按业务名称跟踪工作树，支持跨对话交接、远端检查点与安全回收。
 - **git-commit**: 创建高质量 Git 提交，支持 Conventional Commits 规范、Emoji、破坏性变更格式、暂存区优先与多提交拆分；只追加 `Assisted-by`，不再生成或审核 `Co-authored-by`
 - **add-favicon**: 为文档站或 monorepo 批量站点补全本地 `favicon.svg`，优先参考 Iconify/Lucide 风格，保持透明背景、简洁线性和显式 `head` 配置
 - **do-long-task**: 面向两类长任务。OpenSpec change 仍以 `tasks.md` 为任务源，并维护该 change 的 `agent-progress.md` / `agent-findings.md`。同目录 `spec.md`、`plan.md`、`handoff.md` 的简易任务包以 `plan.md` 为任务源、以 `handoff.md` 为状态文件，不另建 OpenSpec 进度文件。也支持为这两类工件生成 1500 字以内的 Claude Code `/goal` 与 Codex `/goal` 提示词

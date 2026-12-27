@@ -75,9 +75,23 @@ function linear(root, a, b) {
 function verifyBranch(root, branch, tip, remote) {
 	const ref = "refs/heads/" + branch;
 	check(git(root, "rev-parse", "--verify", ref) === tip, "任务 SHA 已变化");
-	check(!git(root, "for-each-ref", "--format=%(upstream)", ref), "已有上游，保留");
+	const upstream = git(root, "for-each-ref", "--format=%(upstream)", ref);
+	const config = (key) => run(root, ["config", "--get-all", "branch." + branch + "." + key], [0, 1]).stdout;
+	const destination = config("remote"),
+		merge = config("merge");
+	if (upstream || destination || merge) {
+		check(
+			remote?.name === branch &&
+				remote.originId &&
+				upstream === "refs/remotes/origin/" + branch &&
+				destination === "origin\n" &&
+				merge === ref + "\n",
+			"上游不属于已登记的 origin 同名任务，保留",
+		);
+	}
 	const refs = git(root, "for-each-ref", "--format=%(refname)", "refs/remotes/*/" + branch);
 	check(!refs || (remote?.name === branch && refs === "refs/remotes/origin/" + branch), "已有其他远端跟踪分支");
+	return upstream;
 }
 function changes(root, base, tip) {
 	return git(
@@ -516,13 +530,28 @@ async function main() {
 			);
 			const name = data.remote?.name ?? (data.label ? branch : taskBranch(task, values.label ?? "handoff"));
 			const remote = publish(root, data, name, tip, values.temporary);
+			// Persist the verified publication before touching local config so a retry can repair missing tracking.
 			save(file, { ...data, remote });
+			let upstream;
+			if (name === branch) {
+				const tracking = "refs/remotes/origin/" + branch;
+				if (!verifyBranch(root, branch, tip, remote)) {
+					check(git(root, "rev-parse", "--verify", tracking) === tip, "已推送，跟踪引用不一致，保留现场");
+					git(root, "branch", "--set-upstream-to=" + tracking, "--", branch);
+				}
+				check(
+					verifyBranch(root, branch, tip, remote) === tracking && git(root, "rev-parse", "--verify", tracking) === tip,
+					"已推送，上游回读失败",
+				);
+				upstream = "origin/" + branch;
+			}
 			return {
 				...context,
 				status: "PUBLISHED",
 				remote: "origin/" + name,
 				tip,
 				temporary: remote.temporary,
+				upstream,
 			};
 		}
 		if (data.remote) {
@@ -562,8 +591,12 @@ async function main() {
 				});
 			}
 			if (data.remote?.temporary) {
+				// Only detach our verified temporary tracking pair. Shared branches keep their upstream until local deletion.
+				const detach = verifyBranch(root, branch, tip, data.remote);
 				retire(root, data, tip);
 				context.remoteBranchRemoved = true;
+				if (detach && verifyBranch(root, branch, tip, data.remote))
+					git(root, "branch", "--unset-upstream", "--", branch);
 				// A later local cleanup retry must not target a newly recreated remote branch.
 				save(file, {
 					...data,
