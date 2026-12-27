@@ -201,6 +201,13 @@ describe("init-ai-md instruction delivery package", () => {
 		);
 	});
 
+	test("每组独立判断兼容性，交接前复核累计变化", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		expect(git).toMatch(/每组提交前由 Agent 主动判断兼容性.*不等用户提醒.*旧文档.*调用方.*权限边界.*Markdown/);
+		expect(git).toMatch(/引入变化的那一笔.*type\(scope\)!:.*BREAKING CHANGE:.*迁移方法/);
+		expect(git).toMatch(/证据不足先查.*提交前和推送前.*任务基线累计复核.*不擅自改写历史/);
+	});
+
 	test("Git 里程碑区分建议、授权与远端验收", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		expect(git).toMatch(/私人文档仓也适用.*零散维护不打扰.*分水岭.*不凭关键词执行/);

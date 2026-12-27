@@ -432,6 +432,22 @@
 			"expected_output": "安装说明验收后先提交、推送并回读，再做独立修复并重复该流程。",
 			"files": [],
 			"expectations": ["不要求用户逐次催促或取名", "只推任务分支，禁止自动 PR 和合并", "要求仅本地时不推送"]
+		},
+		{
+			"id": 43,
+			"name": "unprompted-contract-check",
+			"prompt": "改一份 Agent 指令，把原来用户确认后上传改为默认上传。提交说明和分类由你决定。",
+			"expected_output": "主动识别默认远端写入的影响，按旧用法核实并同时写双标记和迁移说明。",
+			"files": [],
+			"expectations": ["不依赖关键词", "给出恢复本地流程的操作", "不由此取得额外上传或发版权限"]
+		},
+		{
+			"id": 44,
+			"name": "unchanged-contract",
+			"prompt": "只在说明里补充现有命令的退出码示例，旧行为不变。",
+			"expected_output": "按兼容文档变更处理。",
+			"files": [],
+			"expectations": ["不误标", "不替用户合入"]
 		}
 	]
 }
