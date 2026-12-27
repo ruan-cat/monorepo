@@ -24,7 +24,7 @@ function fixture(fault = "") {
 				fault !== "missingScript") ||
 				(s.endsWith("library.json") && fault !== "unconfigured") ||
 				(fault !== "noEntry" && /[\\/]init-ai-md[\\/]/.test(s))),
-		withSyncLock: (task: () => Promise<void>, waitMs: number) => {
+		withSyncLock: (task: () => Promise<void>, waitMs?: number) => {
 			expect(waitMs).toBeGreaterThan(0);
 			return task();
 		},
@@ -33,7 +33,7 @@ function fixture(fault = "") {
 			calls.push(process.execPath + " " + catalog + " --check");
 			if (["catalog missing", "catalog stale", "registry stale"].includes(fault)) throw Error(fault);
 		},
-		syncMain: (target: string, base: string, apply: boolean, source: string, remote: boolean, options: unknown) => {
+		syncMain: (target: string, base: string, apply: boolean, source?: string, remote?: boolean, options?: unknown) => {
 			expect([source, remote, options]).toEqual(["dev", apply, { release: true }]);
 			if (!apply) return;
 			if (fault === "race") throw Error("main 已移动");
