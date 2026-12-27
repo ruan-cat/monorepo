@@ -1,42 +1,35 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, type UserConfig } from "tsdown";
 
-function bundle(name: string, format: UserConfig["format"] = ["esm", "cjs"]): UserConfig {
-	return {
-		entry: { [name]: `./src/${name}.ts` },
-		format,
-		target: "node16",
-		fixedExtension: false,
-		sourcemap: true,
-		treeshake: false,
-		dts: { cjsDefault: false },
-		// 仅 CJS 声明内联 changelogen 类型，避免 TS 5.0 通过 require 解析 ESM。
-		deps: format === "cjs" ? { dts: { alwaysBundle: ["changelogen"] } } : undefined,
-		copy:
-			name === "index" && format === "cjs"
-				? {
-						from: fileURLToPath(new URL("../LICENSE", import.meta.resolve("changelogen"))),
-						rename: "THIRD-PARTY-CHANGELOGEN.txt",
-					}
-				: undefined,
-		outputOptions: { codeSplitting: false },
-		// 主入口内联了同步脚本，直接执行库产物时也不能自动同步。
-		define: name === "index" ? { "import.meta.main": "false" } : undefined,
-		clean: true,
-		hooks: {
-			"build:before": ({ options }) => {
-				// 首次清理后保留增量构建中没有重写的声明。
-				if (options.watch) options.clean = [];
-			},
-		},
-	};
-}
+const common = {
+	root: "src",
+	format: {
+		esm: {},
+		// TS 5.0 无法用 require 解析 ESM，只在 CJS 声明中内联 changelogen 类型。
+		cjs: { deps: { dts: { alwaysBundle: ["changelogen"] } } },
+	},
+	target: "node16",
+	fixedExtension: false,
+	sourcemap: true,
+	treeshake: false,
+	dts: true,
+	outputOptions: { codeSplitting: false },
+} satisfies UserConfig;
 
+// Rolldown 禁用拆包时每次只接受一个入口。
 export default defineConfig([
-	bundle("index", "esm"),
-	bundle("index", "cjs"),
-	bundle("plugins/changelog-with-changelogen", "esm"),
-	bundle("plugins/changelog-with-changelogen", "cjs"),
-	bundle("tests/emoji-commit-parsing.test"),
-	bundle("tests/run-tests"),
+	{
+		...common,
+		entry: "src/index.ts",
+		// 同步脚本被内联到库入口，直接执行库产物也不能触发同步。
+		define: { "import.meta.main": "false" },
+		copy: {
+			from: fileURLToPath(new URL("../LICENSE", import.meta.resolve("changelogen"))),
+			rename: "THIRD-PARTY-CHANGELOGEN.txt",
+		},
+	},
+	{ ...common, entry: "src/plugins/changelog-with-changelogen.ts" },
+	{ ...common, entry: "src/tests/emoji-commit-parsing.test.ts" },
+	// 主入口已清理 dist，watch 重建时保留不会重复生成的空声明。
+	{ ...common, entry: "src/tests/run-tests.ts", clean: false },
 ]);
