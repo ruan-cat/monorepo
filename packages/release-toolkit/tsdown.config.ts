@@ -20,8 +20,8 @@ function bundle(name: string, format: UserConfig["format"] = ["esm", "cjs"]): Us
 					}
 				: undefined,
 		outputOptions: { codeSplitting: false },
-		// 保留 tsup 的行为，直接执行 CJS 主入口时也不触发 GitHub Release 同步。
-		define: name === "index" && format === "cjs" ? { "import.meta.url": "undefined" } : undefined,
+		// 主入口内联了同步脚本，直接执行库产物时也不能自动同步。
+		define: name === "index" ? { "import.meta.main": "false" } : undefined,
 		clean: true,
 		hooks: {
 			"build:before": ({ options }) => {
