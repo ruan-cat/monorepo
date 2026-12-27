@@ -7,6 +7,7 @@ import { viteBundler } from "@vuepress/bundler-vite";
 import { type ThemeOptions, hopeTheme } from "vuepress-theme-hope";
 
 export { hopeTheme } from "vuepress-theme-hope";
+export type { UserConfig } from "vuepress";
 export type { ThemeOptions } from "vuepress-theme-hope";
 // const __dirname = getDirname(import.meta.url);
 
@@ -164,6 +165,6 @@ export const ruanCatVuepressPresetConfig = defineUserConfig(createDefaultConfig(
  * @description
  * 传入参数 在阮喵喵配置的前提下 拓展配置
  */
-export function defineRuanCatVuepressConfig(userConfig: UserConfig) {
+export function defineRuanCatVuepressConfig(userConfig: UserConfig): UserConfig {
 	return merge(createDefaultConfig(), userConfig);
 }
