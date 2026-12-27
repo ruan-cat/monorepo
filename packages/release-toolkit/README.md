@@ -277,7 +277,7 @@ console.log(changelogConfig.scopeMap);
 
 ## 开发
 
-本节为 monorepo 源码开发说明。使用仓库锁定的 Node.js 24.24.0、pnpm 12.4.1，在根目录完成 `pnpm install --frozen-lockfile` 后，进入 `packages/release-toolkit` 执行以下命令。仓内 `vpx` 来自本包的开发依赖 `vite-plus`。直接运行 TypeScript 的 Emoji 解析测试无需先打包；涉及插件或构建本包时，需先按 `packages/release-toolkit/src/tests/README.md` 的工作区准备步骤生成内部依赖的构建产物，仅安装开发依赖还不够。
+本节为 monorepo 源码开发说明。使用 Node.js 24.24.0，pnpm 版本以仓库根 `package.json` 的 `packageManager` 为准。在根目录完成 `pnpm install --frozen-lockfile` 后，进入 `packages/release-toolkit` 执行以下命令。仓内 `vpx` 来自本包的开发依赖 `vite-plus`。直接运行 TypeScript 的 Emoji 解析测试无需先打包；涉及插件或构建本包时，需先按 `packages/release-toolkit/src/tests/README.md` 的工作区准备步骤生成内部依赖的构建产物，仅安装开发依赖还不够。
 
 ```bash
 # Emoji 解析测试（直接运行 TypeScript）

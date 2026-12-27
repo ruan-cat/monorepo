@@ -41,7 +41,7 @@ npx ruan-cat-utils move-vercel-output-to-root
 
 ### 在本仓库中运行源码
 
-使用 Node.js 24.24.0 和 pnpm 12.4.1 安装工作区开发依赖后，从仓库根目录查看源码命令的参数。
+使用 Node.js 24.24.0，pnpm 版本以仓库根 `package.json` 的 `packageManager` 为准。安装工作区开发依赖后，从仓库根目录查看源码命令的参数。
 
 ```bash
 pnpm --dir packages/utils run move-vercel-output-to-root --help

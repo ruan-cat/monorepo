@@ -395,7 +395,7 @@ stopLongTaskTimer();
 
 ## 开发
 
-本仓库开发环境使用 Node.js 24.24.0 和 pnpm 12.4.1。在仓库根目录安装工作区依赖后，进入 `packages/claude-notifier` 运行下列开发命令。
+本仓库开发环境使用 Node.js 24.24.0，pnpm 版本以仓库根 `package.json` 的 `packageManager` 为准。在仓库根目录安装工作区依赖后，进入 `packages/claude-notifier` 运行下列开发命令。
 
 ```bash
 # 安装依赖

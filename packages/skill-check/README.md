@@ -21,7 +21,7 @@ node packages/skill-check/dist/cli.js . --json
 node packages/skill-check/dist/cli.js .agents/skills/package-linter --base HEAD
 ```
 
-仅在完整仓库内进行源码开发时，可在使用 Node.js 24.24.0 与 pnpm 12.4.1 安装工作区依赖后，从仓库根目录运行本地 vpx，不需要先生成 dist：
+在完整仓库内开发源码时，使用 Node.js 24.24.0，pnpm 版本以仓库根 `package.json` 的 `packageManager` 为准。安装工作区依赖后，可从仓库根目录运行本地 vpx，无需先生成 dist。
 
 ```sh
 pnpm exec vpx packages/skill-check/src/cli.ts --help
