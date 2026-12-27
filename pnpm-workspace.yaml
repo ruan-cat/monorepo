@@ -64,8 +64,6 @@ patchedDependencies:
   "@leelaa/vitepress-plugin-extended@1.0.7": packages/vitepress-preset-config/patches/leelaa-vitepress-plugin-extended@1.0.7.patch
   "@nolebase/vitepress-plugin-git-changelog@2.21.1": packages/vitepress-preset-config/patches/nolebase-vitepress-plugin-git-changelog@2.21.1.patch
   "vitepress-theme-teek@1.6.3": packages/vitepress-preset-config/patches/vitepress-theme-teek@1.6.3.patch
-  # Node 22/24 的 stream/web 未导出该类型，沿用浏览器宿主的 DOM 定义。
-  happy-dom@20.14.6: packages/docs-enhance/patches/happy-dom@20.14.6.patch
   diagview@1.2.0: packages/docs-enhance/patches/diagview@1.2.0.patch
 
 allowBuilds:

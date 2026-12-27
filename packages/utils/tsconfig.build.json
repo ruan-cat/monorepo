@@ -1,6 +1,6 @@
 {
 	"compilerOptions": {
-		// tests/fix-consola-esm.test.ts 直接引入仓库根目录的 scripts。
+		// 保留以仓库根目录为基准的声明输出路径。
 		"rootDir": "../..",
 		"outDir": "dist",
 		"target": "ES2015",
@@ -13,5 +13,7 @@
 		"declaration": true,
 		"declarationMap": true,
 		"allowJs": true
-	}
+	},
+	// Vitest 配置与单测由根 tsconfig.path.json 检查，单测还纳入 tsconfig.test.json。
+	"exclude": ["dist", "vitest.config.ts", "**/*.test.ts"]
 }
