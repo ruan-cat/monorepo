@@ -44,3 +44,7 @@ deno install npm:@ruan-cat/domains
 ```
 
 <!-- /automd -->
+
+## 随包说明
+
+浏览器版 `index.global.js` 内联 consola 及其内含代码，Copyright (c) Pooya Parsa <pooya@pi0.io>、Copyright (c) Nate Moore、Copyright © Jorge Bucaran <https://jorgebucaran.com>。适用包内 `LICENSE.md` 的 MIT 条款，单独分发浏览器版时请一并保留署名和条款。

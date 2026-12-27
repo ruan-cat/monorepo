@@ -642,4 +642,6 @@ tsx "$MONOREPO_ROOT/packages/claude-notifier/src/scripts/remove-task.ts" "$PROJE
 
 MIT
 
+构建产物含 Rolldown 运行时及其源自 esbuild 的互操作代码，适用包内 `LICENSE.md` 的 MIT 条款。Copyright (c) 2024-present VoidZero Inc. & Contributors. Copyright (c) 2020 Evan Wallace.
+
 ---

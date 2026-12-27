@@ -310,3 +310,7 @@ pnpm prebuild
 ## 验证范围
 
 仓内测试覆盖从真实 Git 历史生成单条、范围和分组日志。接入 monorepo 时还需核对各包的版本范围和发布结果。本仓的 Changesets 工作流当前使用 `@svitejs/changesets-changelog-github-compact`，上面的插件接入和 GitHub Release 同步是可选示例。
+
+## 随包说明
+
+CommonJS 类型声明包含 changelogen 的类型定义，适用包内 `LICENSE.md` 的 MIT 条款。Copyright (c) Pooya Parsa <pooya@pi0.io>。

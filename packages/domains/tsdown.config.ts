@@ -8,8 +8,6 @@ export default defineConfig({
 	outputOptions: { sourcemapPathTransform: (source) => source.replace(/^.*[/\\]node_modules[/\\]/, "npm:///") },
 	fixedExtension: false,
 	dts: true,
-	// 仅浏览器脚本内联 consola，许可和脚本一起分发。
-	copy: { from: "node_modules/consola/LICENSE", rename: "consola.LICENSE.txt" },
 	format: {
 		esm: {},
 		cjs: { outputOptions: { esModule: true, generatedCode: { symbols: false } } },

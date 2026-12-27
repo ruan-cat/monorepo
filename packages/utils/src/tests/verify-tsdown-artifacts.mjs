@@ -28,14 +28,11 @@ for (const entry of new Set(entries)) {
 
 const config = path.resolve(process.argv[4] ?? path.join(project, "tsdown.config.ts"));
 const require = createRequire(config);
-const runtime = path.dirname(createRequire(require.resolve("tsdown/package.json")).resolve("rolldown/package.json"));
-const owners = new Set([runtime, fs.realpathSync(path.join(project, "node_modules/pnpm-workspace-yaml"))]);
 const groups = new Set();
 const maps = files(dist).filter((p) => p.endsWith(".map"));
 const equalSource = (file, content) => assert.deepEqual(fs.readFileSync(file), Buffer.from(content));
 let sources = 0,
-	mapped = 0,
-	licenses = 0;
+	mapped = 0;
 for (const rel of maps) {
 	const map = JSON.parse(fs.readFileSync(path.join(dist, rel), "utf8"));
 	assert.equal(map.sources.length, map.sourcesContent.length);
@@ -53,7 +50,6 @@ for (const rel of maps) {
 			root = fs.realpathSync(path.dirname(findPackageJSON(name, parent)));
 			assert.equal(pkg(root).name, name);
 			source = path.join(root, ...parts);
-			owners.add(root);
 			mapped++;
 		}
 		const file = fs.realpathSync(source);
@@ -64,41 +60,10 @@ for (const rel of maps) {
 }
 assert.ok(groups.size === 4 && sources && mapped);
 
-const directory = path.join(dist, "licenses");
-const expected = [];
-for (const owner of owners) {
-	const { name } = pkg(owner);
-	const selected = fs
-		.readdirSync(owner)
-		.filter((file) => /^(licen[cs]e|notice|copying|third-party-licenses?)(\.(md|txt))?$/i.test(file));
-	assert.ok(
-		selected.some((file) => /^licen[cs]e/i.test(file)),
-		name,
-	);
-	if (owner === runtime) assert.ok(selected.includes("THIRD-PARTY-LICENSE"));
-	for (const file of selected) {
-		const rel = `${name}-${path.parse(file).name}.txt`;
-		const original = fs.readFileSync(path.join(owner, file));
-		assert.ok(original.toString("utf8").trim(), rel);
-		const verify = (bytes) => assert.deepEqual(bytes, original, rel);
-		verify(fs.readFileSync(path.join(directory, rel)));
-		if (!licenses) {
-			assert.throws(() => verify(Buffer.alloc(0)));
-			assert.throws(() => verify(Buffer.concat([original, Buffer.from("!")])));
-		}
-		expected.push(rel);
-		licenses++;
-	}
-}
-const checkFiles = (entries) => assert.deepEqual(entries, expected.sort());
-checkFiles(files(directory));
-assert.throws(() => checkFiles(files(directory).slice(1)));
 if (process.argv[5]) {
 	const repeat = path.resolve(process.argv[5]);
 	assert.deepEqual(files(dist), files(repeat));
 	for (const file of files(dist))
 		assert.deepEqual(fs.readFileSync(path.join(dist, file)), fs.readFileSync(path.join(repeat, file)));
 }
-console.log(
-	JSON.stringify({ maps: maps.length, sources, mapped, licenses, negative: 4, repeat: Boolean(process.argv[5]) }),
-);
+console.log(JSON.stringify({ maps: maps.length, sources, mapped, repeat: Boolean(process.argv[5]) }));
