@@ -14,7 +14,8 @@ export default defineConfig({
 		iife: {
 			platform: "browser",
 			dts: false,
-			deps: { alwaysBundle: ["consola"], onlyBundle: ["consola"], onlyImport: [] },
+			// 浏览器脚本可单独加载，不依赖宿主提供全局变量。
+			deps: { alwaysBundle: /.*/ },
 			outputOptions: { entryFileNames: "[name].global.js" },
 		},
 	},

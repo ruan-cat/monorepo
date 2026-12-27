@@ -7,7 +7,6 @@ const common = {
 	target: "node18",
 	minify: false,
 	dts: true,
-	deps: { onlyBundle: [], onlyImport: ["commander", "consola", "dayjs", "node-notifier"] },
 	outputOptions: { codeSplitting: false, exports: "named" },
 } satisfies UserConfig;
 

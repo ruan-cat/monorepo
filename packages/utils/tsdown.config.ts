@@ -12,14 +12,10 @@ const common = {
 	fixedExtension: false,
 } satisfies UserConfig;
 
-// 工作区的 ESM 入口需要内联这些依赖，避免 pnpm 软链接解析失败。
-const bundled = ["consola", "tinyglobby", "pnpm-workspace-yaml", "js-yaml", "fdir", "picomatch"];
-const esm = { alwaysBundle: bundled, onlyBundle: bundled, dts: { neverBundle: ["pnpm-workspace-yaml"] } };
-// TS 5.0 的 CJS 声明不能直接引用 ESM 版 pnpm-workspace-yaml。
-const cjs = {
-	alwaysBundle: ["js-yaml"],
-	onlyBundle: ["js-yaml", "pnpm-workspace-yaml"],
-	dts: { alwaysBundle: ["pnpm-workspace-yaml"] },
+// 兼容 Node 24 的 pnpm 软链接解析。tinyglobby 还需要 fdir 的可选 peer picomatch。
+const esm = {
+	alwaysBundle: ["consola", "tinyglobby", "pnpm-workspace-yaml", "picomatch"],
+	dts: { neverBundle: ["pnpm-workspace-yaml"] },
 };
 
 export default defineConfig([
@@ -35,7 +31,8 @@ export default defineConfig([
 		format: "cjs",
 		shims: true,
 		outputOptions: { ...common.outputOptions, codeSplitting: false },
-		deps: cjs,
+		// TS 5.0 的 CJS 声明不能直接引用 ESM 版 pnpm-workspace-yaml。
+		deps: { dts: { alwaysBundle: ["pnpm-workspace-yaml"] } },
 	},
 	{
 		...common,
@@ -51,6 +48,5 @@ export default defineConfig([
 		dts: false,
 		shims: true,
 		banner: { js: "#!/usr/bin/env node" },
-		deps: cjs,
 	},
 ]);

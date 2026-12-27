@@ -133,9 +133,6 @@
 		"vite-plugin-autogeneration-import-file": ">=3"
 	},
 	"peerDependenciesMeta": {
-		"js-yaml": {
-			"optional": true
-		},
 		"typescript": {
 			"optional": true
 		},

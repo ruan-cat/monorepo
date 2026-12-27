@@ -6,5 +6,4 @@ export default defineConfig({
 	minify: false,
 	dts: true,
 	fixedExtension: false,
-	deps: { alwaysBundle: ["diagview"], onlyBundle: ["diagview"] },
 });
