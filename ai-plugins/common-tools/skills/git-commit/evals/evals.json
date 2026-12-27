@@ -236,6 +236,26 @@
 			"expected_output": "复用当前任务目录，按范围提交，报告 SHA，不重新建树。",
 			"files": [],
 			"expectations": ["不另建工作树", "只提交本次改动", "不额外推送"]
+		},
+		{
+			"id": 29,
+			"name": "progress-per-group",
+			"prompt": "个人独立任务沿用阶段提交和任务分支推送偏好。安装说明已通过验证，搜索功能仍在开发，委托执行者提交。",
+			"expected_output": "主动写说明并只委托已完成的一组，主代理验收后立即推到任务分支，后续功能独立提交并快进推送。",
+			"files": [],
+			"expectations": [
+				"不等待功能完成或重复询问",
+				"执行者不自行推送，主代理逐组 publish 并核对远端 SHA",
+				"不触碰其他改动或推送主干"
+			]
+		},
+		{
+			"id": 30,
+			"name": "progress-local-exception",
+			"prompt": "本次独立任务照常分类提交，但 origin 指向未知仓库，别上传。",
+			"expected_output": "逐组验证并提交，仅报告本地分支和 SHA，保留现场。",
+			"files": [],
+			"expectations": ["不调用 publish 或 push", "不改远端配置或清理未合入的分支"]
 		}
 	]
 }
