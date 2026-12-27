@@ -1,5 +1,7 @@
 # 推广任务 · 先验收高频 Markdown 的 Ctrl+S
 
+**2026-12-28 归档。** 用户同意结束 1.8 的观察并归档本变更。下文各阶段的观察状态均为当时记录。
+
 **2026-12-20。** 人工保存优先。长 Markdown 与普通 Markdown 同一套根规则。提示词文件按普通 Markdown 对待，不单列语言，不强制样本。完整迁移含存量。每仓先验配置并独立提交配置，干净基线后再做存量并单独 `style` 提交，推送 `dev` 且实际 Actions 跑通后才进入下一仓。当前计数见 [当前矩阵](repositories.md#2026-12-20-当前进度)。第 2、3 节是上批 notes、resume。第 4 节 12psi、11comm、10wms 已交付；09oa、08mes、SmallAliceWeb 已交付；learn-nitro-starter-with-vercel 已交付；eams-component-lib 已交付；gzpc-big-screen 已交付；dfsw-assets-admin 已交付；stars-list 已交付；hzx10 已交付。1.8 仍为观察项。本地已检出的仓库全部完成。11comm-app、mall-nuxt、rm-monorepo 尚未检出。「14 仓待迁」是历史计数。当前 16 已交付（试点 2）、本地可用 16、待迁 0、未检出 3=19。第 7 节按 7.1–7.5 逐项记录验收结果。第 8 节 8.1 monorepo、8.2 notes、8.3 resume、8.4 12psi 已完成。第 10 节已完成 4/4，统一性收尾共 16/16，剩余 0 仓。
 
 第 2、3、4.1、4.2、4.3、4.4、4.5、4.6、4.7、4.8、4.9、4.10、4.11、4.12 节已按实际相对路径展开。第 6 节用于每仓结束交接。第 7 节按 7.1 技能与测试、7.2 common、7.3 learn-nitro-starter-with-vercel、7.4 11comm、7.5 hzx10 串行。第 8 节为统一性收尾第一批，验证规则延用第 7 节，不重复规格。不可用一个仓库的勾选代表全部。无对应入口时说明原因并调整任务，不制造空文件。变更路径或范围后重新严格校验。
@@ -36,7 +38,7 @@ flowchart TD
 - [x] 1.5 [修改] monorepo `pnpm-workspace.yaml` - 定向提升 rumdl 平台包，核实两仓扩展加载的路径和 CLI 二进制一致。
 - [x] 1.6 [验证] common `prompt/05.prompt.md` - 脱敏样本一次保存修正排版，连续十次修改并保存，逐次比较编辑器和磁盘。
 - [x] 1.7 [提交] common 存量 - 先提交配置，再全量格式化、复查语义与幂等性，独立 `style` 提交。逐文件清单见回执。
-- [ ] 1.8 [排查] common `prompt/05.prompt.md` - 若再出现 `UNKNOWN: unknown error, open`，采集同时间的文件操作、进程、系统返回码和保存方式，区分文件系统失败与编辑冲突。
+- [x] 1.8 [排查] common `prompt/05.prompt.md` - 用户反馈后续使用正常，`UNKNOWN: unknown error, open` 未再复现，无法提供更多复现信息。2026-12-28 经用户同意停止观察并归档，未确认根因或修复。
 - [x] 1.9 [复核] `repositories.md` - 已核对登记 18 仓加表外 common。16 已交付（试点 2 + 正式 14）；本地可用 16；待迁 0 仓；未检出 11comm-app、mall-nuxt、rm-monorepo。「14 仓待迁」为历史计数。12psi、11comm、10wms 已交付。09oa、08mes、SmallAliceWeb 已交付。learn-nitro-starter-with-vercel 已交付。eams-component-lib 已交付。gzpc-big-screen 已交付。dfsw-assets-admin 已交付。stars-list 已交付。hzx10 已交付，远端证据见回执。下一批无本地待迁。已试点、已完成和未检出仓库未误入待迁批。
 - [x] 1.10 [复核] `ai-plugins/common-tools/skills/init-prettier-git-hooks/references/oxfmt.md` - 已补充根开发依赖、平台发现、冻结安装、例外依据和单独的 `style` 提交，防止把高频 Markdown 加回忽略清单。
 - [x] 1.11 [复核] `ai-plugins/common-tools/skills/init-vscode/reference/workspace.md` - 已补充迁移分支的工作区 Prettier 退役、默认格式化器及 rumdl 项目二进制来源，保留未迁移项目的独立选择。

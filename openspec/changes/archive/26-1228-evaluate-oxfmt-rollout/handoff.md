@@ -1,11 +1,13 @@
 # 新会话入口 · 高频 Markdown 保存与统一推广
 
+**2026-12-28 已归档。** 用户反馈后续使用正常，保存错误未再复现，无法提供更多复现信息，同意结束 [任务 1.8](tasks.md) 的观察并归档。以下为历史交接记录。
+
 **2026-12-20 · 迁移 16/19，统一性收尾 16/16。** 先读 [差异及失效条件](exceptions.md)，再核对 [任务清单](tasks.md)、[逐仓回执](repositories.md) 和 [验收摘要](#统一性收尾验收摘要)。
 
-- 第 10 节第三批已完成 SmallAliceWeb、gzpc-big-screen、dfsw-assets-admin、stars-list。本机已检出的 16 仓均已完成统一性收尾。旧试点的钩子安装状态与 common 1.8 仍须另行复核。
+- 第 10 节第三批已完成 SmallAliceWeb、gzpc-big-screen、dfsw-assets-admin、stars-list。本机已检出的 16 仓均已完成统一性收尾。旧试点的钩子安装状态仍须另行复核。
 - monorepo、notes、resume 和 12psi 已在 lint-staged 入口局部设置 `GIT_NOGLOB_PATHSPECS=1`。模板已同步至 `dev`，未发版。前四个试点的已安装钩子仍需分别核对。
 - 大写 Markdown 后缀已进入 MD089 分组，Oxfmt 0.82.0 跳过这些后缀。不要将分组命中当成两阶段都已执行。
-- 11comm-app、mall-nuxt、rm-monorepo 尚未检出。common 的 1.8 继续观察，变更未归档。
+- 11comm-app、mall-nuxt、rm-monorepo 尚未检出。
 
 **SmallAliceWeb 交付边界**　`dev` 推送已触发三个现有 Cloudflare Worker 上传与部署。四个站点实际 GET 200，仅基本可达性。证据见回执。`main` 未动，非 `main` 发版。
 
