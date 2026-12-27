@@ -17,7 +17,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 为文档站、前端站点或 monorepo 内多个站点补全或重做 favicon.svg。用户提到 favicon、浏览器标签页图标、Iconify、Lucide 风格、VitePress/VuePress 文档站、 public/favicon.svg、head link icon、图标太丑/一团浆糊/不要背景块时必须使用； 尤其适合批量为多个 VitePress 站点设计本地 SVG favicon，并显式配置 head。 也处理没有 HTML 页面的纯 Nitro v3 API 服务的 /favicon.ico 重定向和 /favicon.svg 静态资源。单独替换菜单或组件图标不触发。
 
-- [`cleanup-agent-resources`](../common-tools/skills/cleanup-agent-resources/SKILL.md) · 版本 `3.1.2` · 必要依赖 无
+- [`cleanup-agent-resources`](../common-tools/skills/cleanup-agent-resources/SKILL.md) · 版本 `3.1.3` · 必要依赖 无
 
   用途 Use when auditing agent-created temporary projects or reclaiming disposable builds on Windows or Linux. 用于 Agent 临时文件、构建副本和任务结束清理，旧名 cleanup-agent-team-node-processes。 Use when Windows or PowerShell agent-team sessions leave suspected stale node, npx, Windows command processor, agent-browser browser or CLI processes, stale MCP or dev-server children provably owned by the current run, lingering listeners, unclear process ownership after multi-agent automation, or unexplained WorkBuddy prewarm pools, MCP subtrees, native agent-browser workers, or shell-snapshot bash processes. 当 Windows 或 PowerShell 的 agent team 会话结束后，出现疑似残留 node / npx / Windows 命令处理程序 / agent browser 浏览器或 CLI 进程、可证明归属当前 run 的残留 MCP 或开发服务器子进程、残留监听器、多代理自动化后的进程归属不清，或无法解释的 WorkBuddy prewarm 池、MCP 子树、原生 agent-browser worker、shell snapshot bash 进程时使用。 也用于 Linux 云任务和本机 Windows 清理当前仓库已登记的 git worktree。显式 --apply 批量处理主检出同级的仓库名-分支与 -pr-base；.worktrees/ 与 worktrees/ 必须点名。不使用 --force，不执行 git worktree prune，不删除远程分支。 用于审计和清理 Git 项目内 .use-agent-browser 与 .use-other-model 中已到期的任务产物。
 
@@ -25,15 +25,15 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要执行、续跑、交接或验收同目录含 spec.md、plan.md、handoff.md 的任务包时使用，包括任务包、交接文档、 docs/plan、docs/prompts、docs/one-use、简易长任务，以及大约 30 分钟到 1.5 小时、通常一次上下文就能做完的实施计划。 当复杂开发、修复、重构、迁移、验证或 OpenSpec change 需要跨 checkpoint 持续推进、上下文恢复，或需要把进度与失败记录 存放在具体 OpenSpec change 或 archive 目录内时也使用。当用户要求生成 Claude Code \`/goal\`、Codex \`/goal\` 或 do-long-task 长任务提示词时也使用。不要用于一次性短改、问答、简单格式化、changeset、发版日志，或尚未开始执行的纯计划讨论。 Use when executing, resuming, handing off, or accepting a task package that contains sibling spec.md, plan.md, and handoff.md, including docs/plan, docs/prompts, docs/one-use, and 30-minute to 1.5-hour implementation packages. Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or archive directory. Also use when asked to generate a Claude Code \`/goal\`, Codex \`/goal\`, or do-long-task prompt. Do not use for one-off edits, Q&amp;A, formatting, changesets, release notes, or pure planning that has not started execution.
 
-- [`git-commit`](../common-tools/skills/git-commit/SKILL.md) · 版本 `3.8.0` · 必要依赖 `git-worktree`
+- [`git-commit`](../common-tools/skills/git-commit/SKILL.md) · 版本 `4.0.0` · 必要依赖 `git-worktree`
 
   用途 创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息 （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、 暂存变更或将工作拆分为多个提交时使用此技能。每组主动判断旧用法能否继续工作， 不依赖用户提示。确有不兼容变化时同时写 ! 和 BREAKING CHANGE: 迁移说明。 优先针对 git 暂存区（staged）中的文件进行提交，只有当暂存区为空时才考虑整个工作树。 当用户提及【分门别类】关键词时，必须按照本技能的多提交拆分规范， 从文件类型、业务模块、修改类型、修改范围四个维度认真拆分多个提交。 本技能只追加 Assisted-by，不再生成、审核或拦截 Co-authored-by。 emoji/type 只读取本技能 references/commit-types.ts，不要联网查询。 多个 agent 共用同一工作副本时，按 references/shared-worktree-race.md 用 git stash 保存、排序、弹出并清掉自己的提交；提交失败先看状态和 HEAD， 禁止盲目重试或强推。
 
-- [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `1.0.0` · 必要依赖 `cleanup-agent-resources`
+- [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `2.0.0` · 必要依赖 `cleanup-agent-resources`
 
   用途 独立新增或修改文件前隔离任务，包括临时插单、SQL、文档、提示词、多会话并发。 创建或复用 Git Worktree，查看任务进度、远端任务分支、旧对话归档后续接、跨线程交接、跨机接力、合入 dev、线性整合与回收。 Use for isolated edits, parallel worktrees, task handoff, delivery and cleanup. 只读咨询、给现有改动拟提交信息、原地操作不新建工作树。
 
-- [`init-ai-md`](../common-tools/skills/init-ai-md/SKILL.md) · 版本 `27.11.0` · 必要依赖 无
+- [`init-ai-md`](../common-tools/skills/init-ai-md/SKILL.md) · 版本 `28.0.0` · 必要依赖 无
 
   用途 按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式按事实维护项目根或明确指定的局部 AGENTS.md， 迁移模式先预览再逐项确认。只问答时不写文件。 触发：初始化记忆文件、更新 AGENTS.md、迁移 CLAUDE.md/GEMINI.md、同步 AI 记忆、init-ai-md。 Use when initializing or updating project AI memory, editing an authorized instruction source, or previewing a migration. Read-only questions do not write.
 
@@ -57,7 +57,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when 用户需要安装、卸载、盘点、规划或分发 AI agent skills，确认全局 skills 来源、目录级链接目标、项目级候选目录或特殊安装策略，或排查清除 Kimi Desktop（Daimon）等第三方供应器对全局技能目录的污染时。 也用于接入 MiniMax Code、Kimi Code 等新客户端的全局技能和 Magpie 公共指令。
 
-- [`pr-ruancat-repo`](../common-tools/skills/pr-ruancat-repo/SKILL.md) · 版本 `4.0.1` · 必要依赖 无
+- [`pr-ruancat-repo`](../common-tools/skills/pr-ruancat-repo/SKILL.md) · 版本 `4.0.2` · 必要依赖 无
 
   用途 对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。 调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。 只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。 交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。 授权执行后禁止停在工件、禁止等用户再催一次提交。 本技能是仓库名到本机目录的唯一登记处，允许写入会过期的 Windows 绝对路径；use-memorix 跨项目检索只读 references/target-repos.md，不另抄地址。 触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交、仓库本地路径、克隆目录。
 
@@ -69,11 +69,11 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要求在 bug 已经定位并修复后，记录排错经验、事故结论、AI 记忆更新、 复盘摘要或本地 MCP 记忆时使用。这个技能只负责沉淀 \"发生了什么、为什么会发生、如何修好、以后要记住什么\"， 不要把它用于实际修复 bug。 也用于只读查询项目历史事故、预览或按授权迁移旧事故记录。仅安装技能或提炼规则时不触发。
 
-- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.3.1` · 必要依赖 `git-commit`、`git-worktree`、`rebase2main`、`init-ai-md`
+- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.4.0` · 必要依赖 `git-commit`、`git-worktree`、`rebase2main`、`init-ai-md`
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 
-- [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.4.2` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
+- [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.5.0` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
 
   用途 在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。
 

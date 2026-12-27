@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.0.0"
+  version: "2.0.0"
   dependencies: "cleanup-agent-resources"
 ---
 

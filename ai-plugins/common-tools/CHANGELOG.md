@@ -27,6 +27,26 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [21.0.0] - 2026-12-28
+
+### Changed
+
+- **cleanup-agent-resources**：`metadata.version` `3.1.2` -> `3.1.3`。
+- **pr-ruancat-repo**：`metadata.version` `4.0.1` -> `4.0.2`。
+- **init-ai-md**：`metadata.version` `27.11.0` -> `28.0.0`。
+- **ruancat-skill-creator**：`metadata.version` `1.4.2` -> `1.5.0`。
+- **git-commit**：`metadata.version` `3.8.0` -> `4.0.0`。
+- **release-ai-plugins**：`metadata.version` `4.3.1` -> `4.4.0`。
+- **git-worktree**：`metadata.version` `1.0.0` -> `2.0.0`。
+- `release-ai-plugins` 升版前复核累计影响，`ruancat-skill-creator` 增加不提示答案的兼容性对照题。
+- `git-worktree`、`cleanup-agent-resources` 和 `pr-ruancat-repo` 沿用同一任务已明确的清理范围，回收未登记工作树前核实归属、交付和占用。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `21.0.0`。
+
+### 不兼容变更与迁移
+
+- 原提交 `632f6b32`（重放为 `8c52403f`）漏标了默认推送的变化。使用 `init-ai-md` 公共指令的本地独立工作树，以前可等全部分组完成再交付，现在 `git-worktree` 与 `git-commit` 会按授权逐组提交并立即推送同名任务分支。需要保留本地提交时，请在任务开始前明确写「仅本地提交，不推送」。需要保留草稿时写「不提交」。
+- `git-commit` 以前会根据关键词或不确定性标记破坏性变更，现在须确认旧用法失效或出现不兼容副作用。依赖旧判断的流程请提供旧调用、变更后的实际结果和迁移步骤，在引入变化的提交中同时使用 `!` 和 `BREAKING CHANGE:`。
+
 ## [20.4.0] - 2026-12-28
 
 ### Added

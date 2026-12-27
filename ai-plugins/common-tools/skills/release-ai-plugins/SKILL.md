@@ -10,7 +10,7 @@ description: >-
   明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.3.1"
+  version: "4.4.0"
   dependencies: "git-commit git-worktree rebase2main init-ai-md"
 ---
 
