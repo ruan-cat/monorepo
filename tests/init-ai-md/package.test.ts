@@ -166,6 +166,9 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(git).toMatch(/本任务自建.*无独有数据和占用.*平台托管.*只读查漏/);
 		expect(git).not.toContain("未经用户明确要求，不创建 worktree");
 		const guide = readFileSync(resolve(skillRoot, "../git-commit/references/task-worktree.md"), "utf8");
+		expect(git).toMatch(
+			/第一个工具调用.*git-commit.*Skill 工具[\s\S]*task-worktree\.mjs.*禁止猜用户目录[\s\S]*STARTED.*禁止直接写主检出[\s\S]*integrate.*不自行 rebase[\s\S]*finish.*BLOCKED.*禁止绕过钩子/,
+		);
 		expect(git).toMatch(/自有未共享.*rebase.*合前合后.*无合并提交/);
 		expect(git).toMatch(/检出安全移除后.*本轮自行创建.*最终 SHA 未变.*目标已完整包含.*无占用.*branch -d/);
 		expect(guide).toMatch(/合前和合后.*rev-list --merges.*rev-list --merges.*输出为空/);

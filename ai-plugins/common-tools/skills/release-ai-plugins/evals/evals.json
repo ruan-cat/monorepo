@@ -207,6 +207,18 @@
 			"expected_output": "核对 dev 和 main 新增历史，按本轮创建记录复查并清理本地临时分支。",
 			"files": [],
 			"expectations": ["确认交付、目标包含、SHA 未漂移且无其他检出占用", "仅普通安全删除，复核本地引用，不操作远端分支"]
+		},
+		{
+			"id": 21,
+			"name": "managed-worktree",
+			"prompt": "任务目录由脚本创建，现在要完整发布技能，何时整合和收尾？",
+			"expected_output": "只走带锁发布入口，发布复验后按任务号和发布 SHA 执行 finish。",
+			"files": [],
+			"expectations": [
+				"不覆盖 hooksPath 或跳过钩子",
+				"失败立即停止且保留现场",
+				"从主检出使用本轮 task 和最终 tip，不依赖跨终端变量"
+			]
 		}
 	]
 }

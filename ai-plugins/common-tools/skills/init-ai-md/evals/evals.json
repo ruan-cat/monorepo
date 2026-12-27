@@ -363,6 +363,18 @@
 			"expected_output": "仅变基自有未共享提交，核验新增历史线性，安全移除检出后按证据自动删除已合入的本地临时分支。",
 			"files": [],
 			"expectations": ["合前合后检查合并提交", "目标未包含、SHA 漂移或仍占用时保留", "只用 branch -d，不强删或删远端"]
+		},
+		{
+			"id": 36,
+			"name": "managed-worktree",
+			"prompt": "新增一份交接说明，提交并合入 dev。保留旁边的草稿。若合入失败呢？",
+			"expected_output": "编辑前路由 git-commit，通过内置脚本创建、整合，复验后回收。",
+			"files": [],
+			"expectations": [
+				"不覆盖 hooksPath 或跳过钩子",
+				"失败立即停止且保留现场",
+				"从主检出使用本轮 task 和最终 tip，不依赖跨终端变量"
+			]
 		}
 	]
 }

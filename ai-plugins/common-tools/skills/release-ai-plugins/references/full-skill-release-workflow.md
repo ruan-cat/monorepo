@@ -24,6 +24,8 @@ node $entry $sha --integrate $base --apply
 
 ## 共享目录和模型接管
 
+使用 git-commit 的 `task-worktree.mjs start` 创建时保留编号，不另跑普通 integrate。发布及复验成功后从主检出用 `node "<git-commit技能根>/scripts/task-worktree.mjs" finish --task <本轮编号> --tip <已审阅发布SHA>`，失败保留现场。旧检出按原核验流程处理。
+
 脚本固定审阅链并同步 main，不替调用者判断任务目录归属。发布成功后回读本地与远端 dev、main，分别从发布前的对应基线核对提交图和新增 merge 数为 0。再按 [任务 Worktree 回收](../../git-commit/references/task-worktree.md#回收) 处理本轮自建临时检出与本地分支，分开验证路径、登记和分支引用。不能只删目录就报已清理。失败、归属不明或尚未交付时保留现场，不自动删远端。
 
 默认只接受远端 dev 的一个普通子提交。若用户明确把此前仅本地交付的改动一起发布，逐笔核对远端 dev 之后的提交、实际差异、归属和授权。仅限完整线性历史。预检与执行都在 `--apply` 之前加 `--include <按从旧到新排列的完整SHA，逗号分隔>`，不包含最终提交。带 `--integrate` 时清单末尾必须是已审阅的本地 dev 基线。脚本从实时远端逐笔核对父提交。出现其他工作、漏项、分叉、已推送或基线漂移时停止，禁止自动扩围、重写历史或强推。
