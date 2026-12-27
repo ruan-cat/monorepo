@@ -72,3 +72,31 @@
 
 - [x] [验证] `commitlint.config.cjs` - 5.1 按最终提交图核对每组消息、兼容结论、根版本和任务映射。
 - [x] [验证] `.github/workflows/ci.yaml` - 5.2 A18（Astra，X High）对最终 SHA 核对所有证据、三站重跑、Windows 实测和云资源回收，分别报告失败及未测数量。
+
+## 6. PR #179 人工复审
+
+- [x] [修改] `learn-create-compoents-lib/components/vite.config.ts` - 6.1 对照插件、编译器和 TS 实际解析，恢复普通 vue() 并构建外部 props。
+- [x] [修改] `packages/vitepress-preset-config/src/docs/.vitepress/config.mts` - 6.2 移除手动注册与站点专用 TS 别名，实测文档构建。
+- [x] [修改] `packages/vuepress-preset-config/src/index.ts` - 6.3 核查公共入口与声明生成，恢复 domains、utils、vp-hope 直接默认导出。
+- [x] [修改] `packages/vitepress-preset-config/patches` - 6.4 移除四项声明补丁，仅此包构建启用 skipLibCheck，核对锁文件、严格源码、声明产物，并单列完整声明诊断。
+- [x] [验证] `tsconfig.path.json` - 6.5 横查全仓同类配置和夹具，核对检查范围与已知延期基线。
+
+### 复审实测（2026-12-27，Windows，基线 24a7f81d）
+
+- Vue 3.5.47、plugin-vue 6.1.1、TS 7.1.2 下，直接编译 Input/index.vue 最初报 `No fs option provided`。仅给 @vue/compiler-sfc 配 TS 5.9.3 无效，vue/compiler-sfc/register-ts.js 从 vue 自身位置取到 TS 7。按既有 packageExtensions 规则隔离 vue 的工具依赖并移除其 TS peer 后，外部 Input.ts 正常解析，工作区仍为 TS 7.1.2。包含 [Vue #16756](https://github.com/vuejs/core/pull/16756) 的稳定版可用后，撤去临时规则复验。
+- `pnpm --filter @giegie/components run build:vite` 和 VitePress 预设的 build、build:docs 通过。页面渲染成功，但 iconfont 的相对 URL 未解析，未验收浏览器表现。
+- 直接默认导出最初在三个消费端触发 TS2883。公共函数声明 UserConfig 返回值、预设再导出该类型、Utils 使用根工作区已声明的包入口后，三份配置实际生成声明。domains、utils、vp-hope 的 VuePress 构建各渲染 9、19、69 页，前者有 ProjectDomainDisplay 警告，后者有 demo 和匿名组件警告。
+- 普通 pnpm 布局下，原四补丁齐全时声明核查 0 错。移除后 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit` 通过。额外加 `--skipLibCheck false` 退出 2，17 条均来自第三方声明。Leelaa 6 条、Nolebase 2 条均为 Vue 组件声明缺失，Teek 8 条涉及组件路径、GlobalComponents、nextTick 和 Markdown Token，VitePress 1 条为 Token 自引用。全局虚拟存储另有传递依赖解析差异，不能与普通布局的数字混用。
+- 检索工作区插件调用、手动注册和配置返回类型，三种迁移绕行写法已清除。准备构建信息和 Vercel 工具产物后，`pnpm exec tsc -p tsconfig.path.json --emitDeclarationOnly` 仍退出 1，仅 docs-enhance 测试既有 8+1 条。未重跑整仓矩阵和浏览器验收。
+
+## 7. 跨项目语义复审
+
+- [x] [修改] `configs-package/commitlint-config/src/index.ts` - 7.1 验证两种合法范围混排在不同顺序下都正确转换，核对原默认值和技能模式，不改变模块格式。
+- [x] [验证] `packages/vitepress-preset-config/src/config.mts` - 7.2 查 Markdown、Teek 和其他插件调用是否依赖多余类型断言，复核公共类型、运行时行为和原有类型覆盖。
+- [x] [验证] `vite-plugins/vite-plugin-ts-alias/src/index.ts` - 7.3 查配置继承、缺失声明的必要性及根项目引用范围，区分原有故障和迁移回归。
+
+### 跨项目实测（基线 24a7f81d，含本地复审）
+
+- Commitlint 旧配置原先按第一项推断整个数组。首项为 name 时，后续带 desc 的项原样泄露到选项。两种模式现共用逐项转换，核对两种顺序和构建后的 CJS 入口，范围测试 19 项通过。未修改 ESM 债务实施状态。
+- VitePress 直接注册 Markdown 插件，恢复 Teek 回调推断。Mermaid 组件的默认集合与具名导出实际同一对象。插件要求 fence 必填而 MarkdownIt 声明为可选，保留单处参数类型说明。Twoslash 仍有 Shiki 3.23 与 2.5 的类型差异，未扩大升级。实测 auto、legacy、关闭三种模式及表格渲染，生产页浏览器检查见两张静态图、一个旧时间线 SVG。
+- 运行别名包的 6 项路径测试。load-tsconfig 0.2.5 实包缺清单所列声明；试验替换库在绝对配置路径及旧式相对路径上有差异，保留现实现。根命令使用 tsc -b，单跑根 tsc -p 不能证明项目引用已检查。准备生成输入后，tsconfig.path.json 与 tsconfig.test.json 均只剩同一组已延期的 9 条测试错误。

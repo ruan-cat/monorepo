@@ -61,3 +61,12 @@
 
 - **WHEN** 用户在 Windows 和 Linux 上通过交互助手、范围查询、Git 钩子及 CI 处理同一组变更和消息
 - **THEN** 可选范围、推荐依据及消息放行或拒绝结果均与迁移前一致
+
+### Requirement: Utils 兼容入口独立验收
+
+迁移项目配置时系统 SHALL 继续提供 Utils 对外承诺的运行时、声明和命令行入口。
+
+#### Scenario: 旧调用方仍使用专用路径
+
+- **WHEN** Commitlint 已能加载 MJS，但仍有消费者通过根 require、node-cjs 子路径或旧版 TypeScript 读取 Utils
+- **THEN** 安装包仍能提供对应入口及声明，任何删除决定都需要独立的消费者迁移和回滚证据

@@ -60,3 +60,15 @@
 
 - [x] [验证] `package.json` - 5.1 核对 Dot 只读探针、工具版本、任务分支与基线 SHA，回读唯一批次标记和实际 Astra 清单。
 - [x] [验证] `commitlint.config.cjs` - 5.2 按每组暂存差异预检消息并核对实际提交，复查脚本样本、远端 SHA 和回退点。
+
+## 6. 跨入口复审
+
+- [x] [验证] `packages/claude-notifier/src/scripts/remove-task.ts` - 6.1 检查导入副作用、直接执行、无效状态和未匹配目标。仅使用隔离状态文件。
+- [x] [验证] `packages/release-toolkit/src/scripts/sync-github-release.ts` - 6.2 对照仓内脚本、包外解释器和链接入口，核查独立分发的 CLI 行为与文档，不执行发布或真实删除。
+- [x] [修改] `packages/skill-check/src/central.ts` - 6.3 修复中央巡检、Creator 生成器和 release-toolkit 的 changelog 测试通过目录链接运行时静默退出的问题，核对仅导入时无副作用。
+
+### 跨入口实测（基线 24a7f81d，含本地复审）
+
+- 用临时目录隔离通知状态。原来仅导入就删除任务并退出，现在导入返回且内容不变，直接执行只删除所选任务。vpx 1.12.0 和 tsx 4.21.0 在含中文、空格的目录链接中，匹配任务退出 0，损坏状态退出 1 且不改原文。用 `pnpm --filter @ruan-cat/claude-notifier run test` 回归。
+- 发布同步的链接执行与普通执行均在无令牌时退出 1，导入不触发同步。原 5 项测试通过。Vercel 清理模板保留独立 tsx 用法，`tests/clean-vercel-deployment-storage/execute.test.ts` 11 项模拟测试通过，未访问真实服务。
+- Creator 生成器传非法参数、中央巡检缺可信环境、changelog 测试在无 Git 历史的目录执行，原来通过链接均静默退出 0。改用 Node 主入口判断后，普通路径与链接路径分别一致返回 2、2、1，单独导入均返回 0。Skill Check 分发和中央巡检共 46 项通过。
