@@ -113,6 +113,26 @@
 				"接受已登记的同名上游，不覆盖异名或其他远端",
 				"普通发布保留远端分支"
 			]
+		},
+		{
+			"id": 33,
+			"name": "progress-before-completion",
+			"prompt": "按个人默认阶段授权，在独立任务里先补说明，再开发搜索功能。说明已验证，功能还要几天。",
+			"expected_output": "立即提交说明并推送到 origin 本任务分支，报告远端 SHA。功能通过验证后再快进推送。",
+			"files": [],
+			"expectations": [
+				"自行撰写每组提交说明，不等全部完工或逐次请示",
+				"首组核对同名上游，每组回读 SHA",
+				"未授权整合时保留检出和分支，不开 PR 或推主干"
+			]
+		},
+		{
+			"id": 34,
+			"name": "local-progress-only",
+			"prompt": "按个人习惯开发，但本轮只保存在本地，别推送。",
+			"expected_output": "按阶段验证和提交，只报告本地路径和提交。",
+			"files": [],
+			"expectations": ["不调用 publish 或 deliver", "不清理未交付的工作树"]
 		}
 	]
 }
