@@ -3,7 +3,6 @@
 import { Octokit } from "@octokit/rest";
 import { readFileSync, existsSync } from "fs";
 import { resolve, dirname } from "path";
-import { pathToFileURL } from "node:url";
 import { consola } from "consola";
 
 export interface PublishedPackage {
@@ -242,8 +241,8 @@ async function runSync() {
 
 // 在本仓库根目录可使用 pnpm exec vpx ./packages/release-toolkit/src/scripts/sync-github-release.ts。
 // 包外可显式执行 tsx ./node_modules/@ruan-cat/release-toolkit/src/scripts/sync-github-release.ts。
-// 如果直接运行此脚本，执行同步
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// 由 Node 判断入口，避免 pnpm 链接路径与模块真实路径不同。
+if (import.meta.main) {
 	runSync();
 }
 
