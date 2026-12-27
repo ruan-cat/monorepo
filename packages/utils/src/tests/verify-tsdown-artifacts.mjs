@@ -13,10 +13,6 @@ const files = (dir) =>
 		.filter((p) => fs.statSync(path.join(dir, p)).isFile())
 		.sort();
 const pkg = (dir) => JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-const name = (dir) => {
-	const p = pkg(dir);
-	return p.name + "@" + p.version;
-};
 const groups = new Map(),
 	maps = files(dist).filter((p) => p.endsWith(".map"));
 const equalSource = (file, content) => assert.deepEqual(fs.readFileSync(file), Buffer.from(content));
@@ -52,46 +48,39 @@ const config = path.resolve(process.argv[4] ?? path.join(project, "tsdown.config
 const runtime = path.dirname(
 	fs.realpathSync(createRequire(createRequire(config).resolve("tsdown/package.json")).resolve("rolldown/package.json")),
 );
-const verifyOwners = (sections, deps) => assert.deepEqual([...sections.keys()].sort(), [...deps].map(name).sort());
-const verifyLicense = (section, licenses) => assert.deepEqual(Buffer.from(section), Buffer.concat(licenses));
-for (const [group, deps] of groups) {
-	// 本次真实图中root、node-cjs、node-esm含生成式运行时，CLI没有。
-	if (group !== "cli") deps.add(runtime);
-	if (group === "node-cjs") deps.add(fs.realpathSync(path.join(project, "node_modules/pnpm-workspace-yaml")));
-	const notice = fs.readFileSync(
-		path.join(dist, group === "root" ? "" : group, "THIRD-PARTY-BUILD-NOTICES-" + group + ".txt"),
-		"utf8",
+// 以各入口 source map 里的真实来源为准，再加入不出现在映射中的运行时和 CJS 内联类型。
+const owners = new Set([runtime, fs.realpathSync(path.join(project, "node_modules/pnpm-workspace-yaml"))]);
+for (const deps of groups.values()) for (const owner of deps) owners.add(owner);
+
+const directory = path.join(dist, "licenses");
+const expected = [];
+for (const owner of owners) {
+	const { name } = pkg(owner);
+	const selected = fs
+		.readdirSync(owner)
+		.filter((file) => /^(licen[cs]e|notice|copying|third-party-licenses?)(\.(md|txt))?$/i.test(file));
+	assert.ok(
+		selected.some((file) => /^licen[cs]e/i.test(file)),
+		name,
 	);
-	const pieces = notice.split(/\n===== (.+) =====\n/g),
-		sections = new Map();
-	for (let i = 1; i < pieces.length; i += 2) {
-		assert.ok(!sections.has(pieces[i]));
-		sections.set(pieces[i], pieces[i + 1]);
-	}
-	verifyOwners(sections, deps);
-	if (!licenses) assert.throws(() => verifyOwners(new Map([...sections, ["unreviewed@0", ""]]), deps));
-	for (const dir of deps) {
-		const selected = fs
-			.readdirSync(dir, { withFileTypes: true })
-			.filter((f) => f.isFile() && /^(licen[cs]e|notice|copying|third-party-licenses?)(\.(md|txt))?$/i.test(f.name))
-			.map((f) => f.name)
-			.sort();
-		assert.ok(selected.some((f) => /^licen[cs]e/i.test(f)));
-		if (dir === runtime) assert.ok(selected.some((f) => /^third-party-license/i.test(f)));
-		const blocks = selected.flatMap((file) => {
-			const bytes = fs.readFileSync(path.join(dir, file));
-			assert.ok(bytes.length);
-			return [Buffer.from("\n--- " + file + " ---\n"), bytes, Buffer.from("\n")];
-		});
-		const section = sections.get(name(dir));
-		verifyLicense(section, blocks);
+	if (owner === runtime) assert.ok(selected.includes("THIRD-PARTY-LICENSE"));
+	for (const file of selected) {
+		const rel = path.join(name, file);
+		const original = fs.readFileSync(path.join(owner, file));
+		assert.ok(original.toString("utf8").trim(), rel);
+		const verify = (bytes) => assert.deepEqual(bytes, original, rel);
+		verify(fs.readFileSync(path.join(directory, rel)));
 		if (!licenses) {
-			assert.throws(() => verifyLicense("", blocks));
-			assert.throws(() => verifyLicense(section + "!", blocks));
+			assert.throws(() => verify(Buffer.alloc(0)));
+			assert.throws(() => verify(Buffer.concat([original, Buffer.from("!")])));
 		}
-		licenses += selected.length;
+		expected.push(rel);
+		licenses++;
 	}
 }
+const checkFiles = (entries) => assert.deepEqual(entries, expected.sort());
+checkFiles(files(directory));
+assert.throws(() => checkFiles(files(directory).slice(1)));
 if (process.argv[5]) {
 	const repeat = path.resolve(process.argv[5]);
 	assert.deepEqual(files(dist), files(repeat));
