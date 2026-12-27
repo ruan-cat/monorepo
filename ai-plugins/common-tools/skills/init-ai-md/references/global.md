@@ -53,6 +53,6 @@ Magpie 按客户端分配。保留 `pilot-07-codex` 和 `targets: ["codex"]`，�
   1. `docs/superpowers/specs` 和 `docs/superpowers/plans` 用简体中文。技能名、路径、命令、分支名、包名可以留英文。
   2. 任务还没做完，用户也没承认做完之前，不要写「已完成」。用户认可方案，不算做完。
   3. 技能正文写了 commit，也不要提交。用户在当前对话明确说提交之后，只暂存这一轮涉及的文件。
-  4. `executing-plans` 不建 git worktree。在当前分支做。当前是 `main` 而且存在 `dev` 时，先切到 `dev`。当前是 `main` 且没有 `dev` 时，用问题框问。有未提交改动时，不要覆盖。
+  4. `executing-plans` 遵循 [公共 Git 指令](../instructions/common/03-git.md)。复用本任务的 Worktree，新独立写入默认隔离。不能为实施计划直接切换主工作区分支或搬走已有草稿。
 
 同时要求改全局并清理项目旧段时，先交付这里的版本，等下游实测。清理交给 `migration.md`，不在同一次写入里做。

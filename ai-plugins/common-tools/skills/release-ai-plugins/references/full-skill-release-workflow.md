@@ -4,21 +4,27 @@
 
 ## 四步执行
 
-1. **准备**。在 Windows 的 `ruan-cat/monorepo` 根目录、`dev` 分支运行。按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 填写实际版本、技能、变更级别和说明，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、Registry 和技能目录。不要复制示例版本号。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
+1. **准备**。在 Windows 的 `ruan-cat/monorepo` 按 [任务 Worktree](../../git-commit/references/task-worktree.md) 并行开发和测试。已有本轮修改原地继续。升版前核对主检出 dev 和远端 dev，记下共同的完整基线 SHA。在任务目录按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 明确传入本轮技能，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、Registry 和技能目录。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
 2. **审阅提交**。按 `git-commit` 只提交本次已验证的发布文件。记录这笔提交的完整 SHA，核对 `git show --stat $sha`、实际 diff 和 `git log --oneline main..$sha`。目标必须是远端 dev 的直接普通子提交，main 可快进。允许本地 dev 在其后继续提交。目标之前还有未推提交、分叉或部分已发布时按后文逐项核实，不要压缩历史或重复发布。
 3. **运行**。在同一仓库根用 Node 24.24.0 执行以下预检，确认 SHA 和同步范围。脚本在读取远端分支前运行 `generate-skill-catalog.mjs --check`，先检查 Registry 再核对目录。任一失败就停止，不自动修复、不推送、不安装。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～6 步，不再手动重复。
 
 ```powershell
-$entry = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/complete-release.mjs"
+# 从主检出 dev 执行，先确认任务目录的脚本与审阅提交一致。
+$entry = Join-Path "<任务目录绝对路径>" "ai-plugins/common-tools/skills/release-ai-plugins/scripts/complete-release.mjs"
 $sha = "<本轮已审阅的 40 位提交 SHA>"
-node $entry $sha
+$base = "<升版前已核对的 40 位 dev 基线 SHA>"
+node $entry $sha --integrate $base
 # 仅在已获完整授权、预检通过后单独执行
-node $entry $sha --apply
+node $entry $sha --integrate $base --apply
 ```
 
 4. **核对**。按下方回报字段核对脚本输出。脚本非零或中断时，先查远端 dev/main SHA、相应工作流、残留进程和专用 stash，再决定尚未执行的步骤。已推送的提交禁止重新从头跑。索引只返回名称时写“已收录，版本未知”。
 
 ## 共享目录和模型接管
+
+独立任务无需提前合入。预检不移动 dev，执行时在同一把发布锁内重新检查本地和远端基线，使用 `--ff-only --no-autostash --no-overwrite-ignore` 快进到审阅提交。排队期间基线变化时，在自己的任务目录对齐最新 dev，保留业务改动，重新核定插件版本及共享生成物，复验并重新审阅。不能仅替换参数、覆盖别人的版本或把旧版再升一次。
+
+已在 dev 的提交（包括快进成功但确认尚未推送的情况）从 dev 根目录使用本仓脚本，预检和执行均省略 `--integrate $base`。已推送时只核实剩余阶段。交付后按任务 Worktree 规则核对去留，失败时保留可恢复的路径和 SHA。
 
 例如发布 init-ai-md 时，use-memorix 有三份草稿或已暂存，保留原样。准备时明确传入 `-Skill` 或 `-NewSkill`，不要自动发现其他人的技能。Apply 独占写入期间保护共享清单、日志和生成物。共享版本文件已有待提交内容或版本已被占用时，只暂停这次写入，等基线更新后重新预演。生成器读取工作区，提交前检查两份生成物是否混入其他草稿，禁止代为提交。
 
@@ -34,7 +40,7 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
 
 `powershell -NoProfile -ExecutionPolicy Bypass -File D:\code\ruan-cat\common\.agents\skills\use-vps\scripts\update-main-skills.ps1`
 
-1. **定位仓库**：本机的 `ruan-cat/monorepo`，多数在 `D:\code\ruan-cat\monorepo`。找不到就停止。此后工作目录都是这个仓库，在 `dev` 上改和推。
+1. **定位仓库**：核对本机 `ruan-cat/monorepo` 的主检出、任务检出和 origin。修改在任务检出，整合与推送在主检出 dev，找不到对应仓库时停止。
 2. **发布**。只改本次要维护的技能。版本、CHANGELOG、Registry 和技能目录按 `release-ai-plugins` 验收。手工核对时在仓库根运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check`，失败则停止。提交按 `git-commit`，经上述预检后再 push 到 `dev`。与本次技能发布无关的脏文件不纳入。
 3. **看绿灯**：用 gh 看这次 push 的 `CI` 和 `AI Plugins Skill Registry Check`。两条都绿，才安装，才同步 main。有一条是红的，就停下，把失败原文交回。
 4. **装回本机，并更新主力机**：两条都绿之后，同一轮并行做下面两件事，然后一起等。

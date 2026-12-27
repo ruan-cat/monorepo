@@ -50,13 +50,16 @@ export async function release(
 	sha,
 	apply,
 	io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock, checkReleaseCatalog },
+	integrateBase,
 ) {
 	check(/^[0-9a-f]{40}$/.test(sha), "需要审阅过的 40 位提交 SHA");
-	const task = () => runRelease(sha, apply, io);
+	if (integrateBase !== undefined)
+		check(/^[0-9a-f]{40}$/.test(integrateBase) && integrateBase !== sha, "需要独立核对的 dev 基线 SHA");
+	const task = () => runRelease(sha, apply, io, integrateBase);
 	return io.withSyncLock(task, 30 * 60_000);
 }
 
-async function runRelease(sha, apply, io) {
+async function runRelease(sha, apply, io, integrateBase) {
 	const log = io.log;
 	async function cmd(bin, ...args) {
 		const r = await io.run(bin, args);
@@ -64,9 +67,11 @@ async function runRelease(sha, apply, io) {
 		return r.out;
 	}
 	const git = (...a) => cmd("git", ...a);
-	async function local() {
+	async function local(beforeIntegration = false) {
 		check((await git("branch", "--show-current")) === "dev", "必须位于 dev");
-		await git("merge-base", "--is-ancestor", sha, "refs/heads/dev");
+		if (beforeIntegration) {
+			check((await git("rev-parse", "HEAD")) === integrateBase, "本地 dev 基线已变化，回任务目录重新核对");
+		} else await git("merge-base", "--is-ancestor", sha, "refs/heads/dev");
 		for (const flag of [
 			"MERGE_HEAD",
 			"REBASE_HEAD",
@@ -74,6 +79,7 @@ async function runRelease(sha, apply, io) {
 			"REVERT_HEAD",
 			"rebase-merge",
 			"rebase-apply",
+			"sequencer",
 		]) {
 			check(!io.existsSync(await git("rev-parse", "--git-path", flag)), "存在未结束的 Git 操作");
 		}
@@ -92,10 +98,11 @@ async function runRelease(sha, apply, io) {
 			"origin 不匹配",
 		);
 	}
-	await local();
+	await local(!!integrateBase);
 	await git("diff", "--check", sha + "^", sha);
 	await io.checkReleaseCatalog(sha);
 	const dev = await remote("dev");
+	if (integrateBase) check(dev === integrateBase, "远端 dev 与整合基线不符，不快进");
 	check(
 		dev !== sha && (await git("rev-list", "--parents", "-1", sha)) === sha + " " + dev,
 		"只接受 dev 上一个待发提交；已有推送先查进度，不重复运行",
@@ -107,7 +114,7 @@ async function runRelease(sha, apply, io) {
 	const main = await remote("main");
 	check((await git("rev-parse", "main")) === main, "本地 main 与远端不一致");
 	await git("merge-base", "--is-ancestor", main, sha);
-	io.syncMain(sha, main, false, "dev", false, { release: true });
+	io.syncMain(integrateBase ?? sha, main, false, "dev", false, { release: true });
 	check(io.existsSync(machine), "找不到主力机更新脚本");
 	check(
 		(await git("-C", commonRoot, "remote", "get-url", "origin")) === "https://github.com/ruan-cat/common.git",
@@ -169,8 +176,16 @@ async function runRelease(sha, apply, io) {
 		}
 		throw Error(branch + " 工作流超时，请按 SHA 核实");
 	}
-	await local();
+	await local(!!integrateBase);
 	check((await remote("dev")) === dev && (await remote("main")) === main, "推送前远端已变化，请交回模型核对");
+	if (integrateBase) {
+		await local(true);
+		log("按审阅提交快进 dev", integrateBase, "→", sha);
+		await git("merge", "--ff-only", "--no-autostash", "--no-overwrite-ignore", sha);
+		check((await git("rev-parse", "HEAD")) === sha, "快进后 HEAD 异常，停止推送");
+		await local();
+		check((await remote("dev")) === dev && (await remote("main")) === main, "快进后远端已变化，停止推送");
+	}
 	log("推送 dev", sha);
 	await git("push", "origin", sha + ":refs/heads/dev");
 	await workflows("dev", ["CI", "AI Plugins Skill Registry Check"]);
@@ -272,10 +287,15 @@ async function runRelease(sha, apply, io) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-	const [sha, flag, ...extra] = process.argv.slice(2);
+	const [sha, ...args] = process.argv.slice(2);
 	try {
-		check(!extra.length && (!flag || flag === "--apply"), "仅支持 SHA [--apply]");
-		await release(sha, flag === "--apply");
+		const apply = args.at(-1) === "--apply";
+		if (apply) args.pop();
+		check(
+			!args.length || (args.length === 2 && args[0] === "--integrate"),
+			"仅支持 SHA [--integrate dev基线SHA] [--apply]",
+		);
+		await release(sha, apply, undefined, args[1]);
 	} catch (e) {
 		console.error("停止", e.message);
 		process.exitCode = 1;

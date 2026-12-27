@@ -9,6 +9,7 @@ function fixture(fault = "") {
 	let branch = "dev";
 	let dev = old;
 	let main = old;
+	let integrated = false;
 	const calls: string[] = [];
 	const logs: string[] = [];
 	const io = {
@@ -66,14 +67,24 @@ function fixture(fault = "") {
 			}
 			if (line.startsWith("remote get-url")) out = "https://github.com/ruan-cat/monorepo.git";
 			if (line === "branch --show-current") out = branch;
-			if (line === "rev-parse HEAD") out = fault === "dirty" ? "c".repeat(40) : sha;
+			if (line === "rev-parse HEAD") {
+				out = integrated ? sha : old;
+				if (fault === "dirty" || fault === "baseMoved" || (integrated && fault === "wrongTip")) out = "c".repeat(40);
+			}
+			if (line.startsWith("merge ")) {
+				if (fault === "overlap") code = 1;
+				else integrated = true;
+			}
 			if (line === "merge-base --is-ancestor " + sha + " refs/heads/dev" && fault === "rewritten") code = 1;
 			if (line === "rev-parse main") out = main;
 			if (line.startsWith("rev-list --parents")) out = sha + " " + old + (fault === "merge" ? " " + old : "");
 			if (line.startsWith("diff --name-only")) out = "ai-plugins/common-tools/skills/use-other-model/SKILL.md";
 			if (line === "ls-files --unmerged" && fault === "conflict") out = "conflict";
 			if (line === "diff --cached --name-only" && fault === "dirty") out = "personal.md";
-			if (line.startsWith("ls-remote")) out = line.endsWith("main") ? main : dev;
+			if (line.startsWith("ls-remote")) {
+				out = line.endsWith("main") ? main : dev;
+				if (fault === "remoteMoved" && integrated && line.endsWith("dev")) out = "c".repeat(40);
+			}
 			if (line.startsWith("push origin")) {
 				if (line.endsWith("main")) main = sha;
 				else dev = sha;
@@ -113,10 +124,35 @@ function fixture(fault = "") {
 			return { code, out, err: "" };
 		},
 	};
-	return { calls, logs, start: (apply = true) => release(sha, apply, io) };
+	return { calls, logs, start: (apply = true, base?: string) => release(sha, apply, io, base) };
 }
 
 describe("完整技能发布", () => {
+	test("独立任务仅在执行时快进主检出，先校验提交再快进再推送", async () => {
+		const preview = fixture();
+		await preview.start(false, old);
+		expect(preview.calls.join("\n")).not.toMatch(/git merge |git push|skills add/);
+		const f = fixture();
+		await f.start(true, old);
+		const merge = f.calls.indexOf("git merge --ff-only --no-autostash --no-overwrite-ignore " + sha);
+		expect(merge).toBeGreaterThan(f.calls.indexOf(process.execPath + " " + catalog + " --check"));
+		expect(f.calls.indexOf("git push origin " + sha + ":refs/heads/dev")).toBeGreaterThan(merge);
+		expect(f.calls).toContain("sync main");
+	});
+	test.each(["baseMoved", "overlap", "wrongTip", "remoteMoved", "merge", "conflict"])(
+		"独立任务 %s 停在推送之前，不重置或收走主检出修改",
+		async (fault) => {
+			const f = fixture(fault);
+			await expect(f.start(true, old)).rejects.toThrow();
+			expect(f.calls.join("\n")).not.toMatch(/git push|git reset|git stash (push|pop)|skills add/);
+			if (["baseMoved", "merge", "conflict"].includes(fault)) expect(f.calls.join("\n")).not.toContain("git merge ");
+		},
+	);
+	test("不接受把 HEAD 当作整合基线", async () => {
+		const f = fixture();
+		await expect(f.start(true, "HEAD")).rejects.toThrow("基线");
+		expect(f.calls).toEqual([]);
+	});
 	test.each(["missingScript", "wrongCommon"])("%s 拒绝运行主力机更新", async (fault) => {
 		const f = fixture(fault);
 		await expect(f.start()).rejects.toThrow(/主力机更新脚本/);

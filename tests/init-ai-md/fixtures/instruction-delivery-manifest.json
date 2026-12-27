@@ -14,8 +14,8 @@
 		},
 		{
 			"relativePath": "instructions/common/03-git.md",
-			"bytes": 2606,
-			"sha256": "367693511250060bf224404f66d095f97e4fb0827978eee4367ac2f0df13c5c0",
+			"bytes": 3924,
+			"sha256": "a99779bfa3a05a495fbc379ad8c11c144bf1ab8064f28081b482b83c6cc9fdf0",
 			"target": "能执行 Git 或云端操作的 Agent"
 		},
 		{

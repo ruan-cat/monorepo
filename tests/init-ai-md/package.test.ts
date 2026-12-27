@@ -154,6 +154,19 @@ describe("init-ai-md instruction delivery package", () => {
 				.trim(),
 		);
 	});
+	test("独立写入主动隔离，复用已有任务并按交付状态回收", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		expect(git).toMatch(/独立写入任务默认自动使用独立 Git Worktree.*无需另问/);
+		expect(git).toMatch(/只读.*处理已有改动.*不另建.*复用/);
+		expect(git).toMatch(/未授权提交或整合时保留成果.*任务目录处理基线变化和冲突/);
+		expect(git).toMatch(/本任务自建.*无独有数据和占用.*平台托管.*只读查漏/);
+		expect(git).not.toContain("未经用户明确要求，不创建 worktree");
+		const guide = readFileSync(resolve(skillRoot, "../git-commit/references/task-worktree.md"), "utf8");
+		expect(guide).toContain("worktree add --no-track");
+		expect(guide).toContain("--no-overwrite-ignore");
+		expect(guide).toContain("status --porcelain --ignored");
+	});
+
 	test("Git 里程碑区分建议、授权与远端验收", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		expect(git).toMatch(/私人文档仓也适用.*零散维护不打扰.*分水岭.*不凭关键词执行/);
