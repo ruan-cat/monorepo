@@ -1,0 +1,9 @@
+{
+	// 仅完整检查依赖 Nitro 和 Nuxt。普通项目不要求预先生成 .nuxt。
+	"files": [],
+	"references": [
+		{ "path": "./tsconfig.json" },
+		{ "path": "./packages/cf-build-notifier" },
+		{ "path": "./demos/docs-enhance-docus/.nuxt/tsconfig.node.json" }
+	]
+}
