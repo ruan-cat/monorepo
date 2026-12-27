@@ -102,6 +102,20 @@ afterEach(() => {
 	rmSync(root, { recursive: true, force: true });
 });
 
+it("旧配置逐项识别混合范围，不依赖首项格式", () => {
+	const named = { name: "自定义", value: "custom" };
+	const described = { code: "extra", value: "extra", desc: "附加" };
+	const converted = { name: "extra | 附加", value: "extra" };
+	for (const userScopes of [
+		[named, described],
+		[described, named],
+	]) {
+		const config = getUserConfig({ userScopes, config: { isPrintScopes: false } });
+		const expected = userScopes[0] === named ? [named, converted] : [converted, named];
+		expect(config.prompt?.scopes?.slice(-2)).toEqual(expected);
+	}
+});
+
 it("包、用户、公共和技能同值去重，交互、枚举和查询一致，旧配置不受污染", () => {
 	write(local + "/alpha/SKILL.md", declaration("alpha"));
 	git("add", local);

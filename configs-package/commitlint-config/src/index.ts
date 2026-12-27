@@ -60,6 +60,12 @@ function isScopesItemWithDesc(item: UserScopesItem): item is ScopesItemWithDesc 
 	]);
 }
 
+function toUserScope(item: UserScopesItem): ScopesTypeItem {
+	if (isScopesTypeItem(item)) return item;
+	if (isScopesItemWithDesc(item)) return ScopesItemWithDesc_To_ScopesTypeItem(item);
+	throw new Error("userScopes 的类型不正确，请检查配置。");
+}
+
 function ScopesItemWithDesc_To_ScopesTypeItem(item: ScopesItemWithDesc): ScopesTypeItem {
 	return {
 		name: `${item.code} | ${item.desc}`,
@@ -107,11 +113,7 @@ export type GetUserConfigParams = {
  */
 export function getUserConfig(params: GetUserConfigParams = {}) {
 	if (params.skillScopes) {
-		const user = (params.userScopes ?? []).map((item) => {
-			if (isScopesTypeItem(item)) return item;
-			if (isScopesItemWithDesc(item)) return ScopesItemWithDesc_To_ScopesTypeItem(item);
-			throw new Error("userScopes 的类型不正确，请检查配置。");
-		});
+		const user = (params.userScopes ?? []).map(toUserScope);
 		const options = params.skillScopes === true ? {} : params.skillScopes;
 		return createSkillConfig(
 			{
@@ -130,25 +132,7 @@ export function getUserConfig(params: GetUserConfigParams = {}) {
 			isPrintScopes: true,
 		},
 	} = params;
-	const item = userScopes?.[0];
-
-	/** ScopesTypeItem 类型的 用户配置 */
-	let userScopesInScopesTypeItem: ScopesTypeItem[] = [];
-
-	/** 判断传递的参数类型 并做出类型转换 */
-	if (!isNil(item)) {
-		if (isScopesTypeItem(item)) {
-			// 如果是 ScopesTypeItem 类型，直接使用
-			userScopesInScopesTypeItem = userScopes as ScopesTypeItem[];
-		} else if (isScopesItemWithDesc(item)) {
-			// 如果是 ScopesItemWithDesc 类型，转换为 ScopesTypeItem
-			userScopesInScopesTypeItem = userScopes.map((scope) =>
-				isScopesItemWithDesc(scope) ? ScopesItemWithDesc_To_ScopesTypeItem(scope) : scope,
-			);
-		} else {
-			throw new Error("userScopes 的类型不正确，请检查配置。");
-		}
-	}
+	const userScopesInScopesTypeItem = userScopes.map(toUserScope);
 
 	/** ScopesTypeItem 类型的 常用配置 */
 	const commonScopesInScopesTypeItem = commonScopes.map<ScopesTypeItem>(ScopesItemWithDesc_To_ScopesTypeItem);
