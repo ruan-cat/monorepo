@@ -1,5 +1,3 @@
-import { findPackageJSON } from "node:module";
-import { dirname, join } from "node:path";
 import { defineConfig, type UserConfig } from "tsdown";
 
 const common = {
@@ -24,27 +22,11 @@ const cjs = {
 	dts: { alwaysBundle: ["pnpm-workspace-yaml"] },
 };
 
-// 四组入口共用一份许可。传递依赖从引入它们的包解析。
-const licenses = [...bundled, "rolldown"].map((name) => {
-	const parent = { fdir: "tinyglobby", picomatch: "tinyglobby", rolldown: "tsdown" }[name];
-	const manifest = findPackageJSON(name, parent ? import.meta.resolve(parent) : import.meta.url);
-	if (!manifest) throw new Error("找不到依赖：" + name);
-	const files = [name === "pnpm-workspace-yaml" ? "LICENSE.md" : "LICENSE"];
-	if (name === "rolldown") files.push("THIRD-PARTY-LICENSE");
-	// 文件名加包名前缀，避免 pnpm 把第三方许可当成包自身的 LICENSE。
-	return {
-		from: files.map((file) => join(dirname(manifest), file)),
-		to: "dist/licenses",
-		rename: (file: string) => `${name}-${file}.txt`,
-	};
-});
-
 export default defineConfig([
 	{
 		...common,
 		entry: ["src/index.ts", "src/conditions.ts", "src/monorepo/index.ts"],
 		deps: esm,
-		copy: licenses,
 	},
 	{
 		...common,

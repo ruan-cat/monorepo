@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig, type UserConfig } from "tsdown";
 
 const common = {
@@ -23,10 +22,6 @@ export default defineConfig([
 		entry: "src/index.ts",
 		// 同步脚本被内联到库入口，直接执行库产物也不能触发同步。
 		define: { "import.meta.main": "false" },
-		copy: {
-			from: fileURLToPath(new URL("../LICENSE", import.meta.resolve("changelogen"))),
-			rename: "THIRD-PARTY-CHANGELOGEN.txt",
-		},
 	},
 	{ ...common, entry: "src/plugins/changelog-with-changelogen.ts" },
 	{ ...common, entry: "src/tests/emoji-commit-parsing.test.ts" },

@@ -893,3 +893,7 @@ export const commonScopes: ScopesItemWithDesc[] = [
 ## 其他参考
 
 本包经常用于给阮喵喵维护的项目初始化简单的 `cz` 配置，这里提供 [阮喵喵常用的 cz 配置笔记](https://notes.ruan-cat.com/cz)，便于阅读。
+
+## 随包说明
+
+构建产物含 Rolldown 运行时及其源自 esbuild 的互操作代码，适用包内 `LICENSE.md` 的 MIT 条款。Copyright (c) 2024-present VoidZero Inc. & Contributors. Copyright (c) 2020 Evan Wallace.
