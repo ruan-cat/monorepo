@@ -16,7 +16,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Git Commit

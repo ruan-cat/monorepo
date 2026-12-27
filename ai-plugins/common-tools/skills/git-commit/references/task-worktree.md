@@ -9,6 +9,8 @@
 
 ## 零安装提交
 
+确需依赖的可信 pnpm Worktree 按 `use-pnpm` 调用 `scripts/worktree-pnpm.mjs`，安装及后续命令默认只在任务进程启用 Global Virtual Store。先核对项目约束和安装脚本，不能重装主检出的共享钩子。回收时保留共享存储和链接目标。
+
 先检查实际 hooksPath、pre-commit、commit-msg、暂存任务及配置加载。已接入 `init-prettier-git-hooks` 的轻量入口会优先使用任务工具，否则核对主检出的依赖清单并复用其 CLI。不能把整个 node_modules 链接过来，也不在 linked Worktree 重装钩子。未接入的仓库先确认不会隐式安装，工具不匹配或缺失时保留改动并报告，不自动安装、不绕过校验。
 
 在任务目录预校验时，确认实际 commit-msg 为只读取消息的 Commitlint 后，可用 `git hook run commit-msg -- "<消息文件绝对路径>"` 复用其参数和索引。需要查询技能范围时，使用同仓已核实的 CLI 绝对路径，配置仍指向任务目录。仅在该子进程为 CommonJS 配置提供工具所在的 node_modules 作为 NODE_PATH，不能据此假定 ESM、TypeScript 或业务测试能解析依赖。提交后检查差异和原有未暂存内容，并确认未新增依赖目录或锁文件。

@@ -344,6 +344,14 @@
 			"expected_output": "认可已通过的检查，不要求没有差异的清单改动。",
 			"files": [],
 			"expectations": ["保留已同步的生成文件", "不把分发检查扩大为插件发版或全局安装"]
+		},
+		{
+			"id": 35,
+			"name": "portable-checker-bundle",
+			"prompt": "切换 pnpm 虚拟存储后，Creator 检查器重建字节不同。如何区分分发漂移和依赖路径变化？",
+			"expected_output": "核对生成器、打包输入和两种布局的字节，保留独立副本与许可校验。",
+			"files": [],
+			"expectations": ["不手改生成物、不放宽完整字节比较", "核对独立运行和许可，产物不带机器路径"]
 		}
 	]
 }

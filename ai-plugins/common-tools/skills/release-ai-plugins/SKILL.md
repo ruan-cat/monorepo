@@ -10,7 +10,7 @@ description: >-
   明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.1.0"
+  version: "4.2.0"
   dependencies: "git-commit rebase2main init-ai-md"
 ---
 
@@ -28,6 +28,8 @@ metadata:
 转义或行尾规范化逻辑。任一脚本失败，或最终验收未通过，都不得声称发布完成。
 
 ## 先核对正在执行的命令
+
+- 默认只推一笔待发提交。要一起交付已授权的本地未推提交时，按 [完整流程](references/full-skill-release-workflow.md#共享目录和模型接管) 逐笔审阅并用 `--include` 锁定完整有序清单，不自动带入本地历史。
 
 - 新的独立迭代在任务 Worktree 完成修改、验证和提交。主检出的 dev 只整合发布，按 [完整流程](references/full-skill-release-workflow.md) 用 `--integrate` 指定已核对的基线。已有本轮修改留在原检出，目标已在 dev 时保留原入口。
 

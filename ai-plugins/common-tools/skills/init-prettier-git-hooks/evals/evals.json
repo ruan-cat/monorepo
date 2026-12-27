@@ -365,6 +365,14 @@
 			"expected_output": "从主检出安装自包含的 Worktree 钩子，验证正确提交和错误拒绝。",
 			"files": [],
 			"expectations": ["只在授权主检出装钩子，保留原命令和专用检查", "普通提交不运行包管理器，核验任务目录和主检出隔离"]
+		},
+		{
+			"id": 37,
+			"name": "worktree-global-store",
+			"prompt": "多个已有仓库都用 Worktree，是否需要全部重装钩子？",
+			"expected_output": "逐仓检查真实钩子和安装副作用，仅在授权范围内适配。",
+			"files": [],
+			"expectations": ["无门禁不新增，保留已有管理器和专用检查", "不在任务检出安装共享钩子"]
 		}
 	]
 }

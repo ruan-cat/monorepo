@@ -109,6 +109,8 @@ describe("Creator 独立检查器", () => {
 	it("生成副本与重建字节相同并保留 shebang 和依赖许可证，缺件或漂移均可检出", () => {
 		expect(creatorBundleStatus(distributed, build.creator)).toBe("current");
 		expect(build.creator.startsWith("#!/usr/bin/env node\n")).toBe(true);
+		expect(build.creator).toMatch(/^\/\/ yaml@[\d.]+\/dist\//m);
+		expect(build.creator).not.toMatch(/^(?:\/\/ |  ").*(?:\/\.pnpm\/|\/links\/@\/|[A-Za-z]:\/).*node_modules\//m);
 		for (const license of ["@ruan-cat/skill-check", "yaml@", "fdir@", "tinyglobby@", "picomatch@", "acorn@"]) {
 			expect(build.creator).toContain(` * ${license}`);
 		}

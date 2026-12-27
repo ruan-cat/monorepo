@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { isBuiltin, createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const packageDirectory = fileURLToPath(new URL("../", import.meta.url));
@@ -25,16 +25,23 @@ function dependencyDirectory(input, directory) {
 	}
 }
 
-function licenseNotices(metadata, directory) {
+function dependencyMetadata(metadata, directory) {
 	const cli = Object.entries(metadata.outputs).find(([filename]) => basename(filename) === "cli.js")?.[1];
 	if (!cli || cli.imports.some(({ external, path }) => !external || !isBuiltin(path))) {
 		throw new Error("CLI 产物包含未内联的运行时依赖");
 	}
 	const notices = new Map([["@ruan-cat/skill-check", readFileSync(join(repository, "LICENSE.md"), "utf8").trim()]]);
-	const directories = new Set(Object.keys(cli.inputs).map((input) => dependencyDirectory(input, directory)));
-	for (const directory of directories) {
-		if (!directory) continue;
+	const labels = new Map();
+	const packages = new Map();
+	for (const input of Object.keys(cli.inputs)) {
+		const root = dependencyDirectory(input, directory);
+		if (!root) continue;
+		if (!packages.has(root)) packages.set(root, []);
+		packages.get(root).push([input, relative(root, resolve(directory, input)).split(sep).join("/")]);
+	}
+	for (const [directory, inputs] of packages) {
 		const { name, version } = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
+		for (const [input, file] of inputs) labels.set(input, `${name}@${version}/${file}`);
 		const filenames = readdirSync(directory).sort();
 		const license = filenames.find((filename) => /^licen[sc]e(?:\.(?:md|txt))?$/i.test(filename));
 		if (!license) throw new Error(`缺少 ${name}@${version} 许可证`);
@@ -44,10 +51,11 @@ function licenseNotices(metadata, directory) {
 			texts.map((filename) => readFileSync(join(directory, filename), "utf8").trim()).join("\n\n"),
 		);
 	}
-	return [...notices.keys()]
+	const license = [...notices.keys()]
 		.sort()
 		.map((key) => `${key}\n${notices.get(key)}`)
 		.join("\n\n");
+	return { license, labels };
 }
 
 export function buildCreatorBundle(directory = packageDirectory) {
@@ -65,7 +73,14 @@ export function buildCreatorBundle(directory = packageDirectory) {
 		if (firstLine < 0 || cli.slice(0, firstLine) !== "#!/usr/bin/env node")
 			throw new Error("CLI 产物缺少 Node shebang");
 		const metadata = JSON.parse(readFileSync(join(dist, "metafile-esm.json"), "utf8"));
-		const license = licenseNotices(metadata, directory).replaceAll("\r\n", "\n").replaceAll("*/", "* /");
+		const { license: notices, labels } = dependencyMetadata(metadata, directory);
+		const license = notices.replaceAll("\r\n", "\n").replaceAll("*/", "* /");
+		// esbuild 的输入注释与 CommonJS 模块名会带上实际存储路径。只替换元数据中的依赖标签。
+		const body = cli
+			.slice(firstLine + 1)
+			.replace(/^(\/\/ |  ")([^"\n]+)(?=$|"\(exports(?:, module)?\) \{$)/gm, (line, prefix, input) =>
+				labels.has(input) ? prefix + labels.get(input) : line,
+			);
 		const header = [
 			`由 ${source} 生成，请勿直接编辑。`,
 			"生成 pnpm --filter @ruan-cat/skill-check run creator:bundle",
@@ -75,7 +90,7 @@ export function buildCreatorBundle(directory = packageDirectory) {
 		]
 			.map((line) => (line ? ` * ${line}` : " *"))
 			.join("\n");
-		return { cli, creator: `#!/usr/bin/env node\n/*!\n${header}\n */\n${cli.slice(firstLine + 1)}` };
+		return { cli, creator: `#!/usr/bin/env node\n/*!\n${header}\n */\n${body}` };
 	} finally {
 		rmSync(temporary, { recursive: true, force: true });
 	}

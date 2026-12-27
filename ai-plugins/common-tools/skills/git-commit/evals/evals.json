@@ -180,6 +180,14 @@
 			"expected_output": "从任务根复用匹配的同仓工具并保留严格检查。",
 			"files": [],
 			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"]
+		},
+		{
+			"id": 23,
+			"name": "worktree-global-store",
+			"prompt": "带有共享虚拟存储链接的 Worktree 交付后如何清理？",
+			"expected_output": "核对自有检出和占用，只回收已交付目录。",
+			"files": [],
+			"expectations": ["不追踪链接删除外部目标", "不执行 store prune"]
 		}
 	]
 }

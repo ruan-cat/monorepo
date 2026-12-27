@@ -3,6 +3,8 @@ import { release } from "../../ai-plugins/common-tools/skills/release-ai-plugins
 
 const sha = "a".repeat(40);
 const old = "b".repeat(40);
+const prior = "c".repeat(40);
+const baseline = "d".repeat(40);
 const catalog = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs";
 
 function fixture(fault = "") {
@@ -69,6 +71,7 @@ function fixture(fault = "") {
 			if (line === "branch --show-current") out = branch;
 			if (line === "rev-parse HEAD") {
 				out = integrated ? sha : old;
+				if (fault === "chain" && !integrated) out = baseline;
 				if (fault === "dirty" || fault === "baseMoved" || (integrated && fault === "wrongTip")) out = "c".repeat(40);
 			}
 			if (line.startsWith("merge ")) {
@@ -78,6 +81,10 @@ function fixture(fault = "") {
 			if (line === "merge-base --is-ancestor " + sha + " refs/heads/dev" && fault === "rewritten") code = 1;
 			if (line === "rev-parse main") out = main;
 			if (line.startsWith("rev-list --parents")) out = sha + " " + old + (fault === "merge" ? " " + old : "");
+			if (fault === "chain" && line.startsWith("rev-list --parents")) {
+				const id = args.at(-1)!;
+				out = id + " " + (id === sha ? baseline : id === baseline ? prior : old);
+			}
 			if (line.startsWith("diff --name-only")) out = "ai-plugins/common-tools/skills/use-other-model/SKILL.md";
 			if (line === "ls-files --unmerged" && fault === "conflict") out = "conflict";
 			if (line === "diff --cached --name-only" && fault === "dirty") out = "personal.md";
@@ -124,10 +131,28 @@ function fixture(fault = "") {
 			return { code, out, err: "" };
 		},
 	};
-	return { calls, logs, start: (apply = true, base?: string) => release(sha, apply, io, base) };
+	return {
+		calls,
+		logs,
+		start: (apply = true, base?: string, included?: string[]) => release(sha, apply, io, base, included),
+	};
 }
 
 describe("完整技能发布", () => {
+	test("允许逐笔核对的本地提交接续整合，只推最终 SHA", async () => {
+		const f = fixture("chain");
+		await f.start(true, baseline, [prior, baseline]);
+		expect(f.calls).toContain("git diff --check " + old + " " + sha);
+		expect(f.calls.filter((c) => c.startsWith("git push"))).toEqual(["git push origin " + sha + ":refs/heads/dev"]);
+		expect(f.calls).toContain("sync main");
+	});
+	test("默认不带入本地历史，漏项、乱序、重复或缩写均在快进前拒绝", async () => {
+		for (const ids of [[], [baseline], [baseline, prior], [prior, prior, baseline], ["HEAD", baseline]]) {
+			const f = fixture("chain");
+			await expect(f.start(true, baseline, ids)).rejects.toThrow();
+			expect(f.calls.join("\n")).not.toMatch(/git merge |git push|skills add/);
+		}
+	});
 	test("独立任务仅在执行时快进主检出，先校验提交再快进再推送", async () => {
 		const preview = fixture();
 		await preview.start(false, old);

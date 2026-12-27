@@ -347,6 +347,14 @@
 			"expected_output": "按零安装路径使用独立检出，保留正常提交门禁。",
 			"files": [],
 			"expectations": ["不因有 package.json 就安装依赖", "核对宿主 setup 和钩子，验证交付后再回收"]
+		},
+		{
+			"id": 34,
+			"name": "worktree-global-store",
+			"prompt": "维护 SQL 后切到另一个 Worktree 执行必须安装依赖的业务测试。",
+			"expected_output": "轻量任务不安装，可信 pnpm 工作树按进程共享虚拟存储。",
+			"files": [],
+			"expectations": ["区分轻量和重型任务", "不持久化配置，不切换主检出布局"]
 		}
 	]
 }

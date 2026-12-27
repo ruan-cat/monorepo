@@ -5,7 +5,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # use-pnpm
@@ -14,7 +14,18 @@ metadata:
 
 轻量 Worktree 修改 SQL、Markdown 或提示词时默认不调用包管理器，直接使用已有工具。不要因发现 package.json、缺 node_modules 或进入新检出就安装。先看宿主初始化和 Git Hooks，避免在提交时才触发自动安装。
 
-pnpm 12 的 `run` 和 `exec` 可能因依赖检查启动安装。必须调用且已确认工具可用时，只给本次子进程传 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`，不修改用户配置。该设置不阻止显式安装、脚本内安装或版本管理器写锁文件。缺工具时停止定位，不回退到 dlx、npx 或全量安装。需要业务依赖时先核实包、锁文件、生命周期脚本和真实测试范围。Global Virtual Store 仅按授权试用，不改默认布局。
+pnpm 12 的 `run` 和 `exec` 可能因依赖检查启动安装。必须调用且已确认工具可用时，只给本次子进程传 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`，不修改用户配置。该设置不阻止显式安装、脚本内安装或版本管理器写锁文件。缺工具时停止定位，不回退到 dlx、npx 或全量安装。需要业务依赖时先核实包、锁文件、生命周期脚本和真实测试范围。
+
+**独立 Worktree 确需安装**。可信 pnpm 项目默认通过 [任务入口](scripts/worktree-pnpm.mjs) 使用 Global Virtual Store。进入有 pnpm-lock.yaml 的任务仓库根，替换技能路径，沿用项目要求的参数。只需要部分工作区时在 install 后添加合适的 `--filter`。不替用户改写指定的完整命令。
+
+```sh
+node "<use-pnpm技能目录>/scripts/worktree-pnpm.mjs" install --frozen-lockfile
+node "<use-pnpm技能目录>/scripts/worktree-pnpm.mjs" run test
+```
+
+- 入口仅对 pnpm 子进程及其后代生效。pnpm 12 及以上使用 `PNPM_CONFIG_VIRTUAL_STORE_TYPE=global`，11 使用 `PNPM_CONFIG_ENABLE_GLOBAL_VIRTUAL_STORE=true`。安装和后续命令都走同一入口，不往 shell 配置、全局或项目配置写入。主检出、其他包管理器、低版本、无锁文件或有特殊布局的项目保留原流程。
+- 安装前确认共享存储可信、项目未固定不同布局、没有需保留的旧依赖树。先检查 preinstall、prepare、postinstall 是否写共享钩子或执行外部安装。必要时按项目约定隔离生命周期脚本，再显式完成必要的构建和验证。不能假设忽略安装脚本后原生模块、Nuxt 等已经就绪。
+- 核对 `node_modules/.modules.yaml` 和实际依赖路径，跑与任务相关的模块解析、类型或构建检查。布局不匹配时先查原因，禁止用强制安装覆盖。回收只处理任务检出，不删除链接目标，不执行 store prune。
 
 1. **只问写法**：读 [命令映射](references/command-mapping.md)，返回对应命令。需要执行时，先核对用户指定的项目、包和脚本。
 2. **普通项目或 workspace 操作**：先读目标包的 `package.json` 与 workspace 清单，按 [Workspace Rules](#workspace-rules) 选择工作目录或过滤范围。执行用户要求的命令，核对退出码，按操作查目标脚本结果、清单或锁文件差异。普通项目操作到这里结束。

@@ -93,6 +93,14 @@
 			"expected_output": "无需默认安装，先核对命令和钩子的隐式副作用。",
 			"files": [],
 			"expectations": ["优先使用现有工具，不改全局配置", "按进程关闭检查不等于禁止脚本显式安装"]
+		},
+		{
+			"id": 10,
+			"name": "worktree-global-store",
+			"prompt": "可信 pnpm 12 项目的独立工作树需要安装并运行测试，主检出不要改。",
+			"expected_output": "使用任务入口为安装和测试按进程启用全局虚拟存储。",
+			"files": [],
+			"expectations": ["确认版本、生命周期和布局", "不写持久配置、不整体链接 node_modules、不清理共享存储"]
 		}
 	]
 }

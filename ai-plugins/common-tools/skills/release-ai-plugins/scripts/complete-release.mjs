@@ -51,15 +51,21 @@ export async function release(
 	apply,
 	io = { run, delay, existsSync, log: console.log, syncMain, withSyncLock, checkReleaseCatalog },
 	integrateBase,
+	included = [],
 ) {
 	check(/^[0-9a-f]{40}$/.test(sha), "需要审阅过的 40 位提交 SHA");
 	if (integrateBase !== undefined)
 		check(/^[0-9a-f]{40}$/.test(integrateBase) && integrateBase !== sha, "需要独立核对的 dev 基线 SHA");
-	const task = () => runRelease(sha, apply, io, integrateBase);
+	check(
+		included.every((id) => /^[0-9a-f]{40}$/.test(id)) && new Set([...included, sha]).size === included.length + 1,
+		"附带提交必须逐个提供不同的完整 SHA",
+	);
+	if (integrateBase && included.length) check(included.at(-1) === integrateBase, "附带提交末尾必须是本地 dev 基线");
+	const task = () => runRelease(sha, apply, io, integrateBase, included);
 	return io.withSyncLock(task, 30 * 60_000);
 }
 
-async function runRelease(sha, apply, io, integrateBase) {
+async function runRelease(sha, apply, io, integrateBase, included) {
 	const log = io.log;
 	async function cmd(bin, ...args) {
 		const r = await io.run(bin, args);
@@ -102,11 +108,20 @@ async function runRelease(sha, apply, io, integrateBase) {
 	await git("diff", "--check", sha + "^", sha);
 	await io.checkReleaseCatalog(sha);
 	const dev = await remote("dev");
-	if (integrateBase) check(dev === integrateBase, "远端 dev 与整合基线不符，不快进");
-	check(
-		dev !== sha && (await git("rev-list", "--parents", "-1", sha)) === sha + " " + dev,
-		"只接受 dev 上一个待发提交；已有推送先查进度，不重复运行",
-	);
+	if (integrateBase && !included.length) check(dev === integrateBase, "远端 dev 与整合基线不符，不快进");
+	// 每个提交都必须恰好有一个已审阅的父提交，不按范围隐式带入其他会话的工作。
+	let parent = dev;
+	for (const id of [...included, sha]) {
+		check(
+			id !== dev && (await git("rev-list", "--parents", "-1", id)) === id + " " + parent,
+			"待推提交与远端 dev 或审阅清单不符，先查进度，不重复运行",
+		);
+		parent = id;
+	}
+	if (included.length) {
+		await git("diff", "--check", dev, sha);
+		log("已核对完整提交链", dev, ...included, sha);
+	}
 	const paths = await git("diff", "--name-only", dev, sha);
 	const ids = new Set([...paths.matchAll(/^ai-plugins\/[^/]+\/skills\/([^/]+)\//gm)].map((m) => m[1]));
 	check(ids.size > 0, "没有技能变更");
@@ -291,11 +306,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
 	try {
 		const apply = args.at(-1) === "--apply";
 		if (apply) args.pop();
+		const included = args.at(-2) === "--include" ? args.splice(-2)[1].split(",") : [];
 		check(
 			!args.length || (args.length === 2 && args[0] === "--integrate"),
-			"仅支持 SHA [--integrate dev基线SHA] [--apply]",
+			"仅支持 SHA [--integrate dev基线SHA] [--include 已审阅SHA列表] [--apply]",
 		);
-		await release(sha, apply, undefined, args[1]);
+		await release(sha, apply, undefined, args[1], included);
 	} catch (e) {
 		console.error("停止", e.message);
 		process.exitCode = 1;

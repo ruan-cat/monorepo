@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.3.0"
+  version: "5.4.0"
 ---
 
 # 初始化 Prettier 或 Oxfmt 与 Git Hooks
@@ -136,6 +136,8 @@ export default {
 只改 `.gitattributes` 不会刷新 Git index。`git add --renormalize .` 会修改暂存区；必须展示影响并获得授权，多分支分别处理。不要将 CRLF 问题与 lint-md 未加载混为同一根因。
 
 ### lint-staged 与 Hooks
+
+Git Worktree 本身无需安装本技能。没有 Node 提交门禁的仓库不为此新增钩子。检查已安装的 hooksPath 和真实命令，有隐式安装时才按授权一次性适配。保留 Husky 等现有管理器、普通或严格的消息校验、密钥扫描及链接检查。审查嵌套的 pnpm run/exec 和 prepare，不把外层包装当作整条链已零安装。需要业务依赖时，按 `use-pnpm` 在任务进程启用共享存储，禁止在 linked Worktree 重写共享钩子。
 
 轻量 Worktree 使用 [模板](templates/simple-git-hooks.mjs) 的 `worktreeHook` 包装已核实的 lint-staged 和 Commitlint 命令。合并模板时一起保留函数定义，按实际暂存任务声明必需的工具（如 oxfmt、rumdl 或 prettier）。只在主检出获授权安装一次。既有自定义命令保留，检查其中是否另有安装入口。缺少工具或清单不匹配时阻断并说明，不退回自动安装。
 
