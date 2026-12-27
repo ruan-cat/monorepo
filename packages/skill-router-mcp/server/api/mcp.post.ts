@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { defineEventHandler, type EventHandlerRequest, type EventHandlerWithFetch, type H3Event } from "nitro/h3";
+import { defineEventHandler, type H3Event } from "nitro/h3";
 import { createServer, type CreateServerOptions } from "../../mcp/create-server.ts";
 import { toolCatalog } from "../../mcp/tool-definitions.ts";
 import { createServerInfo } from "../../mcp/tools/get-server-info.ts";
@@ -116,7 +116,6 @@ export async function handleMcpRequest(request: Request, options: McpRequestHand
 	}
 }
 
-const handler: EventHandlerWithFetch<EventHandlerRequest, Promise<Response>> = defineEventHandler((event: H3Event) =>
+export default defineEventHandler((event: H3Event) =>
 	handleMcpRequest(event.req, { serverOptions: createRuntimeServerOptions(event) }),
 );
-export default handler;
