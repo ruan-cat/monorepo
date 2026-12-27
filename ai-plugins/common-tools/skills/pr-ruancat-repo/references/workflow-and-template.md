@@ -131,7 +131,7 @@
 
 独立生成脚本的原有 `npx tsx` 执行方式保留；调用方需自行准备 tsx、Git 和 gh，并检查实际脚本使用的 Node.js API 版本（使用本模板 `fs.globSync` 时需 Node.js 22+）。无需为本仓开发时使用的 vpx 更改消费项目运行器。
 
-在本仓使用固定的 Node.js 24.24.0、pnpm 12.4.1 完成冻结安装后，可用根开发依赖 `vite-plus` 提供的本地 vpx，在已隔离的**纯合成配置与模拟 Git/gh** 中验证历史参考模板。从仓库根目录执行：
+本仓开发环境使用 Node.js 24.24.0，pnpm 版本以仓库根 `package.json` 的 `packageManager` 为准。完成冻结安装后，可用根开发依赖 `vite-plus` 提供的本地 vpx，在已隔离的**纯合成配置与模拟 Git/gh** 中验证历史参考模板。从仓库根目录执行：
 
 ```bash
 # 仅离线合成验证；PATH 中的 git 与 gh 必须为隔离夹具的模拟命令
