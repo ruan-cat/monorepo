@@ -16,6 +16,10 @@ packageExtensions:
   "@volar/language-service@2.4.33":
     dependencies:
       typescript: 5.9.3
+  # vue/compiler-sfc/register-ts.js 从 vue 解析 TypeScript。升级到包含 vuejs/core#16756 的版本后复验移除。
+  "vue@3.5.47":
+    dependencies:
+      typescript: 5.9.3
   "@vue/compiler-sfc@3.5.47":
     dependencies:
       typescript: 5.9.3
@@ -50,6 +54,7 @@ overrides:
   # 只在依赖旧 JS API 的工具中使用上面声明的编译器。
   "@volar/typescript@2.4.15 || 2.4.33>typescript:peer": "-"
   "@volar/language-service@2.4.33>typescript:peer": "-"
+  "vue@3.5.47>typescript:peer": "-"
   "vue-tsc@2.2.12>typescript:peer": "-"
   "typedoc@0.28.20>typescript:peer": "-"
   "unplugin-dts@1.1.2>typescript:peer": "-"
@@ -60,10 +65,6 @@ overrides:
   vuepress-shared@2.0.0-rc.72>@vuepress/helper: 2.0.0-rc.80
 
 patchedDependencies:
-  "vitepress@1.6.4": packages/vitepress-preset-config/patches/vitepress@1.6.4.patch
-  "@leelaa/vitepress-plugin-extended@1.0.7": packages/vitepress-preset-config/patches/leelaa-vitepress-plugin-extended@1.0.7.patch
-  "@nolebase/vitepress-plugin-git-changelog@2.21.1": packages/vitepress-preset-config/patches/nolebase-vitepress-plugin-git-changelog@2.21.1.patch
-  "vitepress-theme-teek@1.6.3": packages/vitepress-preset-config/patches/vitepress-theme-teek@1.6.3.patch
   diagview@1.2.0: packages/docs-enhance/patches/diagview@1.2.0.patch
 
 allowBuilds:

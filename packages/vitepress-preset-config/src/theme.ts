@@ -40,8 +40,7 @@ import "vitepress-theme-teek/theme-chalk/tk-aside.css";
 import "vitepress-theme-teek/theme-chalk/tk-fade-up-animation.css";
 
 /** @see https://vitepress-ext.leelaa.cn/Mermaid.html#全局引入 */
-// @ts-ignore FIXME: 忽略类型导出的bug 避免tsup打包失败
-import { Mermaid } from "@leelaa/vitepress-plugin-extended";
+import extendedComponents from "@leelaa/vitepress-plugin-extended";
 
 /**
  * 一个回调函数 用来暴露变量 实现注册
@@ -65,7 +64,7 @@ export interface DefineRuancatPresetThemeParams {
 function defaultEnhanceAppPreset({ app }: EnhanceAppContext) {
 	app.use(NolebaseGitChangelogPlugin);
 	app.use(TwoslashFloatingVue);
-	app.component("Mermaid", Mermaid);
+	app.component("Mermaid", extendedComponents.Mermaid);
 	app.component("CopyOrDownloadAsMarkdownButtons", CopyOrDownloadAsMarkdownButtons);
 	/**
 	 * 放弃全局注册demo展示组件

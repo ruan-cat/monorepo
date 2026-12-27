@@ -84,7 +84,6 @@
 		"markdown-it": "^14.0.0",
 		"tsdown": "0.23.12",
 		"typescript": "7.1.2",
-		"typescript-sfc": "npm:typescript@5.9.3",
 		"vitepress": "^1.6.4",
 		"wrangler": "^4.151.1"
 	},
