@@ -761,7 +761,6 @@
  * TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
  * THIS SOFTWARE.
  */
-import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);
 import { createRequire } from "node:module";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { execFile, execFileSync } from "node:child_process";
