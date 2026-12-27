@@ -58,3 +58,7 @@ A10–A12 分站执行，A13（Astra，X High）独立复核。参考 [既有浏
 - 移除七份配置中用于找包、读文件、复制许可及写入 footer 的逻辑。禁止改成共享扫描器、打包钩子或额外生成脚本。通知素材复制、链接边界和原生许可注释不受影响。
 - 保留项目原许可和已有第三方说明。检查实际随包分发的代码和声明，必要信息使用静态随包材料，核验 pnpm pack 内容及入口。不把构建工具的全部依赖当作交付内容。
 - 本轮不改 [Creator 检查器](../26-1228-redesign-creator-skill-check-distribution/proposal.md) 或启动 [CJS 退役](../26-1227-migrate-commitlint-config-to-esm/proposal.md)。
+
+## 依赖选择与输出契约
+
+普通包以 package.json 和 tsdown 默认规则为准，避免用 `onlyImport` 或 `onlyBundle` 重列依赖。浏览器独立文件按交付方式整体内联，保留 Node 解析和旧版声明消费确需的例外。`fixedExtension: false` 用于维持公开的 .js 入口。
