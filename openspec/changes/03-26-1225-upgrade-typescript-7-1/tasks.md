@@ -94,6 +94,7 @@
 - [x] [修改] `configs-package/commitlint-config/src/index.ts` - 7.1 验证两种合法范围混排在不同顺序下都正确转换，核对原默认值和技能模式，不改变模块格式。
 - [x] [验证] `packages/vitepress-preset-config/src/config.mts` - 7.2 查 Markdown、Teek 和其他插件调用是否依赖多余类型断言，复核公共类型、运行时行为和原有类型覆盖。
 - [x] [验证] `vite-plugins/vite-plugin-ts-alias/src/index.ts` - 7.3 查配置继承、缺失声明的必要性及根项目引用范围，区分原有故障和迁移回归。
+- [x] [修改] `packages/vitepress-preset-config/src/docs/tests/theme-enhance.test.ts` - 7.4 让插件模拟与主题使用的默认组件集合一致，保留组件身份与用户回调顺序断言，本地复现 [CI 失败](https://github.com/ruan-cat/monorepo/actions/runs/52154071145/job/161271535711) 后，主题 4 项、预设包全部 14 项测试通过。
 
 ### 跨项目实测（基线 24a7f81d，含本地复审）
 

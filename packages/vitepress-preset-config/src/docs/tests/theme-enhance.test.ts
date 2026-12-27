@@ -20,7 +20,7 @@ vi.mock("vitepress-theme-teek", () => ({ default: { setup: h.teekSetup } }));
 vi.mock("@nolebase/vitepress-plugin-git-changelog/client", () => ({ NolebaseGitChangelogPlugin: h.Nolebase }));
 vi.mock("@shikijs/vitepress-twoslash/client", () => ({ default: h.Twoslash }));
 vi.mock("vitepress-plugin-llms/vitepress-components/CopyOrDownloadAsMarkdownButtons.vue", () => ({ default: h.Llms }));
-vi.mock("@leelaa/vitepress-plugin-extended", () => ({ Mermaid: h.Mermaid }));
+vi.mock("@leelaa/vitepress-plugin-extended", () => ({ default: { Mermaid: h.Mermaid } }));
 
 import { defaultTheme, defineRuancatPresetTheme } from "../../theme";
 
