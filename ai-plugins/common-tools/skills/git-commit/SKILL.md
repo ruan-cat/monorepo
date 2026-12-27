@@ -1,8 +1,6 @@
 ---
 name: git-commit
 description: >-
-  独立修改、临时插单、Git Worktree 创建、合入 dev、变基和本地任务回收也使用此技能。
-  远端任务分支、跨机接力、换电脑继续跟进任务时路由到工作树入口。
   创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息
   （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、
   暂存变更或将工作拆分为多个提交时使用此技能。当用户提及【破坏性变更】关键词时，
@@ -19,7 +17,7 @@ user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
   version: "3.7.0"
-  dependencies: "cleanup-agent-resources"
+  dependencies: "git-worktree"
 ---
 
 # Git Commit
@@ -28,19 +26,9 @@ metadata:
 
 仅包含预期的变更 → 逻辑拆分 → 信息描述变更内容和原因
 
-## 独立任务先用脚本
-
-「新增一份说明，提交并合进 dev，做完收尾」从主检出调用下列命令。把 `<技能根>` 换成本技能实际目录。各次调用独立，直接填上一步返回的值，别跨终端传变量。只读、已有改动、平台托管和指定原地任务按下节分流。
-
-1. `node "<技能根>/scripts/task-worktree.mjs" start --target dev --label docus-search`（换成已核对的当前目标分支和自己提炼的业务短名）。换机继续同一任务时加 `--from <远端任务分支名>`。立即报告业务目的、可点击目录、分支与基线。仅在返回的 `path` 内编辑、验证和按下文提交，记录 `task`。下文 `commit-message.txt` 统一用返回的 `messageFile` 绝对路径，写入前确认不存在，提交成功仅删除该文件，不另建临时目录。审阅提交并取完整 HEAD。禁止覆盖 hooksPath 或跳过钩子。
-2. **短任务直接交付**。自行取名，同一批文件先按计划分组提交，最后统一推送。已获准整合并推送到原目标且项目允许直接交付时，复验后执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`（替换目标）。它串联整合、推送、远端核验和回收，默认省去中间远端分支。COMPLETED 后结束，不再重复整合或回收。若仅获准提交、推送任务分支或项目要求 PR，不用 deliver。
-3. **跨机或中途保存**。先核对目标、提交范围、敏感内容和自动触发项。获准推送后执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <已审阅SHA>`，仅本轮自建、授权覆盖交付后删除的短期检查点首次加 `--temporary`。跨机共享、PR、长期或要求保留的分支不加。报告返回的远端分支和 SHA。仅本地、无授权或无远端时跳过并标明本机状态。详情见 [跨机接力](references/task-worktree.md#跨机接力)。
-4. 仅在获准本地整合时执行 `node "<技能根>/scripts/task-worktree.mjs" integrate --task <task> --tip <已审阅SHA>`。目标前进也直接给脚本原始已审阅 SHA，不提前手动变基或合并。PR 或完整技能发布走各自入口，不能提前 integrate。
-5. 分步交付复验后执行 `node "<技能根>/scripts/task-worktree.mjs" finish --task <task> --tip <整合返回的最终tip>`。只有 COMPLETED 才可报告已回收。任何非零退出、BLOCKED、钩子异常或归属不明，立即保留现场报告，禁止继续清理或切换手工绕过。详见 [适用范围](references/task-worktree.md)。
-
 ## 先确定停止点
 
-独立任务首次写入、整合或回收时看 [任务 Worktree](references/task-worktree.md)。获准整合时保持新增历史线性，交付后按指引自动回收本轮自建且已完整合入的本地临时任务分支。仅使用该指引不代表获准提交。用户要求提交现有改动时留在改动所在的检出，核对归属，不另开空目录。多个独立 Worktree 各自拥有暂存区，只有实际共用同一工作副本时才走共享竞态流程。
+独立任务的新建、接力、整合和回收交给 [git-worktree](../git-worktree/SKILL.md)。只在该任务的检出中处理提交。`messageFile` 已给出时用它作为下文提交说明的绝对路径。已有任务继续原编号。用户要求提交现有改动时留在改动所在的检出，核对归属，不另开空目录。多个独立 Worktree 各自拥有暂存区，只有实际共用同一工作副本时才走共享竞态流程。
 
 - **只拟文案或分类建议**：用已有差异或只读检查，按下方分类和文案规则返回文本即止。不得写消息文件、暂存、stash、提交或推送。
 - **仅暂存**：只处理授权内容，审查实际 staged diff 后停止。工作区已有无关暂存时不要擅自清空或重新暂存。
@@ -244,7 +232,7 @@ metadata:
      - `git log -1 --format=%B --stat`，逐组核对实际哈希、正文和文件集合
      - `git status --short --branch`
      - 若 commit 过程中出现 warning、hook 改写了文件、或最终提交信息与预期不一致，不能直接宣称完成，必须先修正。失败后的重试禁令见上面「提交前记下 `HEAD` 和分支名」。
-   - **按授权交付**：只授权提交时不推送。已授权推送时按上方任务分流完成全部分组后统一交付，避免重复确认。
+   - **按授权交付**：只授权提交时不推送。已授权推送时完成全部分组后按原目标交付，工作树任务交还 `git-worktree`，避免重复确认。
 
 10. **重复下一个提交，直到封包/计划内的 groups 全部提交完成**
     - 循环终止条件是「计划内 groups 全部提交」，不是「工作树干净」。

@@ -196,7 +196,9 @@ try {
 
 ## git worktree 清洁
 
-在主检出里运行。脚本用调用者的当前目录识别“当前会话”；人如果正站在某个 worktree 里启动脚本，那一棵会留下来。候选只来自当前仓库的 `git worktree list`，不扫全机，不删除未登记的目录。
+先用 git-worktree 的 status 区分负责人、实际检出和历史记录。受管检出的通用 apply 会被 managed-task 拦截，预览仅用于占用检查。收尾交回原线程按 wrap 或 finish 执行。暂停、其他线程、外部检出和 CHECK 不自动删除。
+
+在主检出里运行。脚本用调用者的当前目录识别“当前会话”；人如果正站在某个 worktree 里启动脚本，那一棵会留下来。指定 `--worktree` 时只检查该检出，不连带选择同级任务。候选只来自当前仓库的 `git worktree list`，不扫全机，不删除未登记的目录。
 
 默认 dry-run，只把 JSON 打到标准输出：
 

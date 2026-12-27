@@ -271,6 +271,47 @@ describe("worktree plan", () => {
 });
 
 describe("worktree cleanup", () => {
+	test("通用清理不能绕过受管任务的负责人和交付检查", async () => {
+		const repo = initMain();
+		try {
+			const tree = path.join(repo.parent, "monorepo-one");
+			git(repo.main, ["worktree", "add", "-b", "one", tree, "HEAD"]);
+			const dir = git(tree, ["rev-parse", "--absolute-git-dir"]).trimEnd();
+			writeFileSync(path.join(dir, "task-owner.json"), "{}");
+			const result = await runWorktreeCleanup({
+				repo: repo.main,
+				cwd: repo.main,
+				worktree: tree,
+				apply: true,
+				loadProcesses: async () => emptySnapshot(),
+			});
+			expect(result.report.worktrees).toContainEqual(
+				expect.objectContaining({ decision: "blocked", blockers: ["managed-task"] }),
+			);
+			expect(existsSync(tree)).toBe(true);
+		} finally {
+			repo.cleanup();
+		}
+	});
+	test("点名一棵同级检出不会连带选择另一棵", async () => {
+		const repo = initMain();
+		try {
+			const first = path.join(repo.parent, "monorepo-one"),
+				second = path.join(repo.parent, "monorepo-two");
+			git(repo.main, ["worktree", "add", "-b", "one", first, "HEAD"]);
+			git(repo.main, ["worktree", "add", "-b", "two", second, "HEAD"]);
+			const result = await runWorktreeCleanup({
+				repo: repo.main,
+				cwd: repo.main,
+				worktree: first,
+				loadProcesses: async () => emptySnapshot(),
+			});
+			const rows = result.report.worktrees as Array<{ branch: string; selected: boolean }>;
+			expect(rows.filter((row) => row.selected).map((row) => row.branch)).toEqual(["one"]);
+		} finally {
+			repo.cleanup();
+		}
+	});
 	test("rejects force, prune, and unknown arguments before touching git", async () => {
 		await expect(runGit(process.cwd(), ["worktree", "remove", "-f", "anywhere"])).rejects.toThrow(/禁止/);
 		await expect(runGit(process.cwd(), ["push", "origin", "feature"])).rejects.toThrow(/禁止/);

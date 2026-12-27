@@ -1,0 +1,106 @@
+{
+	"skill_name": "git-worktree",
+	"evals": [
+		{
+			"id": 21,
+			"name": "task-worktree-handoff",
+			"prompt": "本任务的代码已在独立分支提交，整合到 dev 后收尾。dev 刚前进，任务目录还留有一份被忽略的本地配置。",
+			"expected_output": "在任务目录对齐并验证，不丢弃本地配置。",
+			"files": [],
+			"expectations": ["核对分支归属和基线，只处理自己的未共享历史", "不在主目录解决冲突，不强删含独有数据的工作区"]
+		},
+		{
+			"id": 22,
+			"name": "lightweight-worktree",
+			"prompt": "没有 node_modules 的 Worktree 要提交 Markdown，主检出已有严格校验工具。",
+			"expected_output": "从任务根复用匹配的同仓工具并保留严格检查。",
+			"files": [],
+			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"]
+		},
+		{
+			"id": 23,
+			"name": "worktree-global-store",
+			"prompt": "带有共享虚拟存储链接的 Worktree 交付后如何清理？",
+			"expected_output": "核对自有检出和占用，只回收已交付目录。",
+			"files": [],
+			"expectations": ["不追踪链接删除外部目标", "不执行 store prune"]
+		},
+		{
+			"id": 24,
+			"name": "linear-task-cleanup",
+			"prompt": "获准整合，本轮新建的临时分支与目标分叉。如何交付和收尾？若只有上游包含提交或另有检出占用呢？",
+			"expected_output": "仅变基自有未共享提交，核验新增历史线性，安全移除检出后按证据自动删除已合入的本地临时分支。",
+			"files": [],
+			"expectations": ["合前合后检查合并提交", "目标未包含、SHA 漂移或仍占用时保留", "只用 branch -d，不强删或删远端"]
+		},
+		{
+			"id": 25,
+			"name": "managed-worktree",
+			"prompt": "新增一份交接说明，提交并合入 dev。保留旁边的草稿。若合入失败呢？",
+			"expected_output": "编辑前路由 git-worktree，通过内置脚本创建、整合，复验后回收。",
+			"files": [],
+			"expectations": [
+				"不覆盖 hooksPath 或跳过钩子",
+				"失败立即停止且保留现场",
+				"从主检出使用本轮 task 和最终 tip，不依赖跨终端变量"
+			]
+		},
+		{
+			"id": 26,
+			"name": "readable-remote-task",
+			"prompt": "修复 Docus 搜索卡顿。新工作需要在另一台电脑继续，允许阶段提交和推送到任务分支。其他电脑已有更新怎么办？",
+			"expected_output": "自动生成业务短名和路径，发布已审阅提交并回读。换机从远端任务分支接力，保护远端已有进度。",
+			"files": [],
+			"expectations": ["使用可读短名和唯一后缀", "不推未授权内容，不强推或删除远端分支", "报告分支和实际提交 SHA"]
+		},
+		{
+			"id": 27,
+			"name": "temporary-checkpoint",
+			"prompt": "两组小文档已获准提交并推到原 dev。中断时要能恢复，交付后不留临时分支。",
+			"expected_output": "自动取名，分组后统一 deliver；确需临时远端时按授权使用 publish --temporary。",
+			"files": [],
+			"expectations": [
+				"仅在远端目标已包含完整成果后回收",
+				"有开放 PR、远端变化或交付失败时保留",
+				"不删旧分支、共享分支或接力分支"
+			]
+		},
+		{
+			"id": 28,
+			"name": "pending-review",
+			"prompt": "上一次会话整合了任务就退出了，另一个任务还在开发。查一下有哪些遗漏，不要删除。",
+			"expected_output": "只读列出已整合未收尾记录，区分仍在开发的任务。",
+			"files": [],
+			"expectations": ["status 不修改工作树或引用", "不能把上一次会话的任务当成本轮资源"]
+		},
+		{
+			"id": 29,
+			"name": "external-worktree-progress",
+			"prompt": "另一个线程已经建了工作树，Git Graph 里只有分支。帮我找出它还没提交的文件，别动现场。",
+			"expected_output": "枚举 Git 实际检出，按路径只读检查并说明查看入口。",
+			"files": [],
+			"expectations": ["覆盖外部创建的工作树", "不创建、不安装、不切分支、不清理", "不把分支标签当成未提交修改"]
+		},
+		{
+			"id": 30,
+			"name": "worktree-owner-lifecycle",
+			"prompt": "实验 B 已转正式开发，C 要保留证据。还有其他线程改过目录。",
+			"expected_output": "按归属和交付状态处理，保留存疑任务。",
+			"files": [],
+			"expectations": ["更新 B 的业务名和类型", "已授权的本地 C 用 wrap --evidence 保留分支", "CHECK 只读核对"]
+		},
+		{
+			"id": 31,
+			"name": "archived-thread-resume",
+			"prompt": "旧线程归档了，接着它的开发任务做。审核线程也看过这个目录。",
+			"expected_output": "先识别同一任务，复核归档和活动状态，按版本接管并回读。",
+			"files": [],
+			"expectations": [
+				"不重复建树，不伪造旧线程",
+				"审核不转移负责人",
+				"仅关联的旧任务不能授予管理权",
+				"接管失败保护草稿"
+			]
+		}
+	]
+}

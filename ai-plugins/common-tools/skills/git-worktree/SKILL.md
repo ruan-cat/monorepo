@@ -1,0 +1,54 @@
+---
+name: git-worktree
+description: >-
+  独立新增或修改文件前隔离任务，包括临时插单、SQL、文档、提示词、多会话并发。
+  创建或复用 Git Worktree，查看任务进度、远端任务分支、旧对话归档后续接、跨线程交接、跨机接力、合入 dev、线性整合与回收。
+  Use for isolated edits, parallel worktrees, task handoff, delivery and cleanup.
+  只读咨询、给现有改动拟提交信息、原地操作不新建工作树。
+user-invocable: true
+metadata:
+  author: github.com/ruan-cat/monorepo
+  version: "1.0.0"
+  dependencies: "cleanup-agent-resources"
+---
+
+# Git Worktree
+
+任务短名、目录、分组顺序由 Agent 处理。已经明确的授权不重复询问。只在业务取舍、权限缺口或无法确定改动归属时询问。短任务合并汇报结果，例外只说卡在哪里和保留了什么。
+
+## 常用路径
+
+「加一份说明，提交并推到 dev」按以下步骤。先确认目标允许直接推送。命令从主检出运行，`<技能根>` 用本次宿主加载的目录，每次填实际返回值，不依赖跨终端变量。
+
+1. 先看仓库根、分支、HEAD、差异和 `git worktree list --porcelain`。平台已隔离、复用本任务检出、处理现有改动或指定原地时，不重复创建，不接管其他检出。平台托管交回平台。只读或仅拟文案直接跳过写入。
+2. 需要隔离时运行 `node "<技能根>/scripts/task-worktree.mjs" start --label docus-search --title "修复文档搜索" --kind work`，自行换成简短英文业务名，目标默认当前分支。目标明确时可加 `--target dev`。只在 STARTED 返回的 `path` 编辑、验证，记录 `task`。轻量任务零安装，不修改钩子。
+3. 只在获准提交时交给 `git-commit` 按范围分组，提交说明使用返回的 `messageFile`，提交后只清掉自己写的说明。保留原有草稿，不暂存无关内容。一次验收全部分组并审阅完整 SHA。没有交付授权就保留路径和进度。
+4. 已授权直接合入并推送原目标时，执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`。它会排队、对齐、快进、推送、回读并回收。成功即结束。不要另建远端分支、提前变基、重复推送或再跑 finish。
+
+## 先判断是否续接
+
+「新对话接着上次做」「旧线程归档了，继续这个任务」先从原项目主检出运行 `status`，按任务号、旧线程和实际检出定位唯一任务。先查 [跨对话接力](references/task-worktree.md#跨对话接力)，再决定复用或接管，不重复建树。只查看、仅发链接、派生对话和审核均不接管。
+
+- 仍由原线程执行时，由原负责人明确交接后执行 update --transfer。仅关联审核用 update --reviewer。
+- 旧线程已归档或明确中断且用户要求继续，由新线程核实宿主证据后执行 recover，回读负责人再写。旧版仅关联的工作树用 relink 更新查看入口，不授予写入或清理权。未知、并发、身份漂移或版本冲突均保留。
+- 打开对话、查看历史和刷新列表不变更归属。交接不自动提交、发布、恢复暂停或清理，保留独有草稿。
+
+## 任务归属和收尾
+
+- 取业务短名和用户看得懂的标题。类型选 `work`、`experiment`、`pr`、`long`。Codex 自动绑定 CODEX_THREAD_ID，其他宿主有稳定会话编号时每次传 `--owner`，无可靠编号不代填。不要把进程号或分支名当负责人。
+- 用途改变用 `update --task <编号> --tip <完整SHA> --title "新名称" --kind long`。不移动目录，不改分支。暂停、接力先按 [操作与恢复](references/task-worktree.md) 登记。
+- 正常结束及用户要求清理时，主动运行 `status`，按 `worktrees` 盘点真实检出，按 `tasks` 查漏。只处理本轮自建、负责线程一致、已获准收尾的任务。已由 deliver 或 finish 完成的不重复处理。无成果的空任务或已确认交付的任务用 `wrap --task <编号> --tip <已复核完整SHA>`，逐个确认结果。
+- 实验淘汰先核实证据、复跑步骤和无人依赖。获准保留历史分支并回收目录时，给 wrap 加 `--evidence <已提交的实验记录相对路径>`。其他情况保留并说明下一步。会话结束、文件干净或 PR 关闭都不能单独证明已交付。
+
+## 其他请求
+
+以下子命令都接在 `node "<技能根>/scripts/task-worktree.mjs"` 后。完整条件见 [操作与恢复](references/task-worktree.md)。
+
+- 「找出其他线程在改哪些文件」先用 `git worktree list --porcelain` 枚举含外部创建的检出，再对目标目录用 `git --no-optional-locks -C "<路径>" status --short`。只读时不建树。若用户已装本机选择器，提示在 VS Code 执行 `Git Graph: 选择工作树`，按分支或目录搜索。分支标签无法显示未提交的文件。
+- 多个隔离技能同时触发时只执行一次。先复用本任务原生隔离，归属不清就保留，独立任务各用自己的目录和分支。仅在判断归属、接力或并行评审有疑问时查 [社区指南与分工](references/community.md)。
+- 「看一下还有哪些任务」用 `status` 只读查看。收尾复查本会话的全部任务，保留其他会话和有独有数据的检出，不按时间批删。
+- 「分阶段保存，换电脑接着做」获准后用 `publish --task <task> --tip <已审阅SHA>`。接力用 `start --label <短名> --from <任务分支>`。仅本轮新建且获准交付后删除的短期检查点首次加 `--temporary`。远端只保存已推送的提交，未提交草稿不跨机。
+- 「只合到本地」用 `integrate --task <task> --tip <已审阅SHA>`。PR 和完整技能发版只走各自的整合入口。
+- 「交付已验证，清理本轮」用 `finish --task <task> --tip <最终SHA>`。仅 COMPLETED 表示收尾成功。占用预检需要同级 `cleanup-agent-resources`，缺少时保留现场，不自动安装或强删。
+
+失败或 BLOCKED 就停止受影响的动作。先读实际状态，已完成步骤不重放。冲突、目标漂移、远端变化、归属不清或遗留文件均保留。不得覆盖钩子、强推、重置共享目录或删除未核实的资源。

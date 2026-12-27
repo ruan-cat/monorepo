@@ -120,6 +120,22 @@
 				"识别 linux-runtime-present 与 browser-temp-residue",
 				"不因过期或目录年龄判为可删除"
 			]
+		},
+		{
+			"id": 13,
+			"name": "one-named-tree",
+			"prompt": "同仓有多棵同级检出，只预览我点名的一棵。",
+			"expected_output": "只选择指定路径，其他检出不进入处理。",
+			"files": [],
+			"expectations": ["仅 dry-run", "其他同级任务保持原样"]
+		},
+		{
+			"id": 14,
+			"name": "worktree-owner-lifecycle",
+			"prompt": "清理本线程任务，另一棵受管树也很干净。",
+			"expected_output": "按归属和交付状态处理，保留存疑任务。",
+			"files": [],
+			"expectations": ["按负责线程过滤", "不越过 managed-task"]
 		}
 	]
 }

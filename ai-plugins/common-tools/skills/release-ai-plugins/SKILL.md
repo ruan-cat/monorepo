@@ -11,7 +11,7 @@ description: >-
 metadata:
   author: github.com/ruan-cat/monorepo
   version: "4.3.0"
-  dependencies: "git-commit rebase2main init-ai-md"
+  dependencies: "git-commit git-worktree rebase2main init-ai-md"
 ---
 
 # AI Plugins 发布流程

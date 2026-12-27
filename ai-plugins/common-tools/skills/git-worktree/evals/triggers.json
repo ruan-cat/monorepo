@@ -1,0 +1,55 @@
+{
+	"skill_name": "git-worktree",
+	"cases": [
+		{
+			"id": "case-1",
+			"query": "帮我加一份 SQL 示例，提交并合入 dev。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-2",
+			"query": "开个独立目录修复搜索卡顿，别动其他任务。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-3",
+			"query": "接着另一台电脑的任务分支继续写。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-4",
+			"query": "List pending worktrees for this task.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-5",
+			"query": "只给已经暂存的文件写提交说明。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-6",
+			"query": "帮我修改 VS Code 配色设置，不涉及仓库。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-7",
+			"query": "解释一下数据库索引。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-8",
+			"query": "帮我看看网页的加载速度。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-9",
+			"query": "帮我找另一个线程的工作树，看看里面哪些文件还没有提交。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-10",
+			"query": "旧对话归档了，请接手它没完成的工作树继续开发。",
+			"should_trigger": true
+		}
+	]
+}

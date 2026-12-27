@@ -80,7 +80,7 @@ class InspectSkillTests(unittest.TestCase):
         dev = SKILLS.parents[1] / "dev-skills/skills"
         low = SKILLS.parents[1] / "low-frequency-skill/skills"
         required = {
-            SKILLS: ("init-vscode", "git-commit", "ruancat-skill-creator",
+            SKILLS: ("init-vscode", "git-commit", "git-worktree", "ruancat-skill-creator",
                      "install-skills", "use-pnpm", "init-prettier-git-hooks",
                      "pr-ruancat-repo", "init-ai-md", "sync-local-global-agents-skills",
                      "use-memorix", "do-long-task", "install-mcp", "add-favicon",

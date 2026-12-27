@@ -1,0 +1,97 @@
+# 独立任务的 Git Worktree
+
+## 进度与查漏
+
+在主检出或已登记的检出运行 `node "<技能根>/scripts/task-worktree.mjs" status`。只读取本仓的任务记录和 Git 登记，不连接远端。ACTIVE 表示保留中的本地任务，PUBLISHED 只表示有推送记录，对照 tip 和 publishedTip 判断是否还有本地进度。CLEANUP_PENDING 表示本地已整合尚未收尾，仍需复验授权范围内的交付状态，CHECK 表示记录、检出或变基状态需要核实。start 的 pending 也会提示后两类。只收尾自己本轮负责的任务，其他任务只读保留。
+
+同仓开发并行，整合与回收复用发布锁，最长等待五分钟，取得锁后复读目标。不抢锁，不因其他任务干净就删除。客户端已提供隔离或当前目录已有自己的任务时优先复用，不重复建树。
+
+## 跨对话接力
+
+同机同一任务保留 task、创建者、历史负责人和审核关联。工作树删除后不再提供选择器入口。跨设备走下文 publish 和 start --from，不把本机线程记录当成远端成果。
+
+1. 用户明确要求续接时主动处理。只读请求、对话分叉、打开旧链接、项目归档和长时间无修改均不能推定接管。运行 status，核实 worktrees 的 path、gitDir、branch、tip、owner、revision 和原任务记录。核对草稿、活动进程及是否还有其他写入者。多棵树分别核对，不能按同一线程批量认领。
+2. 同一 owner 继续原任务。原线程可用且已同意交接，由原线程从主检出执行 `update --task <编号> --tip <完整SHA> --transfer <新线程ID>`。仅关联评审则用 `--reviewer <审核线程ID>` 代替 transfer。当前线程由 CODEX_THREAD_ID 提供，禁止覆盖环境伪装原负责人。非 Codex 宿主无可靠归档证明时仅用明确交接。
+3. 旧线程归档后，先用 Codex 工具 list_threads 的 history 模式、archived=true，按原 hostId 分页精确匹配旧 ID。read_thread 核实旧对话、最近一轮和运行状态，确认无活动写入。仅本机归档、runtime 为 idle 或 notLoaded 才能走 archived。脚本还检查本机 archived_sessions 的唯一对应文件名，不读取聊天正文。notLoaded、项目归档、空闲或列表中未找到均不能独自作证。
+4. 意外中断只在 read_thread 显示当前 idle 且最后一轮明确 interrupted 时适用，必须提供该轮真实 UUID。不要把普通完成、报错、未知或孤立检出当中断。宿主工具不可用、原线程活跃或归属不清时保留现场，不能伪造输入或改旧记录。工具核验由 Agent 完成，脚本不直接访问 Codex 服务。
+5. 复核完立即运行下列命令。observed 用实际核验时的 UTC ISO 时间，限两分钟。confirmed 仅表示已经核实用户明确续接和没有其他写入者。禁止套用示例值或沿用过时观察。脚本在整合锁内复查旧负责人、版本、任务身份、锁定情况和 SHA。旧登记缺少 revision 时取 0。
+
+```text
+node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完整SHA> --previous <旧负责人> --revision <版本> --ended archived --runtime <实际状态> --observed <核实时间> --confirmed
+```
+
+中断情形使用 `--ended interrupted --runtime idle --interruptedTurn <末轮ID>` 替换对应参数。RECOVERED 后回读 status，核实 owner 是本线程、revision 已递增、原路径和草稿未变，再按原权限继续。PAUSED 保留暂停状态，符合恢复条件才 update --phase active。任何 BLOCKED 停止，不刷新版本强行重试。
+
+仅有本机历史显示关联、无 owner 的旧检出，核实相同证据后，用 `relink --path "<实际路径>"` 替换 `recover --task <编号>`，previous 使用 relatedThread。RELINKED 只更新该检出的跳转历史，EXTERNAL 或 CHECK 仍受保护。审核、历史查看与自动刷新均不产生管理权。
+
+## 任务身份、交接与回收
+
+`status.worktrees` 包含 Git 所有检出，PRIMARY 为主检出，EXTERNAL 为外部检出。按 Git 管理目录关联，不凭文件夹尾缀认领。改过路径或分支的记录按 CHECK 保护，先对比 tasks 中原路径、原分支和 actualPath、actualBranch，再联系负责线程。孤立记录仅留在 tasks。可选的本机 `~/.agents/worktree-labels.json` 使用 gitDir、branch、title、thread 作为历史显示提示，relatedThread 不授予写权限。状态描述脚本进度，不表示对话在线。
+
+从主检出执行。以下操作都带 `--task <编号> --tip <完整SHA>`，只在已核实本线程归属和授权后执行。其他客户端无 CODEX_THREAD_ID 时用相同的可信 `--owner`，它只用于防止误操作。
+
+1. 需要保留时执行 `update --phase paused --reason "等待评审" --resumeWhen "评审通过"`。PAUSED 禁止交付和回收。复工用 `update --phase active`。只有双方已明确交接才由原负责人执行 `update --transfer <接手线程ID>`，接手方核对状态和 SHA。跨设备仍需 publish，元数据不随 Git 推送。
+2. 标准交付沿用 deliver 或 finish。其余可收尾任务执行 wrap。COMPLETED 表示目录及本轮临时本地分支已回收。RETAINED 或 BLOCKED 时保留并报告原因。未交付、已共享或仍被其他人使用时不得借空任务路径回收。
+3. 仅本地 experiment 的归档允许保留独有提交。记录必须在 tip 内，先核对该文件确实包含结果、版本和复跑方法。执行 `wrap --evidence docs/result.md`，ARCHIVED 仅移除检出，保留本地分支及 Git 公共目录下的 worktree-archive- 编号.json 回执。它不删除远端、不等于已合并。实验转产品先 update 标题和类型，禁止继续按淘汰方案处理。
+4. 异常退出不触发删除。下次进入仓库先查 status，只有负责线程复核后再收尾，不按时间批删。旧记录、外部检出、归属不明或变基改写的 PR 只提示，不能自动接管。
+
+## 脚本管理的任务
+
+从主检出按 [技能入口](../SKILL.md) 调用 `scripts/task-worktree.mjs`，Node 和 Git 即可开始。任务号只用本次 start 返回的值。记录位于 Git 公共目录，包含原目标、基线、检出与临时分支。整合与回收复用 rebase2main.lock。命令不自动创建提交。未共享任务的创建、整合与回收保持离线。只有自有未共享提交可自动变基。已发布任务先核对远端，只有明确登记的临时分支走下方回收流程。不凭等价补丁删分支。
+
+integrate 在目标前进时仅对未共享提交变基，逐提交核对文件、模式和对象变化并做差异检查。冲突或实际变化要人工复验，保留现场。完成后按项目复验业务结果。finish 依赖同级 cleanup-agent-resources 的只读占用预览，要求无忽略数据。依赖和构建产物由原任务核实归属并安全处置后再申请回收。仅外部带锁发布已成功且原任务提交仍可达时，可直接给 finish 传已审阅发布 SHA。未由脚本创建的历史检出按下文核验，不伪造记录。
+
+## 短任务交付
+
+轻量文档、提示词和 SQL 编辑，先完成同一批已授权的分组提交与验收。能直接推送原目标时用 `deliver`，目标必须与 start 一致，远端基线必须与本地目标一致。提交分组之间不需要 publish。deliver 不代替 PR、正式发布或审批。它仅在正常快进推送并回读后回收；失败检查 localIntegrated、targetPushed 和实际远端，已推送的只继续缺失的收尾步骤。
+
+确需中途保存并已获准交付后回收远端时，首次 `publish --temporary` 用精确空引用租约新建同名分支，记录 origin 身份与提交。中断、尚未推送目标或检查失败时保留。最终交付时 deliver 或 finish 只删除本次记录的临时分支，核对原地址、非默认分支、远端目标已包含完整提交、GitHub 无开放来源及目标 PR，删除绑定精确 SHA 并回读。其他托管平台无法核实 PR 时保留。回收仅适用于本任务；旧分支、接力取得的分支、普通 publish 不追溯转换。只删除已获授权的临时引用，不改写共享历史。
+
+## 跨机接力
+
+- 创建时从需求提炼简短的英文业务名（如 `docus-search`），用 1 至 32 位小写英文、数字和单连字符，不含私密信息。分支形如 `task-docus-search-7e60e4ff`，同级目录附同名后缀。记录使用完整 16 位编号。旧调用不传短名仍可用，无标签任务首次 publish 时主动用 `--label <短名>` 补名，不问用户。省略时兼容为 handoff 短名。
+- 「这项工作我要换电脑跟进」优先在获准提交和推送的阶段节点使用 publish。只推指定提交到 origin 的任务分支，不设置上游，不推 dev、标签或其他分支。初次不能占用同名分支，之后只允许从已核对的上一次远端提交继续快进。publish 只推已审阅的完整 HEAD，允许其他分组仍在工作区。未提交、未跟踪和忽略文件不会随 Git 传输。推送不等于已整合，未授权上传的进度只报告本地路径。
+- 「在另一台电脑接着做」先核对同一仓库和目标分支，原机器停止写入。只看历史可以 `git fetch origin` 后在 Git Graph 选择远端分支。要继续写入，在主检出运行 `node "<技能根>/scripts/task-worktree.mjs" start --target dev --label docus-search --from task-docus-search-7e60e4ff`，替换为真实名称。脚本拉取并核对分支，返回新的本地任务号和目录，后续 publish 继续更新原远端任务分支。不要在 dev 上 pull 任务分支，不复制第一台电脑的任务记录。
+- 已共享任务仅允许快进。若目标分叉，保留现场，按授权走 Rebase and merge PR。发现远端已前进、缺失或来源不明时停止，不强推、不覆盖。已授权的本地 finish 仅回收本轮有记录、目标完整包含、远端已核对的本地资源；其他机器的检出由原会话收尾。普通远端分支保留，临时分支按上节处理。
+- 收尾报告业务短名、分支、提交范围、实际整合目标及本地和远端分别保留了什么。已明确使用云任务或平台托管分支的，复用其原有流程，不另建平行分支。
+
+## 写入前
+
+1. 按实际文件确定 Git 根，嵌套仓库分别处理。用 `git status -sb`、`git rev-parse --show-toplevel HEAD` 和 `git worktree list --porcelain` 核对当前检出、目标分支及基线。第一条登记通常是主检出。不能从目录名推定会话归属。已有本任务检出时复用。只读、指定原地操作或需要当前未提交内容时不搬文件，不额外创建。
+2. 新的独立写入优先选宿主托管的工作区。不可用时，按项目选择目标分支，核实完整起点 SHA。不要把其他人的本地待推提交当作已发布基线。目标含糊且会改变交付范围时先问。若发现其他检出，按 `cleanup-agent-resources` 在主检出只读预览 `node <该技能根>/scripts/worktree-cleanup.mjs --repo "<主检出>"`，只报告疑似遗漏和阻断项。技能不可用时列出 Git 登记，不执行批量清理。
+3. 手动创建用无斜杠的唯一分支名，例如 `task-catalog-<随机短码>`，目录为主检出的直接同级 `<仓库目录名>-<分支名>`。先确认目录和分支都不存在，再运行 `git -C "<主检出>" worktree add --no-track -b "<分支名>" "<任务目录>" <起点SHA>`。冲突时换新名字，禁止强占。记录会话、绝对路径、分支、起点和目标。核对任务目录的根、分支和 HEAD 后再写。每条命令和补丁都显式指向该目录，不假定先前的 cd 仍有效。
+4. SQL、Markdown、提示词和纯文本默认零安装。检查客户端 setup、Git 钩子和任务脚本，不因存在 package.json 执行安装。先跑目标差异检查和已有的方言校验、格式化或提示词提取验证。不要为了验证 SQL 连接生产库。需要项目依赖的真实构建和测试按项目要求执行，不把静态检查替代集成测试。
+
+## 零安装提交
+
+确需依赖的可信 pnpm Worktree 按 `use-pnpm` 调用 `scripts/worktree-pnpm.mjs`，安装及后续命令默认只在任务进程启用 Global Virtual Store。先核对项目约束和安装脚本，不能重装主检出的共享钩子。回收时保留共享存储和链接目标。
+
+先检查实际 hooksPath、pre-commit、commit-msg、暂存任务及配置加载。已接入 `init-prettier-git-hooks` 的轻量入口会优先使用任务工具，否则核对主检出的依赖清单并复用其 CLI。不能把整个 node_modules 链接过来，也不在 linked Worktree 重装钩子。未接入的仓库先确认不会隐式安装，工具不匹配或缺失时保留改动并报告，不自动安装、不绕过校验。
+
+在任务目录预校验时，确认实际 commit-msg 为只读取消息的 Commitlint 后，可用 `git hook run commit-msg -- "<消息文件绝对路径>"` 复用其参数和索引。需要查询技能范围时，使用同仓已核实的 CLI 绝对路径，配置仍指向任务目录。仅在该子进程为 CommonJS 配置提供工具所在的 node_modules 作为 NODE_PATH，不能据此假定 ESM、TypeScript 或业务测试能解析依赖。提交后检查差异和原有未暂存内容，并确认未新增依赖目录或锁文件。
+
+## 整合
+
+下面的 Git 操作用于理解校验和处理未托管的旧任务。脚本托管的普通任务只调用 integrate，不在外面手工变基或快进。
+
+创建 Worktree 不授权提交、推送或发布。仅本轮自建的临时本地分支在满足下方全部回收条件时随任务自动清理，其他删分支操作另需授权。没有提交授权时报告路径、改动和测试结果并保留目录。只授权提交时在任务目录按 `git-commit` 提交，记录 SHA。平台托管的 detached HEAD 在回收前须确认成果已有持久引用或已交付。
+
+获准整合后重新读目标分支。若已分叉，仅在确认全部待重放提交自有且未共享时，在干净任务目录执行 `git rebase <最新目标SHA>`，解决冲突、复审、复验并记录最终 SHA。禁止强推或改写共享历史。无法判断业务取舍时保留任务现场，主检出继续可用。走 PR 时按授权提交评审，不能用本地合入绕过项目规则。完整技能发布走 `release-ai-plugins/references/full-skill-release-workflow.md` 的带锁入口，不提前手工合入。
+
+合前和合后分别执行 `git rev-list --merges <合前目标SHA>..<已审阅SHA>` 和 `git rev-list --merges <合前目标SHA>..<合后目标SHA>`，均须成功且输出为空。快进也可能带入已有合并提交。PR 只选 Rebase and merge。核对目标与完整提交清单，目标变动时重新核验，异常就停并报告。
+
+普通本地快进先核对目标检出的分支、基线及与本次变更重叠的已暂存、未暂存、未跟踪和忽略文件。确认 `git merge-base --is-ancestor <目标基线> <已审阅SHA>` 成功，才在目标检出执行 `git merge --ff-only --no-autostash --no-overwrite-ignore <已审阅SHA>`。拒绝时保留现场，禁止 reset、强推或收走其他人的修改。核对新 HEAD、提交范围和原有修改。
+
+## 回收
+
+仅在本任务交付完成后回收本任务自己创建的手动检出。待评审、需返工、归属不明、锁定或仍有占用时保留。先停止自己启动且归属明确的任务进程。重新核对登记路径、分支和最终 SHA，确认目标含有该提交或有已验证的等价交付。不能仅凭已推送或工作区干净判断。检查 `git -C "<任务目录>" status --porcelain --ignored=matching -uall`，有草稿、独有提交、忽略配置或不明数据时保留。只有确认本任务生成且可重建的依赖和产物才可随检出回收。
+
+从目录外运行 `git -C "<主检出>" worktree remove -- "<任务目录>"`，拒绝时不要强删。核对登记和磁盘路径都已消失。失败或中断时报告路径、分支、SHA 与阻断原因，供后续只读查漏。客户端托管目录交给客户端归档，禁止直接删除或全局 prune。
+
+### 自动回收本地临时任务分支
+
+按本轮成功新建记录核对会话、仓库、路径、临时分支、基线、目标和已审阅最终 SHA。用户、其他会话、既有、长期、远端及归属不明分支一律保留。遵守用户保留要求和项目互斥规则。
+
+1. 确认整合复验通过、检出已安全移除。从目标检出复查 `git worktree list --porcelain`，任何检出仍占用该分支或有并发写入风险就停。
+2. 核实当前分支是记录的目标，任务分支与目标不同，手动检出要求未发布、未共享。脚本托管的已发布任务按上方跨机接力规则处理。用 `git for-each-ref --format="%(upstream)" refs/heads/<任务分支>` 核对，有 upstream 就保留。用 `git merge-base --is-ancestor <最终SHA> refs/heads/<目标分支>` 确认目标完整包含任务提交。PR 改写 SHA 后仅有等价交付证据时保留分支。
+3. 临删复读 `git rev-parse --verify refs/heads/<任务分支>`，须与记录的最终 SHA 完全一致。仅执行 `git branch -d -- <任务分支>`，用 `git show-ref --verify --quiet refs/heads/<任务分支>` 核验，退出码 1 表示已消失，0 表示仍存在，其他错误报告核验失败。任何条件不满足或 Git 拒绝时保留并报告，禁止强删、绕过检查或删除远端。

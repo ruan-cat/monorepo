@@ -4,8 +4,8 @@ import { spawnSync, execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import { taskBranch } from "../../ai-plugins/common-tools/skills/git-commit/scripts/task-remote.mjs";
-const cli = resolve(import.meta.dirname, "../../ai-plugins/common-tools/skills/git-commit/scripts/task-worktree.mjs");
+import { taskBranch } from "../../ai-plugins/common-tools/skills/git-worktree/scripts/task-remote.mjs";
+const cli = resolve(import.meta.dirname, "../../ai-plugins/common-tools/skills/git-worktree/scripts/task-worktree.mjs");
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
 function call(cwd, expect, ...args) {
 	const r = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: "utf8" });

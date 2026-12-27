@@ -3,6 +3,7 @@
  * 默认只输出计划。`--apply` 才停止孤儿进程并删除通过门禁的 worktree。
  */
 import { spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -120,6 +121,11 @@ export function describeSelection(worktree, context) {
 		normalizePath(worktree.path, context.platform) === normalizePath(context.currentPath, context.platform);
 	if (layout === "main") return { layout, selected: false, keepReason: "main" };
 	if (isCurrent) return { layout, selected: false, keepReason: "current" };
+	if (
+		context.namedPath &&
+		normalizePath(worktree.path, context.platform) !== normalizePath(context.namedPath, context.platform)
+	)
+		return { layout, selected: false, keepReason: "not-requested" };
 	if (layout === "sibling-branch" || layout === "sibling-pr-base") return { layout, selected: true, keepReason: null };
 	if (layout === "internal") {
 		const named =
@@ -253,6 +259,15 @@ export async function runWorktreeCleanup(options = {}) {
 		let occupied = [];
 		if (selection.selected) {
 			if (worktree.locked) blockers.push("locked");
+			// The task owner must use wrap/finish, which also verifies branch, delivery and ownership.
+			if (apply && existsSync(path.join(worktree.path, ".git"))) {
+				const marker = readFileSync(path.join(worktree.path, ".git"), "utf8").trimEnd();
+				if (
+					marker.startsWith("gitdir: ") &&
+					existsSync(path.resolve(worktree.path, marker.slice(8), "task-owner.json"))
+				)
+					blockers.push("managed-task");
+			}
 			const status = await execGit(worktree.path, [
 				"status",
 				"--porcelain",

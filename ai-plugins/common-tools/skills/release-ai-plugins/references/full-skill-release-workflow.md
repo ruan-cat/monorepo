@@ -6,7 +6,7 @@
 
 新建 Worktree 不触发安装。先用现有 Node、Python 和 Git 做直接校验，轻量提交复用同仓钩子工具。实际回归需要 Vitest 或构建后的 CLI 时，先核对对应依赖和构建产物。完整发布仍须跑规定测试，不能只因改动是 Markdown 就跳过。
 
-1. **准备**。在 Windows 的 `ruan-cat/monorepo` 按 [任务 Worktree](../../git-commit/references/task-worktree.md) 并行开发和测试。已有本轮修改原地继续。需要安装时使用 `use-pnpm` 的任务进程入口，主检出不切换布局。升版前分别核对本地和远端 dev，记下完整 SHA。在任务目录按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 明确传入本轮技能，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、Registry 和技能目录。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
+1. **准备**。在 Windows 的 `ruan-cat/monorepo` 按 [任务 Worktree](../../git-worktree/references/task-worktree.md) 并行开发和测试。已有本轮修改原地继续。需要安装时使用 `use-pnpm` 的任务进程入口，主检出不切换布局。升版前分别核对本地和远端 dev，记下完整 SHA。在任务目录按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 明确传入本轮技能，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、Registry 和技能目录。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
 2. **审阅提交**。按 `git-commit` 只提交本次已验证的发布文件。记录这笔提交的完整 SHA，核对 `git show --stat $sha`、实际 diff 和 `git log --oneline main..$sha`。默认目标是远端 dev 的直接普通子提交，main 可快进。允许本地 dev 在其后继续提交。目标之前还有未推提交、分叉或部分已发布时按后文逐项核实，不要压缩历史或重复发布。
 3. **运行**。在同一仓库根用 Node 24.24.0 执行以下预检，确认 SHA 和同步范围。脚本在读取远端分支前运行 `generate-skill-catalog.mjs --check`，先检查 Registry 再核对目录。任一失败就停止，不自动修复、不推送、不安装。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～6 步，不再手动重复。
 
@@ -24,9 +24,9 @@ node $entry $sha --integrate $base --apply
 
 ## 共享目录和模型接管
 
-任务分支推送在授权范围内时，可在发布前用 `git-commit` 的 `publish` 备份已审阅提交，核对远端 SHA。短期检查点且授权覆盖回收时，首次使用 `publish --temporary`，发布复验后由 finish 安全回收并确认远端引用消失。完整发布不运行普通 deliver。它不能代替 dev 发布，已共享提交出现分叉时停止并核对交付路径，不强推。使用 git-commit 的 `task-worktree.mjs start` 创建时保留编号，不另跑普通 integrate 或 deliver。发布及复验成功后从主检出用 `node "<git-commit技能根>/scripts/task-worktree.mjs" finish --task <本轮编号> --tip <已审阅发布SHA>`，失败保留现场。旧检出按原核验流程处理。
+任务分支推送在授权范围内时，可在发布前用 `git-worktree` 的 `publish` 备份已审阅提交，核对远端 SHA。短期检查点且授权覆盖回收时，首次使用 `publish --temporary`，发布复验后由 finish 安全回收并确认远端引用消失。完整发布不运行普通 deliver。它不能代替 dev 发布，已共享提交出现分叉时停止并核对交付路径，不强推。使用 git-worktree 的 `task-worktree.mjs start` 创建时保留编号，不另跑普通 integrate 或 deliver。发布及复验成功后从主检出用 `node "<git-worktree技能根>/scripts/task-worktree.mjs" finish --task <本轮编号> --tip <已审阅发布SHA>`，失败保留现场。旧检出按原核验流程处理。
 
-脚本固定审阅链并同步 main，不替调用者判断任务目录归属。发布成功后回读本地与远端 dev、main，分别从发布前的对应基线核对提交图和新增 merge 数为 0。再按 [任务 Worktree 回收](../../git-commit/references/task-worktree.md#回收) 处理本轮自建临时检出与本地分支，分开验证路径、登记和分支引用。不能只删目录就报已清理。失败、归属不明或尚未交付时保留现场，不自动删远端。
+脚本固定审阅链并同步 main，不替调用者判断任务目录归属。发布成功后回读本地与远端 dev、main，分别从发布前的对应基线核对提交图和新增 merge 数为 0。再按 [任务 Worktree 回收](../../git-worktree/references/task-worktree.md#回收) 处理本轮自建临时检出与本地分支，分开验证路径、登记和分支引用。不能只删目录就报已清理。失败、归属不明或尚未交付时保留现场，不自动删远端。
 
 默认只接受远端 dev 的一个普通子提交。若用户明确把此前仅本地交付的改动一起发布，逐笔核对远端 dev 之后的提交、实际差异、归属和授权。仅限完整线性历史。预检与执行都在 `--apply` 之前加 `--include <按从旧到新排列的完整SHA，逗号分隔>`，不包含最终提交。带 `--integrate` 时清单末尾必须是已审阅的本地 dev 基线。脚本从实时远端逐笔核对父提交。出现其他工作、漏项、分叉、已推送或基线漂移时停止，禁止自动扩围、重写历史或强推。
 
