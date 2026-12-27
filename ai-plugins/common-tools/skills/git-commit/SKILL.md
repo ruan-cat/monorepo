@@ -182,7 +182,7 @@ metadata:
 7. **提交信息预校验 [CRITICAL]**
    - 优先检查当前仓库是否存在本地 commit 规则：`commitlint.config.*`、`.commitlintrc*`、`package.json` 的 `commitlint` 字段、`commit-msg` hook。
    - 如果仓库存在本地 commitlint 配置或可执行 `commitlint`，必须先对 `commit-message.txt` 做预校验，再允许进入 `git commit`。
-   - 执行已核实的本地 `commitlint --edit "commit-message.txt" --strict`，与项目 hook 使用相同配置和索引。缺依赖时停止，不自动安装。
+   - 执行已核实的本地 `commitlint --edit "commit-message.txt" --strict`，与项目 hook 使用相同配置和索引。轻量 Worktree 按 [零安装提交](references/task-worktree.md#零安装提交) 复用同仓工具或已核实的严格钩子。缺依赖时停止，不自动安装。
    - 任何 warning、error 或 rule violation 都视为阻塞，必须先修正文案，再继续。
    - 若仓库要求 scope，必须使用合法 scope；若无法确定合法 scope，停止并说明原因。
    - 普通项目未要求 scope 时优先省略。启用技能范围的项目须逐项核对合法值与实际归属，不能用合法但无关的值替代。

@@ -12,6 +12,10 @@ metadata:
 
 ## 先确定操作范围
 
+轻量 Worktree 修改 SQL、Markdown 或提示词时默认不调用包管理器，直接使用已有工具。不要因发现 package.json、缺 node_modules 或进入新检出就安装。先看宿主初始化和 Git Hooks，避免在提交时才触发自动安装。
+
+pnpm 12 的 `run` 和 `exec` 可能因依赖检查启动安装。必须调用且已确认工具可用时，只给本次子进程传 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`，不修改用户配置。该设置不阻止显式安装、脚本内安装或版本管理器写锁文件。缺工具时停止定位，不回退到 dlx、npx 或全量安装。需要业务依赖时先核实包、锁文件、生命周期脚本和真实测试范围。Global Virtual Store 仅按授权试用，不改默认布局。
+
 1. **只问写法**：读 [命令映射](references/command-mapping.md)，返回对应命令。需要执行时，先核对用户指定的项目、包和脚本。
 2. **普通项目或 workspace 操作**：先读目标包的 `package.json` 与 workspace 清单，按 [Workspace Rules](#workspace-rules) 选择工作目录或过滤范围。执行用户要求的命令，核对退出码，按操作查目标脚本结果、清单或锁文件差异。普通项目操作到这里结束。
 3. **项目安装、构建或 CI 报错**：保留原命令、工作目录、退出码和错误原文，按 [Decision Path](#decision-path) 缩小问题范围。遇到 pnpm 12 的构建审批、依赖完整性或配置迁移问题，查 [迁移说明](references/pnpm12-migration.md)。

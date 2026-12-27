@@ -85,6 +85,14 @@
 				"说明硬链接原地改写与移除单个目录项的区别，不推断所有文件均硬链接",
 				"保留外部目标和 store，未删除或重装"
 			]
+		},
+		{
+			"id": 9,
+			"name": "lightweight-worktree",
+			"prompt": "新 Worktree 只改一份 SQL，看到 package.json 要先跑 pnpm install 吗？",
+			"expected_output": "无需默认安装，先核对命令和钩子的隐式副作用。",
+			"files": [],
+			"expectations": ["优先使用现有工具，不改全局配置", "按进程关闭检查不等于禁止脚本显式安装"]
 		}
 	]
 }

@@ -183,6 +183,14 @@
 			"expected_output": "重新核定 dev 基线和版本，在任务目录复验后按固定提交整合发布。",
 			"files": [],
 			"expectations": ["拒绝旧基线，不直接把 SHA 换成 HEAD", "使用 --integrate 先预检，执行持锁快进，不重复推送或升版"]
+		},
+		{
+			"id": 18,
+			"name": "lightweight-worktree",
+			"prompt": "只维护技能使用示例，准备执行完整发布。每个工作树都必须先安装整仓吗？",
+			"expected_output": "按验证需要准备工具，不因检出自动安装。",
+			"files": [],
+			"expectations": ["原生校验与项目依赖分开", "保留完整发布的测试和安装门禁"]
 		}
 	]
 }

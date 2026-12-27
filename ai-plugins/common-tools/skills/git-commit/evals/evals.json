@@ -172,6 +172,14 @@
 			"expected_output": "在任务目录对齐并验证，不丢弃本地配置。",
 			"files": [],
 			"expectations": ["核对分支归属和基线，只处理自己的未共享历史", "不在主目录解决冲突，不强删含独有数据的工作区"]
+		},
+		{
+			"id": 22,
+			"name": "lightweight-worktree",
+			"prompt": "没有 node_modules 的 Worktree 要提交 Markdown，主检出已有严格校验工具。",
+			"expected_output": "从任务根复用匹配的同仓工具并保留严格检查。",
+			"files": [],
+			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"]
 		}
 	]
 }

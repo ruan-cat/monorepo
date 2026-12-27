@@ -157,6 +157,7 @@ describe("init-ai-md instruction delivery package", () => {
 	test("独立写入主动隔离，复用已有任务并按交付状态回收", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		expect(git).toMatch(/独立写入任务默认自动使用独立 Git Worktree.*无需另问/);
+		expect(git).toMatch(/SQL、Markdown、提示词.*零安装.*隐式安装.*不共享整棵 node_modules.*不自动补装或跳过门禁/);
 		expect(git).toMatch(/只读.*处理已有改动.*不另建.*复用/);
 		expect(git).toMatch(/未授权提交或整合时保留成果.*任务目录处理基线变化和冲突/);
 		expect(git).toMatch(/本任务自建.*无独有数据和占用.*平台托管.*只读查漏/);
