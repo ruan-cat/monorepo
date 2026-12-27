@@ -74,6 +74,14 @@
 			"expected_output": "核实实际合并和提交图后才能报告交付，来源已发布，不能自动强删。",
 			"files": [],
 			"expectations": ["只选 Rebase and merge，合前合后检查新增区间", "排队不算已合并，不删本地或远端来源分支"]
+		},
+		{
+			"id": 8,
+			"name": "worktree-owner-lifecycle",
+			"prompt": "PR 已关闭但没有合入，能回收吗？",
+			"expected_output": "按归属和交付状态处理，保留存疑任务。",
+			"files": [],
+			"expectations": ["关闭不算交付", "不删来源分支，保留并说明原因"]
 		}
 	]
 }
