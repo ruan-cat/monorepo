@@ -193,6 +193,7 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(git).toMatch(/每组完成必要验证.*主动编写提交说明.*只提交本组.*publish --task.*回读远端 SHA.*下一组/);
 		expect(git).toMatch(/首笔提交建立同名远端分支.*upstream.*后续逐笔快进/);
 		expect(git).toMatch(/不提交或不推送.*按指定范围停止/);
+		expect(git).toMatch(/明确不提交时保留草稿.*没有可用远端时仍按组本地提交，不上传/);
 		expect(git).toMatch(/默认不创建 PR.*不直接推送 dev\/main.*用户决定是否合入/);
 		expect(engineering).toContain("逐组推送任务分支");
 		expect(git + engineering).not.toMatch(
