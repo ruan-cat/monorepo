@@ -50,10 +50,12 @@
 	},
 	"scripts": {
 		"build": "tsdown",
+		"test": "tsdown && node --test tests/paths.test.mjs",
 		"prebuild": "node ../../scripts/run-automd.cjs"
 	},
 	"dependencies": {
 		"consola": "^3.4.2",
+		"jsonc-parser": "^3.3.1",
 		"load-tsconfig": "^0.2.5",
 		"upath": "^2.0.1"
 	},
