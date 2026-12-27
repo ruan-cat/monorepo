@@ -12,7 +12,7 @@
 
 ## Decisions
 
-- 以 [tsdown 0.23.12](https://registry.npmjs.org/tsdown/0.23.12) 为候选，依 [迁移指南](https://tsdown.dev/guide/migrate-from-tsup) 显式设置格式、target、声明、清理和资源复制。逐包翻译选项，自动迁移难以证明多目录清理顺序。旧 TS 4.9 插件先用隔离的兼容 TS 5.9 工具链验证，记录差异，不能偷偷提前切换公开契约。
+- 以 [tsdown 0.23.12](https://registry.npmjs.org/tsdown/0.23.12) 为候选，参照 [迁移指南](https://tsdown.dev/guide/migrate-from-tsup) 逐包核对入口、格式、target、声明、清理和资源复制。先试默认行为和内置能力，仅在实际产物或消费结果偏离原契约时补配置。多目录清理用连续构建验证。旧 TS 4.9 插件先用隔离的兼容 TS 5.9 工具链验证，记录差异，不能偷偷提前切换公开契约。
 - 构建前后各取 pnpm pack 的清单、文件名、许可、导出键、条件映射与类型签名。将本次所有内部依赖也解析到本批压缩包，禁用工作区链接和路径别名，检查实际 resolve 路径。分别用 ESM、CJS、浏览器隔离上下文和 tsc --noEmit --skipLibCheck false 消费各包声明支持的入口。源码导出按原有宿主测试，单独检查实际 dist 声明。
 - skill-check 现从 metafile-esm.json 取 cli.js 输入和外部依赖。先验证新构建器可提供的模块清单，再将实际内联模块映射到包版本、LICENSE 和 NOTICE。与旧清单逐项解释增减，保留仅 Node 内置外部依赖、shebang 和确定性排序。缺证据即停，不猜测元数据格式。
 
@@ -23,7 +23,7 @@
 ## Migration Plan
 
 1. 在 Dot 云机逐个试点 taze-config、domains、skill-check，在独立目录运行 pnpm --dir <包目录> run build 和 pnpm --dir <包目录> pack --pack-destination <临时目录>。对照旧产物后再切换正式脚本。监听做一次文件变动并确认退出，无残留进程。
-2. 云端冻结安装，逐包构建全部 12 包，运行上述压缩包矩阵和 pnpm --filter @ruan-cat/utils test:entrypoints、pnpm --filter @ruan-cat/skill-check run creator:check。复跑第一阶段。故意缺失许可、静态文件、子路径时，验证检查会失败。
+2. 云端冻结安装，逐包构建全部 12 包，运行上述压缩包矩阵和 pnpm --filter @ruan-cat/utils test:entrypoints、pnpm --filter @ruan-cat/skill-check run creator:check。复跑第一阶段。普通包在装包验收时检查随附说明、静态文件和子路径。只有 Creator 独立检查器沿用来源不明或缺许可时拒绝生成并保留旧副本的约定，见 [独立资源](specs/package-build-outputs/spec.md#requirement-独立资源)。
 3. 缺少公开入口时回退该包与对应生成物，不用空文件或压低类型检查绕过。全部通过后才交接编译器阶段。
 
 每阶段使用 Node 24.24.0、根指定的 pnpm 12.4.1，记录基线与候选完整 SHA、锁文件摘要、平台、工具实际版本、命令、退出码、耗时、失败样本和产物差异。证据由 Dot 留存，交接快照只列最近三项索引。工作树漂移时重取基线。无证据的检查保持未勾选。
