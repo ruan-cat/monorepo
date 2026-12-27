@@ -169,9 +169,11 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(git).toMatch(
 			/第一个工具调用.*git-worktree.*Skill 工具[\s\S]*task-worktree\.mjs.*禁止猜用户目录[\s\S]*STARTED.*禁止直接写主检出[\s\S]*integrate.*不自行 rebase[\s\S]*finish.*BLOCKED.*禁止绕过钩子/,
 		);
-		expect(git).toMatch(/--label.*可点击的目录[\s\S]*推送授权覆盖.*publish.*未提交.*--from.*不强推.*不自动删除远端/);
 		expect(git).toMatch(
-			/短任务自行取名.*统一交付.*deliver --target.*回收[\s\S]*publish --temporary.*中断保留.*目标远端/,
+			/--label.*可点击的目录[\s\S]*上述任务分支的推送授权.*publish.*未提交.*--from.*不强推.*不自动删除远端/,
+		);
+		expect(git).toMatch(
+			/每组先提交并推送任务分支.*另获准合入.*deliver --target.*回收[\s\S]*publish --temporary.*中断保留.*目标远端/,
 		);
 		expect(git).toMatch(/自有未共享.*rebase.*合前合后.*无合并提交/);
 		expect(git).toMatch(/检出安全移除后.*本轮自行创建.*最终 SHA 未变.*目标已完整包含.*无占用.*branch -d/);
@@ -183,6 +185,19 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(guide).toContain("worktree add --no-track");
 		expect(guide).toContain("--no-overwrite-ignore");
 		expect(guide).toContain("status --porcelain --ignored");
+	});
+
+	test("独立任务在执行中逐组提交推送，保留用户合并决定权", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
+		expect(git).toMatch(/每组完成必要验证.*主动编写提交说明.*只提交本组.*publish --task.*回读远端 SHA.*下一组/);
+		expect(git).toMatch(/首笔提交建立同名远端分支.*upstream.*后续逐笔快进/);
+		expect(git).toMatch(/不提交或不推送.*按指定范围停止/);
+		expect(git).toMatch(/默认不创建 PR.*不直接推送 dev\/main.*用户决定是否合入/);
+		expect(engineering).toContain("逐组推送任务分支");
+		expect(git + engineering).not.toMatch(
+			/没人要求就不要提交|用户未要求提交时，保留工作区改动|全部分组提交并验证后统一交付/,
+		);
 	});
 
 	test("Git 里程碑区分建议、授权与远端验收", () => {
