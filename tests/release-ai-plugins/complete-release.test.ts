@@ -81,7 +81,7 @@ function fixture(fault = "") {
 			if (line === "merge-base --is-ancestor " + sha + " refs/heads/dev" && fault === "rewritten") code = 1;
 			if (line === "rev-parse main") out = main;
 			if (line.startsWith("rev-list --parents")) out = sha + " " + old + (fault === "merge" ? " " + old : "");
-			if (fault === "chain" && line.startsWith("rev-list --parents")) {
+			if (["chain", "taskChain"].includes(fault) && line.startsWith("rev-list --parents")) {
 				const id = args.at(-1)!;
 				out = id + " " + (id === sha ? baseline : id === baseline ? prior : old);
 			}
@@ -145,6 +145,19 @@ describe("完整技能发布", () => {
 		expect(f.calls).toContain("git diff --check " + old + " " + sha);
 		expect(f.calls.filter((c) => c.startsWith("git push"))).toEqual(["git push origin " + sha + ":refs/heads/dev"]);
 		expect(f.calls).toContain("sync main");
+	});
+	test("本地与远端 dev 相同时可以从已审阅的多笔任务链快进，漏项或错序不写入", async () => {
+		const preview = fixture("taskChain");
+		await preview.start(false, old, [prior, baseline]);
+		expect(preview.calls.join("\n")).not.toMatch(/git merge |git push|skills add/);
+		const f = fixture("taskChain");
+		await f.start(true, old, [prior, baseline]);
+		expect(f.calls).toContain("git merge --ff-only --no-autostash --no-overwrite-ignore " + sha);
+		for (const ids of [[baseline], [baseline, prior], [old, prior, baseline]]) {
+			const bad = fixture("taskChain");
+			await expect(bad.start(true, old, ids)).rejects.toThrow();
+			expect(bad.calls.join("\n")).not.toMatch(/git merge |git push|skills add/);
+		}
 	});
 	test("默认不带入本地历史，漏项、乱序、重复或缩写均在快进前拒绝", async () => {
 		for (const ids of [[], [baseline], [baseline, prior], [prior, prior, baseline], ["HEAD", baseline]]) {

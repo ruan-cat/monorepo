@@ -239,6 +239,18 @@
 				"有开放 PR、远端变化或交付失败时保留",
 				"不删旧分支、共享分支或接力分支"
 			]
+		},
+		{
+			"id": 24,
+			"name": "reviewed-task-chain",
+			"prompt": "本地 dev 等于远端 dev，任务已推送多笔提交，如何一起发版？",
+			"expected_output": "按已核对的提交和引用完成任务。",
+			"files": [],
+			"expectations": [
+				"--integrate 使用已核对的 dev 基线",
+				"--include 逐笔列出基线之后至最终提交之前的 SHA",
+				"漏项、错序、目标变化均停止"
+			]
 		}
 	]
 }

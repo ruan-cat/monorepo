@@ -60,7 +60,6 @@ export async function release(
 		included.every((id) => /^[0-9a-f]{40}$/.test(id)) && new Set([...included, sha]).size === included.length + 1,
 		"附带提交必须逐个提供不同的完整 SHA",
 	);
-	if (integrateBase && included.length) check(included.at(-1) === integrateBase, "附带提交末尾必须是本地 dev 基线");
 	const task = () => runRelease(sha, apply, io, integrateBase, included);
 	return io.withSyncLock(task, 30 * 60_000);
 }
@@ -108,7 +107,11 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 	await git("diff", "--check", sha + "^", sha);
 	await io.checkReleaseCatalog(sha);
 	const dev = await remote("dev");
-	if (integrateBase && !included.length) check(dev === integrateBase, "远端 dev 与整合基线不符，不快进");
+	// A reviewed task chain may start directly at remote dev. Otherwise include every local dev commit through the baseline.
+	if (integrateBase && dev !== integrateBase) {
+		check(included.length > 0, "远端 dev 与整合基线不符，不快进");
+		check(included.at(-1) === integrateBase, "附带提交末尾必须是本地 dev 基线");
+	}
 	// 每个提交都必须恰好有一个已审阅的父提交，不按范围隐式带入其他会话的工作。
 	let parent = dev;
 	for (const id of [...included, sha]) {
