@@ -14,6 +14,7 @@ export default defineConfig({
 	deps: { alwaysBundle: ["diagview"], onlyBundle: ["diagview"] },
 	copy: {
 		from: [join(rolldown, "LICENSE"), join(rolldown, "THIRD-PARTY-LICENSE")],
-		to: "dist/licenses/rolldown",
+		// 直接叫 LICENSE 会使 pnpm 打包时漏掉工作区的 LICENSE.md。
+		rename: (name) => `ROLLDOWN-${name}.txt`,
 	},
 });
