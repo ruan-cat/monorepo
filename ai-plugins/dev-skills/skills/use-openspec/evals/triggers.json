@@ -39,6 +39,16 @@
 			"id": "zh-ordered-change-names-negative",
 			"query": "按日期帮我给两个产品截图重命名。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-check-openspec-acceptance",
+			"query": "执行这个 OpenSpec change 时发现验收条件和原需求对不上，按仓库约定帮我复核工件。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-unrelated-acceptance",
+			"query": "帮我检查一下设备采购合同的到货验收条件是否合理。",
+			"should_trigger": false
 		}
 	]
 }

@@ -133,7 +133,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 - [`use-openspec`](../dev-skills/skills/use-openspec/SKILL.md) · 版本 `1.7.0` · 必要依赖 无
 
-  用途 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全，以及删除项目里 OpenSpec 局部技能前先询问。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。
+  用途 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能只负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全、工件与验收条件的合理性复核， 以及删除项目里 OpenSpec 局部技能前先询问。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。
 
 - [`use-vercel-deploy-in-monorepo`](../dev-skills/skills/use-vercel-deploy-in-monorepo/SKILL.md) · 版本 `2.3.0` · 必要依赖 无
 
