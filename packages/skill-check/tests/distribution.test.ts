@@ -139,6 +139,7 @@ describe("Creator 独立检查器", () => {
 			version: "1.0.0",
 		});
 		const input = join(dependency, "index.js");
+		writeFileSync(input, "export default 1;");
 		const chunk = {
 			fileName: "cli.js",
 			imports: ["node:fs"],
