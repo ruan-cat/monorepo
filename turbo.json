@@ -16,6 +16,21 @@
 			"outputs": ["**/.vitepress/dist/**", "**/.vuepress/dist/**"],
 			"dependsOn": ["^build"]
 		},
+		"prepare:types": {
+			"outputs": ["dist/**"]
+		},
+		"docs-enhance-docus#prepare:types": {
+			"dependsOn": ["@ruan-cat/docs-enhance#build"],
+			"env": ["PNPM_SCRIPT_SRC_DIR", "NODE_ENV", "NUXT_PUBLIC_SITE_URL"],
+			"outputs": [".nuxt/**", "!.nuxt/cache/**"]
+		},
+		"@giegie/components#prepare:types": {
+			"outputs": ["es/**", "types/**", "components.d.ts"]
+		},
+		"@ruan-cat-learn/lccl-app#prepare:types": {
+			"dependsOn": ["^prepare:types"],
+			"outputs": ["auto-imports.d.ts", "components.d.ts", "$TURBO_ROOT$/.cache/types/test-app/**/*.d.ts"]
+		},
 		"//#changeset:publish": {
 			"cache": false,
 			"dependsOn": ["^build"]
