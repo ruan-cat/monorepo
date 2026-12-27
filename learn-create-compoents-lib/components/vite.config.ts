@@ -70,8 +70,7 @@ export default defineConfig(() => {
 		},
 
 		plugins: [
-			// Vue 解析外部 props 类型时需要文件读取接口，TS 7 已移除 ts.sys。
-			vue({ script: { fs: { fileExists: fs.existsSync, readFile: (file) => fs.readFileSync(file, "utf8") } } }),
+			vue(),
 
 			dts({
 				processor: "vue",

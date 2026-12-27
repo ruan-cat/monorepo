@@ -192,13 +192,11 @@ export function setUserConfig(
 		const mode = features === false ? "legacy" : (features?.mermaid ?? "auto");
 		markdown.config = function (md) {
 			md.use(vitepressDemoPlugin);
-			// VitePress 1.6 内置的 MarkdownIt 声明与 @types/markdown-it 的 utils 不一致。
-			const engine = md as unknown as Parameters<typeof docsEnhance>[0];
-			if (features !== false && features?.table !== false) engine.use(docsEnhance);
+			if (features !== false && features?.table !== false) md.use(docsEnhance);
 			// fence 按注册的逆序处理。增强插件仅在渲染失败时委托旧组件。
-			if (mode !== false) MermaidPlugin(engine as Parameters<typeof MermaidPlugin>[0]);
-			if (mode === "auto") engine.use(renderMermaid);
-			// @ts-ignore 保留原有 LLMS 插件的类型兼容处理。
+			// VitePress 已安装 fence 规则，但 MarkdownIt 将它声明为可选。
+			if (mode !== false) MermaidPlugin(md as Parameters<typeof MermaidPlugin>[0]);
+			if (mode === "auto") md.use(renderMermaid);
 			md.use(copyOrDownloadAsMarkdownButtons);
 			return userConfig?.call(this, md);
 		};

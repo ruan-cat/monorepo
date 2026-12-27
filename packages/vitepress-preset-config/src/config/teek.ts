@@ -31,7 +31,7 @@ export const defaultTeekConfig: TeekConfigOptions = {
 		overlay: true, // 代码块底部是否显示展开/折叠遮罩层
 		overlayHeight: 400, // 当出现遮罩层时，指定代码块显示高度，当 overlay 为 true 时生效
 		langTextTransform: "lowercase", // 语言文本显示样式，为 text-transform 的值:none, capitalize, lowercase, uppercase
-		copiedDone: (TkMessage: { success(message: string): void }) => TkMessage.success("复制成功！"), // 复制代码完成后的回调
+		copiedDone: (TkMessage) => TkMessage.success("复制成功！"), // 复制代码完成后的回调
 	},
 
 	vitePlugins: {
@@ -70,6 +70,5 @@ export const defaultTeekConfig: TeekConfigOptions = {
  */
 export function handleTeekConfig(userConfig: UserConfig<DefaultTheme.Config>, extraConfig?: ExtraConfig) {
 	const { teekConfig = defaultTeekConfig } = extraConfig ?? {};
-	// @ts-ignore
 	userConfig.extends = defineTeekConfig(merge({}, cloneDeep(defaultTeekConfig), teekConfig));
 }
