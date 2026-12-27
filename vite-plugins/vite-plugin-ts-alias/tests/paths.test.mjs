@@ -7,6 +7,16 @@ import { tsAlias } from "@ruan-cat/vite-plugin-ts-alias";
 
 const paths = { "@/*": ["./src/*"] };
 
+test("绝对配置路径仍按配置所在目录解析旧项目的路径别名", (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "vite-plugin-ts-alias-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const tsConfigName = join(dir, "tsconfig.alias.json");
+	writeFileSync(tsConfigName, JSON.stringify({ compilerOptions: { paths: { "@/*": ["src/*"] } } }));
+
+	const { resolve } = tsAlias({ tsConfigName }).config({ root: process.cwd() });
+	assert.deepEqual(resolve.alias, { "@": join(dir, "src").replaceAll("\\", "/") });
+});
+
 for (const [name, compilerOptions, expected, secondParentOptions = {}] of [
 	["未设置 baseUrl 时相对于声明 paths 的父配置解析", {}, "shared/src"],
 	["多个父配置都声明 paths 时以最后一个为准", {}, "src", { paths }],
