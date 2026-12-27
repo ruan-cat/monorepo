@@ -29,7 +29,12 @@ const licenses = [...bundled, "rolldown"].map((name) => {
 	if (!manifest) throw new Error("找不到依赖：" + name);
 	const files = [name === "pnpm-workspace-yaml" ? "LICENSE.md" : "LICENSE"];
 	if (name === "rolldown") files.push("THIRD-PARTY-LICENSE");
-	return { from: files.map((file) => join(dirname(manifest), file)), to: "dist/licenses/" + name };
+	// 文件名加包名前缀，避免 pnpm 把第三方许可当成包自身的 LICENSE。
+	return {
+		from: files.map((file) => join(dirname(manifest), file)),
+		to: "dist/licenses",
+		rename: (file: string) => `${name}-${file}.txt`,
+	};
 });
 
 export default defineConfig([

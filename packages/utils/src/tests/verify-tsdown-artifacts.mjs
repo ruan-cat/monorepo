@@ -65,7 +65,7 @@ for (const owner of owners) {
 	);
 	if (owner === runtime) assert.ok(selected.includes("THIRD-PARTY-LICENSE"));
 	for (const file of selected) {
-		const rel = path.join(name, file);
+		const rel = `${name}-${path.parse(file).name}.txt`;
 		const original = fs.readFileSync(path.join(owner, file));
 		assert.ok(original.toString("utf8").trim(), rel);
 		const verify = (bytes) => assert.deepEqual(bytes, original, rel);
