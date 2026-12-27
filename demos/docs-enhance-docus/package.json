@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"prepare:types": "nuxt prepare",
 		"dev": "node ../docs-enhance-content/prepare.mjs && nuxt dev",
 		"build": "node ../docs-enhance-content/prepare.mjs && nuxt generate",
 		"deploy": "wrangler deploy"

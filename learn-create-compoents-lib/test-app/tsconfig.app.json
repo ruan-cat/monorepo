@@ -11,7 +11,9 @@
 		"allowImportingTsExtensions": true,
 		"isolatedModules": true,
 		"moduleDetection": "force",
-		"noEmit": true,
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"outDir": "../../.cache/types/test-app",
 		"jsx": "preserve",
 		/* Linting */
 		"strict": true,

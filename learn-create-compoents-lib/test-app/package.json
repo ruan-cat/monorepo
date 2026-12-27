@@ -13,6 +13,7 @@
 	"scripts": {
 		"dev": "vite",
 		"notuse-build": "vite build",
+		"prepare:types": "vite build && vue-tsc -p tsconfig.app.json",
 		"preview": "vite preview"
 	},
 	"dependencies": {

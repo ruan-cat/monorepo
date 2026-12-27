@@ -580,6 +580,9 @@ importers:
       vue:
         specifier: ^3.5.31
         version: 3.5.47
+      vue-tsc:
+        specifier: ^2.2.12
+        version: 2.2.12
 
   learn-create-compoents-lib/components:
     devDependencies:
@@ -616,6 +619,9 @@ importers:
       vite-plugin-dts:
         specifier: ^5.1.2
         version: 5.1.2(@vue/language-core@3.4.1)(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@22.19.15)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+      vue-tsc:
+        specifier: ^2.2.12
+        version: 2.2.12
 
   learn-create-compoents-lib/resolver: {}
 
