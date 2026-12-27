@@ -69,3 +69,27 @@
 - [x] [验证] `demos/docs-enhance-vitepress/package.json` - 6.3 A12 在本地 Chrome 对照两版生产构建，每版核对 12 个页面组合和附加交互，交付截图、测量和错误记录。
 - [x] [验证] `demos/docs-enhance-content/README.md` - 6.4 A13（Astra，X High）独立审图，复测三站键盘、主题、表格及图形，附差异处置与清理结果。
 - [x] [验证] `commitlint.config.cjs` - 6.5 逐组核对构建包提交范围、消息预检和 PR head，复核 12 包装包证据。
+
+## 7. PR #179 人工复审
+
+- [x] [验证] `packages/release-toolkit/tsdown.config.ts` - 7.1 核实清理顺序，实跑多轮冷暖构建，逐轮比对必需文件、压缩包和双格式加载。
+- [x] [验证] `packages/claude-notifier/tsdown.config.ts` - 7.2 审核复制、许可与链接边界，对照实装内容，去掉无必要的定制逻辑。
+- [x] [验证] `packages/utils/tsdown.config.ts` - 7.3 横查全部 tsdown 配置的共享输出与清理策略。Utils 兼容路径仅列入 [CJS 债务](../26-1227-migrate-commitlint-config-to-esm/tasks.md)。
+
+### 复审实测（2026-12-27，Windows，基线 24a7f81d）
+
+- tsdown 0.23.12 的 `buildWithConfigs` 只创建一个清理 Promise，`buildSingle` 等待清理完成后才写入，`cleanOutDir` 用 Set 去重。复核 12 份配置，未发现自建并发清理。Utils 关闭内置清理并通过包脚本先清理。此结论限单次命令内的多个配置，不覆盖两个独立进程同时写同一目录，本轮未重测 watch。
+- 运行 `pnpm --filter @ruan-cat/release-toolkit run build` 一次空目录、两次带产物重建。每轮 25 件（4 入口 × 2 格式 × JS、映射和声明，另加 1 份许可），三轮路径、大小、SHA-256 相同。各轮 `pnpm pack` 的 19 件 dist 文件均与构建一致。清单 `!*.test.*` 有意排除 6 件测试入口。解包复用依赖加载共 12 次，另在空消费目录安装本地 tar 包，根和插件的 import、require 全部通过。
+- 通知包实装 13 件 dist 文件逐字节一致，含 7 份素材和 2 份 Rolldown 许可，另核对包根 LICENSE.md。CLI 只执行 `--help`。在隔离目录中建立指向素材树外的 junction，直接递归复制可读到外部文件，现有 copy 回调拒绝该链接。保留边界和许可检查，不再另写复制工具。
+
+## 8. 跨包反例复审
+
+- [x] [验证] `packages/utils/src/tests/verify-tsdown-artifacts.mjs` - 8.1 验证两次都缺公开入口、声明或映射时能否检出。核对普通布局与跨盘全局虚拟存储的源码映射。
+- [x] [验证] `packages/skill-check/scripts/creator-bundle.mjs` - 8.2 核查生成物来源、依赖内联和 glob 负例，复审其他包的构建契约与重复逻辑。
+- [x] [修改] `packages/utils/tsdown.config.ts` - 8.3 对照全部开启 Source Map 的配置，消除 Utils、Domains 和 VuePress 预设跨盘路径，检查源码、依赖内联和既有发布入口。
+
+### 跨包实测（基线 24a7f81d，含本地复审）
+
+- 普通布局下，原 Utils 验收仅比较现有文件。现在 `node packages/utils/src/tests/verify-tsdown-artifacts.mjs` 核对公开入口、12 张映射、56 条来源和 8 份许可。令两轮对照都缺 relizy-runner 或根声明、单缺 CLI 映射、篡改依赖内嵌源码各一例，均返回 1。公开子路径测试 4 项通过。
+- 检查 12 包新旧构建清单，区分构建工具与分发物。保留 fdir 的静态导入，原分发测试覆盖探测代码改变、独立 CLI 和离线装配。creator:check 与 38 款技能注册表及目录核验通过，无需手改分发单文件。
+- 用不同盘符的依赖链接对照 Rolldown 输出。关闭软链接解析会漏内联 fdir 和 picomatch，故只用 sourcemapPathTransform 将内联依赖标为 `npm:///包名/包内路径`，源码随 sourcesContent 保留。Utils、Domains、VuePress 预设共 16 张映射、167 条来源，129 条依赖源码与原件相同，前后 JS、导入和内嵌源码逐一相等，绝对路径为零。Release Toolkit 的 8 张映射未出现此问题。

@@ -30,3 +30,10 @@
 - [ ] [修改] `ai-plugins/common-tools/skills/git-commit/references/command-reference.md` - 让两种查询示例按项目实际格式指定配置。
 - [ ] [修改] `commitlint.config.cjs` - 原子重命名为 commitlint.config.mjs 并改用默认导出，保留原选项，根目录只留一个入口。
 - [ ] [验证] `.github/workflows/ci.yaml` - 复核 Windows 和 Linux 提交链及云端推荐结果，出现偏差时恢复原配置和配套引用。
+
+## 5. Utils 兼容路径专项（仅规划，独立授权后实施）
+
+- [ ] [调查] `packages/utils/package.json` - 列出根和子路径的 import、require、types、bin 的真实消费方与替代路径，区分已证明依赖与推测。
+- [ ] [调查] `packages/utils/tsdown.config.ts` - 逐组记录专设目录、文件名、资源、依赖内联和声明的原因，定位可随 CJS 退役的部分。
+- [ ] [验证] `packages/utils/src/node-cjs/index.ts` - 安装真实压缩包，对照旧项目 require、现代 ESM、TS 5 与 TS 7、CLI 和资源读取，记录失败与兼容边界。
+- [ ] [设计] `packages/utils/package.json` - 按消费者提出迁移次序、弃用期、破坏性版本与回滚方案。未批准前不删除导出。
