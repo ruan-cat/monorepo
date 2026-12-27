@@ -20,6 +20,7 @@
 		"tests/**/*.mjs",
 		"ai-plugins/*/skills/*/src",
 		"ai-plugins/*/skills/*/scripts/*.mjs",
+		"ai-plugins/*/skills/*/scripts/*.cjs",
 		"ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/*.mjs",
 		"ai-plugins/dev-skills/skills/init-pure-admin-iconify/templates/ReIcon/type.ts",
 		"ai-plugins/dev-skills/skills/init-pure-admin-iconify/templates/ReIcon/src/useIconEffect.ts",
