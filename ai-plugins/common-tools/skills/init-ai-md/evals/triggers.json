@@ -75,6 +75,16 @@
 			"id": "zh-engineering-practices-negative",
 			"query": "升级依赖后文档站构建失败，帮我定位错误，别改 AI 指令。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-global-planning-rehearsal",
+			"query": "把复杂长任务先跟我预演、别把猜测当硬指标写进全局 AGENTS.md。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-rehearsal-only",
+			"query": "跟我预演一下这次打包器迁移，看看哪些验收要求太严，只讨论当前方案。",
+			"should_trigger": false
 		}
 	]
 }
