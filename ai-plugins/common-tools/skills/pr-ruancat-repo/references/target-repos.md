@@ -33,7 +33,7 @@
 |     15     | `ruan-cat/dfsw-assets-admin`               |  ✅  | `D:/code/ruan-cat/dfsw-assets-admin`               |
 |     16     | `ruan-cat/stars-list`                      |  ✅  | `D:/code/ruan-cat/stars-list`                      |
 |     17     | `ruan-cat/hzx10`                           |  ✅  | `D:/code/ruan-cat/hzx10`                           |
-|     18     | `ruan-cat/rm-monorepo`                     |  ✅  | 未检出                                             |
+|     18     | `ruan-cat/rm-monorepo`                     |  ✅  | `D:/code/ruan-cat/rm-monorepo`                     |
 |     19     | `ruan-cat/common`                          |  ❌  | `D:/code/ruan-cat/common`                          |
 |     20     | `ruan-cat/qq-bot-task`                     |  ❌  | `D:/code/ruan-cat/qq-bot-task`                     |
 
