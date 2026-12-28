@@ -55,6 +55,51 @@
 			"id": "case-11",
 			"query": "禁止再委托。只读地列出这个项目此前保留的本地日志，不查模型、不创建任务。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-12",
+			"query": "把这 23 个项目分别复测一遍，汇总失败项。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-13",
+			"query": "帮我迭代这个技能再发版，清单和回归都要核对。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-14",
+			"query": "这五个任务已经授权收尾，分别核实本地和远端状态，再处理干净。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-15",
+			"query": "这几种方案各自找实际证据，对比完再给结论。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-16",
+			"query": "这件事大概要半小时，测试还在跑，其他能做的先做。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-17",
+			"query": "只读盘点那五棵旧工作树，告诉我为什么还留着，不创建任何资源。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-18",
+			"query": "这批文件只许你自己处理，禁止委托。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-19",
+			"query": "只新建一个 Astra 帮我复核通知记录，别再往下分。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-20",
+			"query": "赶紧帮我把这一行错字改掉。",
+			"should_trigger": false
 		}
 	]
 }

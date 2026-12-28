@@ -207,6 +207,24 @@ describe("use-other-model 隔离发布包", () => {
 		if (fixture) rmSync(fixture, { recursive: true, force: true });
 	});
 
+	test("安装包先判断调度边界，再区分单支线和并行核验", () => {
+		const read = (file: string) => readFileSync(join(snapshot, skillPath, file), "utf8");
+		const entry = read("SKILL.md").split("# Use Other Model")[1];
+		const first = entry.split("## 快速委托")[0];
+		const single = read("references/quick-delegation.md");
+		const batch = read("references/independent-side-task.md");
+		expect(first).toMatch(/只读盘点.*不新增.*子代理.*工作树/);
+		expect(first).toMatch(/主动安排.*Fast.*主线/);
+		expect(first).toContain("references/independent-side-task.md");
+		expect(single).toMatch(/多条.*independent-side-task\.md/);
+		expect(single).toContain("禁止再委托");
+		expect(entry + batch).not.toMatch(/技能.*(?:只开一个 L1|仅一个一级子代理)|默认也只开一个 L1/);
+		expect(batch).toMatch(/发布.*多个.*只读.*一个写入者/);
+		expect(batch).toMatch(/首批最多 4 个.*宿主/);
+		expect(batch).toMatch(/目标.*前进.*只复查/);
+		expect(batch).toMatch(/删除前.*引用.*归属.*占用/);
+	});
+
 	test("候选快照只带入目标技能，隔离其他技能的工作区改动", () => {
 		execute(process.execPath, [join(snapshot, generatorPath), "--check"], snapshot);
 		const registry = readJson<{ skills: RegistryEntry[] }>(join(snapshot, registryPath));
