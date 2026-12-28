@@ -23,7 +23,7 @@
 		"build:docs": "turbo build:docs",
 		"ci": "pnpm run build && pnpm run build:docs",
 		"pretypecheck": "turbo run prepare:types --output-logs=new-only",
-		"typecheck": "vue-tsc -p tsconfig.test.json && tsc -b tsconfig.check.json --noEmit",
+		"typecheck": "vue-tsc -p tsconfig.docs.json && tsc -b tsconfig.check.json --noEmit",
 		"typecheck:ai-plugins": "tsc --noEmit -p ai-plugins/tsconfig.json",
 		"clear": "vpx ./scripts/clean.ts",
 		"create-code-workspace": "vpx ./scripts/generate.code-workspace.ts",

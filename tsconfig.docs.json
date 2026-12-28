@@ -1,0 +1,20 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"composite": false,
+		"rootDir": ".",
+		"rootDirs": [".", "./.cache/types/docs"],
+		"outDir": "./.cache/types/docs"
+	},
+	"include": [
+		"**/.vitepress/**/*.ts",
+		"**/.vitepress/**/*.mts",
+		"**/.vitepress/**/*.vue",
+		"packages/*/**/.vuepress/**/*.ts",
+		"packages/*/docs/**/*.ts",
+		"packages/*/src/docs/**/*.ts",
+		"packages/*/src/**/*.vue",
+		"packages/vitepress-preset-config/src/**/*.mts"
+	],
+	"exclude": ["**/dist", "**/node_modules", "**/*.test.ts"]
+}

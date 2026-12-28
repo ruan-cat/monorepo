@@ -1,6 +1,6 @@
 # 第 3 阶段任务
 
-**合入后仍未通过根类型检查。** 据 `f0cc3f40` 的复验记录，普通 pnpm 布局的 `pnpm run typecheck` 在 vue-tsc 阶段退出 1。下次处理从第 11 节的两个测试文件开始。第 12 节是独立装包的五组延期项，第 13 节单列上游声明和安装布局。保留原验收记录，本次只登记待办，原延期决定不变。
+**根类型检查已通过。** 第 11 节的 9 条诊断已修复。第 14 节记录排障过程，当前项目分工和复验见第 15 节。第 12、13 节仍有 7 项待办。
 
 先确认第二阶段证据。隔离试点对照旧版与 7.1.2，核对工作区实际清单，新增路径先补入相应组。 逐条记录命令、结果和提交，跨阶段条件见 [设计](design.md)。发现漏项先按文件补录并重新严格校验。
 
@@ -153,13 +153,15 @@
 
 基线 `053798a2`。`pnpm run typecheck` 仍在 vue-tsc 阶段报告已延期的 9 条诊断。冷启动时 `noEmitOnError` 会阻止生成 Vue 声明，单跑 TS 7 还会缺少 `ProjectDomainDisplay.vue` 的类型。用同一严格配置单独生成该组件声明后，仅这条 TS2307 消失。未提交生成物或放宽检查。
 
-## 11. 根检查仍有 9 条测试诊断
+## 11. 根检查的 9 条测试诊断
 
-`tsconfig.path.json` 和 `tsconfig.test.json` 重复报告同一组 8 + 1 条。保留原测试断言和严格检查，不排除文件或添加忽略注释。
+第 11 至 13 节承接原工具链复核的待办。根检查同时依赖第 14 节的构建信息准备和第 15 节的项目分工。
 
-- [ ] [修改] `packages/docs-enhance/tests/core.test.ts` - 11.1 处理第 70、71、80、82 行的 8 条诊断。核实 Markdown-it 查到的是图片且存在，收窄 remark 图片的 data 和 hProperties，保留原文、明暗图和双起点断言。
-- [ ] [修改] `packages/docs-enhance/tests/state-retry.test.ts` - 11.2 定位第 25 行 unified 注册 remark 插件的 TS2769，核对实际导出与宿主重载。保留暗色布局失败时两种主题一起重试的断言。
-- [ ] [验证] `tsconfig.check.json` - 11.3 在普通布局、不预置 Vue 声明的检出中，依次运行 `pnpm run build`、`pnpm --filter @ruan-cat/docs-enhance run test`、`pnpm run typecheck` 和 `pnpm exec tsc -b tsconfig.check.json --noEmit --force`。核对各项退出 0、原项目和测试输入仍在、真实组件声明已生成。若冷启动仍报第 10 节的 TS2307，单独定位，不手补声明。
+`tsconfig.path.json` 和 `tsconfig.test.json` 此前重复报告同一组 8 + 1 条。保留原测试断言和严格检查，不排除文件或添加忽略注释。
+
+- [x] [修改] `packages/docs-enhance/tests/core.test.ts` - 11.1 处理第 70、71、80、82 行的 8 条诊断。核实 Markdown-it 查到的是图片且存在，收窄 remark 图片的 data 和 hProperties，保留原文、明暗图和双起点断言。
+- [x] [修改] `packages/docs-enhance/tests/state-retry.test.ts` - 11.2 定位第 25 行 unified 注册 remark 插件的 TS2769，核对实际导出与宿主重载。保留暗色布局失败时两种主题一起重试的断言。
+- [x] [验证] `tsconfig.check.json` - 11.3 在普通布局、不预置 Vue 声明的检出中，依次运行 `pnpm run build`、`pnpm --filter @ruan-cat/docs-enhance run test`、`pnpm run typecheck` 和 `pnpm exec tsc -b tsconfig.check.json --noEmit --force`。核对各项退出 0、原项目和测试输入仍在、真实组件声明已生成。若冷启动仍报第 10 节的 TS2307，单独定位，不手补声明。
 
 ## 12. 独立装包的五组延期项
 
@@ -175,3 +177,44 @@
 
 - [ ] [验证] `packages/vitepress-preset-config/tsconfig.build.json` - 13.1 上游更新后，在普通布局运行 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit --skipLibCheck false`，逐项比对第 6 节的 17 条第三方声明诊断。保留该包现有构建例外，不恢复四个补丁。
 - [ ] [验证] `pnpm-workspace.yaml` - 13.2 用同一锁文件在普通布局与全局虚拟存储分别复验 vue-tsc，核对 `@vue/compiler-core` 对 `@babel/types` 的解析路径和 TS2307。单列仅在特定布局出现的诊断，避免计入第 11、12 节。
+
+本轮在普通布局下复测 13.1，额外开启完整声明检查仍退出 2。Leelaa 6 条、Nolebase 2 条、Teek 8 条、VitePress 1 条。未更新上游、恢复补丁或调整检查范围。第 12 节的装包矩阵与 13.2 的跨布局对照未重跑。
+
+## 14. 根检查的构建信息与 Nitro 声明
+
+- [x] [修改] `packages/skill-router-mcp/package.json` - 14.1 让根检查准备阶段调用已有的构建信息生成器，覆盖构建缓存命中但缺少生成文件的情况。
+- [x] [修改] `turbo.json` - 14.2 构建信息取自当前提交，单独禁用该准备任务的缓存，核对生成的 SHA。
+- [x] [修改] `packages/cf-build-notifier/package.json` - 14.3 撤回通知服务的 h3 直接依赖，保持原包清单。
+- [x] [修改] `pnpm-lock.yaml` - 14.4 撤回根 h3 条目，确认锁文件与任务基线一致，复验冻结安装。
+- [x] [修改] `packages/cf-build-notifier/server.ts` - 14.5 恢复原有 `nitro/h3` 入口，复验通知服务构建与单测。
+- [x] [修改] `package.json` - 14.6 撤回根 h3 开发依赖，两个 Worker 继续通过 Nitro 使用 H3。
+- [x] [修改] `tsconfig.path.json` - 14.7 去掉重复收录的 Skill Router TypeScript 输入，保留测试项目的完整覆盖，验证声明与错误检出。
+
+### 根检查复验
+
+- 普通 pnpm 布局，Node.js 24.24.0、pnpm 12.31.0、TypeScript 7.1.2。冻结安装通过。移除本次生成的 Vue 声明及测试增量记录后，按 11.3 顺序复验，构建 23/23、Docs Enhance 测试 17/17，根检查和强制检查均退出 0。检查图仍为 32 个项目，两个测试文件仍在输入中。须等根命令完成后再强制检查，提前并跑曾因 `ProjectDomainDisplay.vue.d.ts` 尚未生成触发 TS2307。
+- 构建缓存仅恢复 `dist` 与 `.output`，缺少 `runtime/build-info.generated.ts` 时有 3 条 TS2307。移除该生成文件后，根准备任务重新生成的 SHA 与 HEAD 一致。Skill Router 单测 41/41。
+- 更正 `4233494a` 的处理方式。两个 Worker 均保留原有的 [Nitro 入口](https://nitro.build/docs/utils#nitroh3)。`tsconfig.test.json` 单独通过。只有跨包的 `tsconfig.path.json` 同时载入两个不同路径的 Nitro 3.0.260610-beta，原顺序报 5 条 TS2883，交换顺序后另一个包报 2 条。
+- `ae37cae6` 的根 h3 钉版和显式 `types` 已撤回。两个 Worker 均使用 `nitro/h3`。由 `tsconfig.test.json` 继续检查 Skill Router，`tsconfig.path.json` 继续检查通知服务。单跑后者不再生成 Skill Router 的重复声明。根清单和锁文件与 `55f0e98c` 一致。
+- 对照两份配置的 `--listFilesOnly`，排除 node_modules 后，48 个重复的 TypeScript 输入仍全部在测试项目，仓库文件并集保持 520 个，根检查图保持 32 项。删除本次生成的两份路由声明及测试增量记录后，根检查重新生成引用 `nitro/h3` 的声明。临时在 favicon 路由注入 TS2322，根命令退出 1。撤回后根命令与强制检查均通过，两个 Worker 单测 74/74。
+
+## 15. 退役路径项目，分开测试检查与文档声明
+
+第 14 节是历史对照。保留根命令、项目覆盖和公开声明，不要求私有 Worker 在根缓存重复生成路由声明。
+
+- [x] [删除] `tsconfig.path.json` - 15.1 核对别名与产物消费者，将 25 个独有输入交给对应项目。
+- [x] [修改] `tsconfig.base.json` - 15.2 收录包构建配置和工具入口。
+- [x] [新增] `tsconfig.docs.json` - 15.3 负责文档宿主与 Vue 声明生成。
+- [x] [修改] `tsconfig.test.json` - 15.4 从测试入口跟随导入，避免逐个登记或排除应用。
+- [x] [修改] `tsconfig.json` - 15.5 切换引用，核对项目图。
+- [x] [修改] `package.json` - 15.6 保留根命令，先生成文档声明，再检查项目图。
+- [x] [修改] `packages/utils/tsconfig.build.json` - 15.7 更新测试和构建配置归属说明。
+- [x] [修改] `README.md` - 15.8 说明新增包的接入方法及验证入口。
+- [x] [验证] `tsconfig.check.json` - 15.9 对照文件并集、冷启动、增量、强制检查及故意错误。
+- [x] [修改] `tsconfig.vite-node.json` - 15.10 接管技能脚本与钩子模板输入。
+
+### 复验结果
+
+- 与 `73b6f61c` 对照，根图仍有 32 个实际项目。逐项目核对 `--listFilesOnly`，不计 node_modules，受检的 Git 跟踪文件前后均为同一批 595 项。原路径项目独有的 25 个输入中，根工具项目承接 17 个，文档项目承接 7 个，测试项目承接 1 个冒烟脚本。没有找到仓内使用旧路径别名的导入或读取路径项目缓存的消费者。
+- 本地输入并集由 858 变为 856。域名组件的生成声明迁到 `.cache/types/docs`，不再匹配 release-toolkit 的两份 `dist/tests/*.d.ts` 生成副本。移除文档项目的 Vue 声明和增量记录后，`pnpm run typecheck` 重新生成 4 份 Vue 声明，根命令和 TypeScript 强制检查均退出 0。Docs Enhance 与两个 Worker 的单测共 91 项通过。
+- 隔离样例复用已安装的 Nitro，第三个 Worker 只在根增加项目引用，未调整排除项。原有两个 Worker 和样例同时检查通过。分别在新增测试和未被导入的源码注入类型错误，根 `tsc -b` 两处均报 TS2322，测试因包级和根测试项目共同覆盖而重复报告。该实验验证项目分工，不包含独立安装或部署。样例与临时引用已移除。

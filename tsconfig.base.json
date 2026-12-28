@@ -24,6 +24,11 @@
 	// 默认检查根工具与演示项目。工作区叶子各自声明输入。
 	"include": [
 		"*.config.*",
+		"packages/*/package.json",
+		"packages/*/tsdown.config.ts",
+		"packages/*/vitest*.config.ts",
+		"packages/*/vite.config.ts",
+		"packages/*/index.js",
 		"configs-package/*/*.config.ts",
 		"configs-package/*/templates",
 		"configs-package/taze-config/src",

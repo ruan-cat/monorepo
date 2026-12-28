@@ -14,6 +14,6 @@
 		"declarationMap": true,
 		"allowJs": true
 	},
-	// Vitest 配置与单测由根 tsconfig.path.json 检查，单测还纳入 tsconfig.test.json。
+	// 根 tsconfig.base.json 检查 Vitest 配置，tsconfig.test.json 检查单测。
 	"exclude": ["dist", "vitest.config.ts", "**/*.test.ts"]
 }

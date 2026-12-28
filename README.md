@@ -63,7 +63,11 @@ pnpm run build:docs
 
 `pnpm test` 在端口 4000 启动 Vitest UI。只跑一次测试用 `pnpm exec vitest run`。
 
-`pnpm run typecheck` 先由 Turbo 调度各示例的 `prepare:types`。输入未变时复用构建与 Vue 检查结果，缺失的配置和声明从缓存恢复。随后 `vue-tsc` 检查根测试项目，TypeScript 7.1.2 按 [tsconfig.check.json](./tsconfig.check.json) 检查根项目引用、Nitro 和 Nuxt。单跑 `tsc -p tsconfig.json` 不会遍历子项目。技能模板仍由各自的目标项目验证。
+`pnpm run typecheck` 先由 Turbo 调度 `prepare:types`，再由 `vue-tsc` 按 [文档配置](./tsconfig.docs.json) 生成 Vue 声明。TypeScript 7.1.2 随后按 [tsconfig.check.json](./tsconfig.check.json) 检查根项目引用、Nitro 和 Nuxt。单跑 `tsc -p tsconfig.json` 不会遍历子项目。技能模板仍由各自的目标项目验证。
+
+新增子包时，用包内配置覆盖业务源码，在 [根项目](./tsconfig.json) 登记检查入口。依赖框架生成物的项目按需登记到完整检查入口。[测试项目](./tsconfig.test.json) 从测试文件跟随导入，只检查类型，无需按包维护排除名单。构建配置由 [根工具项目](./tsconfig.base.json) 检查。
+
+原来直接指定 `tsconfig.path.json` 的检查脚本请改用 `pnpm run typecheck`。单独生成文档声明用 `pnpm exec vue-tsc -p tsconfig.docs.json`，输出目录由 `.cache/types/test` 改为 `.cache/types/docs`。测试项目不再生成声明。
 
 排查缓存问题时，可用 `pnpm run pretypecheck --force` 重跑准备任务。准备完成后，用 `pnpm exec tsc -b tsconfig.check.json --noEmit --force` 强制复核 TypeScript 项目图。
 

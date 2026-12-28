@@ -23,6 +23,9 @@
 		"vite-plugins/*/src/*.d.ts",
 		"ai-plugins/*/scripts/*.ts",
 		"ai-plugins/*/skills/*/scripts/*.ts",
+		"ai-plugins/*/skills/*/scripts/*.mjs",
+		"ai-plugins/*/skills/*/scripts/*.cjs",
+		"ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/*.mjs",
 		"ai-plugins/*/skills/*/references/*.ts",
 		"ai-plugins/*/skills/*/evals/*.mjs"
 	]

@@ -5,7 +5,7 @@
 		{ "path": "./tests" },
 		{ "path": "./tsconfig.base.json" },
 		{ "path": "./tsconfig.md.json" },
-		{ "path": "./tsconfig.path.json" },
+		{ "path": "./tsconfig.docs.json" },
 		{ "path": "./tsconfig.test.json" },
 		{ "path": "./tsconfig.vite-node.json" },
 		{ "path": "./configs-package/commitlint-config" },

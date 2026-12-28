@@ -19,6 +19,10 @@
 		"prepare:types": {
 			"outputs": ["dist/**"]
 		},
+		"@ruan-cat/skill-router-mcp#prepare:types": {
+			"cache": false,
+			"env": ["GITHUB_SHA"]
+		},
 		"docs-enhance-docus#prepare:types": {
 			"dependsOn": ["@ruan-cat/docs-enhance#build"],
 			"env": ["PNPM_SCRIPT_SRC_DIR", "NODE_ENV", "NUXT_PUBLIC_SITE_URL"],

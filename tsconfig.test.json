@@ -1,33 +1,22 @@
 {
 	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
-		"rootDirs": [".", "./.cache/types/test"],
+		// 从测试入口跟随实际导入，不为被测应用生成声明。
+		"composite": false,
+		"declaration": false,
+		"declarationMap": false,
+		"emitDeclarationOnly": false,
+		"noEmit": true,
+		"rootDir": ".",
+		"rootDirs": [".", "./.cache/types/docs"],
 		"outDir": "./.cache/types/test"
 	},
 	"include": [
-		"packages/*/package.json",
-		// 匹配本项目内 全部的测试用例文件
 		"**/*.test.ts",
-		// 匹配本项目内 全部位于tests文件夹下的ts文件
 		"**/tests/**/*.ts",
-		// 复合项目需要列出测试直接导入的实现和宿主声明。
-		"packages/*/src",
-		"./simple-git-hooks.mjs",
-		"packages/cf-build-notifier/server/**/*.ts",
-		"packages/skill-router-mcp/**/*.ts",
-		"packages/skill-check/scripts/*.mjs",
-		"configs-package/*/src/**/*.ts",
 		"tests/**/*.mjs",
-		"ai-plugins/*/skills/*/src",
-		"ai-plugins/*/skills/*/scripts/*.mjs",
-		"ai-plugins/*/skills/*/scripts/*.cjs",
-		"ai-plugins/common-tools/skills/init-prettier-git-hooks/templates/*.mjs",
-		"ai-plugins/dev-skills/skills/init-pure-admin-iconify/templates/ReIcon/type.ts",
-		"ai-plugins/dev-skills/skills/init-pure-admin-iconify/templates/ReIcon/src/useIconEffect.ts",
-		"**/.vitepress/**/*.ts",
-		"**/.vitepress/**/*.mts",
-		"**/.vitepress/**/*.vue",
-		"packages/vitepress-preset-config/src/**/*.mts",
-		"scripts/**/*.ts"
-	]
+		"packages/*/server/types/*.d.ts",
+		"packages/*/scripts/smoke.ts"
+	],
+	"exclude": ["**/dist", "**/node_modules"]
 }
