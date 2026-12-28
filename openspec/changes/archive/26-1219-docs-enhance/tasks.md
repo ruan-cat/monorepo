@@ -1,6 +1,6 @@
 ## 当前进度（2026-12-29）
 
-本阶段完成 61/62 项。组件库、VitePress 预设回接、四站视觉回归、npm 发布和 QQ Bot Task 回接已完成。[状态图兼容性](#状态图布局兼容性) 修复已随 0.2.1 发布，并在 QQ Bot Task 生产站通过复验。仅剩 [Common 站点](#私有站点)，已提交审核，等待验收。本变更保持开放，沿用 [当前执行约定](#当前执行约定)。
+本阶段完成 62/62 项。组件库、VitePress 预设回接、四站视觉回归、npm 发布及 [两个私有站点回接](#私有站点) 均已完成。[状态图兼容性](#状态图布局兼容性) 修复已随 0.2.1 发布，并在 QQ Bot Task 生产站通过复验。Common 已合入 `dev` 并通过合后检查，尚未部署。本变更于 2026-12-29 归档，增量规格随工件保留，未同步到正式规格。
 
 **分支交接**　发布后两分支先对齐至 `38cfdd49`，再将四笔维护提交线性同步至 `3a3a6601`，[Release](https://github.com/ruan-cat/monorepo/actions/runs/52002058299) 确认无需重复发包。交接时 `main` 仍在 `3a3a6601`，`dev` 新增一笔事故文档 `2defb6b8`，[CI](https://github.com/ruan-cat/monorepo/actions/runs/52002350714) 通过。此处为时间点记录，续接时重新核对远端。
 
@@ -60,7 +60,7 @@
 
 - [x] [修复] demos/docs-enhance-docus/app/pages/docs/[...slug].vue - 首屏 HTML 保留静态主题标记，禁用 JS 时正文静态表格链接同样可辨；在三页产物中检查标记。
 
-[生产部署与三轮公网验收记录](../../../docs/reports/26-1220-docs-enhance-production.md) 包含三个入口、版本及浏览器限制。Docus 禁用脚本时站头搜索仍不可用，正文增强验收不包含宿主搜索的无脚本实现。
+[生产部署与三轮公网验收记录](../../../../docs/reports/26-1220-docs-enhance-production.md) 包含三个入口、版本及浏览器限制。Docus 禁用脚本时站头搜索仍不可用，正文增强验收不包含宿主搜索的无脚本实现。
 
 ## 5. 原站交互对照（用户验收退回）
 
@@ -80,11 +80,11 @@
 
 - [x] [修复] packages/docs-enhance/src/style.css - 恢复来源站浅色图标混色，验证三枚图标和图表连线实际可辨，无描边滤镜。另测 390px 图面和查看器箭杆，导出 PNG 也必须有完整连线。
 
-[原站交互对照、各版证据与限制](../../../docs/reports/26-1220-docs-enhance-parity.md)。旧版图片弹窗的通过记录不能代替这一节。
+[原站交互对照、各版证据与限制](../../../../docs/reports/26-1220-docs-enhance-parity.md)。旧版图片弹窗的通过记录不能代替这一节。
 
 - [x] [修复] 表格工具栏在宿主滚动区内恢复焦点时，焦点框四边完整，不遮挡相邻按钮与表头。三站检查点击放大后 Esc 返回的按钮位置、尺寸、焦点可见性及截图。
 
-- [x] [回归] [Vitest 视觉测试](../../../packages/docs-enhance/tests/visual/playgrounds.test.ts) 与 [GitHub Actions](../../../.github/workflows/docs-enhance-visual.yml) 只使用当前提交的三个站点产物。覆盖亮暗和宽窄视口、两种关闭路径、焦点框四边像素、图标、Mermaid 工具栏及完整桌面交互。回放旧版外描边、透明描边与缺失 SVG 时应失败，保留截图供复核。
+- [x] [回归] [Vitest 视觉测试](../../../../packages/docs-enhance/tests/visual/playgrounds.test.ts) 与 [GitHub Actions](../../../../.github/workflows/docs-enhance-visual.yml) 只使用当前提交的三个站点产物。覆盖亮暗和宽窄视口、两种关闭路径、焦点框四边像素、图标、Mermaid 工具栏及完整桌面交互。回放旧版外描边、透明描边与缺失 SVG 时应失败，保留截图供复核。
 
 ## 6. 回接
 
@@ -117,10 +117,11 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 
 ### 私有站点
 
-- [ ] [验证] Common/site - 用 npm 正式包回接 Docus，对照原站测试验证 ProseTable 状态、严格模式回退和 DiagView。
-  - 2026-12-29 已在独立分支接入正式包 0.2.1，提交 Common PR #27 供审核。原站基线为一张表、两张图，放大表格后仍为单节点，Esc 还焦，中文查看器可打开和退出。
+- [x] [验证] Common/site - 用 npm 正式包回接 Docus，对照原站测试验证 ProseTable 状态、严格模式回退和 DiagView。
+  - 2026-12-29，Common PR #27 接入正式包 0.2.1。GitHub 通过 Rebase and merge 将 `1e949774` 合入 `dev`，生成单父提交 `1e85889f`。核对 12 个文件的增删、内容及模式均一致。合后格式检查（运行 `52369257442`）和文档站测试（运行 `52369257422`）全部通过。
   - 由组件库生成明暗预览、提取表格原文并管理查看器。保留 ProseTable 原节点、Nuxt 源码和 Mermaid 严格模式回退。9 个单测通过，覆盖嵌套表格和不支持图型保留原文。Linux 视觉测试 6 个文件 24 项全部通过，含原节点、还焦、多图隔离、中文菜单、明暗主题和窄屏。
-  - Dot 对照原站验证了表格节点和焦点、中文查看器与复制。浏览器以 `strict` 渲染 `timeline`，未知图型报错后保留源码。首轮生产构建和搜索对照已完成，热态全文搜索结果仍需复核。Common PR #27 待审核，尚未合并或部署。
+  - Dot 对照原站的一张表和两张图，验证表格放大和关闭时保留原节点、Esc 还焦、中文查看器缩放、原文复制和 PNG 导出。浏览器以 `strict` 渲染 `timeline`，未知图型触发 `UnknownDiagramError` 后保留源码。
+  - Dot 对照 `95c43adf` 与 `1e949774`，完成 6 次冷生产构建及 72 个浏览器页面样本。三组进程树 CPU 配对变化中位数为 −0.31%。两版 Fuse 索引输入完全一致，双语预热复测未复现稳定退化。首次加载的文档数据压缩响应体增加约 168 KiB，冷首搜耗时差异方向不一致。以上测量不含线上 Worker 请求 CPU。
 - [x] [验证] QQ Bot Task/web - 用 npm 正式包回接 Fumadocs，对照原站测试验证静态 MDX 换页、SSR、timeline 与 DiagView。
   - 最终接入版本为 0.2.1，消费端 `main` 停在 `49dc6a9d`。已核验依赖清单与锁文件、[SSR 4/4 和浏览器 14/14](https://github.com/ruan-cat/qq-bot-task/actions/runs/51964859289)、[Worker 构建](https://github.com/ruan-cat/qq-bot-task/runs/160666292310)。原始样本的生产复验见 [状态图布局兼容性](#状态图布局兼容性)，早期 0.2.0 的源码回退记录仅作对照。
   - GitHub Actions 的 Linux 视觉测试在 `c756a59` 通过（运行 `51908339859`）。Esc 还焦后先检查焦点归属，再等待布局稳定并取样，避免将视口外的坐标传给截图工具。
@@ -177,4 +178,4 @@ Dot 候选 `VP-CI-03-evidence.zip`：Linux 四组 4/4。恢复旧路径比较、
 
 ### 三个演示站
 
-[完整程序验证与剩余边界](../../../docs/reports/26-1219-docs-enhance.md#程序验证记录)。[Dot 三轮实拍与测量](../../../docs/reports/26-1220-docs-enhance-browser.md) 覆盖公开样例。真实接入方仍需各自验证。
+[完整程序验证与剩余边界](../../../../docs/reports/26-1219-docs-enhance.md#程序验证记录)。[Dot 三轮实拍与测量](../../../../docs/reports/26-1220-docs-enhance-browser.md) 覆盖公开样例。真实接入方仍需各自验证。

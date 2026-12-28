@@ -1,6 +1,6 @@
 ## Context
 
-[原型差异](../../../demos/docs-interaction-prototype/DESIGN.md) 与 [浏览器能力调研](../../../docs/reports/26-1219-docs-enhance.md)。Fumadocs 的静态正文没有 JSX 事件，Vue 表格可能管理有状态单元格。VitePress 预设已有 Mermaid 组件。
+[原型差异](../../../../demos/docs-interaction-prototype/DESIGN.md) 与 [浏览器能力调研](../../../../docs/reports/26-1219-docs-enhance.md)。Fumadocs 的静态正文没有 JSX 事件，Vue 表格可能管理有状态单元格。VitePress 预设已有 Mermaid 组件。
 
 ## Goals / Non-Goals
 
@@ -16,7 +16,7 @@
 
 ## 状态图布局兼容性调研（2026-12-26）
 
-在 [renderDiagram](../../../packages/docs-enhance/src/diagram.ts) 处理布局异常。remark 和 Markdown-it 都调用它，在宿主生成 HTML、挂载 DiagView 之前即可复现。QQ Bot Task 仍负责静态正文的复制交互和专有时间线，无需为状态图分叉渲染器。
+在 [renderDiagram](../../../../packages/docs-enhance/src/diagram.ts) 处理布局异常。remark 和 Markdown-it 都调用它，在宿主生成 HTML、挂载 DiagView 之前即可复现。QQ Bot Task 仍负责静态正文的复制交互和专有时间线，无需为状态图分叉渲染器。
 
 以下为可公开复现的输入。用 `beautiful-mermaid@1.1.3` 的 `renderMermaidSVG` 直接渲染即可触发。使用文本围栏，避免阅读本文时重现渲染错误。
 
@@ -58,7 +58,7 @@ stateDiagram-v2
 
 ## 生产交付
 
-复用已有文档站的静态 Worker、自定义域名、dev 生产分支和关闭预览的约定。各站仅上传自己的输出目录。依次构建核心与目标站点，避免共享文章变化被站点缓存忽略。构建命令、监听范围与回退见 [部署说明](../../../demos/docs-enhance-content/README.md)。生产验收使用公开域名，分别记录部署版本、浏览器结果和 Workers Builds 状态。
+复用已有文档站的静态 Worker、自定义域名、dev 生产分支和关闭预览的约定。各站仅上传自己的输出目录。依次构建核心与目标站点，避免共享文章变化被站点缓存忽略。构建命令、监听范围与回退见 [部署说明](../../../../demos/docs-enhance-content/README.md)。生产验收使用公开域名，分别记录部署版本、浏览器结果和 Workers Builds 状态。
 
 ## Risks / Trade-offs
 

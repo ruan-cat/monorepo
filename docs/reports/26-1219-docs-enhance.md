@@ -2,7 +2,7 @@
 
 Agent：Codex 与原生平台调研子代理 native。模型：GPT-6。日期：2026-12-19。
 
-适用于 [PR #170](https://github.com/ruan-cat/monorepo/pull/170) 和 [设计决策](../../openspec/changes/26-1219-docs-enhance/design.md)。版本来自 MDN Browser Compatibility Data，作为验证选点，不能替代实机结果。示例仅使用合成文章。
+适用于 [PR #170](https://github.com/ruan-cat/monorepo/pull/170) 和 [设计决策](../../openspec/changes/archive/26-1219-docs-enhance/design.md)。版本来自 MDN Browser Compatibility Data，作为验证选点，不能替代实机结果。示例仅使用合成文章。
 
 ## 结论和分工
 

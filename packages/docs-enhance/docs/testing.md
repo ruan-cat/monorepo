@@ -1,6 +1,6 @@
 # 在仓库中运行和验证
 
-[返回包首页](../README.md) · [OpenSpec 任务清单](https://github.com/ruan-cat/monorepo/blob/dev/openspec/changes/26-1219-docs-enhance/tasks.md)
+[返回包首页](../README.md) · [OpenSpec 任务清单](https://github.com/ruan-cat/monorepo/blob/dev/openspec/changes/archive/26-1219-docs-enhance/tasks.md)
 
 以下命令从 monorepo 根目录执行。使用根清单指定的 pnpm 和 Node.js >= 24.24.0，先执行 `pnpm install --frozen-lockfile`。
 

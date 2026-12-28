@@ -6,7 +6,7 @@ Agent：Codex（GPT-6）负责配置、部署和版本核对，Grok Build（grok
 
 ## 上线入口与版本
 
-[部署说明](../../demos/docs-enhance-content/README.md) · [OpenSpec 清单](../../openspec/changes/26-1219-docs-enhance/tasks.md) · [先前的环回地址浏览器验证](26-1220-docs-enhance-browser.md)
+[部署说明](../../demos/docs-enhance-content/README.md) · [OpenSpec 清单](../../openspec/changes/archive/26-1219-docs-enhance/tasks.md) · [先前的环回地址浏览器验证](26-1220-docs-enhance-browser.md)
 
 | 站点      | 基础页                                               | 压力页                                                     | 换页                                                            | Cloudflare 生产版本                    |
 | --------- | ---------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------- |

@@ -1,6 +1,6 @@
 # 原站交互恢复与生产复验
 
-Agent：Codex（GPT-6）、Dot 云电脑、GPT-6.2 Astra High。日期：2026-12-20。对应 [#173](https://github.com/ruan-cat/monorepo/pull/173)、[#174](https://github.com/ruan-cat/monorepo/pull/174)、[#175](https://github.com/ruan-cat/monorepo/pull/175) 和 [OpenSpec](../../openspec/changes/26-1219-docs-enhance/tasks.md)。
+Agent：Codex（GPT-6）、Dot 云电脑、GPT-6.2 Astra High。日期：2026-12-20。对应 [#173](https://github.com/ruan-cat/monorepo/pull/173)、[#174](https://github.com/ruan-cat/monorepo/pull/174)、[#175](https://github.com/ruan-cat/monorepo/pull/175) 和 [OpenSpec](../../openspec/changes/archive/26-1219-docs-enhance/tasks.md)。
 
 ## 用户验收退回
 
