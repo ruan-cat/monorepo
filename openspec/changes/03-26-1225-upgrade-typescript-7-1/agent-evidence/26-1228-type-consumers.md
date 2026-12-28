@@ -1,6 +1,6 @@
 # 2026-12-28 装包消费与安装布局复验
 
-对应 [任务 12、13](../tasks.md#12-独立装包的五组延期项)。Windows x64，Node.js 24.24.0，pnpm 12.31.0。检出 `90d5a017` 的包源码、根类型配置和锁文件与 `30a838b3` 一致。
+对应 [任务 12、13 的处置与重启条件](../tasks.md#12-独立装包的五组已知失败)。Windows x64，Node.js 24.24.0，pnpm 12.31.0。检出 `90d5a017` 的包源码、根类型配置和锁文件与 `30a838b3` 一致。
 
 ## 结果
 
@@ -12,7 +12,7 @@
 | 5.9.3  | 7/7            | 7/7            | 无                                        |
 | 7.1.2  | 16/19          | 19/19          | VitePress 公开入口、非公开 dist、VuePress |
 
-原始矩阵两轮均退出 1。33 组逐项比较，诊断位置、错误码和负例结果都未变化。失败组仅在原宿主正例退出 0 且负例仍在错误调用处命中时关闭。
+原始矩阵两轮均退出 1。33 组逐项比较，诊断位置、错误码和负例结果都未变化。失败组仅在原宿主正例退出 0 且负例仍在错误调用处命中时才能记为已修复。接受现状、延期和退役验收均不改变本表。
 
 | 本次涉及失败的包                  | 版本   | tar SHA-256                                                        |
 | --------------------------------- | ------ | ------------------------------------------------------------------ |
@@ -122,7 +122,7 @@ TS 7.1.2 与 VuePress 2.0.0-rc.20 下，22 条包括 15 条缺模块、4 条 Mat
 | [vitepress-theme-teek](https://registry.npmjs.org/vitepress-theme-teek)                                           | `^1.5.5`  | 1.6.3                    | 8 条组件和 Markdown 类型诊断 |
 | [vitepress](https://registry.npmjs.org/vitepress)                                                                 | `^1.6.x`  | 1.6.4                    | 1 条 Token 自引用            |
 
-当日 VitePress 的 `next` 为 2.0.0-alpha.21，在现有 peer 范围外。等对应稳定版或相关声明依赖变化后，先对照这四组原始诊断，再重跑 12.3 和 12.4 的正反例。不要仅凭包内构建通过关闭第 13.1 项。
+当日 VitePress 的 `next` 为 2.0.0-alpha.21，在现有 peer 范围外。相关稳定依赖升级或出现新诊断时，先对照这四组原始诊断，再复验 12.3 受影响的公开入口。12.4 仅用于定位声明生成问题。包内构建通过不能证明完整声明检查通过。
 
 复核 13.2 时，在上条命令后加 `--traceResolution`，核对从 `@vue/compiler-core/dist/compiler-core.d.ts` 发起的 `@babel/types` 查找。Vue 编译器 3.5.47 的声明导入该模块，清单直接声明了 `@babel/parser`。从 parser 位置在两种布局中都能解析到 Babel types 7.29.17。从 compiler-core 位置只有普通布局能解析到 `@babel/types/lib/index.d.ts`。全局虚拟存储下在完整声明检查中报 TS2307，另用 `vue-tsc -p tsconfig.docs.json --skipLibCheck false --noEmit --emitDeclarationOnly false --incremental false` 复现同一位置。参见 [Vue #6891](https://github.com/vuejs/core/issues/6891) 的同类历史现象。
 

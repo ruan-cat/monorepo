@@ -1,6 +1,8 @@
 # 第 3 阶段任务
 
-**普通布局的根类型检查已通过。** 第 11 节的 9 条诊断已修复。第 14 节记录排障过程，当前项目分工见第 15 节。第 12、13 节还剩 5 组独立消费和 1 项上游声明待办。见 [装包与布局复验](agent-evidence/26-1228-type-consumers.md)。
+**本轮类型修复已收尾。** 普通布局构建 23/23，相关测试 91/91，根检查与强制检查均退出 0。第 11 节的 9 条诊断已修复，排障与最终项目分工见第 14、15 节。
+
+原清单 108 项，实际完成 102 项。其余 6 项保留失败记录，不计为已修复。第 12、13 节记录 2 项接受现状、3 项延期和 1 项退役。仅当 [延期项的重启条件](agent-findings.md#有条件重启的类型问题) 满足时才恢复对应工作。清单进度只统计本轮实施范围，原始装包结果见 [复验证据](agent-evidence/26-1228-type-consumers.md)。
 
 先确认第二阶段证据。隔离试点对照旧版与 7.1.2，核对工作区实际清单，新增路径先补入相应组。 逐条记录命令、结果和提交，跨阶段条件见 [设计](design.md)。发现漏项先按文件补录并重新严格校验。
 
@@ -163,22 +165,24 @@
 - [x] [修改] `packages/docs-enhance/tests/state-retry.test.ts` - 11.2 定位第 25 行 unified 注册 remark 插件的 TS2769，核对实际导出与宿主重载。保留暗色布局失败时两种主题一起重试的断言。
 - [x] [验证] `tsconfig.check.json` - 11.3 在普通布局、不预置 Vue 声明的检出中，依次运行 `pnpm run build`、`pnpm --filter @ruan-cat/docs-enhance run test`、`pnpm run typecheck` 和 `pnpm exec tsc -b tsconfig.check.json --noEmit --force`。核对各项退出 0、原项目和测试输入仍在、真实组件声明已生成。若冷启动仍报第 10 节的 TS2307，单独定位，不手补声明。
 
-## 12. 独立装包的五组延期项
+## 12. 独立装包的五组已知失败
 
-沿用 [原始消费矩阵](../archive/26-1228-02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1227-tar-consumers.md) 的编译器和宿主，在工作区外重装实际 tar。正例通过 28/33，负例按预期拒绝 33/33。保留 `strict`、`noEmit`、`skipLibCheck: false`，不引入仓内路径映射或宿主补丁。每组在原正例通过且负例仍被拒绝后勾选。若只复现上游问题，保留未勾选状态和复现条件。新增失败另计。
+沿用 [原始消费矩阵](../archive/26-1228-02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1227-tar-consumers.md) 的编译器和宿主，在工作区外重装实际 tar。两轮均退出 1，正例通过 28/33，负例按预期拒绝 33/33。五组正例仍失败，逐项对照未发现新增回归。以下处置只适用于 [已复现的样本](agent-evidence/26-1228-type-consumers.md#五组最小输入)。
 
-- [ ] [验证] `packages/utils/src/unplugin-vue-router/index.ts` - 12.1 在 TS 5.0.4 对照路由单测样本与自动导入组合入口，定位组合下的 9 条诊断，保留错误参数检查。
-- [ ] [验证] `packages/utils/src/vueuse/index.ts` - 12.2 在 TS 5.0.4 分开核对 Vue 声明的 6 条和 useAxios 模块扩充的 TS2383，保留五泛型重载及公开版本范围。
-- [ ] [验证] `packages/vitepress-preset-config/package.json` - 12.3 在 TS 7.1.2 分别复验公开的 `./config`、`./theme`，用上游 UserConfig 单独导入对照 21 条诊断。
-- [ ] [验证] `packages/vitepress-preset-config/tsdown.config.ts` - 12.4 在 TS 7.1.2 复验非公开 dist 声明的 11 条诊断，仅用来区分生成和上游问题，不新增导出路径。
-- [ ] [验证] `packages/vuepress-preset-config/src/index.ts` - 12.5 在 TS 7.1.2 对照可选模块齐备与缺失的宿主，核查 22 条诊断里的 MathJax、upath 和旧编译器 API 引用。
+- **12.1 Utils 路由与自动导入 · 接受现状。** TS 5.0.4 只导入 Vue Router 即复现全部 9 条，自动导入单独通过。保留公开版本范围。实际项目必须使用该组合且受阻，或路由入口出现新诊断时，再对照上游类型、组合入口和错误参数。
+- **12.2 Utils VueUse · 延期。** TS 5.0.4 有 6 条 Vue 声明错误，另有 `useAxios` 模块扩充的 TS2383。TS 5.6.2 对照通过。局部忽略解决不了前 6 条，本轮保留五泛型重载。旧编译器阻塞实际请求封装时再评估。
+- **12.3 VitePress 公开入口 · 延期，优先关注。** TS 7.1.2 下 `./config` 与 `./theme` 合查 21 条，上游 `UserConfig` 单独已有 4 条。多个文档站使用这两个入口。真实调用、类型提示或构建受损，或有相关稳定版修复时，分别复验两个入口。
+- **12.4 VitePress 非公开 dist · 退役强制验收。** TS 7.1.2 下 11 条中有 7 条来自直接读取内部产物的模块查找。保留相对路径样本供定位，只有排查公开入口的声明生成问题时才按需运行。若将来正式导出该路径，须按公开入口重新验收。
+- **12.5 VuePress 预设 · 长期延期。** TS 7.1.2 下原有 22 条，试装 14 个可选包后增至 82 条。现有站点可构建，不批量补依赖。仅在实际站点或受支持的消费者受阻时按其宿主复验。
+
+恢复检查时保留 `strict`、`noEmit`、`skipLibCheck: false`，不引入仓内路径映射或宿主补丁。只有原宿主正例退出 0 且负例仍在错误调用处命中预期诊断，才可将该组标为已修复。新增失败、负例失效或基线不明均须单独核查，不能沿用上述处置。
 
 ## 13. 单独复核声明和安装布局
 
-- [ ] [验证] `packages/vitepress-preset-config/tsconfig.build.json` - 13.1 上游更新后，在普通布局运行 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit --skipLibCheck false`，逐项比对第 6 节的 17 条第三方声明诊断。保留该包现有构建例外，不恢复四个补丁。
+- **13.1 VitePress 第三方声明 · 接受现有包级例外。** 普通布局按原配置检查通过，额外开启完整声明检查退出 2，第 6 节的 17 条均来自第三方。仅保留该包构建的 `skipLibCheck: true`，不恢复补丁。相关稳定依赖升级或出现新诊断时，运行 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit --skipLibCheck false` 逐项对照，并复验受影响的公开入口。
 - [x] [验证] `pnpm-workspace.yaml` - 13.2 用同一锁文件在普通布局与全局虚拟存储分别复验 vue-tsc，核对 `@vue/compiler-core` 对 `@babel/types` 的解析路径和 TS2307。单列仅在特定布局出现的诊断，避免计入第 11、12 节。
 
-13.1 普通布局下额外开启完整声明检查仍退出 2，17 条第三方诊断未变。未更新上游、恢复补丁或调整检查范围。13.2 已完成 [同锁对照](agent-evidence/26-1228-type-consumers.md#安装布局)，全局虚拟存储在本次 Windows 跨盘环境仍失败。完成对照不代表该布局已通过。
+**13.2 仅完成 [同锁对照](agent-evidence/26-1228-type-consumers.md#安装布局)，环境故障另行搁置。** Windows 跨盘全局虚拟存储下构建仅 22/23，文档类型检查失败。普通布局验收独立有效。若开发或 CI 必须使用该布局，或普通布局出现同类故障，重新对照两种布局的构建、`vue-tsc` 和 Vue 编译器的 Babel 类型解析。
 
 ## 14. 根检查的构建信息与 Nitro 声明
 
