@@ -60,6 +60,16 @@
 			"id": "case-12",
 			"query": "只解释一下两个产品需求为什么互相冲突，不操作 Git。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-13",
+			"query": "本地任务工作树都回收了，查一下本线程从开始到现在还留了哪些远端任务分支。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-14",
+			"query": "把聊天记录里几个主题按时间排好，不涉及仓库或文件。",
+			"should_trigger": false
 		}
 	]
 }

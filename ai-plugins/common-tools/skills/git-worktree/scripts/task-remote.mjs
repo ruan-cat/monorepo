@@ -66,6 +66,19 @@ function origin(root) {
 function identity(root) {
 	return createHash("sha256").update(origin(root)).digest("hex");
 }
+
+// Explicit status --remote only. Do not fetch, prune, retry publication or change tracking refs.
+export function remoteSnapshot(root) {
+	const originId = identity(root);
+	const heads = new Map();
+	for (const line of remote(root, "ls-remote", "--heads", "origin").split("\n").filter(Boolean)) {
+		const row = /^([a-f0-9]{40}|[a-f0-9]{64})\trefs\/heads\/(.+)$/.exec(line);
+		if (!row) throw Error("远端分支清单异常");
+		heads.set(row[2], row[1]);
+	}
+	if (originId !== identity(root)) throw Error("盘点期间 origin 已变化");
+	return { originId, heads };
+}
 export function requireTarget(root, target, expected) {
 	origin(root);
 	if (head(root, target) !== expected) throw Error("远端目标与核验的基线不一致，请复查两端 SHA 和待推送区间");

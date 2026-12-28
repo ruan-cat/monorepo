@@ -6,6 +6,24 @@
 
 同仓开发并行，整合与回收复用发布锁，最长等待五分钟，取得锁后复读目标。不抢锁，不因其他任务干净就删除。客户端已提供隔离或当前目录已有自己的任务时优先复用，不重复建树。
 
+## 整段会话清点
+
+「前几轮留了远端让我换电脑查看，最近的任务都已经结束。现在还有什么没清？」以本会话涉及的每个 Git 根为单位，按完整 task、原提交和分支核实全程。不要只看最近一次发版、当前活动登记或还在磁盘上的目录。
+
+1. `status --thread <线程ID>` 同时列出本线程创建、负责、交接或接手复查的活动 tasks 与历史 closed。worktrees 仍是全仓实际检出，异常记录和归属未知的远端线索不因过滤而消失。不传线程号看全仓。默认 remoteSource 为 tracking，本地跟踪引用 TRACKED、UNTRACKED 不能证明远端还在或已删除。
+2. 获准核实 origin 时再运行 `status --thread <线程ID> --remote`。它只执行远端读回，不 fetch、prune、推送或删除。remoteSource 为 origin。活动任务的 PRESENT 表示远端与记录相符。收尾回执里的 RETAINED 表示原分支仍在原 SHA，ABSENT 表示当前未见该引用。CHANGED、REAPPEARED 或 ORIGIN_CHANGED 均须重新核实，不能沿用原删除判断。失败就报告远端未核实。
+3. 核对未推送的 LOCAL_ONLY、LOCAL_AHEAD 和 publishPending，查看暂停原因 reason 及恢复条件 resumeWhen。BASE_NOT_PUBLISHED 提示远端目标尚未包含基线。RECHECK_PUBLISH 只说明当前看到基线已可达，确认实时分支、实际阻碍、授权和负责人后再决定是否按既有流程 publish。CHECK_REMOTE 或 UNKNOWN 先核实来源及缺少的提交。PAUSED 不自动复工。status 不补推、不接管。交付状态单看 sourceContained 不够，重放另查交付回执。
+4. 核对 closed 的原始 tip、交付 deliveredTip、目录移除、本地分支、远端分支、实际 observedRemoteTip 与保留原因。实际保留普通远端时，给 finish、wrap 或直接收尾的 deliver 加 `--keep-reason "保留给另一台电脑查看"`。默认仅记录本地回收政策，不猜个人用途。没有远端或已经删除时不会把它记为待删除。COMPLETED 只保证本任务本地收尾，单独报告 retainedRemote。回执在 Git 公共目录的 `worktree-closed-<编号>.json` 或 `worktree-archive-<编号>.json`，不写进项目或上传。
+5. 回执只覆盖此仓本机可查的记录。旧版丢失登记、异机创建或引用变化的 `task-*` 分支可能出现在 unattributedRemotes。用当时的 start、publish、finish 回执和原线程核实编号、两端 SHA、保留决定与后续责任，不能按名字、已合入或没有本地目录授予任何人删除权。找不到旧记录时明确标出缺口。只报告本线程相关例外及未能确认的范围。
+
+### 已收尾任务的复查责任
+
+createdBy 是创建者，closedBy 是执行收尾者，followUpOwner 是保留远端的复查负责人，可能是三个不同线程。结合用户最新指派和交接历史确认当前责任，不自动唤醒历史创建者。已处理的远端只读核实，不重复请求授权。接手技能维护也不等于获准操作其他线程的分支。
+
+- 在原负责人可用且双方明确交接时，复查负责人用 `update --follow-up --task <编号> --tip <原完整SHA> --transfer <新线程ID>`。
+- 用户已指定接手，旧负责人已归档或意外中断时，先按 [跨对话接力](#跨对话接力) 核对宿主证据。用 `recover --follow-up`，其余参数沿用 recover，其中 previous 取 followUpOwner，revision 取 followUpRevision。收到 FOLLOW_UP_UPDATED 后，回读双方线程视图及 followUpHistory。
+- 只更新保留远端的本地复查责任。不能改写原交付结论、复活活动登记、取得分支写入或删除权。没有回执、身份未知或版本漂移时保留。
+
 ## 累计复核
 
 从 `status.tasks` 按 task 取 `creationBase`（创建时基线）、`base`（本任务提交链当前起点）、`tip`（当前提交）。旧版没有单独记录原始起点时，creationBase 只能回退到已有 base，不能据此推断更早的历史。检查项为 CHECK、归属不明、缺基线或 SHA 漂移时，先核对原始记录。不要把其他人的改动归给本任务。

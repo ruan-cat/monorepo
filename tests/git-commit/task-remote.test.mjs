@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { taskBranch } from "../../ai-plugins/common-tools/skills/git-worktree/scripts/task-remote.mjs";
@@ -91,6 +91,11 @@ test("等价交付须精确复核并显式归档，只移除检出，保留两�
 	assert.equal(git(origin, "rev-parse", w.branch), tip);
 	assert.equal(git(origin, "rev-parse", "dev"), equivalent);
 	assert.deepEqual(JSON.parse(readFileSync(done.receipt, "utf8")).review, proof);
+	const archived = call(a, "STATUS", "status", "--remote").closed[0];
+	assert.equal(archived.disposition, "equivalent");
+	assert.equal(archived.remoteState, "RETAINED");
+	assert.equal(archived.localTip, tip);
+	assert.equal(archived.deliveredTip, undefined);
 });
 
 test("目标撤回等价改动后既不能凭 cherry 也不能凭旧审阅移除检出", (t) => {
@@ -211,6 +216,118 @@ test("短名不接受路径，旧任务保持兼容", () => {
 	for (const label of ["", "../dev", "--dev", "dev/abc", "a b", "a".repeat(33)])
 		assert.throws(() => taskBranch(id, label));
 });
+
+test("发布基线恢复只提示负责人复查，暂停不自动恢复，离线和实时远端明确区分", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const base = edit(a, "not-published");
+	const w = call(a, "STARTED", "start", "--label", "retry", "--owner", owner);
+	const args = [...at(w, edit(w.path, "job")), "--owner", owner];
+	call(a, "BLOCKED", "publish", ...args);
+	const status = (...extra) => call(a, "STATUS", "status", ...extra).tasks[0];
+	assert.equal(status().publication, "LOCAL_ONLY");
+	assert.equal(status().publishPending.tip, args[3]);
+	assert.equal(status("--remote").publishCheck, "BASE_NOT_PUBLISHED");
+	call(a, "UPDATED", "update", ...args, "--phase", "paused", "--reason", "基线未推", "--resumeWhen", "基线可见");
+	git(a, "push", "origin", "dev");
+	const moved = status("--remote");
+	assert.equal(moved.publishCheck, "RECHECK_PUBLISH");
+	assert.equal(moved.state, "PAUSED");
+	assert.equal(moved.resumeWhen, "基线可见");
+	assert.equal(git(origin, "rev-parse", "dev"), base);
+	assert.equal(git(origin, "branch", "--list", w.branch), "");
+	call(a, "UPDATED", "update", ...args, "--phase", "active");
+	call(a, "PUBLISHED", "publish", ...args);
+	assert.equal(status("--remote").publication, "PUBLISHED");
+	assert.equal(status().publishPending, undefined);
+	edit(w.path, "later");
+	assert.equal(status("--remote").publication, "LOCAL_AHEAD");
+	assert.equal(git(origin, "rev-parse", w.branch), args[3]);
+});
+
+test("跨轮清点保留历史任务的远端、原因和负责人，归档后只转交复查责任", (t) => {
+	const { a, origin } = lab(t);
+	const [first, next, third] = ["1", "2", "3"].map((s) => "00000000-0000-4000-8000-" + s.repeat(12));
+	const home = join(a, "..", "codex");
+	const run = (id, ...args) => {
+		const r = spawnSync(process.execPath, [cli, ...args], {
+			cwd: a,
+			encoding: "utf8",
+			env: { ...process.env, CODEX_HOME: home, CODEX_THREAD_ID: id },
+		});
+		return JSON.parse(r.stdout);
+	};
+	const w = run(first, "start", "--label", "handoff");
+	const tip = edit(w.path, "handoff");
+	const args = at(w, tip);
+	assert.equal(run(first, "publish", ...args).status, "PUBLISHED");
+	const done = run(first, "deliver", "--target", "dev", ...args, "--keep-reason", "保留给另一台电脑查看");
+	assert.equal(done.status, "COMPLETED");
+	assert.equal(done.remoteBranchRemoved, false);
+	assert.equal(done.retainedRemote.name, w.branch);
+	assert.ok(!existsSync(w.path) && existsSync(done.completionReceipt));
+	const later = run(first, "start", "--label", "later");
+	const laterTip = edit(later.path, "other");
+	assert.equal(run(first, "deliver", "--target", "dev", ...at(later, laterTip)).status, "COMPLETED");
+	const closed = (id, ...extra) => run(id, "status", "--thread", id, ...extra).closed;
+	assert.equal(closed(first).length, 2);
+	const old = closed(first, "--remote").find((x) => x.task === w.task);
+	assert.equal(old.remoteState, "RETAINED");
+	assert.equal(old.keepReason, "保留给另一台电脑查看");
+	assert.equal(old.worktreeRemoved, true);
+	assert.equal(old.localBranchRemoved, true);
+	assert.equal(old.createdBy, first);
+	assert.equal(old.followUpOwner, first);
+	const recover = [
+		"recover",
+		"--follow-up",
+		...args,
+		"--previous",
+		first,
+		"--revision",
+		"0",
+		"--ended",
+		"archived",
+		"--runtime",
+		"notLoaded",
+		"--observed",
+		new Date().toISOString(),
+		"--confirmed",
+	];
+	assert.equal(run(next, ...recover).status, "BLOCKED");
+	mkdirSync(join(home, "archived_sessions"), { recursive: true });
+	writeFileSync(join(home, "archived_sessions", "rollout-test-" + first + ".jsonl"), "");
+	assert.equal(run(next, ...recover).status, "FOLLOW_UP_UPDATED");
+	assert.equal(run(third, ...recover).status, "BLOCKED");
+	assert.equal(run(next, "wrap", ...args).status, "BLOCKED");
+	const row = closed(next, "--remote")[0];
+	assert.equal(row.followUpOwner, next);
+	assert.equal(row.closedBy, first);
+	assert.equal(row.createdBy, first);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(run(next, "update", "--follow-up", ...args, "--transfer", third).status, "FOLLOW_UP_UPDATED");
+	assert.equal(closed(next)[0].followUpOwner, third);
+	git(origin, "branch", "-d", w.branch);
+	assert.equal(closed(first).find((x) => x.task === w.task).remoteState, "TRACKED");
+	assert.equal(closed(first, "--remote").find((x) => x.task === w.task).remoteState, "ABSENT");
+	git(origin, "branch", w.branch, laterTip);
+	assert.equal(closed(third, "--remote")[0].remoteState, "CHANGED");
+	assert.equal(git(origin, "rev-parse", w.branch), laterTip);
+});
+
+test("旧版无登记的远端分支单列为未知归属，实时盘点不创建本地引用", (t) => {
+	const { a, origin } = lab(t);
+	const name = "task-worktree-lifecycle-3e0b997f";
+	git(origin, "branch", name, "dev");
+	const offline = call(a, "STATUS", "status");
+	assert.equal(offline.remoteSource, "tracking");
+	assert.equal(offline.unattributedRemotes.length, 0);
+	const live = call(a, "STATUS", "status", "--remote", "--thread", "someone-else");
+	assert.equal(live.remoteSource, "origin");
+	assert.deepEqual(live.unattributedRemotes, [{ name, tip: git(origin, "rev-parse", name), owner: null }]);
+	assert.equal(git(a, "branch", "-r", "--list", "origin/" + name), "");
+	assert.equal(git(origin, "rev-parse", name), git(origin, "rev-parse", "dev"));
+});
 test("两台电脑接力同一远端任务，拒绝过期写入并保留远端分支", (t) => {
 	const { a, b, origin } = lab(t);
 	const one = call(a, "STARTED", "start", "--target", "dev", "--label", "docus-search");
@@ -297,6 +414,13 @@ test("临时任务允许推送已审阅提交，未交付或有草稿时禁止�
 	assert.ok(result.remoteBranchRemoved && result.localBranchRemoved && !existsSync(w.path));
 	assert.equal(git(origin, "branch", "--list", w.branch), "");
 	assert.equal(git(a, "branch", "-r", "--list", "origin/" + w.branch), "");
+	const closed = call(a, "STATUS", "status", "--remote").closed[0];
+	assert.equal(closed.remoteBranchRemoved, true);
+	assert.equal(closed.remoteState, "ABSENT");
+	git(origin, "branch", w.branch, latest);
+	const recreated = call(a, "STATUS", "status", "--remote");
+	assert.equal(recreated.closed[0].remoteState, "REAPPEARED");
+	assert.deepEqual(recreated.unattributedRemotes, [{ name: w.branch, tip: latest, owner: null }]);
 });
 test("换机接力的分支不可升级为临时分支，旧端不得删除新进度", (t) => {
 	const { a, b, origin } = lab(t);
@@ -454,6 +578,11 @@ test("未授权删远端时直接交付只回收本地，远端追加时拒绝�
 	const done = call(a, "COMPLETED", "deliver", "--direct", "--target", "dev", ...args);
 	assert.equal(done.remoteBranchRemoved, false);
 	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	const prior = call(a, "STATUS", "status", "--remote").closed.find((r) => r.task === w.task);
+	assert.equal(prior.disposition, "replayed");
+	assert.equal(prior.tip, tip);
+	assert.equal(prior.deliveredTip, done.tip);
+	assert.equal(prior.remoteState, "RETAINED");
 	const next = call(a, "STARTED", "start", "--label", "moving", "--owner", owner);
 	const args2 = [...at(next, edit(next.path, "job")), "--owner", owner];
 	call(a, "PUBLISHED", "publish", ...args2);

@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.4.0"
+  version: "2.5.0"
   dependencies: "cleanup-agent-resources"
 ---
 
@@ -46,6 +46,8 @@ metadata:
 
 ## 任务归属和收尾
 
+- 「这个线程可以关了吗」按 [整段会话清点](references/task-worktree.md#整段会话清点) 逐仓查 `status --thread <线程ID>`，有远端且获准读取时加 `--remote`。检查所有轮次的 tasks、closed 和 unattributedRemotes。列出未交付、需复查推送、保留的分支、原因和后续负责人。证据不全就标未知，不因本地登记清零宣称全部清理。
+- RECHECK_PUBLISH 提示复核阻碍和授权，不自动恢复、推送或删除。COMPLETED 后检查 retainedRemote，明确要保留远端时可在实际收尾命令加 `--keep-reason "跨机查看"`。已关闭任务的 `--follow-up` 只交接复查责任，不接管资源。不要根据旧创建者身份重复派单或重复询问用户。
 - 通用清理预览显示 `blocked / managed-task` 时，按任务号回到本入口。负责人只用受管命令收尾。脚本会同时核对占用、锁、未交付数据和目标包含关系，不能手工跳过阻碍。旧版依赖 `would-remove` 的入口须与 cleanup-agent-resources 4 同步更新。
 - 「已交付但旧任务仍显示 RETAINED」先按 [未包含原提交的任务](references/task-worktree.md#未包含原提交的任务) 只读运行 `inspect-retained`。区分等价交付、明确被取代和仍有遗漏。只有原负责人在核实授权、逐笔与逐路径证据、远端和无占用后，才可用 `wrap --review-file` 归档检出，保留两端分支。不要仅凭目录干净、补丁等价或有归档就重放或删除。
 

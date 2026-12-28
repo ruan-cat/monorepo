@@ -41,6 +41,7 @@ import {
 
 import view from "./task-view.cjs";
 import { inspectRetention } from "./task-retention.mjs";
+import { lifecycle, closure, readClosure, transferFollowUp } from "./task-lifecycle.mjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
 const context = {};
 function verifyBranch(root, branch, tip, remote) {
@@ -127,6 +128,13 @@ function inventory(root, common, registered) {
 				state,
 				remote: data.remote?.name,
 				publishedTip: data.remote?.tip,
+				originId: data.remote?.originId,
+				createdBy: data.createdBy,
+				owner: data.owner,
+				history: data.history,
+				reason: data.reason,
+				resumeWhen: data.resumeWhen,
+				publishPending: data.publishPending,
 				replay: data.replay,
 				integration: data.integration,
 			});
@@ -184,7 +192,10 @@ async function main() {
 		return {
 			status: "HELP",
 			usage: [
-				"status",
+				"status [--thread <id>] [--remote] (read only, local tracking by default)",
+				"update --follow-up --task <task> --tip <sourceSHA> --transfer <id> (closed receipt only)",
+				"recover --follow-up --task <task> --tip <sourceSHA> <same recovery evidence> (closed receipt only)",
+				"deliver|finish|wrap [--keep-reason <why the remote is retained>]",
 				"inspect-legacy --path <path> --branch <branch> --target <target> --tip <sha> (read only)",
 				"start [--target <branch>] --label <slug> [--title <name>] [--kind work|experiment|pr|long] [--from <remoteTaskBranch>]",
 				"update --task <task> --tip <sha> [--title <name>] [--kind <type>] [--phase active|paused --reason <why> --resumeWhen <condition>] [--transfer <thread>]",
@@ -226,10 +237,14 @@ async function main() {
 					"path",
 					"evidence",
 					"review-file",
+					"thread",
+					"keep-reason",
 				].map((k) => [k, { type: "string" }]),
 			),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
 			direct: { type: "boolean" },
+			remote: { type: "boolean" },
+			"follow-up": { type: "boolean" },
 			"include-local": { type: "string" },
 			candidate: { type: "string" },
 			accept: { type: "string", multiple: true },
@@ -261,7 +276,8 @@ async function main() {
 		!("reviewer" in values) || (action === "update" && !values.transfer && !!values.reviewer),
 		"仅负责人用 update 登记审核线程",
 	);
-	const statusOnly = action === "status" && !args.length;
+	const statusOnly = action === "status" && Object.keys(values).every((k) => k === "thread" || k === "remote");
+	check(statusOnly || !("thread" in values || "remote" in values), "仅 status 可按线程或实时远端盘点");
 	const delivering = action === "deliver";
 	const prepare = action === "prepare-replay";
 	const reviewing = action === "review-replay";
@@ -289,6 +305,22 @@ async function main() {
 	const update = action === "update",
 		wrap = action === "wrap";
 	const inspect = action === "inspect-retained";
+	const followUp = values["follow-up"];
+	const keepReason = values["keep-reason"];
+	check(
+		!followUp ||
+			((recover || (update && values.transfer)) &&
+				!values.phase &&
+				!values.reason &&
+				!values.resumeWhen &&
+				!values.title &&
+				!values.kind),
+		"仅用 update --transfer 或 recover 移交已收尾任务的复查责任",
+	);
+	check(
+		keepReason === undefined || ((delivering || wrap || action === "finish") && !cleanupRemote && !defer),
+		"仅实际收尾并保留远端时记录原因",
+	);
 	const reviewFile = values["review-file"];
 	check(
 		reviewFile === undefined || ((inspect || wrap) && reviewFile.trim() && !("evidence" in values)),
@@ -296,9 +328,9 @@ async function main() {
 	);
 	const owner = process.env.CODEX_THREAD_ID || values.owner;
 	check(!values.owner || owner === values.owner, "不能冒用其他线程");
-	for (const v of [owner, values.transfer, values.reviewer])
+	for (const v of [owner, values.transfer, values.reviewer, values.thread])
 		if (v !== undefined) check(/^[a-zA-Z0-9_.:-]{1,100}$/.test(v), "线程编号无效");
-	for (const v of [values.title, values.reason, values.resumeWhen, values.evidence])
+	for (const v of [values.title, values.reason, values.resumeWhen, values.evidence, keepReason])
 		if (v !== undefined) check(v.trim() && v.length <= 240 && !/[\x00-\x1f]/.test(v), "任务说明无效");
 	check(values.kind === undefined || ["work", "experiment", "pr", "long"].includes(values.kind), "任务类型无效");
 	check(start || update || (!values.title && !values.kind), "仅创建或更新时指定标题和类型");
@@ -379,13 +411,16 @@ async function main() {
 			else if (actual.state === "PAUSED") item.state = "PAUSED";
 			else if (actual.state === "REPLAY_PENDING") item.state = "REPLAY_PENDING";
 		}
-		return { status: "STATUS", root: primary, tasks, worktrees };
+		return { status: "STATUS", root: primary, worktrees, ...lifecycle(primary, common, tasks, values) };
 	}
 	check(realpathSync(git(root, "rev-parse", "--absolute-git-dir")) === common, "请从主检出运行");
 
 	if (legacy) return inspectLegacy(root, common, values);
 	const task = start || relink ? randomBytes(8).toString("hex") : values.task;
-	const file = join(common, "task-worktree-" + task + ".json");
+	const activeFile = join(common, "task-worktree-" + task + ".json");
+	const closedFile = join(common, "worktree-closed-" + task + ".json");
+	const archiveFile = join(common, "worktree-archive-" + task + ".json");
+	const file = followUp ? (existsSync(closedFile) ? closedFile : archiveFile) : activeFile;
 	if (!start && !relink) check(lstatSync(file).isFile(), "任务记录异常");
 	const label = start || relink ? values.label : JSON.parse(readFileSync(file, "utf8")).label;
 	const branch = taskBranch(task, label);
@@ -478,6 +513,20 @@ async function main() {
 		}
 	}
 	try {
+		if (followUp) {
+			check(!existsSync(activeFile) && existsSync(closedFile) !== existsSync(archiveFile), "需要唯一已收尾回执");
+			const record = readClosure(file, root, task);
+			const follow = transferFollowUp(record, values, owner, recover);
+			save(file, { ...record, followUp: follow });
+			return {
+				status: "FOLLOW_UP_UPDATED",
+				task,
+				followUpOwner: follow.owner,
+				followUpRevision: follow.revision,
+				closedBy: record.closedBy,
+				displayOnly: true,
+			};
+		}
 		if (relink) {
 			const rows = view.project(git(root, "worktree", "list", "--porcelain", "-z"));
 			const row = rows.slice(1).find((r) => r.path === resolve(values.path));
@@ -639,6 +688,7 @@ async function main() {
 		}
 		let tip = values.tip;
 		verify(tip);
+		if (keepReason) check(data.remote && !data.remote.temporary, "该任务没有要保留的普通远端");
 		const archive = wrap && !!(values.evidence || reviewFile);
 		if (wrap && values.evidence) {
 			check(
@@ -656,9 +706,16 @@ async function main() {
 				"只能为未发布的旧任务补短名",
 			);
 			const name = data.remote?.name ?? (data.label ? branch : taskBranch(task, values.label ?? "handoff"));
-			const remote = publish(root, data, name, tip, values.temporary);
+			let remote;
+			try {
+				remote = publish(root, data, name, tip, values.temporary);
+			} catch (error) {
+				// Keep the reviewed inputs, never the Git diagnostic or authenticated URL.
+				save(file, { ...data, publishPending: { tip, name, at: new Date().toISOString() } });
+				throw error;
+			}
 			// Persist the verified publication before touching local config so a retry can repair missing tracking.
-			save(file, { ...data, remote });
+			save(file, { ...data, remote, publishPending: undefined });
 			let upstream;
 			if (name === branch) {
 				const tracking = "refs/remotes/origin/" + branch;
@@ -791,6 +848,7 @@ async function main() {
 		}
 		const finish = async (end) => {
 			const accepted = replay?.tip ?? tip;
+			check(!existsSync(closedFile) && !existsSync(archiveFile), "已有收尾回执，先核对现场");
 			let receipt;
 			check(!data.delivered || data.delivered === tip, "与已整合提交不符");
 			if (!archive) ancestor(root, accepted, end);
@@ -866,6 +924,7 @@ async function main() {
 					delivered: tip,
 					requirePush: true,
 					remote: undefined,
+					removedRemote: data.remote,
 					remoteBranchRemoved: true,
 				});
 				verify(tip);
@@ -891,10 +950,11 @@ async function main() {
 			);
 			if (archive) {
 				verifyBranch(root, branch, tip, data.remote);
-				const receipt = join(common, "worktree-archive-" + task + ".json");
+				const receipt = archiveFile;
+				const record = closure(data, tip, end, accepted, true, review, false, keepReason);
 				save(receipt, {
 					...data,
-					tip,
+					...record,
 					evidence: values.evidence,
 					review,
 					phase: "archived",
@@ -905,6 +965,8 @@ async function main() {
 					status: "ARCHIVED",
 					tip,
 					receipt,
+					keepReason: record.keepReason,
+					followUpOwner: record.followUp.owner,
 					...(review
 						? {
 								disposition: review.mode,
@@ -928,16 +990,30 @@ async function main() {
 				retire(root, data, tip, accepted, cleanupRemote);
 				context.remoteBranchRemoved = true;
 			}
+			const removed = context.remoteBranchRemoved ?? data.remoteBranchRemoved ?? false;
+			const record = closure(data, tip, end, accepted, false, undefined, removed, keepReason);
+			save(closedFile, record);
 			unlinkSync(file);
 			return {
 				...context,
 				status: "COMPLETED",
+				completionReceipt: closedFile,
+				...(record.keepReason
+					? {
+							retainedRemote: {
+								name: record.remote.name,
+								tip: record.remote.tip,
+								reason: record.keepReason,
+								followUpOwner: record.followUp.owner,
+							},
+						}
+					: {}),
 				receipt,
 				tip: accepted,
 				...(replay ? { sourceTip: tip, replay } : {}),
 				worktreeRemoved: true,
 				localBranchRemoved: true,
-				remoteBranchRemoved: context.remoteBranchRemoved ?? data.remoteBranchRemoved ?? false,
+				remoteBranchRemoved: removed,
 			};
 		};
 		if (action === "finish" || wrap) {

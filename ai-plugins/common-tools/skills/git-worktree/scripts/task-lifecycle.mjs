@@ -1,0 +1,191 @@
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { check, git, run } from "./task-git.mjs";
+import { remoteSnapshot, taskBranch } from "./task-remote.mjs";
+import { changeOwner, verifyRecovery } from "./handoff.mjs";
+
+// A closure receipt outlives the active registration. It never grants permission to delete a ref.
+export function closure(data, tip, targetTip, accepted, archive, review, removed, keepReason) {
+	const remote = data.remote ?? data.removedRemote;
+	const retained = remote && !removed;
+	return {
+		task: data.task,
+		root: data.root,
+		label: data.label,
+		branch: data.branch,
+		title: data.title,
+		target: data.target,
+		tip,
+		targetTip,
+		deliveredTip: archive ? undefined : accepted,
+		disposition:
+			review?.mode ?? (archive ? "experiment" : data.replay ? "replayed" : tip === data.base ? "empty" : "contained"),
+		state: archive ? "ARCHIVED" : "COMPLETED",
+		createdBy: data.createdBy,
+		closedBy: data.owner,
+		history: data.history ?? [],
+		followUp: { owner: data.owner, revision: 0, history: [] },
+		closedAt: new Date().toISOString(),
+		worktreeRemoved: true,
+		localBranchRemoved: !archive,
+		remote,
+		remoteBranchRemoved: removed,
+		keepReason: retained ? (keepReason ?? (archive ? "保留已审阅的原始历史" : "仅回收本地，远端保留")) : undefined,
+	};
+}
+
+export function readClosure(file, root, task) {
+	const info = lstatSync(file);
+	check(info.isFile() && info.size <= 512 * 1024, "回执文件异常");
+	const data = JSON.parse(readFileSync(file, "utf8"));
+	check(
+		data.root === root &&
+			data.task === task &&
+			data.branch === taskBranch(task, data.label) &&
+			(data.phase === "archived" || data.state === "COMPLETED"),
+		"收尾回执归属异常",
+	);
+	return data;
+}
+
+export function transferFollowUp(record, values, owner, recover) {
+	const from = record.followUp;
+	check(
+		record.tip === values.tip && from?.owner && owner && record.remote && !record.remoteBranchRemoved,
+		"仅可移交有回执的保留远端的复查责任",
+	);
+	const to = recover ? verifyRecovery(values, from.owner, from.revision) : values.transfer;
+	check(to && to !== from.owner && (recover || owner === from.owner), "仅复查负责人可主动交接");
+	return changeOwner(from, to, recover ? values.ended : "transferred", values.observed, values.interruptedTurn);
+}
+
+function contains(root, ancestor, tip) {
+	if (!ancestor || !tip) return null;
+	if (ancestor === tip) return true;
+	const status = run(root, ["merge-base", "--is-ancestor", ancestor, tip], [0, 1, 128]).status;
+	return status === 128 ? null : status === 0;
+}
+
+function belongs(item, thread) {
+	return (
+		!thread ||
+		[item.owner, item.closedBy, item.createdBy, item.followUpOwner].includes(thread) ||
+		[...(item.history ?? []), ...(item.followUpHistory ?? [])].some((row) => row.id === thread)
+	);
+}
+
+// The task state describes the checkout. Publication and delivery are independent facts.
+export function lifecycle(root, common, tasks, { remote, thread }) {
+	const local = new Map();
+	const tracking = new Map();
+	const refs = git(root, "for-each-ref", "--format=%(refname)%09%(objectname)", "refs/heads", "refs/remotes/origin");
+	for (const entry of refs.split("\n").filter(Boolean)) {
+		const [ref, sha] = entry.split("\t");
+		if (ref.startsWith("refs/heads/")) local.set(ref.slice("refs/heads/".length), sha);
+		else tracking.set(ref.slice("refs/remotes/origin/".length), sha);
+	}
+	const live = remote ? remoteSnapshot(root) : null;
+	const heads = live?.heads ?? tracking;
+	const claimed = new Set();
+	const remoteState = (name, tip, originId, removed = false) => {
+		if (!name) return "NONE";
+		if (live && originId && live.originId !== originId) return "ORIGIN_CHANGED";
+		if (!heads.has(name)) return live ? "ABSENT" : "UNTRACKED";
+		if (removed) return live ? "REAPPEARED" : "TRACKING_DIFFERS";
+		if (heads.get(name) !== tip) return live ? "CHANGED" : "TRACKING_DIFFERS";
+		claimed.add(name);
+		return live ? "PRESENT" : "TRACKED";
+	};
+	for (const item of tasks) {
+		item.remoteState = remoteState(item.remote, item.publishedTip, item.originId);
+		item.observedRemoteTip = heads.get(item.remote ?? item.publishPending?.name ?? item.branch) ?? null;
+		delete item.originId;
+		if (item.state === "CHECK") continue;
+		const target = local.get(item.target);
+		item.targetTip = target;
+		item.sourceContained = contains(root, item.tip, target);
+		item.publication =
+			item.tip === item.base
+				? "NO_COMMITS"
+				: !item.remote
+					? "LOCAL_ONLY"
+					: item.publishedTip === item.tip
+						? "PUBLISHED"
+						: contains(root, item.publishedTip, item.tip)
+							? "LOCAL_AHEAD"
+							: "CHECK";
+		if (item.state === "CLEANUP_PENDING") item.next = "finish";
+		else if (item.state === "REPLAY_PENDING") item.next = "review-replay";
+		else if (item.sourceContained) item.next = "review-wrap";
+		else if (item.publication === "PUBLISHED") item.next = "inspect-retained";
+		if (["LOCAL_ONLY", "LOCAL_AHEAD"].includes(item.publication) && !item.sourceContained && !item.replay) {
+			const ready = contains(root, item.base, heads.get(item.target));
+			const conflict = item.remote ? item.remoteState !== (live ? "PRESENT" : "TRACKED") : !!item.observedRemoteTip;
+			item.publishCheck = conflict
+				? "CHECK_REMOTE"
+				: ready === false
+					? "BASE_NOT_PUBLISHED"
+					: ready === true
+						? "RECHECK_PUBLISH"
+						: "UNKNOWN";
+			item.next = "review-publish";
+		}
+		if (item.state === "PAUSED") item.next = "review-resume";
+		if (!target || item.publication === "CHECK" || (live && item.remote && item.remoteState !== "PRESENT"))
+			item.next = "review-drift";
+	}
+
+	const closed = [];
+	for (const name of readdirSync(common)) {
+		const match = /^worktree-(closed|archive)-([a-f0-9]{16})\.json$/.exec(name);
+		if (!match) continue;
+		const task = match[2],
+			receipt = join(common, name);
+		try {
+			const rec = readClosure(receipt, root, task);
+			const recorded = rec.remote;
+			const current = remoteState(recorded?.name, recorded?.tip, recorded?.originId, rec.remoteBranchRemoved);
+			const row = {
+				task,
+				receipt,
+				branch: rec.branch,
+				title: rec.title,
+				tip: rec.tip,
+				target: rec.target,
+				state: rec.state ?? "ARCHIVED",
+				disposition: rec.disposition ?? "experiment",
+				targetTip: rec.targetTip,
+				deliveredTip: rec.deliveredTip,
+				closedAt: rec.closedAt ?? rec.updatedAt,
+				createdBy: rec.createdBy,
+				closedBy: rec.closedBy ?? rec.owner,
+				history: rec.history,
+				followUpOwner: rec.followUp?.owner ?? rec.owner,
+				followUpHistory: rec.followUp?.history,
+				followUpRevision: rec.followUp?.revision,
+				worktreeRemoved: rec.worktreeRemoved ?? true,
+				localBranchRemoved: rec.localBranchRemoved ?? false,
+				localTip: local.get(rec.branch) ?? null,
+				remote: recorded?.name,
+				publishedTip: recorded?.tip,
+				observedRemoteTip: heads.get(recorded?.name) ?? null,
+				remoteBranchRemoved: rec.remoteBranchRemoved ?? false,
+				remoteState: current === "PRESENT" ? "RETAINED" : current,
+				keepReason: rec.keepReason,
+			};
+			if (belongs(row, thread)) closed.push(row);
+		} catch {
+			closed.push({ task, receipt, state: "CHECK" });
+		}
+	}
+	// A legacy remote without a matching task and tip is a lead, never an ownership assertion.
+	const unattributedRemotes = [...heads]
+		.filter(([name]) => name.startsWith("task-") && !claimed.has(name))
+		.map(([name, tip]) => ({ name, tip, owner: null }));
+	return {
+		tasks: tasks.filter((row) => belongs(row, thread) || row.state === "CHECK"),
+		closed,
+		remoteSource: live ? "origin" : "tracking",
+		unattributedRemotes,
+	};
+}
