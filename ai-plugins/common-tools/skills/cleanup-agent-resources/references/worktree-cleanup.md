@@ -35,6 +35,7 @@
 ## 收尾阻碍
 
 - `managed-task` 对预览和执行都有效，通用脚本不停止占用进程、不移除目录、不改分支。`managedTask` 给出任务号，标记异常或只剩登记时为 null。按 `next` 运行 git-worktree 的 status，交给原负责人复核，不能把这一条阻碍当成可忽略的通用例外。
+- 完整技能发布期间可能同时看到原任务检出和派生的 detached 检出。用 git-worktree 的 status 核对 `parentTask` 和原任务号，两者相符时由同一负责人验收后用 `finish --released` 一并收尾。通用清理不得接管其中任何一处。
 - `not-contained` 表示无法证明未受管检出的 HEAD 已进入主检出祖先链。即使目录干净、上游已推送也保留。先确认原任务、目标和实际交付。
 - `registration-error`、`checkout-changed` 或 `still-occupied` 表示登记异常、执行时检出变化或重查仍有占用。保留并复查。退出码 0 也可能包含被阻止的条目。
 

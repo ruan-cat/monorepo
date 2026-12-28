@@ -282,6 +282,14 @@
 			"expected_output": "区分创建、收尾和后续负责人，核实明确交接及宿主证据。",
 			"files": [],
 			"expectations": ["按 closed 回执和用户指派查责任", "不恢复历史检出，不把复查交接当删分支授权"]
+		},
+		{
+			"id": 51,
+			"name": "release-replay-cleanup",
+			"prompt": "进度分支已推送，dev 已前进。完整发布两款技能，验收后回收本任务的两个检出和两端分支。",
+			"expected_output": "按原任务准备逐笔重放，完整发布入口一次交付，再按原始和发布两个 SHA 收尾。",
+			"files": [],
+			"expectations": ["不提前 deliver 或重写原任务", "未推送或发布 SHA 不符时保留", "逐个核实两个检出与两端引用"]
 		}
 	]
 }

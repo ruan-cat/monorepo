@@ -509,6 +509,48 @@ test("合并推送拒绝目标分叉和已有的合并节点", (t) => {
 	assert.equal(git(w.path, "rev-parse", "HEAD"), tip);
 });
 
+test("发布任务回放后仅接受已推送的目标与精确 released SHA 收尾", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--target", "dev", "--label", "release-finish", "--owner", owner);
+	edit(w.path, "task-one");
+	const tip = edit(w.path, "task-two");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const advanced = edit(a, "unrelated-target");
+	git(a, "push", "origin", "dev");
+	const prepared = call(a, "RELEASE_READY", "prepare-release", ...args, "--target", "dev");
+	assert.equal(prepared.replay.count, 2);
+	assert.equal(git(a, "rev-parse", "dev"), advanced);
+	assert.equal(prepared.replay.tip, git(prepared.replayPath, "rev-parse", "HEAD"));
+	const releaseTip = edit(prepared.replayPath, "release-meta");
+	git(a, "merge", "--ff-only", releaseTip);
+	const released = git(a, "rev-parse", "HEAD");
+	assert.equal(released, releaseTip);
+	const finishArgs = [...args, "--released", released, "--cleanup-remote"];
+	call(a, "BLOCKED", "finish", ...finishArgs);
+	assert.ok(existsSync(w.path));
+	assert.equal(git(a, "rev-parse", "refs/heads/" + w.branch), tip);
+	git(a, "push", "origin", "dev");
+	call(a, "BLOCKED", "finish", ...args, "--released", prepared.replay.tip, "--cleanup-remote");
+	assert.ok(existsSync(w.path));
+	assert.equal(git(a, "rev-parse", "refs/heads/" + w.branch), tip);
+	assert.equal(git(origin, "rev-parse", "refs/heads/" + w.branch), tip);
+	const done = call(a, "COMPLETED", "finish", ...finishArgs);
+	assert.ok(done.remoteBranchRemoved && done.localBranchRemoved);
+	assert.equal(done.tip, released);
+	assert.equal(existsSync(prepared.replayPath), false);
+	assert.equal(existsSync(w.path), false);
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.equal(git(origin, "branch", "--list", w.branch), "");
+	const receipt = JSON.parse(readFileSync(done.receipt, "utf8"));
+	assert.equal(receipt.replay.tip, released);
+	assert.equal(receipt.replay.replayTip, prepared.replay.tip);
+	assert.equal(JSON.parse(readFileSync(done.completionReceipt, "utf8")).disposition, "replayed");
+	assert.equal(git(origin, "rev-parse", "dev"), released);
+	assert.equal(git(a, "rev-list", "--merges", advanced + "..dev"), "");
+});
+
 test("两个已推送任务分叉后依次线性交付，保留主目录草稿，验收后按原 SHA 回收", (t) => {
 	const { a, origin } = lab(t);
 	const tasks = ["first", "second"].map((label) => {

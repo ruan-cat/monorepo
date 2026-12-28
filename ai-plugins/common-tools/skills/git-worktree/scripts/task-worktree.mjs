@@ -208,11 +208,12 @@ async function main() {
 				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
 				"deliver and *-replay accept --include-local <remoteSHA>..<localSHA> for a reviewed linear target range",
 				"prepare-replay --target <branch> --task <task> --tip <sourceSHA>",
+				"prepare-release --target <branch> --task <task> --tip <sourceSHA> (detached only)",
 				"review-replay|refresh-replay --task <task> --tip <sourceSHA> --candidate <detachedSHA>",
 				"cancel-replay --task <task> --tip <sourceSHA> (empty replay only)",
 				"deliver --direct --target <branch> --task <task> --tip <sourceSHA> --candidate <detachedSHA> [--accept <path> ...] --validation <summary> [--defer-cleanup|--cleanup-remote]",
 				"integrate --task <task> --tip <reviewedSHA>",
-				"finish --task <task> --tip <sourceSHA> [--cleanup-remote]",
+				"finish --task <task> --tip <sourceSHA> [--released <releaseSHA>] [--cleanup-remote]",
 			],
 		};
 	const { values } = parseArgs({
@@ -247,6 +248,7 @@ async function main() {
 			"follow-up": { type: "boolean" },
 			"include-local": { type: "string" },
 			candidate: { type: "string" },
+			released: { type: "string" },
 			accept: { type: "string", multiple: true },
 			validation: { type: "string" },
 			"cleanup-remote": { type: "boolean" },
@@ -279,7 +281,13 @@ async function main() {
 	const statusOnly = action === "status" && Object.keys(values).every((k) => k === "thread" || k === "remote");
 	check(statusOnly || !("thread" in values || "remote" in values), "仅 status 可按线程或实时远端盘点");
 	const delivering = action === "deliver";
-	const prepare = action === "prepare-replay";
+	const release = action === "prepare-release";
+	const prepare = action === "prepare-replay" || release;
+	const released = values.released;
+	check(
+		released === undefined || (action === "finish" && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(released)),
+		"仅 finish 可指定已验收的发布完整 SHA",
+	);
 	const reviewing = action === "review-replay";
 	const refresh = action === "refresh-replay";
 	const cancel = action === "cancel-replay";
@@ -577,7 +585,7 @@ async function main() {
 		if (data.integration) {
 			context.replayPath = data.integration.path;
 			check(
-				(action === "finish" && data.delivered) ||
+				(action === "finish" && (data.delivered || released)) ||
 					(!data.delivered &&
 						(reviewing ||
 							refresh ||
@@ -586,7 +594,7 @@ async function main() {
 							(update && !values.transfer && !values.reviewer && !values.kind))),
 				"已有整合现场，只能在原任务审阅、刷新、交付或验收后 finish",
 			);
-		} else check(!reviewing && !refresh && !manual && !cancel, "没有登记的整合现场");
+		} else check(!reviewing && !refresh && !manual && !cancel && !released, "没有登记的整合现场");
 		if (recover) {
 			check(
 				data.createdAt && data.owner && !data.delivered && !data.remoteBranchRemoved,
@@ -796,6 +804,10 @@ async function main() {
 				return { ...context, status: "REPLAY_CANCELLED", tip };
 			}
 			const ready = { status: "REPLAY_READY", before, sourceTip: tip, target };
+			if (release) {
+				const proof = replaySeries(root, data, tip, before, undefined, open, context);
+				return { ...context, ...ready, status: "RELEASE_READY", replay: proof };
+			}
 			if (prepare) {
 				const result = prepareReplay(data, tip, before, open);
 				return { ...context, ...ready, ...result };
@@ -827,8 +839,27 @@ async function main() {
 			replay = validateReview(data, report, values.accept ?? [], values.validation);
 			context.sourceTip = tip;
 			context.replay = replay;
-		} else if (cleanupRemote || (values.direct && data.remote)) ownCheckpoint();
-		if (data.replay) {
+		} else if (!released && (cleanupRemote || (values.direct && data.remote))) ownCheckpoint();
+		// A locked release appends its own commits to the exact replay. Bind both endpoints,
+		// and never accept a detached checkout or an equivalent patch as proof of publication.
+		if (released && data.delivered)
+			check(replay?.mode === "release" && replay.tip === released, "已验收的发布提交变化");
+		if (released && !data.delivered) {
+			const session = data.integration;
+			check(!replay && !session.review && !session.refresh && !session.removed, "整合现场不适用发布收尾");
+			ownCheckpoint();
+			verifyReplay(data, tip, released, true);
+			linear(root, session.before, released);
+			linear(root, released, before);
+			requireTarget(root, target, before);
+			const count = sourceSeries(root, data, tip, session.before).length;
+			const copies = git(root, "rev-list", "--reverse", session.before + ".." + released).split("\n");
+			check(copies.length > count, "缺少逐笔重放后的发布提交");
+			const proof = replaySeries(root, data, tip, session.before, copies[count - 1]);
+			replay = { ...proof, mode: "release", replayTip: proof.tip, tip: released };
+			Object.assign(data, { delivered: tip, replay, requirePush: true });
+			persist();
+		} else if (data.replay) {
 			check(
 				action === "finish" &&
 					data.delivered === tip &&
@@ -844,6 +875,10 @@ async function main() {
 				const report = reviewReplay(data, tip, replay.tip);
 				const proof = validateReview(data, report, replay.requiredPaths, replay.validation);
 				check(JSON.stringify(proof) === JSON.stringify(replay), "人工整合回执不匹配");
+			} else if (replay.mode === "release") {
+				check(data.integration?.before === replay.before && data.integration.source === tip, "发布基线变化");
+				replaySeries(root, data, tip, replay.before, replay.replayTip);
+				linear(root, replay.replayTip, replay.tip);
 			} else replaySeries(root, data, tip, replay.before, replay.tip);
 		}
 		const finish = async (end) => {
@@ -895,7 +930,7 @@ async function main() {
 			if (replay) {
 				ownCheckpoint();
 				requireTarget(root, target, end);
-				if (replay.mode === "reviewed") {
+				if (replay.mode === "reviewed" || replay.mode === "release") {
 					receipt = join(common, "worktree-replay-" + task + ".json");
 					save(receipt, { task, branch, target, base: data.base, owner, replay });
 				}

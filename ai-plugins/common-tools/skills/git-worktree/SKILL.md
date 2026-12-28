@@ -32,6 +32,8 @@ metadata:
 
 ## 同一任务遇到交付冲突
 
+完整技能发布有独立的带锁入口。进度分支已推送且与 dev 分叉时，按 [完整发布的重放与回收](references/task-worktree.md#完整技能发布的分叉收尾) 用 `prepare-release` 生成候选。发布验收后用原任务 SHA 和 `finish --released <发布完整SHA>` 核验两处检出。不要先推送 dev。
+
 「进度已推，和 dev 的任务表冲突了，整理成有意义的线性提交再交付。」一个业务任务沿用一个编号和一条进度分支。先查 `status`，已有 `REPLAY_PENDING` 就复用其 `integration.path`，不要再次 start 或给临时目录建分支、publish。只问为什么有两个目录时，只读核对 `parentTask` 和实际检出。
 
 只有已获直接合入及推送授权的本线程独占普通任务，才按 [人工整合与复验](references/task-worktree.md#人工整合与复验) 处理。自动重放因冲突停止且返回 `next: prepare-replay` 时，先核实原任务和目标未变，再用该入口。在登记的 detached 目录解决冲突、按业务分组提交，运行 `review-replay`，逐项审阅并实际复验。目标前进用 `refresh-replay` 后重审。带原 SHA、候选 SHA 和验收依据交付，收尾仍用原 SHA。未获授权、归属不明、共享或无法判断取舍时保留。
@@ -45,6 +47,10 @@ metadata:
 - 打开对话、查看历史和刷新列表不变更归属。交接不自动提交、发布、恢复暂停或清理，保留独有草稿。
 
 ## 任务归属和收尾
+
+向维护线程报障只移交问题。原负责人继续负责现场，直到明确交接并回读新负责人。按任务号把所有 `parentTask` 相同的检出一起核对。已明确要求收全的，复用原授权，逐项回读目标、目录与登记、本地引用、`git ls-remote --heads origin refs/heads/<任务分支>`。查询失败不能当作不存在。缺项写明原因、下一步和负责人。
+
+中断后先查状态，只补未完成步骤。CLEANUP_PENDING 先复核原任务和已推送目标。仅在确认是本次提交的自有说明、内容已提交且不再占用时移除遗留的 `commit-message.txt`，再继续 finish。长期协作任务保留原类型，分开核对已交付范围和在研成果，不为通过独占检查改成 work。
 
 - 「这个线程可以关了吗」按 [整段会话清点](references/task-worktree.md#整段会话清点) 逐仓查 `status --thread <线程ID>`，有远端且获准读取时加 `--remote`。检查所有轮次的 tasks、closed 和 unattributedRemotes。列出未交付、需复查推送、保留的分支、原因和后续负责人。证据不全就标未知，不因本地登记清零宣称全部清理。
 - RECHECK_PUBLISH 提示复核阻碍和授权，不自动恢复、推送或删除。COMPLETED 后检查 retainedRemote，明确要保留远端时可在实际收尾命令加 `--keep-reason "跨机查看"`。已关闭任务的 `--follow-up` 只交接复查责任，不接管资源。不要根据旧创建者身份重复派单或重复询问用户。
