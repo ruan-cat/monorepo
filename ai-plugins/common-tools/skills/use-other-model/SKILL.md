@@ -19,6 +19,7 @@ description: >-
   单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
   方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。
   On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
+  仅要求拟定只读执行任务包、暂不启动代理时也用本技能，只交付任务包，不启动执行。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo

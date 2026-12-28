@@ -11,6 +11,7 @@ description: >-
   Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or
   archive directory. Also use when asked to generate a Claude Code `/goal`, Codex `/goal`, or do-long-task prompt.
   Do not use for one-off edits, Q&A, formatting, changesets, release notes, or pure planning that has not started execution.
+  中断后从 OpenSpec 的 tasks.md 继续执行剩余检查点（checkpoint）时，用本技能恢复进度和推进实施。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo

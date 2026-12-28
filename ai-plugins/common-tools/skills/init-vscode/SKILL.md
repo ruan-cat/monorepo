@@ -9,6 +9,7 @@ description: >-
   只要用户提到初始化 vscode、编辑器配置、工作区设置、扩展替换/弃用迁移、行尾统一、EOL、CRLF/LF、
   幽灵修改、团队规范、VSCode 启动慢、大仓库性能、文件监听降噪、搜索索引优化，都应该使用本技能。
   也适用于 Oxfmt 和 rumdl 保存配置、配置文件折叠及文件嵌套。
+  也处理 Vite+ 项目的编辑器首次保存问题，包括同版本 vp fmt 和 Oxfmt 产生不同的末尾换行。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo

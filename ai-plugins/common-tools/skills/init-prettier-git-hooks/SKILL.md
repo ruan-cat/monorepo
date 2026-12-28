@@ -6,6 +6,7 @@ description: >-
   prettier-plugin-lint-md 版本漂移、插件加载失败、git hooks、EOL、CRLF/LF 和幽灵修改问题，
   也适用于修复任意目标仓库里已有的危险 post-commit。
   支持迁移至 Oxfmt，配合 rumdl MD089 保留 Markdown 中英文与数字间距。
+  也用于排查 Nuxt MDC 文档格式化后表格与组件闭合位置错乱、组件层级变化，保留 content 目录的格式检查。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
