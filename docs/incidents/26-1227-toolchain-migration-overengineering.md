@@ -57,7 +57,16 @@ export default defineHandler(() => redirect("/favicon.svg", 302));
 
 [后两轮复验](https://github.com/ruan-cat/monorepo/blob/4364e0ef6e66067c6f2ee61de9491cd1c29898ae/openspec/changes/02-26-1225-migrate-tsup-to-tsdown/tasks.md#L122-L141) 分开比较。七包移除许可处理后，压缩包根许可与仓库原文一致，离线安装验证 16 个 ESM 入口、7 个 CJS 入口和 3 个 CLI。随后精简依赖配置，四包重建的 77 个文件与该轮基线逐字节一致。反例是 Domains 浏览器脚本，去掉内联会报 `ReferenceError: consola is not defined`，因此仅该 IIFE 保留整体内联。
 
-此处解决的是迁移引入的额外复杂度和接口可读性问题。`pnpm run typecheck` 仍有 9 条已知测试诊断，装包类型正例仍有 5 组延期，分别见 [03 未完成任务](https://github.com/ruan-cat/monorepo/blob/9ca9cbd156482281a309470d791a5a80564a2871/openspec/changes/03-26-1225-upgrade-typescript-7-1/tasks.md#L156-L177)。
+本次修复解决了迁移引入的额外复杂度和接口可读性问题。[当时的验收快照](https://github.com/ruan-cat/monorepo/blob/9ca9cbd156482281a309470d791a5a80564a2871/openspec/changes/03-26-1225-upgrade-typescript-7-1/tasks.md#L156-L177) 还留有 9 条测试诊断和 5 组装包类型失败。后续已修复 9 条测试诊断，普通布局下根检查与强制检查均通过，详见 [Nitro 与 TSConfig 复验](./26-1228-nitro-tsconfig-boundaries.md#复验实证)。
+
+### 装包检查失败时怎样决定是否继续
+
+在工作区外用相同的编译器和宿主分别安装基线包与候选包。两轮正例均通过 28/33，5 组失败的位置和错误码一致。33 个负例均在错误调用处命中预期诊断。正例本来就可能退出非零，不能只看退出码判断错误参数是否仍会被拒绝。
+
+- **先去掉自己的封装。** TS 5.0.4 只导入 Vue Router 的 `RouteRecordRaw` 仍报同样 9 条。单独导入 Vue 已报 6 条，加入 `useAxios` 封装才多出 TS2383。忽略这一行无法消除前 6 条。
+- **只换编译器验证。** 同一份 `useAxios` 封装在 TS 5.5.4 只剩 TS2383，在 5.6.2 通过。仅当旧编译器确实阻塞用户且只剩这一处时，才评估单行 `@ts-ignore`，注明受影响版本、上游缺陷及移除条件。原有错误请求字段仍须触发 TS2322。
+- **补依赖前先做隔离对照。** VuePress 预设原有 22 条诊断，试装 14 个可选包消除了原先 15 条缺模块错误，却引入更多声明冲突，总数增至 82。不能据此要求所有消费者安装这些包。
+- **按实际影响收尾。** 公开入口新增失败、负例失效或正常构建受阻时立即排查。存量问题保留 [原始结果](../../openspec/changes/archive/26-1229-03-26-1225-upgrade-typescript-7-1/agent-evidence/26-1228-type-consumers.md) 和 [重启条件](../../openspec/changes/archive/26-1229-03-26-1225-upgrade-typescript-7-1/agent-findings.md#有条件重启的类型问题)。非公开产物仅作定位对照，接受现状或延期都不能记作修复通过。
 
 ## 长计划怎样和维护者预演
 
