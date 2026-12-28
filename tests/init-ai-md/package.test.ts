@@ -187,6 +187,17 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(guide).toContain("status --porcelain --ignored");
 	});
 
+	test("冲突处理沿用原任务，区分自动重放和人工验收", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		const guide = readFileSync(resolve(skillRoot, "../git-worktree/references/task-worktree.md"), "utf8");
+		expect(git).toMatch(/prepare-replay.*原授权.*REPLAY_PENDING.*parentTask.*禁止再 start 或推送候选分支/);
+		expect(git).toMatch(/review-replay.*逐项审阅.*实际验收.*refresh-replay.*重审/);
+		expect(git).toMatch(/自动重放须逐笔复验.*人工整合须由脚本复核.*目标包含关系/);
+		expect(guide).toMatch(
+			/### 人工整合与复验[\s\S]*--candidate <C> --accept.*--validation[\s\S]*finish --task <编号> --tip <S>/,
+		);
+	});
+
 	test("独立任务在执行中逐组提交推送，保留用户合并决定权", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
