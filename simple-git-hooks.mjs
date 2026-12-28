@@ -14,6 +14,7 @@ export default {
 	// 技能目录中的 lint-staged.config.mjs 是分发模板，不能接管本仓的暂存任务。
 	// 共享钩子的旧分支可能尚无检查器。当前分支若误删脚本则仍需报错。
 	"pre-commit":
+		"if test -f scripts/check-links.mjs || git cat-file -e HEAD:scripts/check-links.mjs 2>/dev/null; then node scripts/check-links.mjs; fi && " +
 		worktreeHook("GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged --config ./lint-staged.config.js --concurrent false", [
 			"oxfmt",
 			"rumdl",
