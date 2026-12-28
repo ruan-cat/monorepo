@@ -278,6 +278,19 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		60_000,
 	);
 
+	test.skipIf(lycheeMissing)("方括号文档按字面路径检查，不替换为通配符匹配结果", () => {
+		linkFixture(({ write, node, cwd }) => {
+			write("docs/[project].md", "[缺失](missing.txt)\n");
+			write("docs/p.md", "# sibling\n");
+			const dump = node(["--dump-inputs"]);
+			expect(dump.status, dump.stderr).toBe(0);
+			expect(pathsFromOutput(dump.stdout, cwd)).toEqual(["docs/[project].md", "docs/p.md"]);
+			const check = node();
+			expect(check.status, check.stderr).toBe(2);
+			expect(check.stdout + check.stderr).toContain("missing.txt");
+		});
+	});
+
 	test("无 Markdown 时清单为空且入口报告状态", () => {
 		linkFixture(({ node }) => {
 			const listed = node(["--list"]);

@@ -25,7 +25,8 @@ const inputs = paths
 		if (/[\r\n]/.test(path) || !lstatSync(path).isFile()) {
 			throw new Error(`Unsupported Markdown input: ${JSON.stringify(path)}`);
 		}
-		return `./${path}\n`;
+		// Lychee also expands globs inside --files-from, including route names like [id].md.
+		return `./${path.replace(/[\[\]*?]/g, "[$&]")}\n`;
 	})
 	.join("");
 
