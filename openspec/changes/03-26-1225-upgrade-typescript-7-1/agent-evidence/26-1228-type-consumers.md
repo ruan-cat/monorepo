@@ -54,6 +54,8 @@ pathResolve(".");
 
 TS 5.0.4、Vue 3.5.47、Vue Router 4.6.5、unplugin-vue-router 0.12.0。自动导入单独通过，路由单独报 9 条。只导入 `vue-router` 的 `RouteRecordRaw` 也有相同 9 条，Vue 贡献 6 条，路由声明贡献 3 条。负例命中 TS2345。对照宿主 Vue 3.3.13 与 Vue Router 4.4.5 下，组合正例及插件选项的函数赋值通过，两个错误参数均报 TS2345。
 
+旧 Vue 组合仅用于分离路由诊断。`@vueuse/integrations@13.9.0` 声明的 Vue peer 范围是 `^3.5.0`，不能把 Vue 3.3.13 当成同时使用两个入口的推荐方案。
+
 ### 12.2 VueUse
 
 ```ts
@@ -111,7 +113,16 @@ TS 7.1.2 与 VuePress 2.0.0-rc.20 下，22 条包括 15 条缺模块、4 条 Mat
 | VitePress 预设按原配置检查      | 退出 0   | 退出 0                                                     |
 | 额外开启预设完整声明检查        | 17 条    | 147 条，含 Vue 编译器缺少 Babel 类型                       |
 
-复核 13.1 时，在根执行 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit --skipLibCheck false`。普通布局的 17 条仍为 Leelaa 6、Nolebase 2、Teek 8、VitePress 1。未更新上游，保留待办。
+复核 13.1 时，在根执行 `pnpm exec tsc -p packages/vitepress-preset-config/tsconfig.build.json --noEmit --skipLibCheck false`。普通布局仍有 17 条。2026-12-28 对照 [包清单](../../../../packages/vitepress-preset-config/package.json)、锁文件和 npm 注册表，在各自允许范围内未发现更高稳定版。
+
+| 包                                                                                                                | 允许范围  | 锁定版与范围内最新稳定版 | 诊断                         |
+| ----------------------------------------------------------------------------------------------------------------- | --------- | ------------------------ | ---------------------------- |
+| [@leelaa/vitepress-plugin-extended](https://registry.npmjs.org/@leelaa%2Fvitepress-plugin-extended)               | `^1.0.7`  | 1.0.7                    | 6 条组件声明缺失             |
+| [@nolebase/vitepress-plugin-git-changelog](https://registry.npmjs.org/@nolebase%2Fvitepress-plugin-git-changelog) | `^2.18.2` | 2.21.1                   | 2 条组件声明缺失             |
+| [vitepress-theme-teek](https://registry.npmjs.org/vitepress-theme-teek)                                           | `^1.5.5`  | 1.6.3                    | 8 条组件和 Markdown 类型诊断 |
+| [vitepress](https://registry.npmjs.org/vitepress)                                                                 | `^1.6.x`  | 1.6.4                    | 1 条 Token 自引用            |
+
+当日 VitePress 的 `next` 为 2.0.0-alpha.21，在现有 peer 范围外。等对应稳定版或相关声明依赖变化后，先对照这四组原始诊断，再重跑 12.3 和 12.4 的正反例。不要仅凭包内构建通过关闭第 13.1 项。
 
 复核 13.2 时，在上条命令后加 `--traceResolution`，核对从 `@vue/compiler-core/dist/compiler-core.d.ts` 发起的 `@babel/types` 查找。Vue 编译器 3.5.47 的声明导入该模块，清单直接声明了 `@babel/parser`。从 parser 位置在两种布局中都能解析到 Babel types 7.29.17。从 compiler-core 位置只有普通布局能解析到 `@babel/types/lib/index.d.ts`。全局虚拟存储下在完整声明检查中报 TS2307，另用 `vue-tsc -p tsconfig.docs.json --skipLibCheck false --noEmit --emitDeclarationOnly false --incremental false` 复现同一位置。参见 [Vue #6891](https://github.com/vuejs/core/issues/6891) 的同类历史现象。
 
