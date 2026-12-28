@@ -189,6 +189,7 @@ test("两个已推送任务分叉后依次线性交付，保留主目录草稿�
 	for (const { w, args, tip } of tasks) {
 		const result = call(a, "PUSHED", "deliver", "--direct", "--defer-cleanup", "--target", "dev", ...args);
 		assert.equal(result.replay.count, 2);
+		assert.ok(!call(a, "STATUS", "status").worktrees.some((row) => row.role === "replay"));
 		assert.equal(result.sourceTip, tip);
 		assert.notEqual(result.tip, tip);
 		assert.equal(git(origin, "rev-parse", "dev"), result.tip);
@@ -220,7 +221,11 @@ test("进度分支冲突或有其他引用时不改目标，不重写远端，�
 	const attempt = () => call(a, "BLOCKED", "deliver", "--direct", "--cleanup-remote", "--target", "dev", ...args);
 	assert.match(attempt().reason, /其他引用/);
 	git(a, "tag", "-d", "shared");
-	assert.match(attempt().reason, /冲突/);
+	const conflict = attempt();
+	assert.match(conflict.reason, /冲突/);
+	assert.equal(conflict.next, "prepare-replay");
+	assert.deepEqual(conflict.conflicts, ["same"]);
+	assert.equal(conflict.conflictCommit, tip);
 	assert.equal(git(origin, "rev-parse", "dev"), before);
 	assert.equal(git(origin, "rev-parse", w.branch), tip);
 	assert.equal(git(a, "worktree", "list", "--porcelain").split("worktree ").length, 3);
@@ -250,4 +255,197 @@ test("未授权删远端时直接交付只回收本地，远端追加时拒绝�
 	assert.equal(git(origin, "rev-parse", next.branch), later);
 	assert.equal(git(origin, "rev-parse", "dev"), before);
 	assert.ok(existsSync(next.path));
+});
+
+function conflictLab(t) {
+	const { a, origin, b } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "types", "--owner", owner);
+	edit(w.path, "implementation");
+	edit(w.path, "tasks.md");
+	edit(w.path, "reverted");
+	git(w.path, "rm", "reverted");
+	git(w.path, "commit", "-m", "withdraw experiment");
+	const tip = edit(w.path, "index.md");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	for (const name of ["tasks.md", "index.md", "findings.md"]) {
+		writeFileSync(join(a, name), "target\n");
+		git(a, "add", name);
+	}
+	git(a, "commit", "-m", "parallel work");
+	git(a, "push", "origin", "dev");
+	const before = git(a, "rev-parse", "HEAD");
+	const target = ["--target", "dev"];
+	const run = (status, action, ...extra) => call(a, status, action, ...args, ...extra);
+	const prep = run("REPLAY_READY", "prepare-replay", ...target);
+	const dir = prep.replayPath;
+	function resolveGroups() {
+		git(dir, "restore", "--staged", "--", "implementation");
+		for (const name of prep.conflicts) {
+			writeFileSync(join(dir, name), "target\n" + name + "\n");
+			git(dir, "add", name);
+		}
+		git(dir, "commit", "-m", "resolve docs");
+		git(dir, "add", "implementation");
+		git(dir, "commit", "-m", "ship implementation");
+		return edit(dir, "findings.md");
+	}
+	const approvals = [
+		"--accept",
+		"index.md",
+		"--accept",
+		"tasks.md",
+		"--accept",
+		"findings.md",
+		"--validation",
+		"保留两侧任务，修订状态，已核对实现与文档",
+	];
+	const deliver = ["--direct", ...target];
+	return { a, b, origin, w, run, prep, target, dir, before, tip, resolveGroups, approvals, deliver };
+}
+
+test("人工整合沿用一个任务，核对冲突、额外修订与验收后按原 SHA 收尾", (t) => {
+	const { a, w, origin, run, prep, dir, before, tip, target, resolveGroups, approvals, deliver } = conflictLab(t);
+	assert.deepEqual(prep.conflicts, ["index.md", "tasks.md"]);
+	assert.equal(git(dir, "branch", "--show-current"), "");
+	assert.equal(git(dir, "rev-parse", "HEAD"), before);
+	assert.equal(existsSync(join(dir, "reverted")), false);
+	const status = call(dir, "STATUS", "status");
+	assert.equal(status.tasks.length, 1);
+	assert.equal(status.tasks[0].state, "REPLAY_PENDING");
+	assert.deepEqual(status.tasks[0].integration.conflicts, prep.conflicts);
+	assert.equal(status.tasks[0].integration.currentTip, before);
+	assert.equal(status.worktrees.find((r) => r.path === dir).parentTask, w.task);
+	assert.equal(status.worktrees.length, 3);
+	run("BLOCKED", "prepare-replay", ...target);
+	for (const cmd of ["publish", "integrate", "wrap", "finish"]) run("BLOCKED", cmd);
+	run("BLOCKED", "deliver", ...deliver);
+	assert.equal(git(origin, "rev-parse", "dev"), before);
+	assert.equal(git(origin, "branch", "--list").split("\n").length, 2);
+	const candidate = resolveGroups();
+	const pin = ["--candidate", candidate];
+	run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals);
+	const review = run("REPLAY_REVIEW", "review-replay", ...pin);
+	assert.equal(review.count, 3);
+	assert.equal(call(dir, "STATUS", "status").tasks[0].integration.review.tip, candidate);
+	assert.deepEqual(review.requiredPaths, ["findings.md", "index.md", "tasks.md"]);
+	run("BLOCKED", "deliver", ...deliver, ...pin, "--validation", "测试通过");
+	run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals.slice(0, -2));
+	run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals, "--accept", "spurious");
+	writeFileSync(join(a, "draft"), "preserve");
+	const result = run("PUSHED", "deliver", ...deliver, ...pin, ...approvals, "--defer-cleanup");
+	assert.equal(result.tip, candidate);
+	assert.equal(result.sourceTip, tip);
+	assert.equal(git(origin, "rev-parse", "dev"), candidate);
+	assert.equal(git(a, "rev-list", "--merges", before + "..dev"), "");
+	assert.equal(git(w.path, "rev-parse", "HEAD"), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.ok(existsSync(dir));
+	writeFileSync(join(dir, "local"), "preserve");
+	run("BLOCKED", "finish", "--cleanup-remote");
+	assert.ok(existsSync(w.path));
+	rmSync(join(dir, "local"));
+	const result2 = run("COMPLETED", "finish");
+	assert.equal(result2.remoteBranchRemoved, false);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(JSON.parse(readFileSync(result2.receipt, "utf8")).replay.tip, candidate);
+	assert.ok(!existsSync(dir) && !existsSync(w.path));
+	assert.equal(readFileSync(join(a, "draft"), "utf8"), "preserve");
+	assert.equal(call(a, "STATUS", "status").worktrees.length, 1);
+});
+
+test("目标前进后沿用同一临时目录重验，旧验收和未经授权的远端操作均无效", (t) => {
+	const { a, w, origin, run, dir, tip, resolveGroups, approvals, deliver } = conflictLab(t);
+	const candidate = resolveGroups();
+	const pin = ["--candidate", candidate];
+	run("REPLAY_REVIEW", "review-replay", ...pin);
+	const latest = edit(a, "spec");
+	git(a, "push", "origin", "dev");
+	assert.equal(call(a, "STATUS", "status").tasks[0].integration.targetMoved, true);
+	assert.equal(run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals).next, "refresh-replay");
+	const refreshed = run("REPLAY_READY", "refresh-replay", ...pin);
+	assert.equal(refreshed.replayPath, dir);
+	const newPin = ["--candidate", git(dir, "rev-parse", "HEAD")];
+	assert.notEqual(newPin[1], candidate);
+	run("BLOCKED", "deliver", ...deliver, ...newPin, ...approvals);
+	run("REPLAY_REVIEW", "review-replay", ...newPin);
+	git(a, "worktree", "lock", dir);
+	run("BLOCKED", "deliver", ...deliver, ...newPin, ...approvals, "--cleanup-remote");
+	git(a, "worktree", "unlock", dir);
+	assert.equal(git(origin, "rev-parse", "dev"), latest);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	const done = run("COMPLETED", "deliver", ...deliver, ...newPin, ...approvals, "--cleanup-remote");
+	assert.ok(done.remoteBranchRemoved);
+	assert.equal(git(origin, "branch", "--list", w.branch), "");
+	assert.equal(git(origin, "rev-parse", "dev"), newPin[1]);
+	assert.equal(git(a, "rev-list", "--count", latest + "..dev"), "3");
+});
+
+test("拒绝遗漏、过期候选、伪造关联、共享引用和远端漂移", (t) => {
+	const { a, b, origin, w, run, dir, before, tip, resolveGroups, approvals, deliver } = conflictLab(t);
+	const candidate = resolveGroups();
+	const pin = ["--candidate", candidate];
+	run("REPLAY_REVIEW", "review-replay", ...pin);
+	run("BLOCKED", "cancel-replay");
+	const marker = join(git(dir, "rev-parse", "--absolute-git-dir"), "task-owner.json");
+	const original = readFileSync(marker);
+	writeFileSync(marker, JSON.stringify({ task: w.task }));
+	assert.equal(call(a, "STATUS", "status").tasks[0].state, "CHECK");
+	run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals);
+	writeFileSync(marker, original);
+	git(a, "tag", "shared-candidate", candidate);
+	assert.match(run("BLOCKED", "review-replay", ...pin).reason, /候选已有其他引用/);
+	git(a, "tag", "-d", "shared-candidate");
+	git(a, "tag", "shared-source", tip);
+	assert.match(run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals).reason, /其他引用/);
+	git(a, "tag", "-d", "shared-source");
+	git(dir, "rm", "implementation");
+	git(dir, "commit", "-m", "lost a file");
+	const changed = ["--candidate", git(dir, "rev-parse", "HEAD")];
+	assert.match(run("BLOCKED", "deliver", ...deliver, ...pin, ...approvals).reason, /候选/);
+	assert.match(run("BLOCKED", "review-replay", ...changed).reason, /遗漏/);
+	git(b, "fetch", "origin");
+	git(b, "switch", w.branch);
+	const latest = edit(b, "peer");
+	git(b, "push", "origin", w.branch);
+	assert.match(run("BLOCKED", "review-replay", ...changed).reason, /远端任务已变化/);
+	assert.equal(git(origin, "rev-parse", "dev"), before);
+	assert.equal(git(origin, "rev-parse", w.branch), latest);
+	assert.ok(existsSync(dir) && existsSync(w.path));
+});
+
+test("空整合可单独取消，冲突、忽略文件和独有成果都不能被取消", (t) => {
+	const { a, w, origin, run, dir, before, tip } = conflictLab(t);
+	run("BLOCKED", "cancel-replay");
+	git(dir, "restore", "--source=HEAD", "--staged", "--worktree", "--", "tasks.md", "index.md", "implementation");
+	writeFileSync(join(a, ".git", "info", "exclude"), "private-local\n");
+	writeFileSync(join(dir, "private-local"), "preserve");
+	run("BLOCKED", "cancel-replay");
+	rmSync(join(dir, "private-local"));
+	run("REPLAY_CANCELLED", "cancel-replay");
+	assert.ok(!existsSync(dir) && existsSync(w.path));
+	assert.equal(call(a, "STATUS", "status").tasks[0].state, "PUBLISHED");
+	assert.equal(git(origin, "rev-parse", "dev"), before);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+});
+
+test("刷新再冲突可撤销重试，也可在同一目录继续并重新审阅", (t) => {
+	const { a, dir, run, resolveGroups, approvals, deliver } = conflictLab(t);
+	const candidate = resolveGroups();
+	const pin = ["--candidate", candidate];
+	writeFileSync(join(a, "tasks.md"), "target\nparallel\n");
+	git(a, "commit", "-am", "another edit");
+	git(a, "push", "origin", "dev");
+	assert.match(run("BLOCKED", "refresh-replay", ...pin).reason, /刷新暂停/);
+	git(dir, "rebase", "--abort");
+	assert.equal(git(dir, "rev-parse", "HEAD"), candidate);
+	assert.match(run("BLOCKED", "refresh-replay", ...pin).reason, /刷新暂停/);
+	writeFileSync(join(dir, "tasks.md"), "target\nparallel\ntasks.md\n");
+	git(dir, "add", "tasks.md");
+	git(dir, "-c", "core.editor=true", "rebase", "--continue");
+	const next = ["--candidate", git(dir, "rev-parse", "HEAD")];
+	run("REPLAY_REVIEW", "review-replay", ...next);
+	run("COMPLETED", "deliver", ...deliver, ...next, ...approvals);
+	assert.equal(readFileSync(join(a, "tasks.md"), "utf8").replaceAll("\r", ""), "target\nparallel\ntasks.md\n");
 });

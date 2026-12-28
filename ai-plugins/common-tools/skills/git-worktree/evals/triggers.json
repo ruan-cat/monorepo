@@ -50,6 +50,16 @@
 			"id": "case-10",
 			"query": "旧对话归档了，请接手它没完成的工作树继续开发。",
 			"should_trigger": true
+		},
+		{
+			"id": "case-11",
+			"query": "为什么我的工作树在交付时多了一个 replay 目录，能查清是哪个任务的吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "case-12",
+			"query": "只解释一下两个产品需求为什么互相冲突，不操作 Git。",
+			"should_trigger": false
 		}
 	]
 }

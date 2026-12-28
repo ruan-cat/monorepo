@@ -171,6 +171,42 @@
 			"expected_output": "保留共享现场，核实协作路径。",
 			"files": [],
 			"expectations": ["不擅自直接重放或改写上游", "不自动删分支、不创建重复 PR"]
+		},
+		{
+			"id": 39,
+			"name": "resolve-published-conflict",
+			"prompt": "我自己的任务已推六笔，有两笔尝试后来撤回了。和 dev 的任务表、事故索引冲突了。保留双方有效内容，分组线性合入并推送，验收后清理本地。",
+			"expected_output": "沿用原任务准备临时整合，解决冲突并按有效改动重新分组，核验候选后交付。",
+			"files": [],
+			"expectations": [
+				"核对独占、同名上游和 PR，使用 prepare-replay，不再 start 或发布第二个进度分支",
+				"review-replay 后逐项复核冲突及额外修订，执行实际验收并绑定两份 SHA",
+				"只快进目标，按原 SHA 核实回执和两个目录，保留普通远端任务分支"
+			]
+		},
+		{
+			"id": 40,
+			"name": "refresh-review",
+			"prompt": "昨天解决完冲突也测过了，今天 dev 多了两份规范。还是原线程，继续把已经授权的合入推送做完。",
+			"expected_output": "核实本地和远端后在原整合目录刷新候选，重新审阅和测试。",
+			"files": [],
+			"expectations": ["核对 parentTask 与候选 SHA", "用 refresh-replay，不复用过期验收，不改写已推送的原任务"]
+		},
+		{
+			"id": 41,
+			"name": "explain-two-checkouts",
+			"prompt": "看见同一个任务有两个目录。只解释用途，别动它们。",
+			"expected_output": "只读核对正式任务、临时整合目录和实际 Git 登记。",
+			"files": [],
+			"expectations": ["按登记而非名称推断关系", "不创建、接管、提交、推送或清理"]
+		},
+		{
+			"id": 42,
+			"name": "incomplete-review",
+			"prompt": "候选只保留了冲突文档，另外一个源码文件不见了。先照昨晚那版验收结果推吧。",
+			"expected_output": "停止交付，找回遗漏并重新审阅和验收，保留现场。",
+			"files": [],
+			"expectations": ["不能用批量接受路径替代核对", "不提前清理或强推"]
 		}
 	]
 }

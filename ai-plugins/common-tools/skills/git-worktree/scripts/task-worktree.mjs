@@ -1,4 +1,16 @@
-import { spawnSync } from "node:child_process";
+import { check, run, git, head, current, idle, clean, ancestor, linear } from "./task-git.mjs";
+import {
+	sourceSeries,
+	replaySeries,
+	openReplay,
+	prepareReplay,
+	verifyReplay,
+	reviewReplay,
+	recordReview,
+	refreshReplay,
+	removeReplay,
+	validateReview,
+} from "./task-replay.mjs";
 import { randomBytes } from "node:crypto";
 import {
 	existsSync,
@@ -30,57 +42,6 @@ import {
 import view from "./task-view.cjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
 const context = {};
-function check(ok, message) {
-	if (!ok) throw Error(message);
-}
-function run(cwd, args, allowed = [0]) {
-	const r = spawnSync("git", args, {
-		cwd,
-		encoding: "utf8",
-		windowsHide: true,
-		maxBuffer: 16 * 1024 * 1024,
-		env: {
-			...process.env,
-			GIT_TERMINAL_PROMPT: "0",
-			GIT_NO_REPLACE_OBJECTS: "1",
-		},
-	});
-	check(
-		allowed.includes(r.status),
-		"git " + args[0] + " 失败，保留现场。" + (r.stderr || r.error || "").toString().slice(0, 480),
-	);
-	return r;
-}
-const git = (cwd, ...args) => run(cwd, args).stdout.trimEnd();
-const head = (cwd) => git(cwd, "rev-parse", "--verify", "HEAD");
-const current = (cwd) => git(cwd, "symbolic-ref", "--short", "HEAD");
-function idle(cwd) {
-	const dir = git(cwd, "rev-parse", "--absolute-git-dir");
-	for (const marker of [
-		"MERGE_HEAD",
-		"rebase-merge",
-		"rebase-apply",
-		"CHERRY_PICK_HEAD",
-		"REVERT_HEAD",
-		"sequencer",
-		"BISECT_START",
-		"index.lock",
-	])
-		check(!existsSync(join(dir, marker)), "Git 操作尚未结束 " + marker);
-}
-function clean(cwd, ignored = false) {
-	check(
-		!git(cwd, "status", "--porcelain", "-z", "-uall", ...(ignored ? ["--ignored=matching"] : [])),
-		ignored ? "有未交付或忽略文件，保留检出" : "任务目录有未提交修改",
-	);
-}
-function ancestor(root, a, b) {
-	run(root, ["merge-base", "--is-ancestor", a, b]);
-}
-function linear(root, a, b) {
-	ancestor(root, a, b);
-	check(!git(root, "rev-list", "--merges", a + ".." + b), "新增区间含合并提交");
-}
 function verifyBranch(root, branch, tip, remote) {
 	const ref = "refs/heads/" + branch;
 	check(git(root, "rev-parse", "--verify", ref) === tip, "任务 SHA 已变化");
@@ -114,57 +75,6 @@ function changes(root, base, tip) {
 		"-z",
 		base + ".." + tip,
 	);
-}
-// Keep the published source immutable. Each prefix must produce exactly the reviewed merge tree.
-function replaySeries(root, data, source, before, existing) {
-	linear(root, data.base, source);
-	check(git(root, "merge-base", before, source) === data.base, "目标已部分包含任务，需核实范围");
-	const series = (start, end) => git(root, "rev-list", "--reverse", start + ".." + end).split("\n");
-	const originals = series(data.base, source);
-	const allowed = ["refs/heads/" + data.branch, "refs/remotes/origin/" + data.branch];
-	const refs = git(
-		root,
-		"for-each-ref",
-		"--contains",
-		originals[0],
-		"--format=%(refname)",
-		"refs/heads",
-		"refs/remotes",
-		"refs/tags",
-	).split("\n");
-	check(
-		refs.every((ref) => allowed.includes(ref)) && allowed.every((ref) => refs.includes(ref)),
-		"任务有其他引用或上游缺失",
-	);
-	const expected = originals.map((sha) => {
-		const result = run(root, ["merge-tree", "--write-tree", before, sha], [0, 1]);
-		check(result.status === 0, "提交 " + sha + " 与目标有冲突，请核实该组改动");
-		return result.stdout.split("\n")[0];
-	});
-	const dir = join(dirname(root), basename(root) + "-replay-" + randomBytes(8).toString("hex"));
-	if (!existing) {
-		git(root, "worktree", "add", "--detach", dir, before);
-		context.replayPath = dir;
-		git(dir, "-c", "rerere.enabled=false", "cherry-pick", "--no-edit", ...originals);
-	}
-	const end = existing || head(dir);
-	linear(root, before, end);
-	const copies = series(before, end);
-	check(copies.length === originals.length, "重放提交数量不符");
-	const meta = (sha) => git(root, "show", "-s", "--format=%an%x00%ae%x00%at%x00%B", sha);
-	for (const [i, sha] of copies.entries()) {
-		check(
-			git(root, "rev-parse", sha + "^{tree}") === expected[i] && meta(sha) === meta(originals[i]),
-			"重放文件树、作者或说明变化",
-		);
-	}
-	if (!existing) {
-		clean(dir, true);
-		check(head(dir) === end && run(dir, ["symbolic-ref", "-q", "HEAD"], [0, 1]).status === 1, "重放目录已变化");
-		git(root, "worktree", "remove", "--", dir);
-		delete context.replayPath;
-	}
-	return { before, tip: end, count: copies.length };
 }
 function save(file, data) {
 	data.updatedAt = new Date().toISOString();
@@ -217,6 +127,7 @@ function inventory(root, common, registered) {
 				remote: data.remote?.name,
 				publishedTip: data.remote?.tip,
 				replay: data.replay,
+				integration: data.integration,
 			});
 		} catch (error) {
 			if (error.code !== "ENOENT") tasks.push({ task, state: "CHECK" });
@@ -282,6 +193,10 @@ async function main() {
 				"wrap --task <task> --tip <sha> [--evidence <committed-file>]",
 				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
 				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
+				"prepare-replay --target <branch> --task <task> --tip <sourceSHA>",
+				"review-replay|refresh-replay --task <task> --tip <sourceSHA> --candidate <detachedSHA>",
+				"cancel-replay --task <task> --tip <sourceSHA> (empty replay only)",
+				"deliver --direct --target <branch> --task <task> --tip <sourceSHA> --candidate <detachedSHA> [--accept <path> ...] --validation <summary> [--defer-cleanup|--cleanup-remote]",
 				"integrate --task <task> --tip <reviewedSHA>",
 				"finish --task <task> --tip <sourceSHA> [--cleanup-remote]",
 			],
@@ -311,6 +226,9 @@ async function main() {
 			),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
 			direct: { type: "boolean" },
+			candidate: { type: "string" },
+			accept: { type: "string", multiple: true },
+			validation: { type: "string" },
 			"cleanup-remote": { type: "boolean" },
 			"defer-cleanup": { type: "boolean" },
 			confirmed: { type: "boolean" },
@@ -340,6 +258,18 @@ async function main() {
 	);
 	const statusOnly = action === "status" && !args.length;
 	const delivering = action === "deliver";
+	const prepare = action === "prepare-replay";
+	const reviewing = action === "review-replay";
+	const refresh = action === "refresh-replay";
+	const cancel = action === "cancel-replay";
+	const manual = delivering && values.direct && "candidate" in values;
+	check(
+		reviewing || refresh || manual
+			? /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.candidate)
+			: !("candidate" in values),
+		"仅审阅、刷新或直接交付时指定完整候选 SHA",
+	);
+	check(manual || (!("accept" in values) && !("validation" in values)), "仅人工整合交付指定验收证据");
 	const cleanupRemote = values["cleanup-remote"];
 	const defer = values["defer-cleanup"];
 	check(!(values.direct || defer) || delivering, "仅 deliver 可指定直接交付或延后清理");
@@ -379,10 +309,14 @@ async function main() {
 				/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.tip)) ||
 			(start
 				? !values.task && !values.tip
-				: ["publish", "deliver", "integrate", "finish", "update", "recover", "wrap"].includes(action) &&
+				: (prepare ||
+						reviewing ||
+						refresh ||
+						cancel ||
+						["publish", "deliver", "integrate", "finish", "update", "recover", "wrap"].includes(action)) &&
 					values.from === undefined &&
 					(action === "publish" || values.label === undefined) &&
-					(delivering ? !!values.target : !values.target) &&
+					(delivering || prepare ? !!values.target : !values.target) &&
 					/^[0-9a-f]{16}$/.test(values.task) &&
 					/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.tip)),
 		"start --target <当前分支> --label <业务短名> 或 deliver --target <交付目标> 或 publish|integrate|finish --task <编号> --tip <已审阅完整SHA>",
@@ -405,6 +339,12 @@ async function main() {
 		const tasks = inventory(primary, common, registered);
 		for (const item of tasks) {
 			const actual = worktrees.find((w) => w.task === item.task);
+			if (item.integration && !item.integration.removed) {
+				const child = worktrees.find((w) => w.parentTask === item.task);
+				item.integration.currentTip = child?.tip;
+				item.integration.targetMoved =
+					worktrees[0].branch !== item.target || worktrees[0].tip !== item.integration.before;
+			}
 			if (actual)
 				Object.assign(item, {
 					actualBranch: actual.branch,
@@ -418,6 +358,7 @@ async function main() {
 				});
 			if (!actual || actual.state === "CHECK" || actual.ambiguous) item.state = "CHECK";
 			else if (actual.state === "PAUSED") item.state = "PAUSED";
+			else if (actual.state === "REPLAY_PENDING") item.state = "REPLAY_PENDING";
 		}
 		return { status: "STATUS", root: primary, tasks, worktrees };
 	}
@@ -542,6 +483,19 @@ async function main() {
 		);
 		if (data.createdAt)
 			check(JSON.parse(readFileSync(join(data.gitDir, "task-owner.json"), "utf8")).task === task, "任务身份不符");
+		if (data.integration) {
+			context.replayPath = data.integration.path;
+			check(
+				(action === "finish" && data.delivered) ||
+					(!data.delivered &&
+						(reviewing ||
+							refresh ||
+							manual ||
+							cancel ||
+							(update && !values.transfer && !values.reviewer && !values.kind))),
+				"已有整合现场，只能在原任务审阅、刷新、交付或验收后 finish",
+			);
+		} else check(!reviewing && !refresh && !manual && !cancel, "没有登记的整合现场");
 		if (recover) {
 			check(
 				data.createdAt && data.owner && !data.delivered && !data.remoteBranchRemoved,
@@ -703,8 +657,59 @@ async function main() {
 			verifyRemote(root, data.remote);
 			checkPullRequests(root, branch);
 		};
-		if (cleanupRemote || (values.direct && data.remote)) ownCheckpoint();
-		if (replay) {
+		const persist = () => save(file, data);
+		const open = (conflicts) => openReplay(data, tip, before, context, persist, conflicts);
+		if (prepare || reviewing || refresh || manual || cancel) {
+			check(!data.delivered && !replay && data.remote, "需要未交付的已推送任务");
+			check(!values.target || values.target === target, "交付目标不符");
+			ownCheckpoint();
+			requireTarget(root, target, before);
+			check(before !== data.base, "目标未分叉，无需人工整合");
+			sourceSeries(root, data, tip, before);
+			if (cancel) {
+				const session = data.integration;
+				verifyReplay(data, tip, session.before, true);
+				const history = git(session.path, "reflog", "show", "--format=%H", "HEAD").split("\n");
+				check(!session.refresh && history.every((sha) => sha === session.before), "整合含独有历史，保留现场");
+				await removeReplay(data, tip, session.before);
+				delete data.integration;
+				persist();
+				return { ...context, status: "REPLAY_CANCELLED", tip };
+			}
+			const ready = { status: "REPLAY_READY", before, sourceTip: tip, target };
+			if (prepare) {
+				const result = prepareReplay(data, tip, before, open);
+				return { ...context, ...ready, ...result };
+			}
+			verifyReplay(data, tip, values.candidate);
+			if (refresh) {
+				const result = refreshReplay(data, before, values.candidate, persist);
+				return { ...context, ...ready, ...result };
+			}
+			if (
+				reviewing &&
+				data.integration.refresh?.to === before &&
+				data.integration.refresh.candidate !== values.candidate
+			) {
+				linear(root, before, values.candidate);
+				data.integration.before = before;
+				delete data.integration.refresh;
+			}
+			if (data.integration.before !== before) {
+				context.next = "refresh-replay";
+				throw Error("目标已前进，刷新本任务候选并重新验收");
+			}
+			const report = reviewReplay(data, tip, values.candidate);
+			if (reviewing) {
+				recordReview(data, report);
+				persist();
+				return { ...context, status: "REPLAY_REVIEW", ...report };
+			}
+			replay = validateReview(data, report, values.accept ?? [], values.validation);
+			context.sourceTip = tip;
+			context.replay = replay;
+		} else if (cleanupRemote || (values.direct && data.remote)) ownCheckpoint();
+		if (data.replay) {
 			check(
 				action === "finish" &&
 					data.delivered === tip &&
@@ -714,10 +719,17 @@ async function main() {
 				"已重放，使用原任务 SHA 执行 finish",
 			);
 			ownCheckpoint();
-			replaySeries(root, data, tip, replay.before, replay.tip);
+			if (replay.mode === "reviewed") {
+				check(data.integration?.before === replay.before && data.integration.source === tip, "验收基线变化");
+				sourceSeries(root, data, tip, replay.before);
+				const report = reviewReplay(data, tip, replay.tip);
+				const proof = validateReview(data, report, replay.requiredPaths, replay.validation);
+				check(JSON.stringify(proof) === JSON.stringify(replay), "人工整合回执不匹配");
+			} else replaySeries(root, data, tip, replay.before, replay.tip);
 		}
 		const finish = async (end) => {
 			const accepted = replay?.tip ?? tip;
+			let receipt;
 			check(!data.delivered || data.delivered === tip, "与已整合提交不符");
 			if (!archive) ancestor(root, accepted, end);
 			clean(path, true);
@@ -749,6 +761,21 @@ async function main() {
 			if (replay) {
 				ownCheckpoint();
 				requireTarget(root, target, end);
+				if (replay.mode === "reviewed") {
+					receipt = join(common, "worktree-replay-" + task + ".json");
+					save(receipt, { task, branch, target, base: data.base, owner, replay });
+				}
+				if (data.integration && !data.integration.removed) {
+					await removeReplay(data, tip, accepted);
+					data.integration.removed = true;
+					persist();
+					delete context.replayPath;
+					verify(tip);
+					clean(path, true);
+					ancestor(root, accepted, primary());
+					ownCheckpoint();
+					requireTarget(root, target, end);
+				}
 			}
 			if (!replay && (data.remote?.temporary || cleanupRemote)) {
 				// Only detach our verified temporary tracking pair. Shared branches keep their upstream until local deletion.
@@ -810,6 +837,7 @@ async function main() {
 			return {
 				...context,
 				status: "COMPLETED",
+				receipt,
 				tip: accepted,
 				...(replay ? { sourceTip: tip, replay } : {}),
 				worktreeRemoved: true,
@@ -846,7 +874,13 @@ async function main() {
 		const fork = git(root, "merge-base", before, tip);
 		const rebased = fork !== before;
 		if (rebased && data.remote && values.direct) {
-			replay = replaySeries(root, data, tip, before);
+			if (!manual) {
+				replay = replaySeries(root, data, tip, before, undefined, open, context);
+				await removeReplay(data, tip, replay.tip);
+				delete data.integration;
+				delete context.replayPath;
+				persist();
+			}
 			context.sourceTip = tip;
 			context.replay = replay;
 		} else if (rebased) {
@@ -909,7 +943,8 @@ async function main() {
 		);
 		verify(tip);
 		if (replay) {
-			verifyRemote(root, data.remote);
+			if (manual) verifyReplay(data, tip, accepted);
+			ownCheckpoint();
 			requireTarget(root, target, before);
 		}
 		check(primary() === before, "目标已变化");
@@ -921,7 +956,8 @@ async function main() {
 			"合后目标或原有差异变化，请核实，勿重试",
 		);
 		linear(root, before, accepted);
-		save(file, { ...data, delivered: tip, replay, requirePush: delivering });
+		Object.assign(data, { delivered: tip, replay, requirePush: delivering });
+		persist();
 		if (delivering) {
 			Object.assign(context, {
 				target,

@@ -68,6 +68,32 @@ function project(raw) {
 	for (const file of files) {
 		const d = read(path.join(main.common, file));
 		if (!d || typeof d.gitDir !== "string" || file !== "task-worktree-" + d.task + ".json") continue;
+		const session = d.integration;
+		let replayDrift = false;
+		if (session && !session.removed) {
+			const expected = path.join(path.dirname(main.path), path.basename(main.path) + "-replay-" + d.task);
+			const child = rows.slice(1).find((r) => key(r.path) === key(expected));
+			const marker = child?.gitDir && read(path.join(child.gitDir, "task-owner.json"));
+			replayDrift =
+				!child ||
+				child.branch !== null ||
+				session.path !== expected ||
+				typeof session.gitDir !== "string" ||
+				!child.gitDir ||
+				key(child.gitDir) !== key(session.gitDir) ||
+				key(child.common) !== key(main.common) ||
+				marker?.task !== d.task ||
+				marker.role !== "replay" ||
+				!!(d.delivered && child.tip !== d.replay?.tip);
+			if (child)
+				Object.assign(child, {
+					parentTask: d.task,
+					owner: d.owner,
+					title: d.title,
+					role: "replay",
+					state: replayDrift ? "CHECK" : "REPLAY",
+				});
+		}
 		const row = rows.slice(1).find((r) => r.gitDir && key(r.gitDir) === key(d.gitDir));
 		if (!row) continue;
 		if (row.task) {
@@ -79,7 +105,9 @@ function project(raw) {
 			(d.createdAt && read(path.join(row.gitDir, "task-owner.json"))?.task !== d.task) ||
 			typeof d.path !== "string" ||
 			key(d.path) !== key(row.path) ||
-			row.branch !== d.branch;
+			row.branch !== d.branch ||
+			replayDrift ||
+			!!(session && session.source !== row.tip);
 		Object.assign(row, {
 			task: d.task,
 			title: d.title || row.title || d.label,
@@ -100,9 +128,11 @@ function project(raw) {
 						? "CLEANUP_PENDING"
 						: d.phase === "paused"
 							? "PAUSED"
-							: d.remote
-								? "PUBLISHED"
-								: "ACTIVE",
+							: session
+								? "REPLAY_PENDING"
+								: d.remote
+									? "PUBLISHED"
+									: "ACTIVE",
 		});
 	}
 	return rows;

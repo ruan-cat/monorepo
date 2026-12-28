@@ -99,14 +99,31 @@ integrate 在目标前进时仅对未共享提交变基，逐提交核对文件�
 
 1. 从主检出运行 `node scripts/task-worktree.mjs deliver --direct --target dev --task <编号> --tip <原任务完整SHA>`（脚本路径相对技能根，替换实际目标）。只使用已审阅的输入。未分叉保持快进。已分叉时保留原分支，在独立 detached 检出逐笔重放，逐笔比对合成文件树、作者和提交说明，仅以快进更新目标。不要改写原任务分支。
 2. 用户要求交付后清理本地和远端任务分支，才附加 `--cleanup-remote`。仅限本线程创建并持续独占、已核对同名上游和精确 SHA 的普通 work 任务。该参数不替代用户授权。省略时普通远端保留，已另获授权的 temporary 仍按原流程处理。
-3. 要先重装、测试或等多组都交付时，使用 `--defer-cleanup` 替代删除参数。逐组按最新目标执行。PUSHED 后保留原检出，核对目标 tip 与 sourceTip。验收通过后逐组 `finish --task <编号> --tip <原任务完整SHA>`，按同一授权决定是否附加 `--cleanup-remote`。脚本复核重放记录、逐笔等价、目标包含及远端状态。仅这个已验证路径允许原 SHA 不在目标祖先链，不能以最终文件碰巧相同代替。未经授权推送不使用 deliver。
-4. 有其他持有人、接力、额外引用、PR、分支保护、提交变化、冲突或目标草稿重叠时，停止受影响的操作并报告具体原因。只有用户要求或项目规定时才走 PR。失败核对 replayPath、localIntegrated、targetPushed 和实际引用，保留未验证成果，不盲目重跑或强删。
+3. 要先重装、测试或等多组都交付时，使用 `--defer-cleanup` 替代删除参数。逐组按最新目标执行。PUSHED 后保留原检出，核对目标 tip 与 sourceTip。验收通过后逐组 `finish --task <编号> --tip <原任务完整SHA>`，按同一授权决定是否附加 `--cleanup-remote`。脚本复核重放记录、目标包含及远端状态。原 SHA 不在目标祖先链时，自动重放须逐笔等价，人工整合须通过下节的独立复验。不能以最终文件碰巧相同代替。未经授权推送不使用 deliver。
+4. 有其他持有人、接力、额外引用、PR、分支保护、提交变化或目标草稿重叠时，停止受影响的操作并报告具体原因。只有用户要求或项目规定时才走 PR。失败核对 replayPath、localIntegrated、targetPushed 和实际引用，保留未验证成果，不盲目重跑或强删。自动预检冲突且 `next` 为 `prepare-replay` 时，按下节处理。
 
 获准整合后重新读目标分支。若已分叉，本地未发布任务由 integrate 或 deliver 在干净任务目录变基，已推送进度按上方直接交付，解决冲突、复审、复验并记录最终 SHA。禁止强推或改写共享历史。无法判断业务取舍时保留任务现场，主检出继续可用。走 PR 时按授权提交评审，不能用本地合入绕过项目规则。完整技能发布走 `release-ai-plugins/references/full-skill-release-workflow.md` 的带锁入口，不提前手工合入。
 
 合前和合后分别执行 `git rev-list --merges <合前目标SHA>..<已审阅SHA>` 和 `git rev-list --merges <合前目标SHA>..<合后目标SHA>`，均须成功且输出为空。快进也可能带入已有合并提交。PR 只选 Rebase and merge。核对目标与完整提交清单，目标变动时重新核验，异常就停并报告。
 
 普通本地快进先核对目标检出的分支、基线及与本次变更重叠的已暂存、未暂存、未跟踪和忽略文件。确认 `git merge-base --is-ancestor <目标基线> <已审阅SHA>` 成功，才在目标检出执行 `git merge --ff-only --no-autostash --no-overwrite-ignore <已审阅SHA>`。拒绝时保留现场，禁止 reset、强推或收走其他人的修改。核对新 HEAD、提交范围和原有修改。
+
+### 人工整合与复验
+
+「已推送的六笔里有撤回的尝试，和目标的任务表、事故索引还有冲突。保留双方成果，按业务重新分组。」先核实上节的直接交付权限和独占条件。仅有进度推送授权、协作分支、开放 PR、目标已部分包含任务或来源不明时停下。本地未发布任务仍走原变基流程。
+
+以下命令从主检出运行，统一加前缀 `node "<技能根>/scripts/task-worktree.mjs"`。S 始终是已审阅且已推到同名分支的原任务完整 SHA，C 是临时目录实际 HEAD 完整 SHA。目标替换为创建时的分支。不要照抄占位值。
+
+自动预检的 conflictCommit 是第一笔阻塞提交，conflicts 是最终差异的冲突清单，两者可能不同。预检不创建目录。准备后查看 `status.tasks[].integration`，对比 before、source、conflicts、currentTip、review.tip 和 targetMoved。review 只表示脚本曾输出核对清单，当前候选或目标已变时须重审。status 不查远端。
+
+1. 查 `status`。任务只有一条，`REPLAY_PENDING` 的 `integration.path` 对应 `worktrees` 中 `role: replay`、`parentTask` 为原编号的 detached 检出。已有目录就核对实际 HEAD、Git 操作和草稿，复用现场。CHECK 或锁定时保留。没有登记且确需解决冲突或重新分组，才运行 `prepare-replay --target dev --task <编号> --tip <S>`。REPLAY_READY 只准备现场。脚本从已对齐的目标 before 创建临时检出，用 `git merge --squash` 放入原分支的最终差异，列出 conflicts。中途已撤回的尝试不会单独进入交付历史。
+2. 只在返回的 replayPath 处理。核对 `git status`、`git ls-files -u` 和双方内容，保留目标并发成果，按业务决定如何解决。不能判断就暂停。合成会暂存无冲突内容，需要拆组时对选定路径用 `git restore --staged -- <路径>` 保留工作区内容，再按组暂存。用 git-commit 及返回的 messageFile 逐笔检查并提交，复查破坏性标记和迁移说明。这里的提交是本地交付候选，禁止另建任务、推送候选分支或改写 S。没有未解决项、未提交改动和进行中的 Git 操作才能继续。
+3. `review-replay --task <编号> --tip <S> --candidate <C>` 返回 REPLAY_REVIEW。核对 sourcePaths、candidatePaths、每笔提交和文件树。对照 `git diff <base> <S>`、`git diff <before> <C>` 与目标并发修改。requiredPaths 包含全部冲突及相对 Git 自动合成结果的每处偏离，包括额外改动、删除和模式变化。逐项查看实际差异，确认没有遗漏或无关文件。遗漏非冲突合成路径、只在中间提交出现的路径和合并提交会阻断。逐项认可不等于语义正确，须在候选目录跑相关测试和构建。记录调整理由、实际命令和结果，勿含凭据。
+4. 若目标前进，先核实本地与 origin 已对齐。按提示用 `refresh-replay --task <编号> --tip <S> --candidate <C>`。仅在原目录变基未共享的候选，旧审阅失效。再次冲突时检查 Git 状态，解决并暂存指定文件后只在该目录 `git rebase --continue`。已撤销该次变基时核对原 C 再刷新。取新 C 重做第 3 步，禁止沿用旧验收。
+5. `deliver --direct --target dev --task <编号> --tip <S> --candidate <C> --accept "<路径>" --validation "<调整理由和验收结果>"`。每个 requiredPaths 路径精确传一次 `--accept`，为空时省略。只认可已实际审阅的路径，不自动拼接批准。提交变化须重新审阅。验收摘要为 1 至 500 字的单行文本。仅在明确获准删除该远端时加 `--cleanup-remote`。要延后清理则按上节改用 `--defer-cleanup`，PUSHED 后保留两处现场，验收通过再 `finish --task <编号> --tip <S>`。
+6. 交付只快进原目标。收尾按 S 和 C 复核、确认远端包含 C，核对两个目录的归属、占用与未交付数据。先移除临时检出，再回收正式检出和本地任务分支。COMPLETED 后核对远端去留和 Git 公共目录内的 receipt，保留原提交、目标基线、候选提交、文件树、调整路径及验收摘要的本地记录。回执只记录已核验的交付，清理是否完成看返回状态和实际检出。
+
+中断后先查 `status` 和实际引用。临时目录如仍在 cherry-pick 或 rebase，先核实当前步骤再处理，不能重复合成或直接清理。只有无独有历史、HEAD 仍在准备基线、无修改、无忽略文件且无占用的空现场，才可用 `cancel-replay --task <编号> --tip <S>` 撤销临时登记，REPLAY_CANCELLED 保留正式任务和两端分支。不要为通过检查丢弃草稿。已本地整合或推送时只核实缺失步骤，未确认目标远端前不收尾。
 
 ## 回收
 

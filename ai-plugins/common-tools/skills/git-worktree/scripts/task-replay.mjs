@@ -1,0 +1,265 @@
+import { existsSync, lstatSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { check, run, git, head, idle, clean, ancestor, linear } from "./task-git.mjs";
+import view from "./task-view.cjs";
+
+const series = (root, start, end) =>
+	git(root, "rev-list", "--reverse", start + ".." + end)
+		.split("\n")
+		.filter(Boolean);
+const replayPath = (data) => join(dirname(data.root), basename(data.root) + "-replay-" + data.task);
+const entries = (raw) => raw.split("\0").filter(Boolean);
+const digest = (report) => createHash("sha256").update(JSON.stringify(report)).digest("hex");
+
+export function sourceSeries(root, data, source, before) {
+	linear(root, data.base, source);
+	check(git(root, "merge-base", before, source) === data.base, "目标已部分包含任务，需核实范围");
+	const originals = series(root, data.base, source);
+	const allowed = ["refs/heads/" + data.branch, "refs/remotes/origin/" + data.branch];
+	const refs = git(
+		root,
+		"for-each-ref",
+		"--contains",
+		originals[0],
+		"--format=%(refname)",
+		"refs/heads",
+		"refs/remotes",
+		"refs/tags",
+	).split("\n");
+	check(
+		refs.every((ref) => allowed.includes(ref)) && allowed.every((ref) => refs.includes(ref)),
+		"任务有其他引用或上游缺失",
+	);
+	return originals;
+}
+
+// Automatic delivery keeps the stronger per-commit proof. No checkout is created on a preflight conflict.
+export function replaySeries(root, data, source, before, existing, open, context) {
+	const originals = sourceSeries(root, data, source, before);
+	const expected = originals.map((sha) => {
+		const result = run(root, ["merge-tree", "--write-tree", before, sha], [0, 1]);
+		if (result.status === 1 && !existing) {
+			// A later commit can add or resolve conflicts. Show the final scope without a checkout.
+			Object.assign(context, {
+				next: "prepare-replay",
+				before,
+				sourceTip: source,
+				conflictCommit: sha,
+				conflicts: combined(root, before, source).conflicts,
+			});
+		}
+		check(result.status === 0, "提交 " + sha + " 与目标有冲突，核实后用 prepare-replay 处理，保留原任务");
+		return result.stdout.split("\n")[0];
+	});
+	let end = existing;
+	if (!existing) {
+		const dir = open();
+		git(dir, "-c", "rerere.enabled=false", "cherry-pick", "--no-edit", ...originals);
+		end = head(dir);
+		verifyReplay(data, source, end);
+	}
+	linear(root, before, end);
+	const copies = series(root, before, end);
+	check(copies.length === originals.length, "重放提交数量不符");
+	const meta = (sha) => git(root, "show", "-s", "--format=%an%x00%ae%x00%at%x00%B", sha);
+	for (const [i, sha] of copies.entries()) {
+		check(
+			git(root, "rev-parse", sha + "^{tree}") === expected[i] && meta(sha) === meta(originals[i]),
+			"重放文件树、作者或说明变化",
+		);
+	}
+	return { before, tip: end, count: copies.length };
+}
+
+export function openReplay(data, source, before, context, persist, conflicts = []) {
+	const path = replayPath(data);
+	check(!data.integration && !existsSync(path), "已有整合目录，请先用 status 核对");
+	git(data.root, "worktree", "add", "--detach", path, before);
+	context.replayPath = path;
+	const gitDir = git(path, "rev-parse", "--absolute-git-dir");
+	data.integration = { path, gitDir, source, before, conflicts };
+	writeFileSync(join(gitDir, "task-owner.json"), JSON.stringify({ task: data.task, role: "replay" }), {
+		flag: "wx",
+		mode: 0o600,
+	});
+	persist();
+	verifyReplay(data, source, before);
+	return path;
+}
+
+// No caller-supplied directory is writable or removable. Re-read Git and the private ownership marker.
+export function verifyReplay(data, source, candidate, removing = false) {
+	const { path, gitDir, source: original } = data.integration;
+	check(path === replayPath(data) && source === original && realpathSync(path) === path, "整合目录或源提交变化");
+	const row = view.project(git(data.root, "worktree", "list", "--porcelain", "-z")).find((w) => w.path === path);
+	check(
+		row?.parentTask === data.task && row.state === "REPLAY" && !row.locked && row.tip === candidate,
+		"整合登记、锁或候选 SHA 变化",
+	);
+	check(
+		!lstatSync(path).isSymbolicLink() &&
+			realpathSync(gitDir) === resolve(gitDir) &&
+			git(path, "rev-parse", "--absolute-git-dir") === gitDir &&
+			run(path, ["symbolic-ref", "-q", "HEAD"], [0, 1]).status === 1 &&
+			head(path) === candidate,
+		"整合检出身份不符",
+	);
+	idle(path);
+	clean(path, removing);
+	check(!existsSync(join(gitDir, "commit-message.txt")), "整合提交说明仍在，核实归属后再继续");
+}
+
+function combined(root, before, source) {
+	const result = run(
+		root,
+		["merge-tree", "--write-tree", "--name-only", "-z", "--no-messages", before, source],
+		[0, 1],
+	);
+	const [tree, ...conflicts] = entries(result.stdout);
+	check(result.status === 0 || conflicts.length, "无法逐项核实合成冲突");
+	return { tree, conflicts };
+}
+
+export function prepareReplay(data, source, before, open) {
+	const { conflicts } = combined(data.root, before, source);
+	const dir = open(conflicts);
+	const result = run(
+		dir,
+		["-c", "rerere.enabled=false", "-c", "merge.ff=true", "merge", "--squash", "--no-autostash", source],
+		[0, 1],
+	);
+	const actual = entries(git(dir, "diff", "--name-only", "--diff-filter=U", "-z"));
+	check(
+		result.status === Number(!!conflicts.length) &&
+			JSON.stringify(actual.sort()) === JSON.stringify(conflicts.sort()) &&
+			head(dir) === before,
+		"实际合成与预检不同，请核对整合目录",
+	);
+	return { conflicts, messageFile: join(data.integration.gitDir, "commit-message.txt") };
+}
+
+// Compare the complete candidate with Git's combined tree, not with the source alone.
+// Conflicts (including binary ones) always require review even if Git selected the same blob.
+export function reviewReplay(data, source, candidate) {
+	const {
+		root,
+		base,
+		integration: { before },
+	} = data;
+	linear(root, before, candidate);
+	const commits = series(root, before, candidate);
+	check(commits.length, "缺少整合提交");
+	if (!data.delivered)
+		check(!git(root, "for-each-ref", "--contains", commits[0], "--format=%(refname)"), "候选已有其他引用");
+	const { tree: combinedTree, conflicts } = combined(root, before, source);
+	const diff = (a, b) => entries(git(root, "diff", "--no-renames", "--name-only", "-z", a, b));
+	const sourcePaths = diff(base, source);
+	const candidatePaths = diff(before, candidate);
+	check(candidatePaths.length, "整合没有有效差异");
+	const changed = new Set(candidatePaths);
+	const missing = diff(before, combinedTree).filter((p) => !changed.has(p) && !conflicts.includes(p));
+	check(!missing.length, "遗漏自动合成的改动 " + JSON.stringify(missing));
+	const transient = entries(
+		git(root, "log", "--format=", "--name-only", "-z", "--no-renames", before + ".." + candidate),
+	).filter((p) => !changed.has(p));
+	check(!transient.length, "整合含仅中途出现的路径 " + JSON.stringify([...new Set(transient)]));
+	git(root, "log", "--check", "--format=", before + ".." + candidate);
+	const requiredPaths = [...new Set([...conflicts, ...diff(combinedTree, candidate)])].sort();
+	const tree = git(root, "rev-parse", candidate + "^{tree}");
+	return {
+		sourceTip: source,
+		before,
+		tip: candidate,
+		tree,
+		count: commits.length,
+		sourcePaths,
+		candidatePaths,
+		conflicts,
+		requiredPaths,
+	};
+}
+
+export function validateReview(data, report, accepted, validation) {
+	check(data.integration.review?.digest === digest(report), "请先对当前候选执行 review-replay 并复验");
+	check(
+		Array.isArray(accepted) && JSON.stringify([...accepted].sort()) === JSON.stringify(report.requiredPaths),
+		"须逐项核实 requiredPaths，每个路径提供一次 --accept",
+	);
+	check(
+		typeof validation === "string" && validation.trim() && validation.length <= 500 && !/[\x00-\x1f]/.test(validation),
+		"请用 --validation 记录调整理由和实际验收结果",
+	);
+	const { before, tip, sourceTip, tree, count, conflicts, requiredPaths } = report;
+	return { mode: "reviewed", before, tip, sourceTip, tree, count, conflicts, requiredPaths, validation };
+}
+
+export function recordReview(data, report) {
+	data.integration.conflicts = report.conflicts;
+	data.integration.review = { tip: report.tip, tree: report.tree, digest: digest(report) };
+}
+
+// Only the unshared detached candidate moves. Existing published commits and the main checkout stay pinned.
+export function refreshReplay(data, before, candidate, persist) {
+	const session = data.integration;
+	const old =
+		session.refresh &&
+		session.refresh.candidate !== candidate &&
+		run(data.root, ["merge-base", "--is-ancestor", session.refresh.to, candidate], [0, 1]).status === 0
+			? session.refresh.to
+			: session.before;
+	check(before !== old, "目标未前进，无需刷新");
+	ancestor(data.root, old, before);
+	linear(data.root, old, candidate);
+	const first = series(data.root, old, candidate)[0];
+	check(first && !git(data.root, "for-each-ref", "--contains", first, "--format=%(refname)"), "候选为空或已有其他引用");
+	const { path } = session;
+	delete session.review;
+	session.refresh = { to: before, candidate };
+	persist();
+	const result = run(
+		path,
+		[
+			"-c",
+			"rebase.updateRefs=false",
+			"-c",
+			"rebase.autoSquash=false",
+			"-c",
+			"rerere.enabled=false",
+			"rebase",
+			"--no-autostash",
+			"--no-fork-point",
+			"--reapply-cherry-picks",
+			"--empty=stop",
+			"--onto",
+			before,
+			old,
+		],
+		[0, 1],
+	);
+	check(result.status === 0, "候选刷新暂停，核对临时目录。解决后继续变基并重新审阅，撤销后按原候选重新刷新");
+	linear(data.root, before, head(path));
+	session.before = before;
+	session.conflicts = combined(data.root, before, session.source).conflicts;
+	delete session.refresh;
+	persist();
+	return { candidate: head(path), conflicts: session.conflicts };
+}
+
+export async function removeReplay(data, source, candidate) {
+	const { path } = data.integration;
+	verifyReplay(data, source, candidate, true);
+	const { loadProcessSnapshot } = await import("../../cleanup-agent-resources/scripts/process-snapshot.mjs");
+	const { partitionOccupants } = await import("../../cleanup-agent-resources/scripts/worktree-plan.mjs");
+	const snapshot = await loadProcessSnapshot();
+	check(snapshot.observation === "known", "无法核实整合目录占用");
+	const { occupied, stopPids } = partitionOccupants({ ...snapshot, worktreePath: path, selfPids: [process.pid] });
+	check(!occupied.length && !stopPids.length, "整合目录仍有占用");
+	verifyReplay(data, source, candidate, true);
+	git(data.root, "worktree", "remove", "--", path);
+	check(
+		!existsSync(path) &&
+			!view.project(git(data.root, "worktree", "list", "--porcelain", "-z")).some((r) => r.path === path),
+		"整合目录仍存在",
+	);
+}
