@@ -100,6 +100,31 @@
 			"id": "case-20",
 			"query": "赶紧帮我把这一行错字改掉。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-21",
+			"query": "三套发布清单、安装说明要逐个对齐，工程入口的字节摘要和分发去向也各给证据。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-22",
+			"query": "Read the two independent export batches, reconcile their rows against their respective ledgers and report any discrepancies.",
+			"should_trigger": true
+		},
+		{
+			"id": "case-23",
+			"query": "只查这个版本号，一个数字就行。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-24",
+			"query": "不要另起任何任务。就按现有输出总结两份报告的标题。",
+			"should_trigger": false
+		},
+		{
+			"id": "case-25",
+			"query": "门店交付前，库存账实和站点资源各给一份核对结论，最后告诉我能不能上线。只读，不实际发布。",
+			"should_trigger": true
 		}
 	]
 }

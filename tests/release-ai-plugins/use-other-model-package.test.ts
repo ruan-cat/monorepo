@@ -215,6 +215,12 @@ describe("use-other-model 隔离发布包", () => {
 		const batch = read("references/independent-side-task.md");
 		expect(first).toMatch(/只读盘点.*不新增.*子代理.*工作树/);
 		expect(first).toMatch(/主动安排.*Fast.*主线/);
+		expect(first).toMatch(/低成本.*主代理.*执行包.*不再委托/);
+		expect(first).toMatch(/两个.*子代理.*第一项.*第二项.*等待/);
+		expect(first).toMatch(/任务标识.*逐项.*独立复核/);
+		expect(first).toMatch(/时间.*重叠.*并行/);
+		expect(first).toMatch(/其他会话摘要.*本任务.*绝对路径.*输入版本.*原始证据.*未核验/);
+		expect(first).toMatch(/无创建工具.*未派单.*工具并发.*独立执行者/);
 		expect(first).toContain("references/independent-side-task.md");
 		expect(single).toMatch(/多条.*independent-side-task\.md/);
 		expect(single).toContain("禁止再委托");
@@ -223,6 +229,8 @@ describe("use-other-model 隔离发布包", () => {
 		expect(batch).toMatch(/首批最多 4 个.*宿主/);
 		expect(batch).toMatch(/目标.*前进.*只复查/);
 		expect(batch).toMatch(/删除前.*引用.*归属.*占用/);
+		expect(batch).toMatch(/第二项.*失败.*第一项.*不重复/);
+		expect(batch).toMatch(/只读.*不创建.*目录/);
 	});
 
 	test("候选快照只带入目标技能，隔离其他技能的工作区改动", () => {
