@@ -83,6 +83,8 @@ node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完�
 
 ### 回执续办
 
+例如，2.5 已按审阅结果归档了检出，升级到 2.6 后仍可沿用原 `ARCHIVED` 回执。无需重建目录，先用 `status --remote` 核对 `localState`、`remoteState` 和 `next`。默认归档仍保留两端分支。
+
 从主检出查 `status --thread <线程ID> --remote`。同时看 tasks 和 closed。只有原负责人、任务、原 SHA、目标和授权范围相符才续办。已处理的任务只回读。报障、转交复查或收到通知不转移删除权，也不要求用户重复授权。
 
 - ARCHIVED 后才要求清理两端，或 CLEANUP_PENDING 且 `next: review-cleanup`，可直接用 `wrap --task <编号> --tip <原完整SHA> --remove-reviewed-branches`。复用回执中的审阅并重新核实实时条件。远端明确拒删时，核实阻碍消失后用同一入口续办，无需重建目录、补推任务或重做已成功的步骤。
