@@ -25,7 +25,7 @@ related_skills: ["nitro-api-development", "init-shadcn-docs-nuxt"]
 
 ## 有效修复
 
-保留两个 Worker 的 `nitro/h3` 入口，将测试检查与文档声明生成分开。[测试项目](../../tsconfig.test.json) 跟随测试实际导入，只做类型检查。业务源码由包内配置覆盖，[文档项目](../../tsconfig.docs.json) 负责 Vue 声明。已退役 `tsconfig.path.json`，无需逐个排除 Worker 或在根单独固定 H3。详见 [迁移与验收](../../openspec/changes/03-26-1225-upgrade-typescript-7-1/tasks.md#15-退役路径项目分开测试检查与文档声明)。
+保留两个 Worker 的 `nitro/h3` 入口，将测试检查与文档声明生成分开。[测试项目](../../tsconfig.test.json) 跟随测试实际导入，只做类型检查。业务源码由包内配置覆盖，[文档项目](../../tsconfig.docs.json) 负责 Vue 声明。已退役 `tsconfig.path.json`，无需逐个排除 Worker 或在根单独固定 H3。详见 [迁移与验收](../../openspec/changes/archive/26-1229-03-26-1225-upgrade-typescript-7-1/tasks.md#15-退役路径项目分开测试检查与文档声明)。
 
 ## 复验实证
 

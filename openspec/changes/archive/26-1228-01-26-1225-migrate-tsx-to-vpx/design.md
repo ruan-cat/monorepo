@@ -4,7 +4,7 @@
 
 ## Context
 
-当前 dev 短提交 ad1dad88 仅供定位。根脚本依赖 tsx 4，CI 还有全局安装、预加载和测试内动态导入。先按 [第三阶段标签方案](../../03-26-1225-upgrade-typescript-7-1/design.md) 记录升级前基线，再做试点。
+当前 dev 短提交 ad1dad88 仅供定位。根脚本依赖 tsx 4，CI 还有全局安装、预加载和测试内动态导入。先按 [第三阶段标签方案](../26-1229-03-26-1225-upgrade-typescript-7-1/design.md) 记录升级前基线，再做试点。
 
 ## Goals / Non-Goals
 
