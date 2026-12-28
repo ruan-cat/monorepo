@@ -21,6 +21,14 @@
 - **nitro-api-development**：`metadata.version` `1.0.0` -> `1.1.0`。执行前读取 `antfu/skills` 的 nitro 索引；当前任务碰到几个主题，就各读一份对应 reference。处理器导入、`readBody`、`ApiResponse`、Drizzle/`useDb(event)`、OpenAPI 路径与 `compatibilityDate` 对象与上游冲突时，以本技能为准。索引或 reference 读不到时继续执行本技能已有规则，并写明打不开的 URL。
 - **init-shadcn-docs-nuxt**：`metadata.version` `1.9.5` -> `1.9.6`。宽屏贴左补上三句：不要为居中再加 `padding-inline`；只加 `margin-inline: auto` 不算布局变窄；这是接入时检查，已有站点要把同一段 `@utility` 放进自己的 `assets/css/tailwind.css`。
 
+## [21.4.0] - 2026-12-29
+
+### Changed
+
+- **use-openspec**：`metadata.version` `1.7.0` -> `2.0.0`。
+- 单项归档、批量归档和单独同步前主动复核规格。原先整份同步增量的项目，现需按需求和场景只合入已验证的长期行为，一次性任务记录保留在归档中。混合增量选择性同步后，归档时跳过重复同步。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `21.4.0`。
+
 ## [21.3.0] - 2026-12-29
 
 ### Changed

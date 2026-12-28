@@ -131,7 +131,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 规范化使用 agent-browser（AI 浏览器自动化 CLI/MCP）完成页面打开、元素交互、截图取证与 Web 调试： 安装与 doctor 诊断、open/snapshot/@ref 工作流、等待与视口策略、Windows 启动失败降级链 （--no-sandbox、CDP 接管、headless 连接）、MCP 传输层故障三岔口分流（只读取证 → CLI 探活 → CDP 兜底）、 四层超时模型、并发会话与 namespace 隔离、浏览器复用与版本核查、截图证据规范与进程收口、 默认静默探测本机 Chrome 9222，后台复用或自动无头启动，显式可见时保留展示、仿人指针 --input-mode human、highlight 元素高亮、 tab 聚合（--pin-tab 单窗口多 tab / session=窗口）、Linux 容器内的剪贴板验收（Xvfb）与沙箱/headed 判定。 当需要打开网页、浏览器自我验收、视觉验证、E2E 冒烟、前端页面调试、登录态操作、 想让 agent 的浏览器「可见、光标会动、元素高亮、标签聚合」， 或用户提到 agent-browser、agent browser、浏览器自动化、snapshot 截图取证、可视化有头浏览器， 或遇到 MCP 浏览器工具全线超时、agent-browser 连接失败时使用。 Use when driving the agent-browser CLI/MCP for browser acceptance, visual verification, silent background Chrome reuse, isolated headless fallback, opt-in visible sessions, human-like pointer movement, tab aggregation, web debugging, Windows startup-failure fallbacks, or MCP transport-failure triage. Also use on Linux containers for clipboard verification (Xvfb), --no-sandbox config, and headed/DISPLAY checks.
 
-- [`use-openspec`](../dev-skills/skills/use-openspec/SKILL.md) · 版本 `1.7.0` · 必要依赖 无
+- [`use-openspec`](../dev-skills/skills/use-openspec/SKILL.md) · 版本 `2.0.0` · 必要依赖 无
 
   用途 重新打开、接手或继续搁置的 OpenSpec change 时，先自检历史、实际进度、验收和停止条件，判断任务是否过期、还值不值得做。 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能还负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全、工件与验收条件的合理性复核， 以及删除项目里 OpenSpec 局部技能前先询问。 单个或批量归档 OpenSpec 变更、同步增量规格（archive / bulk archive / sync specs）前，主动判断哪些行为应长期保留。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。
 
