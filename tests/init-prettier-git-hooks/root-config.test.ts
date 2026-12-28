@@ -132,7 +132,8 @@ test("提交技能模板时只使用仓库根的 lint-staged 配置", async () =
 		writeFileSync(join(cwd, "literal1.md"), "unrelated\n");
 		git("--literal-pathspecs", "add", "--", "literal[1].md");
 
-		const [format, gate] = hooks["pre-commit"].split("fi && ");
+		const [links, format, gate] = hooks["pre-commit"].split("fi && ");
+		expect(links).toContain("node scripts/check-links.mjs");
 		expect(gate).toContain("node scripts/check-staged-skills.mjs");
 		const command = format.split("\n")[1].trim().split(" ");
 		expect(command[0]).toBe("GIT_NOGLOB_PATHSPECS=1");
