@@ -70,6 +70,36 @@
 			"id": "vite-bundle",
 			"query": "纯 Vite SPA 的 CSS 打包很慢，只查 CSS 插件。",
 			"should_trigger": false
+		},
+		{
+			"id": "nitro-ts2883",
+			"query": "两个 Nitro 3 服务各自检查都过，合起来发 SDK 的 d.ts 就报 TS2883，先查哪里？",
+			"should_trigger": true
+		},
+		{
+			"id": "nitro-worker-scope",
+			"query": "第三个 Nitro Worker 一接进来，根项目又把几套生成类型混起来了，怎么划分检查范围？",
+			"should_trigger": true
+		},
+		{
+			"id": "mixed-h3",
+			"query": "Nuxt 文档站和独立 Nitro v3 API 共用工作区，提升后 h3 解析到另一个大版本了，怎么查？",
+			"should_trigger": true
+		},
+		{
+			"id": "nuxt-content-only",
+			"query": "只有 shadcn-docs-nuxt 文档站，没有独立 API。升级后 Content 搜索报 H3 的 sendError 导出缺失，怎么排查？",
+			"should_trigger": false
+		},
+		{
+			"id": "nuxt-page-types",
+			"query": "纯 Nuxt 前端页面的 useRoute 参数类型推断错了，只查页面路由类型生成。",
+			"should_trigger": false
+		},
+		{
+			"id": "ts2883-library",
+			"query": "纯 TypeScript 数学库生成声明时报 TS2883，帮我定位导出的泛型。",
+			"should_trigger": false
 		}
 	]
 }

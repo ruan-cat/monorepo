@@ -5,11 +5,13 @@ description: >-
   为 Vite 项目赋予全栈能力、编写符合规范的 CRUD 接口、以及使用 Drizzle ORM
   进行数据库交互。当需要开发新的 Nitro 接口、初始化 Nitro 配置、
   咨询 Nitro 开发规范，或需要读取 GitHub 上 antfu/skills 的 nitro 原文时使用。
+  也用于排查独立 Nitro v3 API 的 H3 v2 依赖、nitro/h3 类型导出、跨包 TS2883
+  及与 Nuxt 文档站共存时的版本冲突。仅文档站的 Content/H3 故障交给 init-shadcn-docs-nuxt。
   也用于诊断 Nuxt / Nitro 预渲染慢、SSG 缺页、Nuxt Content 重复查询、
   SSR 侧栏复用和 prerender workers 多线程构建，评估预计算及静态产物一致性。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.3.0"
+  version: "1.4.0"
   dependencies: "https://raw.githubusercontent.com/antfu/skills/main/skills/nitro/SKILL.md"
 ---
 
@@ -22,6 +24,8 @@ metadata:
 1. 按下文 [上游技能](#上游技能-critical) 读取索引和相关 reference。核对目标项目的 `package.json`、锁文件、实际入口、配置与验证命令。开发接口时再读一个同类接口，确认路由目录。
    **Nuxt / Nitro 构建期预渲染**先走下方专项入口，到该分支结束即停。普通 API、OpenAPI 的 `production: "prerender"` 配置和线上请求延迟走原有流程。
 2. 按请求选择入口。只读咨询或排障时，读取对应资料和实际配置，交付依据与结论，到此停止。
+
+   **Nitro / H3 依赖或类型报错**先读 [依赖与类型排障](references/dependency-and-type-resolution.md)。先区分声明生成、构建和运行时故障。遇到历史迁移或跨包冲突，先查项目事故记录。有 Memorix 时按项目约定检索报错原文、包名和相关历史决定，再对照当前安装与配置。只读时不改文件、不装包。
 
    | 请求                                          | 执行入口                                                                                                                                                                                        |
    | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -104,6 +108,10 @@ GitHub 网页地址换成原文地址再读：把 `https://github.com/<owner>/<r
 5. **无状态 （Stateless）**: 保持 API 处理器无状态，所有数据持久化必须通过数据库。
 
 ## 3. 核心依赖
+
+独立 Nitro v3 应用通过 `nitro/h3` 使用 H3 v2，由 Nitro 声明所需版本。仅用这个入口时，不为消除类型报错在应用或工作区根另装、锁定或全局覆盖 `h3`。只有确认存在独立的直接消费需求时，才在实际消费包评估直接依赖。
+
+类型报错先查实际生效的 `tsconfig.json`、引用关系和声明输出。保留框架入口与业务语义，不先补上游声明、手写处理器泛型或把新增应用逐个加入 `exclude`。详见 [排障与验收](references/dependency-and-type-resolution.md)。
 
 ```bash
 # Nitro v3 核心包
