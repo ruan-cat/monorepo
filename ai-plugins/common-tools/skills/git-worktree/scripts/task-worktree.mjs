@@ -193,6 +193,7 @@ async function main() {
 				"wrap --task <task> --tip <sha> [--evidence <committed-file>]",
 				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
 				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
+				"deliver and *-replay accept --include-local <remoteSHA>..<localSHA> for a reviewed linear target range",
 				"prepare-replay --target <branch> --task <task> --tip <sourceSHA>",
 				"review-replay|refresh-replay --task <task> --tip <sourceSHA> --candidate <detachedSHA>",
 				"cancel-replay --task <task> --tip <sourceSHA> (empty replay only)",
@@ -226,6 +227,7 @@ async function main() {
 			),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
 			direct: { type: "boolean" },
+			"include-local": { type: "string" },
 			candidate: { type: "string" },
 			accept: { type: "string", multiple: true },
 			validation: { type: "string" },
@@ -262,6 +264,13 @@ async function main() {
 	const reviewing = action === "review-replay";
 	const refresh = action === "refresh-replay";
 	const cancel = action === "cancel-replay";
+	const includeLocal = values["include-local"];
+	if (includeLocal !== undefined)
+		check(
+			(delivering || prepare || reviewing || refresh || cancel) &&
+				/^(?:[a-f0-9]{40}\.{2}[a-f0-9]{40}|[a-f0-9]{64}\.{2}[a-f0-9]{64})$/.test(includeLocal),
+			"仅交付或重放可用 --include-local <远端完整SHA>..<本地目标完整SHA>",
+		);
 	const manual = delivering && values.direct && "candidate" in values;
 	check(
 		reviewing || refresh || manual
@@ -587,6 +596,14 @@ async function main() {
 			if (action !== "publish") clean(path);
 		};
 		const before = primary();
+		// Replay on the local tip, but only advance origin from the exact reviewed remote tip.
+		const remoteBefore = includeLocal?.split("..")[0] ?? before;
+		if (includeLocal) {
+			check(includeLocal === remoteBefore + ".." + before, "本地目标已变化，请重新核对推送范围");
+			requireTarget(root, target, remoteBefore);
+			linear(root, remoteBefore, before);
+			context.remoteBefore = remoteBefore;
+		}
 		let tip = values.tip;
 		verify(tip);
 		const archive = wrap && !!values.evidence;
@@ -663,7 +680,7 @@ async function main() {
 			check(!data.delivered && !replay && data.remote, "需要未交付的已推送任务");
 			check(!values.target || values.target === target, "交付目标不符");
 			ownCheckpoint();
-			requireTarget(root, target, before);
+			if (!includeLocal) requireTarget(root, target, before);
 			check(before !== data.base, "目标未分叉，无需人工整合");
 			sourceSeries(root, data, tip, before);
 			if (cancel) {
@@ -864,7 +881,7 @@ async function main() {
 		}
 		if (delivering) {
 			check(values.target === target, "交付目标不符");
-			requireTarget(root, target, before);
+			if (!includeLocal) requireTarget(root, target, before);
 		}
 		check(!data.delivered, "已经整合，请核对后执行 finish");
 		check(
@@ -945,8 +962,8 @@ async function main() {
 		if (replay) {
 			if (manual) verifyReplay(data, tip, accepted);
 			ownCheckpoint();
-			requireTarget(root, target, before);
 		}
+		if (replay || includeLocal) requireTarget(root, target, remoteBefore);
 		check(primary() === before, "目标已变化");
 		git(root, "merge", "--ff-only", "--no-autostash", "--no-overwrite-ignore", accepted);
 		check(
@@ -955,7 +972,7 @@ async function main() {
 				git(root, "status", "--porcelain", "-z", "-uall") === prior,
 			"合后目标或原有差异变化，请核实，勿重试",
 		);
-		linear(root, before, accepted);
+		linear(root, remoteBefore, accepted);
 		Object.assign(data, { delivered: tip, replay, requirePush: delivering });
 		persist();
 		if (delivering) {
@@ -967,7 +984,7 @@ async function main() {
 				linearHistory: true,
 				localIntegrated: true,
 			});
-			pushTarget(root, target, before, accepted);
+			pushTarget(root, target, remoteBefore, accepted);
 			context.targetPushed = true;
 			if (defer) return { ...context, status: "PUSHED", tip: accepted, sourceTip: tip };
 			return await finish(accepted);

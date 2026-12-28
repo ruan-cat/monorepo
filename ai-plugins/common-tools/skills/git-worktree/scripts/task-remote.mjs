@@ -68,7 +68,7 @@ function identity(root) {
 }
 export function requireTarget(root, target, expected) {
 	origin(root);
-	if (head(root, target) !== expected) throw Error("远端目标与本地基线不一致，不推送其他提交");
+	if (head(root, target) !== expected) throw Error("远端目标与核验的基线不一致，请复查两端 SHA 和待推送区间");
 }
 export function pushTarget(root, target, before, tip) {
 	requireTarget(root, target, before);

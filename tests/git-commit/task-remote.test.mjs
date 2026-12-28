@@ -173,6 +173,52 @@ test("同名发布补绑、追加提交、拒绝错误上游，整合后仅回�
 	assert.equal(git(a, "branch", "--list", w.branch), "");
 });
 
+test("合并推送目标上已有的线性提交，保留原 SHA 和工作区草稿", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "combined", "--owner", owner);
+	const tip = edit(w.path, "job");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const remote = git(origin, "rev-parse", "dev");
+	const first = edit(a, "previous");
+	const local = edit(a, "another");
+	writeFileSync(join(a, "draft"), "untouched");
+	const deliver = ["deliver", "--direct", "--target", "dev", "--defer-cleanup", ...args];
+	call(a, "BLOCKED", ...deliver);
+	call(a, "BLOCKED", ...deliver, "--include-local", remote + ".." + first);
+	call(a, "BLOCKED", ...deliver, "--include-local", first + ".." + local);
+	call(a, "BLOCKED", "publish", ...args, "--include-local", remote + ".." + local);
+	assert.equal(git(origin, "rev-parse", "dev"), remote);
+	assert.equal(git(a, "rev-parse", "dev"), local);
+	const result = call(a, "PUSHED", ...deliver, "--include-local", remote + ".." + local);
+	assert.equal(result.remoteBefore, remote);
+	assert.equal(result.before, local);
+	assert.equal(git(origin, "rev-list", "--reverse", remote + "..dev"), [first, local, result.tip].join("\n"));
+	assert.equal(git(origin, "rev-list", "--merges", remote + "..dev"), "");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(readFileSync(join(a, "draft"), "utf8"), "untouched");
+	call(a, "COMPLETED", "finish", "--cleanup-remote", ...args);
+});
+
+test("合并推送拒绝目标分叉和已有的合并节点", (t) => {
+	const { a, b, origin } = lab(t);
+	const w = call(a, "STARTED", "start", "--label", "nonlinear");
+	const tip = edit(w.path, "change");
+	const deliver = ["deliver", "--target", "dev", ...at(w, tip), "--include-local"];
+	const remote = edit(b, "peer");
+	git(b, "push", "origin", "dev");
+	git(a, "fetch", "origin");
+	const local = edit(a, "local");
+	call(a, "BLOCKED", ...deliver, remote + ".." + local);
+	git(a, "merge", "--no-edit", "origin/dev");
+	const merged = git(a, "rev-parse", "HEAD");
+	assert.match(call(a, "BLOCKED", ...deliver, remote + ".." + merged).reason, /合并提交/);
+	assert.equal(git(origin, "rev-parse", "dev"), remote);
+	assert.equal(git(a, "rev-parse", "dev"), merged);
+	assert.equal(git(w.path, "rev-parse", "HEAD"), tip);
+});
+
 test("两个已推送任务分叉后依次线性交付，保留主目录草稿，验收后按原 SHA 回收", (t) => {
 	const { a, origin } = lab(t);
 	const tasks = ["first", "second"].map((label) => {

@@ -60,9 +60,17 @@ integrate 在目标前进时仅对未共享提交变基，逐提交核对文件�
 
 ## 短任务交付
 
-个人本地独立任务按入口的阶段授权执行，轻量文档、提示词和 SQL 也逐组验收、提交并立即 `publish`，每组核对远端 SHA 后继续。只推任务分支时保留现场。另获直接合入并推送原目标的授权后用 `deliver`，目标必须与 start 一致，远端基线必须与本地目标一致。deliver 不代替 PR、正式发布或审批。它仅在正常快进推送并回读后回收；失败检查 localIntegrated、targetPushed 和实际远端，已推送的只继续缺失的收尾步骤。
+个人本地独立任务按入口的阶段授权执行，轻量文档、提示词和 SQL 也逐组验收、提交并立即 `publish`，每组核对远端 SHA 后继续。只推任务分支时保留现场。另获直接合入并推送原目标的授权后用 `deliver`，目标必须与 start 一致，两端应一致或满足下方合并推送条件。deliver 不代替 PR、正式发布或审批。它仅在正常快进推送并回读后回收；失败检查 localIntegrated、targetPushed 和实际远端，已推送的只继续缺失的收尾步骤。
 
 确需中途保存并已获准交付后回收远端时，首次 `publish --temporary` 用精确空引用租约新建同名分支，记录 origin 身份与提交。中断、尚未推送目标或检查失败时保留。最终交付时 deliver 或 finish 只删除本次记录的临时分支，核对原地址、非默认分支、远端目标已包含完整提交、GitHub 无开放来源及目标 PR，删除绑定精确 SHA 并回读。其他托管平台无法核实 PR 时保留。回收仅适用于本任务；旧分支、接力取得的分支、普通 publish 不追溯转换为 temporary。只删除已获授权的临时引用，不改写共享历史。
+
+### 合并推送已有提交
+
+用户允许合并推送，且已明确要合入并推送目标时，默认带上该目标已有的本地线性提交。不要仅因任务、线程或作者不同重复请示。明确只推某一范围、禁止外发、项目另有限制或发现敏感信息时，遵守限制。未提交文件和其他分支不在范围内。
+
+1. 用 `git ls-remote --heads origin refs/heads/<目标>` 取远端 R，用主检出的 `git rev-parse HEAD` 取本地目标 L。相同就沿用原命令。若 R 是 L 的祖先，核对 `git log --reverse --oneline R..L`、差异和 `git rev-list --merges R..L`，确认无合并节点。
+2. 由 Agent 给 `deliver` 自动加 `--include-local <R>..<L>`，以实际完整 SHA 替换两端。需要人工整合时，准备、刷新、审阅和交付各步都复核并带上当时的区间。脚本在锁内固定两端，以 L 为整合基线，一次快进推送至 origin。只用 `publish` 时禁止附加。省略参数仍只接受两端一致。
+3. 复核 origin 已收到最终 SHA、L 仍是它的祖先、从 R 开始没有合并提交。分叉、非线性或端点变化须先重新核实，不跳过已有提交、不改写目标历史。回收只处理本任务，其他任务的分支和目录不动。
 
 ## 跨机接力
 
@@ -116,10 +124,10 @@ integrate 在目标前进时仅对未共享提交变基，逐提交核对文件�
 
 自动预检的 conflictCommit 是第一笔阻塞提交，conflicts 是最终差异的冲突清单，两者可能不同。预检不创建目录。准备后查看 `status.tasks[].integration`，对比 before、source、conflicts、currentTip、review.tip 和 targetMoved。review 只表示脚本曾输出核对清单，当前候选或目标已变时须重审。status 不查远端。
 
-1. 查 `status`。任务只有一条，`REPLAY_PENDING` 的 `integration.path` 对应 `worktrees` 中 `role: replay`、`parentTask` 为原编号的 detached 检出。已有目录就核对实际 HEAD、Git 操作和草稿，复用现场。CHECK 或锁定时保留。没有登记且确需解决冲突或重新分组，才运行 `prepare-replay --target dev --task <编号> --tip <S>`。REPLAY_READY 只准备现场。脚本从已对齐的目标 before 创建临时检出，用 `git merge --squash` 放入原分支的最终差异，列出 conflicts。中途已撤回的尝试不会单独进入交付历史。
+1. 查 `status`。任务只有一条，`REPLAY_PENDING` 的 `integration.path` 对应 `worktrees` 中 `role: replay`、`parentTask` 为原编号的 detached 检出。已有目录就核对实际 HEAD、Git 操作和草稿，复用现场。CHECK 或锁定时保留。没有登记且确需解决冲突或重新分组，才运行 `prepare-replay --target dev --task <编号> --tip <S>`。REPLAY_READY 只准备现场。脚本从已核对的本地目标 before 创建临时检出，用 `git merge --squash` 放入原分支的最终差异，列出 conflicts。中途已撤回的尝试不会单独进入交付历史。
 2. 只在返回的 replayPath 处理。核对 `git status`、`git ls-files -u` 和双方内容，保留目标并发成果，按业务决定如何解决。不能判断就暂停。合成会暂存无冲突内容，需要拆组时对选定路径用 `git restore --staged -- <路径>` 保留工作区内容，再按组暂存。用 git-commit 及返回的 messageFile 逐笔检查并提交，复查破坏性标记和迁移说明。这里的提交是本地交付候选，禁止另建任务、推送候选分支或改写 S。没有未解决项、未提交改动和进行中的 Git 操作才能继续。
 3. `review-replay --task <编号> --tip <S> --candidate <C>` 返回 REPLAY_REVIEW。核对 sourcePaths、candidatePaths、每笔提交和文件树。对照 `git diff <base> <S>`、`git diff <before> <C>` 与目标并发修改。requiredPaths 包含全部冲突及相对 Git 自动合成结果的每处偏离，包括额外改动、删除和模式变化。逐项查看实际差异，确认没有遗漏或无关文件。遗漏非冲突合成路径、只在中间提交出现的路径和合并提交会阻断。逐项认可不等于语义正确，须在候选目录跑相关测试和构建。记录调整理由、实际命令和结果，勿含凭据。
-4. 若目标前进，先核实本地与 origin 已对齐。按提示用 `refresh-replay --task <编号> --tip <S> --candidate <C>`。仅在原目录变基未共享的候选，旧审阅失效。再次冲突时检查 Git 状态，解决并暂存指定文件后只在该目录 `git rebase --continue`。已撤销该次变基时核对原 C 再刷新。取新 C 重做第 3 步，禁止沿用旧验收。
+4. 若目标前进，先核实本地与 origin 一致或满足合并推送条件。按提示用 `refresh-replay --task <编号> --tip <S> --candidate <C>`。仅在原目录变基未共享的候选，旧审阅失效。再次冲突时检查 Git 状态，解决并暂存指定文件后只在该目录 `git rebase --continue`。已撤销该次变基时核对原 C 再刷新。取新 C 重做第 3 步，禁止沿用旧验收。
 5. `deliver --direct --target dev --task <编号> --tip <S> --candidate <C> --accept "<路径>" --validation "<调整理由和验收结果>"`。每个 requiredPaths 路径精确传一次 `--accept`，为空时省略。只认可已实际审阅的路径，不自动拼接批准。提交变化须重新审阅。验收摘要为 1 至 500 字的单行文本。仅在明确获准删除该远端时加 `--cleanup-remote`。要延后清理则按上节改用 `--defer-cleanup`，PUSHED 后保留两处现场，验收通过再 `finish --task <编号> --tip <S>`。
 6. 交付只快进原目标。收尾按 S 和 C 复核、确认远端包含 C，核对两个目录的归属、占用与未交付数据。先移除临时检出，再回收正式检出和本地任务分支。COMPLETED 后核对远端去留和 Git 公共目录内的 receipt，保留原提交、目标基线、候选提交、文件树、调整路径及验收摘要的本地记录。回执只记录已核验的交付，清理是否完成看返回状态和实际检出。
 

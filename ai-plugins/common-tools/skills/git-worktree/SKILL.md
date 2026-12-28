@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.2.0"
+  version: "2.3.0"
   dependencies: "cleanup-agent-resources"
 ---
 
@@ -25,6 +25,10 @@ metadata:
 3. 按可独立审阅的阶段分组，文档和代码都随完成随验证。每组交给 `git-commit`，由 Agent 主动撰写提交说明，使用返回的 `messageFile`，提交后只清掉自己写的说明。保留原有草稿，不暂存他人或无关内容。明确不提交或无提交授权时保留工作区并报告路径。
 4. 每组提交并复核后立即执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <本组已审阅完整SHA>`，回读 origin 对应任务分支和 SHA，首次核对同名上游，后续仅快进。报告分支和进度，再做下一组，长任务不等收尾。仅本地、明确不推、没有推送授权或无法确认 origin 安全时只保留本地成果并说明。未合入保留任务检出和分支，不自行开 PR、合并、推主干、打标签或发布。
 5. 「提交并推到 dev」等另获授权直接合入并推送原目标时，执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`。它会排队、对齐、快进、推送、回读并回收。已推送的本线程独占进度分支按 [分叉直接交付](references/task-worktree.md#分叉直接交付) 加 `--direct`。分叉本身不要求 PR。明确授权删除该远端时才加 `--cleanup-remote`。需要安装或验收后再清理时改加 `--defer-cleanup`，收到 PUSHED 后按原任务 SHA 收尾。COMPLETED 即结束。不要另建其他远端分支、提前变基、重复推送或再跑 finish。
+
+## 目标分支已有本地提交
+
+「把这次修改线性合入 dev 并推送。」按用户允许合并推送的习惯，本地目标仅领先时，Agent 自动核对并附加 [已审阅区间](references/task-worktree.md#合并推送已有提交) `--include-local <远端完整SHA>..<本地目标完整SHA>`。保留已有提交的顺序和 SHA，不因来自多个任务再询问。只发布任务分支、用户明确限制范围或项目禁止时不扩大推送。
 
 ## 同一任务遇到交付冲突
 

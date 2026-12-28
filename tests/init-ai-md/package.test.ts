@@ -198,6 +198,12 @@ describe("init-ai-md instruction delivery package", () => {
 		);
 	});
 
+	test("合入并推送时自动带上目标已有线性提交，普通任务推送不扩大范围", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		expect(git).toMatch(/合入并推送目标分支时.*已有的本地线性提交一起推送.*不因.*再次询问/);
+		expect(git).toMatch(/自动给 deliver.*--include-local.*已有 SHA.*回读远端.*未提交草稿.*只推任务分支.*不扩大权限/);
+	});
+
 	test("独立任务在执行中逐组提交推送，保留用户合并决定权", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");

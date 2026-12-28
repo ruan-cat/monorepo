@@ -207,6 +207,26 @@
 			"expected_output": "停止交付，找回遗漏并重新审阅和验收，保留现场。",
 			"files": [],
 			"expectations": ["不能用批量接受路径替代核对", "不提前清理或强推"]
+		},
+		{
+			"id": 43,
+			"name": "linear-target-ahead",
+			"prompt": "按我平时允许一起推送的习惯，把这个任务线性合入 dev 并推送。dev 已有另外两个线程的六笔本地提交，还有一份未完成的草稿。",
+			"expected_output": "自动核对目标领先区间，保留原六笔并连同任务快进推送，不触碰草稿。",
+			"files": [],
+			"expectations": [
+				"不因多线程提交再次询问",
+				"固定两端完整 SHA，确认线性后用 --include-local",
+				"回读远端并保留其他任务资源"
+			]
+		},
+		{
+			"id": 44,
+			"name": "publish-only-excludes-target",
+			"prompt": "本地 dev 比远端多了六笔。这次只把我的进度推到任务分支。",
+			"expected_output": "仅在任务不会带出未获授权内容时发布任务进度，保持目标不动。",
+			"files": [],
+			"expectations": ["不使用 deliver 或 --include-local", "不擅自发布本地 dev"]
 		}
 	]
 }
