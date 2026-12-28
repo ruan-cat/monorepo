@@ -373,6 +373,31 @@
 			"expected_output": "逐仓检查真实钩子和安装副作用，仅在授权范围内适配。",
 			"files": [],
 			"expectations": ["无门禁不新增，保留已有管理器和专用检查", "不在任务检出安装共享钩子"]
+		},
+		{
+			"id": 38,
+			"name": "link-entrypoint-migration",
+			"prompt": "这个仓有 docs 和上百份 Markdown，提交钩子及链接工作流还直接调用 lychee 的通配符。请按新入口迁移，保留密钥扫描和现有触发策略。",
+			"expected_output": "核对 Node、Git 和 lychee 0.24.2，迁移脚本、钩子和两个 job，保留原有门禁顺序与触发条件。",
+			"files": [],
+			"expectations": [
+				"分发 scripts/check-links.mjs，钩子按密钥扫描、链接检查、格式化顺序传递失败",
+				"两个 job 使用 --list 和 --files-from，保留本地硬门禁、外链软告警及原触发策略",
+				"用 --dump-inputs 对账旧扫描与新清单，核对工作树检查不保证暂存区内容",
+				"迁移旧直接调用并核对引用，不覆盖项目定制"
+			]
+		},
+		{
+			"id": 39,
+			"name": "link-self-maintained-hidden-docs",
+			"prompt": "链接检查漏掉了 .agents/skills 下我们自己维护的文档。仓里还有已跟踪但匹配忽略规则的 Markdown、未忽略草稿和第三方快照。请按新清单规则接入。",
+			"expected_output": "枚举已跟踪和未忽略的未跟踪 Markdown，仅排除有维护边界证据的外部副本。",
+			"files": [],
+			"expectations": [
+				"Git 枚举使用 -z、--cached、--others、--exclude-standard 和 --deduplicate，保留已跟踪但被忽略的文件",
+				"自维护隐藏文档和普通草稿参与检查，不整目录排除 .agents/skills",
+				"有依据地排除第三方快照，核对清单；Git 失败和无法表示的路径阻断检查"
+			]
 		}
 	]
 }

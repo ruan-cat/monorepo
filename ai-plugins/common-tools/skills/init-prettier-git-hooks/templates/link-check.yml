@@ -6,7 +6,7 @@ name: 文档链接检查
 # 合成一个 job 会导致外网抖动把你自己的提交卡死（实测联网模式约 108s 且 403/429 反爬误报占比高）。
 #
 # 触发频度刻意收敛：private 仓库按分钟计费，agent 密集提交下 per-push 会吃光额度。
-# 因此不做 pull_request 触发：local 只挂 main push，external 只挂每周一定时 + 手动触发。
+# 因此不做 pull_request 触发：local 随工作流运行，external 只挂每周一定时 + 手动触发。
 
 on:
   push:
@@ -31,11 +31,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 生成 Markdown 输入清单
+        run: node scripts/check-links.mjs --list > "$RUNNER_TEMP/lychee-inputs.txt"
+
       - name: 安装 lychee
         uses: lycheeverse/lychee-action@v2
         with:
           # 注意：lychee.toml 里 offline = true，因此这里只校验本地文件，不发起网络请求
-          args: --offline --no-progress --config lychee.toml "**/*.md"
+          args: --offline --no-progress --config lychee.toml --files-from "${{ runner.temp }}/lychee-inputs.txt"
           fail: true
 
   # ── 第二道：外链体检（软告警）───────────────────────────────────────
@@ -53,6 +56,9 @@ jobs:
           key: lychee-${{ github.run_id }}
           restore-keys: lychee-
 
+      - name: 生成 Markdown 输入清单
+        run: node scripts/check-links.mjs --list > "$RUNNER_TEMP/lychee-inputs.txt"
+
       - name: 检查外链
         uses: lycheeverse/lychee-action@v2
         with:
@@ -61,7 +67,7 @@ jobs:
           args: >-
             --offline=false --no-progress --cache --max-cache-age 7d
             --max-concurrency 32 --timeout 20 --max-retries 2
-            --accept 200,206,429 --config lychee.toml "**/*.md"
+            --accept 200,206,429 --config lychee.toml --files-from "${{ runner.temp }}/lychee-inputs.txt"
           # 外链失效通常是上游站点改动，不应阻塞合并
           fail: false
         env:

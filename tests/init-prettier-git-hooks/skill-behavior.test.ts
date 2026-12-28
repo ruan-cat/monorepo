@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
 	copyFileSync,
 	existsSync,
@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 
 import { describe, expect, test } from "vitest";
 
@@ -40,7 +40,274 @@ const scriptSources = () =>
 	readdirSync(resolve(skillRoot, "scripts")).map((name) => readFileSync(resolve(skillRoot, "scripts", name), "utf8"));
 const distributedSources = () => [skill, ...templateSources(), ...referenceSources(), ...scriptSources()];
 
+const lycheeProbe = spawnSync("lychee", ["--version"], { encoding: "utf8" });
+const lycheeMissing = !!lycheeProbe.error && "code" in lycheeProbe.error && lycheeProbe.error.code === "ENOENT";
+
+function linkFixture(run: (fixture: ReturnType<typeof createLinkFixture>) => void) {
+	const fixture = createLinkFixture();
+	try {
+		run(fixture);
+	} finally {
+		rmSync(fixture.cwd, { recursive: true, force: true });
+	}
+}
+
+function createLinkFixture() {
+	const cwd = mkdtempSync(resolve(tmpdir(), "lychee-scope-"));
+	const env = { ...process.env };
+	for (const key of Object.keys(env)) {
+		if (/^GIT_/i.test(key)) delete env[key];
+	}
+	Object.assign(env, {
+		GIT_CONFIG_NOSYSTEM: "1",
+		GIT_CONFIG_GLOBAL: resolve(cwd, "no-global-config"),
+		NO_COLOR: "1",
+	});
+	const write = (path: string, content: string) => {
+		const file = resolve(cwd, path);
+		mkdirSync(dirname(file), { recursive: true });
+		writeFileSync(file, content);
+	};
+	const git = (...args: string[]) => execFileSync("git", args, { cwd, env, encoding: "utf8" });
+	const node = (args: string[] = [], overrides: NodeJS.ProcessEnv = {}, preload?: string) => {
+		return spawnSync(
+			process.execPath,
+			[...(preload ? ["--require", resolve(cwd, preload)] : []), resolve(cwd, "scripts/check-links.mjs"), ...args],
+			{
+				cwd,
+				env: { ...env, ...overrides },
+				encoding: "utf8",
+				timeout: 20_000,
+			},
+		);
+	};
+	write("scripts/check-links.mjs", readFileSync(resolve(templateRoot, "check-links.mjs"), "utf8"));
+	const config = readFileSync(resolve(templateRoot, "lychee.toml"), "utf8").replace(
+		"exclude_path = [",
+		"exclude_path = [\n\t'(^|[\\\\/])vendor[\\\\/]',",
+	);
+	write("lychee.toml", config);
+	git("init", "--quiet", "--template=");
+	return { cwd, env, write, git, node, config };
+}
+
+function pathsFromOutput(output: string, cwd: string) {
+	return output
+		.split(/\r?\n/)
+		.filter(Boolean)
+		.map((path) => {
+			const normalized = path.replaceAll("\\", "/");
+			const base = cwd.replaceAll("\\", "/") + "/";
+			return normalized.startsWith(base) ? normalized.slice(base.length) : normalized.replace(/^\.\//, "");
+		})
+		.sort();
+}
+
+function coverageDifference(expected: string[], actual: string[]) {
+	return {
+		missing: expected.filter((path) => !actual.includes(path)).sort(),
+		extra: actual.filter((path) => !expected.includes(path)).sort(),
+	};
+}
+
+function seedLinkFixture({ write, git }: ReturnType<typeof createLinkFixture>) {
+	write(".gitignore", "ignored/\n");
+	write("README.md", "[目标](target.md#valid-heading)\n\n![图](/assets/picture.svg)\n");
+	write("target.md", "# Valid heading\n");
+	write("assets/picture.svg", '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n');
+	write("中文 空格/说明.md", "# 说明\n");
+	write(".agents/skills/local/SKILL.md", "# 自维护\n");
+	write("vendor/third-party.md", "# 已批准排除的第三方原文\n");
+	write("#note.md", "# Note\n");
+	write("ignored/copy.md", "# 忽略副本\n");
+	write("other.txt", "not Markdown\n");
+	git(
+		"add",
+		"--",
+		".gitignore",
+		"README.md",
+		"target.md",
+		"assets",
+		"中文 空格",
+		".agents",
+		"vendor",
+		"#note.md",
+		"other.txt",
+	);
+	write("draft.md", "# 预先声明的未跟踪草稿\n");
+}
+
 describe("init-prettier-git-hooks v4 分发边界", () => {
+	test("本地示例与两个 CI 步骤使用同一链接来源", () => {
+		const workflow = readFileSync(resolve(templateRoot, "link-check.yml"), "utf8");
+		const commands = [
+			...workflow.matchAll(/run: node scripts\/check-links\.mjs --list > "\$RUNNER_TEMP\/lychee-inputs\.txt"/g),
+		];
+		expect(commands).toHaveLength(2);
+		const args = [...workflow.matchAll(/--files-from "\$\{\{ runner\.temp \}\}\/lychee-inputs\.txt"/g)];
+		expect(args).toHaveLength(2);
+		expect(workflow).not.toContain('"**/*.md"');
+		expect(workflow).toContain("--offline=false");
+		expect(skill).toContain("node scripts/check-links.mjs");
+		expect(skill).toContain("node scripts/check-links.mjs --dump-inputs");
+		expect(skill).toContain("templates/check-links.mjs");
+	});
+
+	test("Git 清单保留隐藏文档、空格、井号与草稿，缺 Git 时失败", () => {
+		linkFixture((fixture) => {
+			seedLinkFixture(fixture);
+			const { node, git } = fixture;
+			const result = node(["--list"]);
+			expect(result.status, result.stderr).toBe(0);
+			const tracked = git("ls-files", "-z", "--cached", "--", "*.md").split("\0").filter(Boolean).sort();
+			expect(tracked).toEqual(
+				[
+					"#note.md",
+					".agents/skills/local/SKILL.md",
+					"README.md",
+					"target.md",
+					"vendor/third-party.md",
+					"中文 空格/说明.md",
+				].sort(),
+			);
+			const actual = pathsFromOutput(result.stdout, fixture.cwd);
+			expect(actual).toEqual([...tracked, "draft.md"].sort());
+			for (const key of ["GIT_LITERAL_PATHSPECS", "GIT_NOGLOB_PATHSPECS"]) {
+				const inherited = node(["--list"], { [key]: "1" });
+				expect(inherited.status, inherited.stderr).toBe(0);
+				expect(pathsFromOutput(inherited.stdout, fixture.cwd)).toEqual(actual);
+			}
+			expect(
+				result.stdout
+					.split("\n")
+					.filter(Boolean)
+					.every((path) => path.startsWith("./")),
+			).toBe(true);
+			expect(actual).not.toContain("ignored/copy.md");
+			expect(actual).not.toContain("other.txt");
+			const missingGit = node(["--list"], { PATH: resolve(fixture.cwd, "no-commands") });
+			expect(missingGit.status).not.toBe(0);
+			expect(missingGit.stderr).toMatch(/git|ENOENT/i);
+		});
+	});
+
+	test("独立集合判据检出过宽排除和等量错选", () => {
+		const tracked = ["README.md", ".agents/skills/local/SKILL.md", "vendor/third-party.md"];
+		const approved = ["vendor/third-party.md"];
+		const drafts = ["draft.md"];
+		const expected = [...tracked.filter((path) => !approved.includes(path)), ...drafts];
+		expect(coverageDifference(expected, expected)).toEqual({ missing: [], extra: [] });
+		expect(coverageDifference(expected, ["README.md", "draft.md"])).toEqual({
+			missing: [".agents/skills/local/SKILL.md"],
+			extra: [],
+		});
+		const sameCount = ["README.md", "draft.md", "ignored/copy.md"];
+		expect(sameCount).toHaveLength(expected.length);
+		expect(coverageDifference(expected, sameCount)).toEqual({
+			missing: [".agents/skills/local/SKILL.md"],
+			extra: ["ignored/copy.md"],
+		});
+	});
+
+	test.skipIf(lycheeMissing)(
+		"Lychee 实跑核对输入、排除与本地断链恢复（未安装 lychee 时跳过）",
+		() => {
+			linkFixture((fixture) => {
+				seedLinkFixture(fixture);
+				const { node, write, cwd, git, config } = fixture;
+				const tracked = git("ls-files", "-z", "--cached", "--", "*.md").split("\0").filter(Boolean);
+				const approved = ["vendor/third-party.md"];
+				const expected = [...tracked.filter((path) => !approved.includes(path)), "draft.md"];
+				const dump = node(["--dump-inputs"]);
+				expect(dump.status, dump.stderr).toBe(0);
+				expect(coverageDifference(expected, pathsFromOutput(dump.stdout, cwd))).toEqual({ missing: [], extra: [] });
+
+				write(
+					"lychee.toml",
+					config.replace("exclude_path = [", "exclude_path = [\n\t'(^|[\\\\/])\\.agents[\\\\/]skills[\\\\/]',"),
+				);
+				const broad = node(["--dump-inputs"]);
+				expect(broad.status, broad.stderr).toBe(0);
+				expect(coverageDifference(expected, pathsFromOutput(broad.stdout, cwd))).toEqual({
+					missing: [".agents/skills/local/SKILL.md"],
+					extra: [],
+				});
+				write("lychee.toml", config);
+				const check = () => node();
+				const success = check();
+				expect(success.status, success.stdout + success.stderr).toBe(0);
+				write("README.md", "[缺失](missing.md)\n");
+				const missing = check();
+				expect(missing.status).toBe(2);
+				expect(missing.stdout + missing.stderr).toContain("README.md");
+				expect(missing.stdout + missing.stderr).toContain("missing.md");
+				write("README.md", "[目标](target.md#valid-heading)\n");
+				write("target.md", "# Changed heading\n");
+				const anchor = check();
+				expect(anchor.status).toBe(2);
+				expect(anchor.stdout + anchor.stderr).toContain("README.md");
+				expect(anchor.stdout + anchor.stderr).toContain("valid-heading");
+				write("target.md", "# Valid heading\n");
+				write("README.md", "[目标](target.md#valid-heading)\n\n![图](/assets/picture.svg)\n");
+				const restored = check();
+				expect(restored.status, restored.stdout + restored.stderr).toBe(0);
+			});
+		},
+		60_000,
+	);
+
+	test.skipIf(lycheeMissing)(
+		"已跟踪但命中忽略规则的断链仍被检查（未安装 lychee 时跳过）",
+		() => {
+			linkFixture((fixture) => {
+				const { write, git, node, cwd } = fixture;
+				write(".gitignore", "ignored/\n");
+				write("ignored/tracked.md", "[缺失](missing.md)\n");
+				git("add", "-f", "--", "ignored/tracked.md");
+				const rule = git("check-ignore", "-v", "--no-index", "--", "ignored/tracked.md");
+				expect(rule).toContain("ignored/");
+				const listed = node(["--list"]);
+				expect(listed.status, listed.stderr).toBe(0);
+				expect(pathsFromOutput(listed.stdout, cwd)).toEqual(["ignored/tracked.md"]);
+				const checked = node();
+				expect(checked.status).toBe(2);
+				expect(checked.stdout + checked.stderr).toContain("ignored/tracked.md");
+				expect(checked.stdout + checked.stderr).toContain("missing.md");
+			});
+		},
+		60_000,
+	);
+
+	test("无 Markdown 时清单为空且入口报告状态", () => {
+		linkFixture(({ node }) => {
+			const listed = node(["--list"]);
+			expect(listed.status, listed.stderr).toBe(0);
+			expect(listed.stdout).toBe("");
+			const checked = node();
+			expect(checked.status).not.toBeNull();
+			expect(checked.stderr).toContain("No Markdown inputs");
+		});
+	});
+
+	test("缺少 Lychee 时入口传播失败", () => {
+		linkFixture(({ write, git, node }) => {
+			write("README.md", "# Test\n");
+			git("add", "--", "README.md");
+			write(
+				"missing-lychee.cjs",
+				`
+const child = require("node:child_process");
+const spawn = child.spawnSync;
+child.spawnSync = (command, ...args) => spawn(command === "lychee" ? require("node:path").join(__dirname, "absent-lychee") : command, ...args);
+require("node:module").syncBuiltinESMExports();
+`,
+			);
+			const result = node([], {}, "missing-lychee.cjs");
+			expect(result.status).not.toBe(0);
+			expect(result.stderr).toMatch(/lychee|ENOENT/i);
+		});
+	});
+
 	test("分发操作说明、配置模板、历史引用和两支判别脚本", () => {
 		for (const directory of [resolve(skillRoot, "src"), resolve(root, "tests/init-prettier-git-hooks/fixtures")]) {
 			expect(existsSync(directory), directory).toBe(false);
@@ -54,6 +321,7 @@ describe("init-prettier-git-hooks v4 分发边界", () => {
 		expect(readdirSync(templateRoot).sort()).toEqual([
 			".editorconfig",
 			".gitattributes",
+			"check-links.mjs",
 			"cloud-pr-oxfmt.yml",
 			"cloud-pr-prettier.yml",
 			"link-check.yml",

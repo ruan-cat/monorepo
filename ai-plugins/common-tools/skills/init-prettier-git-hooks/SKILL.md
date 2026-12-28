@@ -14,7 +14,7 @@ metadata:
 
 # 初始化 Prettier 或 Oxfmt 与 Git Hooks
 
-本技能由 AI 审计目标项目后逐文件定点修改；只分发操作说明、按格式化器选择的基础模板、两份按条件注入的链接门禁模板和历史引用。不得创建或调用迁移 CLI、运行时代码或批量覆盖工具。先确认配置所有权和用户改动，再执行最小修改。
+本技能由 AI 审计目标项目后逐文件定点修改；分发操作说明、按格式化器选择的基础模板、按条件注入的链接门禁模板和历史引用。链接门禁使用第 7 节规定的 Node/Git 脚本。不得创建或调用其他迁移 CLI、运行时代码或批量覆盖工具。先确认配置所有权和用户改动，再执行最小修改。
 
 ## 先按请求选范围
 
@@ -75,6 +75,7 @@ Oxfmt 分支改用 `templates/oxfmtrc.json`、`templates/rumdl.toml.example`、`
 
 - `templates/lychee.toml`（离线断链检查配置）
 - `templates/link-check.yml`（双 job：本地断链硬门禁 / 外链周检软告警）
+- `templates/check-links.mjs`（分发为目标项目的 `scripts/check-links.mjs`）
 
 目标文件缺失时可以复制对应模板；存在时必须逐文件定点合并，保留项目特化规则与事故说明注释，不得整文件覆盖。尤其 `prettier.config.mjs` 顶层 lint-md `plugins` 上方的完整 JSDoc 是受保护知识块：它记录版本漂移、对象方案、override 方案和三条入口的纠偏。不得删除、压缩、挪到无关位置或改成普通行注释；需要调整时先更新对应 `references/`，再保持 JSDoc 与现行契约一致。
 
@@ -215,28 +216,32 @@ lychee 是 Markdown 仓库的断链门禁工具：离线模式只校验本地文
 
 ### 前置检查
 
-1. 运行 `lychee --version` 确认 lychee 已安装（可用 `cargo install lychee`、`scoop install lychee`、`brew install lychee` 等渠道）。未安装时先征询用户安装意愿；用户不安装则跳过整个门禁，不得写出半套配置。
+1. 确认目标环境可用 Node.js、Git 和支持 `--files-from` 的 lychee（实测 0.24.2），运行 `lychee --version` 和 `lychee --help` 核对（可用 `cargo install lychee`、`scoop install lychee`、`brew install lychee` 等渠道）。缺少工具或所需参数时先征询用户安装或调整意愿；用户不安装则跳过整个门禁，不得写出半套配置。
 2. 确认项目 pre-commit 由 simple-git-hooks 管理（本技能第 4 节）；其他 Hook 管理器按其规则停止询问。
 
 ### 落盘文件
 
-- 复制 `templates/lychee.toml` 到仓库根，按项目实际情况增删 `exclude_path`（如 `_sources/` 快照目录等本仓不维护的噪音来源）。
-- 复制 `templates/link-check.yml` 到 `.github/workflows/`。触发频度已刻意收敛：`local` 只挂 main push，`external` 只挂每周一定时 + `workflow_dispatch`，**不做 pull_request 触发**——private 仓库按分钟计费，agent 密集提交下 per-push 会吃光额度，且让外站可用性决定能否合并是错误的因果。
-- 不给项目分发任何包装脚本（如 `scripts/check-links.mjs`）。接入门禁的前提就是「已安装 lychee」，钩子直接写 `lychee ...`。
+- 复制 `templates/lychee.toml` 到仓库根，按项目实际情况增删 `exclude_path`。仅排除有依据的外部快照或第三方副本；自维护的隐藏文档和技能不得整目录排除。
+- 复制 `templates/link-check.yml` 到 `.github/workflows/`。触发频度已刻意收敛：`local` 随工作流运行（包括 main push），`external` 只挂每周一定时 + `workflow_dispatch`，**不做 pull_request 触发**——private 仓库按分钟计费，agent 密集提交下 per-push 会吃光额度，且让外站可用性决定能否合并是错误的因果。
+- 将 `templates/check-links.mjs` 分发为 `scripts/check-links.mjs`。已有文件逐项核对合并，保留目标项目定制。
+
+脚本用 `git ls-files -z --cached --others --exclude-standard --deduplicate -- '*.md'` 枚举已跟踪文件及未忽略的普通草稿。即使与忽略规则冲突，已跟踪的文件仍参与检查。Git 失败立即拦截，拒绝无效 UTF-8、换行等无法安全表示的路径。检查读取当前工作树内容，不保证检查暂存区中的版本。不要整类排除自维护的隐藏文档或 `.agents/skills/`；仅对有证据表明由外部维护的快照、第三方副本等按路径排除，并记录依据。
+
+从仓库根运行 `node scripts/check-links.mjs` 检查工作树，用 `node scripts/check-links.mjs --dump-inputs` 核对实际枚举结果。工作流的两个 job 分别用 `--list` 输出以 `./` 开头的逐行清单，传给 lychee 的 `--files-from`；保留本地离线硬门禁及外链联网软告警的参数。对照原扫描范围与清单，核实隐藏的自维护文件、普通草稿、已跟踪但被忽略的文件和有依据的排除均符合预期。旧的 `lychee ... "**/*.md"` 调用迁移到新入口，同步核对已有钩子、工作流和文档引用，避免重复检查或漏扫。
 
 ### pre-commit 定点合并
 
-在目标项目现有 `simple-git-hooks.mjs` 的 `pre-commit` 串**最前面**插入 `lychee --config lychee.toml --no-progress "**/*.md" &&`，例如：
+在目标项目现有 `simple-git-hooks.mjs` 的 `pre-commit` 串中接入 `node scripts/check-links.mjs`，保留已有密钥扫描在前、链接检查居中、格式化在后的顺序，用 `&&` 传递失败，例如：
 
 ```js
 "pre-commit":
-	'lychee --config lychee.toml --no-progress "**/*.md" && GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged',
+	'node scripts/check-links.mjs && GIT_NOGLOB_PATHSPECS=1 pnpm exec lint-staged',
 ```
 
 链接检查排在格式化之前：prettier 会重排文档，放在它前面拿到的才是作者实际写进去的内容；且改标题导致的跨文件 `#锚点` 失效只有全仓扫描才能发现。修改后必须经用户授权，在主工作区执行本技能的 `scripts/install-simple-git-hooks.mjs` 使钩子生效。linked worktree 的跳过提示即使返回 0 也不代表已安装。
 
 ### 硬前置原则（禁止降级）
 
-- 本行直接调用 lychee，未安装会导致提交失败——这是门禁的本意，不是缺陷。
+- 脚本调用已安装的 lychee，缺失工具、Git 枚举失败或链接检查失败时必须阻断提交。
 - 禁止给钩子追加 `|| true`、`|| exit 0` 之类降级，那等于把门禁拆了。
 - 禁止用 `SKIP_SIMPLE_GIT_HOOKS=1` 以外的任何方式写进配置绕过；确认误报时先修 `lychee.toml` 排除规则。
