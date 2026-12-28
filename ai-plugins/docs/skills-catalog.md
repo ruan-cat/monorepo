@@ -69,7 +69,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要求在 bug 已经定位并修复后，记录排错经验、事故结论、AI 记忆更新、 复盘摘要或本地 MCP 记忆时使用。这个技能只负责沉淀 \"发生了什么、为什么会发生、如何修好、以后要记住什么\"， 不要把它用于实际修复 bug。 也用于只读查询项目历史事故、预览或按授权迁移旧事故记录。仅安装技能或提炼规则时不触发。
 
-- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.4.0` · 必要依赖 `git-commit`、`git-worktree`、`rebase2main`、`init-ai-md`
+- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `4.5.0` · 必要依赖 `git-commit`、`git-worktree`、`rebase2main`、`init-ai-md`
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 完整技能迭代发布涵盖校验、提交、推送、CI、双机更新、同步 main，成功后主动核查仍使用旧规则的活动线程并定向提醒重读。
 
