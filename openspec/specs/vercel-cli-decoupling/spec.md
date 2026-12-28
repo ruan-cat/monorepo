@@ -31,14 +31,8 @@ monorepo 根 `package.json` MUST NOT 在 `devDependencies` 中直接声明 `verc
 
 #### Scenario: 根 lockfile importer 无 vercel 声明
 
-- **WHEN** 在 monorepo 根执行 `grep '"vercel":' pnpm-lock.yaml`
-- **THEN** 输出为空（root importer 的 dependencies/devDependencies 段不再声明 vercel）
-
-#### Scenario: 已知噪音——audit 中 vercel 链保留
-
-- **WHEN** 在 monorepo 根执行 `pnpm audit --audit-level=high`
-- **THEN** 输出中以 `vercel>` 开头的路径（`vercel>@vercel/fun>tar`、`vercel>@vercel/*>path-to-regexp` 等）保留存在，归类为已知噪音
-- **AND** 不作为本变更的失败判定；来源为 pnpm `auto-install-peers` 自动解析 `vercel-deploy-tool` 的 peer，如需清除需另开变更评估 `auto-install-peers=false`
+- **WHEN** 读取 `pnpm-lock.yaml` 中 `importers["."]` 的 dependencies、devDependencies 和 optionalDependencies
+- **THEN** 这些根依赖段均不直接声明 `vercel`，其他 importer 或快照中的引用不构成失败
 
 ### Requirement: 运行时 vercel CLI 可用性检测
 

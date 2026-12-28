@@ -1,8 +1,14 @@
+# automd-install-generator Specification
+
+## Purpose
+
+使发布包的 README 安装说明由包管理器生成器维护，减少手写命令与包清单不一致造成的安装错误，并保留开发依赖、必要对等依赖和 CLI 的正确使用说明。
+
 ## Requirements
 
 ### Requirement: README 文档自动生成安装命令
 
-所有发布的 npm 包必须在 README.md 文档中使用 automd 的 pm-install 生成器来自动生成安装命令，而不是手动编写。
+公开发布的标准 npm 包 MUST 优先在 README.md 中使用 automd 的 pm-install 生成器生成标准安装命令。特殊宿主或需要手写的非标准安装方式 MUST 提供经核对可用的安装说明。
 
 #### Scenario: 检测 automd 安装命令注释
 
@@ -11,18 +17,11 @@
 - **THEN** automd 应当根据 `name` 参数生成对应的 npm/yarn/pnpm 安装命令
 - **THEN** 如果指定了 `dev` 参数，生成的命令应包含 `-D` 或 `--save-dev` 标志
 
-#### Scenario: 覆盖有意义的子包
+#### Scenario: 按发布与安装方式确定范围
 
-- **WHEN** 检查项目中的子包时
-- **THEN** 位于 `packages/*`, `configs-package/*`, `vite-plugins/*` 下的包必须包含 `README.md`
-- **THEN** 这些 `README.md` 文件中必须包含 `automd:pm-install` 配置
-- **THEN** `demos/*` 和 `tests/*` 目录下的包不强制要求包含此配置
-
-#### Scenario: 依赖版本一致性
-
-- **WHEN** 检查开发依赖版本时
-- **THEN** 根目录和所有子包中的 `automd` 版本必须更新至最新版 (0.4.3+)
-- **THEN** 所有包的 `automd` 版本应保持一致
+- **WHEN** 检查子包的发布状态和实际安装方式
+- **THEN** 公开发布的标准包必须提供 `README.md` 安装说明，并优先使用 `automd:pm-install` 配置
+- **THEN** 特殊宿主或需要手写的非标准安装按实际契约提供经核对可用的说明，普通发布包不得缺少安装说明。纯示例、测试和不发布的内部包不强制使用该配置
 
 #### Scenario: 对等依赖 (Peer Dependencies) 完整性
 
@@ -33,6 +32,6 @@
 
 #### Scenario: CLI 工具使用说明 (npx/dlx)
 
-- **WHEN** 包被识别为 CLI 工具（存在 `bin` 字段或设计为 CLI 使用）
+- **WHEN** 包提供面向用户的公开 CLI
 - **THEN** 文档必须提供基于 `npx` 或 `pnpm dlx` 的"免安装运行"或"初始化"命令示例
 - **THEN** 例如：`pnpm dlx @ruan-cat/commitlint-config init`

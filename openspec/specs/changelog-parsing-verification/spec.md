@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-changelog-parsing-tests. Update Purpose after archive.
+确保 release-toolkit 从 Git 提交或 Changeset 摘要生成可读的变更日志，正确保留类型、作用域、描述、破坏性变更标记及提交链接，避免历史提交格式造成发布说明丢失。
 
 ## Requirements
 
