@@ -80,6 +80,26 @@
 			"id": "local-style-only",
 			"query": "只按下面附的样例排版，不用查询历史记录。",
 			"should_trigger": false
+		},
+		{
+			"id": "remote-write-response-lost",
+			"query": "确认后的远程 Memorix 写入丢了响应，帮我查清结果，我没有记操作号。",
+			"should_trigger": true
+		},
+		{
+			"id": "remote-memory-archive-preview",
+			"query": "这条远程 Memorix 记忆能否归档？先预演并说明历史会怎样。",
+			"should_trigger": true
+		},
+		{
+			"id": "order-replay-unrelated",
+			"query": "订单支付回调重复了，检查订单服务的幂等重放处理。",
+			"should_trigger": false
+		},
+		{
+			"id": "database-replay-unrelated",
+			"query": "检查 PostgreSQL 备库的事务日志重放延迟。",
+			"should_trigger": false
 		}
 	]
 }

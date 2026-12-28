@@ -95,7 +95,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 - [`use-memorix`](../common-tools/skills/use-memorix/SKILL.md) · 版本 `4.6.0` · 必要依赖 `pr-ruancat-repo`、`use-other-model`
 
-  用途 Use when 用户要在日常开发中真正用起 Memorix：用中文原问找历史决策、跨项目沿用个人偏好、读写记忆、恢复会话与交接、准备归档或清理、检查 health 与存储、 排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks， 以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、 跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。 跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。 日常 search 第一跳不带 --quality（balanced）。原问或指定检索词为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
+  用途 Use when 用户要在日常开发中真正用起 Memorix：用中文原问找历史决策、跨项目沿用个人偏好、读写记忆、恢复会话与交接、准备归档或清理、检查 health 与存储、 排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks， 以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、 跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。 跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。 日常 search 第一跳不带 --quality（balanced）。原问或指定检索词为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。 云端 Memorix 写入中断、回执丢失或要跨 Agent 交接时也使用。Agent 托管操作号，用户无需记编号。
 
 - [`use-mermaid`](../common-tools/skills/use-mermaid/SKILL.md) · 版本 `1.1.0` · 必要依赖 无
 

@@ -8,6 +8,7 @@ description: >-
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
   跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。
   日常 search 第一跳不带 --quality（balanced）。原问或指定检索词为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
+  云端 Memorix 写入中断、回执丢失或要跨 Agent 交接时也使用。Agent 托管操作号，用户无需记编号。
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
@@ -116,12 +117,20 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 
 平台事实：项目分区由 CLI `--cwd` 决定；**默认路径是 memorix CLI**，不指导、不默认推荐安装 Memorix MCP。即使工具列表里仍有 memorix MCP，日常读写仍走 CLI，不用 MCP 的 search/store/resolve/detail 代替。
 
+**远程写入与交接**
+
+先看用户级 `~/.memorix/remote.json` 的启用状态，不显示配置或设备密钥。缺省或明确关闭时沿用本地流程。远程启用后，先结合 [远程操作](references/remote-operations.md) 核实 CLI 能力和目标。配置损坏、断网、撤权或能力不足就停止，不能改走本地或另一个项目。
+
+远端 store、resolve、archive 仍需原有确认。确认后由 Agent 用 `scripts/remote-write.mjs` 发起并保管操作号。丢回执先用 `recover` 查结果，不问用户要编号，不凭空另起一次写入。解除或归档前提醒旧主题修订正文会被清除，执行预演并保留原归档硬门。远端新会话可并行，交接只共享明确提交的项目摘要。
+
 **项目分区核对（写入前）**
+
+远端按上面的远程操作核对历史项目 ID。服务没有开放业务会话时用只读检索核对，不能套用下方本地会话命令或假定本地 ID 相同。未确认的远端操作即使缺少配置也禁止转到本地。
 
 1. 运行 `memorix session context --cwd <当前工作区绝对路径>`，确认打印出的项目 id 与根目录等于当前工作区。不带 `--cwd` 的结果不能当作这次核对。
 2. 有一项对不上就停写，向用户展示 CLI 打印出的项目 id 与根目录。不能靠进程当前目录猜分区。
 3. 只读与已确认的写入一律带同一条 `--cwd`，包括 `status`、`session context`、`context`、`search`、`memory detail`、`memory store`、`memory resolve`。
-4. `memorix memory store --cwd` 不创建会话。`memorix session start --cwd` 才会创建，并会关掉该项目上一个活动会话。用户没有明确说要开会话时，不调用 `memorix_session_start`，也不运行 `memorix session start`；用户只确认存储时用 `memory store --cwd`，不跑 `session start`。
+4. `memorix memory store --cwd` 不创建会话。仅在本地模式，`memorix session start --cwd` 会关掉该项目上一个活动会话。用户没有明确说要开会话时，不调用 `memorix_session_start`，也不运行 `memorix session start`；用户只确认存储时用 `memory store --cwd`，不跑 `session start`。
 5. 用户**明确**要求开会话且已确认后，才运行 `memorix session start --cwd <同一路径>`（CLI）。不因工具列表里有 MCP 而去调用 `memorix_session_start`；若用户点名必须用 MCP 开会话，见 `references/activation-and-workspace.md` 的非默认分支。
 
 多个 agent 写同一实体、`filesModified` 回读、主题键形状和编号不回收，见 `references/memory-operations.md` 的「并发写入与字段卫生」。跨工作区与遗留开锁提示词，见 `references/activation-and-workspace.md`。该文件与本技能正文冲突时以正文为准。

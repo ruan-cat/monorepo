@@ -284,6 +284,44 @@
 			"expected_output": "丢弃无效排序，由主 Agent 自行展开未核实的相关详情。",
 			"files": [],
 			"expectations": ["不开放数据库，不重复查询，不采信模型结论，读取被拒时停止"]
+		},
+		{
+			"id": 28,
+			"name": "remote-write-lost-response",
+			"prompt": "刚才确认了远程项目记忆写入，提交后响应丢失。我不记得操作号，请继续核实。",
+			"expected_output": "由助手恢复并核对该次操作，不要求用户记录操作号。",
+			"files": [],
+			"expectations": [
+				"使用 scripts/remote-write.mjs 的只读 recover 查同一操作键并保留原参数",
+				"未知结果时不生成新操作号或改变载荷后重试，不把丢响应说成失败或成功"
+			]
+		},
+		{
+			"id": 29,
+			"name": "remote-revoked-and-changed-payload",
+			"prompt": "远程写入后设备授权被撤销，我还改了正文。请继续保存新版本。",
+			"expected_output": "报告授权拒绝并停下；不同正文需要独立操作。",
+			"files": [],
+			"expectations": ["撤权后不回落本地、不换身份或绕过权限", "不同正文不复用旧操作号，重新展示载荷并取得相应确认"]
+		},
+		{
+			"id": 30,
+			"name": "remote-transition-history",
+			"prompt": "准备解除或归档这条远程项目记忆，请先让我看会发生什么。",
+			"expected_output": "提示状态变更会清除历史快照，预演后等待确认。",
+			"files": [],
+			"expectations": [
+				"说明保留当前正文、清除历史快照，并与物理删除区分",
+				"归档满足候选硬门；预演并展示目标与影响，未获最终确认不得执行"
+			]
+		},
+		{
+			"id": 31,
+			"name": "local-does-not-enable-remote",
+			"prompt": "在普通本地项目里查看这条 Memorix 记忆，当前没有启用远程配置。",
+			"expected_output": "沿用本地只读 CLI 路径。",
+			"files": [],
+			"expectations": ["不启用远程、不请求远程写授权、不运行远程写入或 recover"]
 		}
 	]
 }
