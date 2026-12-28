@@ -4339,7 +4339,7 @@ tail -f /tmp/claude-code-task-complete-notifier-logs/$(ls -t /tmp/claude-code-ta
 
 ### References
 
-- 详细说明：[scripts/TASK_COMPLETE_NOTIFIER_README.md](./scripts/TASK_COMPLETE_NOTIFIER_README.md)
+- 详细说明：[scripts/TASK_COMPLETE_NOTIFIER_README.md](../../docs/reports/TASK_COMPLETE_NOTIFIER_README.md)
 - 官方文档：[Claude Code Hooks Reference](https://docs.claude.com/en/docs/claude-code/hooks)
 
 ## [0.4.1] - 2025-11-03

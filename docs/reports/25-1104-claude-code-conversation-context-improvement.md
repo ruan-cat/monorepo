@@ -564,5 +564,5 @@ SUMMARY=$(echo "$SUMMARY" | tr -s ' ' | sed 's/^["'\'']*//;s/["'\'']*$//')
 
 - [Claude Code 官方文档](https://docs.claude.com/en/docs/claude-code)
 - [Claude Code Hooks 参考](https://docs.claude.com/en/docs/claude-code/hooks)
-- [CHANGELOG v0.6.0](../../claude-code-marketplace/common-tools/CHANGELOG.md#060---2025-11-04)
-- [实现代码](../../claude-code-marketplace/common-tools/scripts/)
+- [CHANGELOG v0.6.0](../../ai-plugins/common-tools/CHANGELOG.md#060---2025-11-04)
+- [实现代码](../../ai-plugins/common-tools/scripts/)

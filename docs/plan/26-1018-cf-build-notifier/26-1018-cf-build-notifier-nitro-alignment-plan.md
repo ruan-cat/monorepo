@@ -178,7 +178,7 @@ T1 / T2 / T3 相互独立可并行实施；T4 必须收口验证；T5/T6 依赖 
 | 3   | MIME 构造                | 无                                              | `mimetext`（官方文档示例同款）新增 dependency                                                                         |
 | 4   | 用户人工前置             | Onboard 发件域 + API token                      | ~~Onboard 发送域~~ 取消；改为：验证收件邮箱（Email Routing > Destination Addresses）+ API token 不变                  |
 | 5   | NOTIFY_EMAIL_TO          | 任意邮箱                                        | 必须是已验证的目标地址                                                                                                |
-| 6   | 发件地址                 | builds@ruan-cat.com（onboard 域）               | 不变——ruan-cat.com 已是 routing domain，可直接作发件域                                                                |
+| 6   | 发件地址                 | `builds@ruan-cat.com`（onboard 域）             | 不变——ruan-cat.com 已是 routing domain，可直接作发件域                                                                |
 
 **新增待验证点**：
 

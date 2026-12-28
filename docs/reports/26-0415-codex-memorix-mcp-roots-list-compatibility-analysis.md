@@ -47,7 +47,7 @@
 
 因此先做了本地最小绕过：改用 Memorix 的 HTTP 控制面。
 
-全局配置文件 [config.toml](/C:/Users/pc/.codex/config.toml:28) 已修改为：
+全局配置文件 [`~/.codex/config.toml` 第 28 行的配置片段](https://github.com/ruan-cat/monorepo/blob/4eb2fd069341ffc9174b138567835371f90c712e/docs/reports/26-0415-codex-memorix-mcp-roots-list-compatibility-analysis.md#L52-L56) 已修改为：
 
 ```toml
 [mcp_servers.memorix]

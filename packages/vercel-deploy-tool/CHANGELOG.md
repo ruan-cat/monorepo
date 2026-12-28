@@ -268,8 +268,8 @@
   ## 🔗 迁移指南
 
   详细的迁移步骤请参考：
-  - [迁移指南](./packages/vercel-deploy-tool/src/docs/migration-guide.md)
-  - [完整文档](./packages/vercel-deploy-tool/README.md)
+  - [迁移指南](https://github.com/ruan-cat/monorepo/blob/5f03dc4ef8b020d9d1c364dc0dafdbad02376f6d/packages/vercel-deploy-tool/src/docs/migration-guide.md)
+  - [完整文档](https://github.com/ruan-cat/monorepo/blob/5f03dc4ef8b020d9d1c364dc0dafdbad02376f6d/packages/vercel-deploy-tool/README.md)
 
   ### 快速迁移
   1. **更新依赖**：

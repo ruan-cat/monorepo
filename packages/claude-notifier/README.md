@@ -94,7 +94,7 @@ npx @ruan-cat/claude-notifier --help
 > 由于多个钩子竞争读取 stdin 流的问题，`check-and-notify` 现在会自动跳过 Stop/SubagentStop 事件。
 > v0.9.0 的任务删除设计改为显式调用 `remove-task.ts`；当前仓库中的 `ai-plugins/common-tools/scripts/task-complete-notifier.sh` 仅负责发送通知。需要删除任务时，应在调用方明确执行删除脚本。
 >
-> 详见：[破坏性变更说明](#破坏性变更-stop-hooks-配置)
+> 详见：[破坏性变更说明](#破坏性变更stop-hooks-配置)
 
 **独立接入示例**：使用 `check-and-notify` 命令实现长任务管理。此示例不是 common-tools 插件的内置 Hooks 配置；已使用内置 Stop 通知时，不要再叠加另一条 Stop 通知，否则可能重复通知。
 

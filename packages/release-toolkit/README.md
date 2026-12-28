@@ -299,7 +299,7 @@ pnpm prebuild
 
 ## 许可证
 
-[MIT](./LICENSE) License © 2024 [ruan-cat](https://github.com/ruan-cat)
+[MIT](../../LICENSE.md) License © 2024 [ruan-cat](https://github.com/ruan-cat)
 
 ## 相关项目
 

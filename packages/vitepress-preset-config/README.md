@@ -108,4 +108,4 @@ export default config;
 
 ## 许可证
 
-[MIT](../../LICENSE)
+[MIT](../../LICENSE.md)

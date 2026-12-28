@@ -272,9 +272,9 @@ exit 0
 
 - [Claude Code Hooks Reference](https://docs.claude.com/en/docs/claude-code/hooks) - 官方钩子 API 文档
 - [Claude Code Plugins Reference](https://docs.claude.com/en/docs/claude-code/plugins-reference) - 官方插件开发文档
-- [common-tools CHANGELOG.md](../../claude-code-marketplace/common-tools/CHANGELOG.md) - 完整的版本更新历史
-- [user-prompt-logger.sh](../../claude-code-marketplace/common-tools/scripts/user-prompt-logger.sh) - UserPromptSubmit 钩子实现
-- [task-complete-notifier.sh](../../claude-code-marketplace/common-tools/scripts/task-complete-notifier.sh) - Stop 钩子实现
+- [common-tools CHANGELOG.md](../../ai-plugins/common-tools/CHANGELOG.md) - 完整的版本更新历史
+- [user-prompt-logger.sh](../../ai-plugins/common-tools/scripts/user-prompt-logger.sh) - UserPromptSubmit 钩子实现
+- [task-complete-notifier.sh](../../ai-plugins/common-tools/scripts/task-complete-notifier.sh) - Stop 钩子实现
 
 ---
 

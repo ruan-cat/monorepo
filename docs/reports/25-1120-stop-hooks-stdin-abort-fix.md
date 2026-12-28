@@ -362,9 +362,9 @@ Hook 1: task-complete-notifier.sh
 
 ## 参考资料
 
-- [CHANGELOG.md v0.8.1](../../claude-code-marketplace/common-tools/CHANGELOG.md#081---2025-11-20)
-- [修复的脚本: task-complete-notifier.sh](../../claude-code-marketplace/common-tools/scripts/task-complete-notifier.sh)
-- [修复的配置: hooks.json](../../claude-code-marketplace/common-tools/hooks/hooks.json)
+- [CHANGELOG.md v0.8.1](../../ai-plugins/common-tools/CHANGELOG.md#081---2025-11-20)
+- [修复的脚本: task-complete-notifier.sh](../../ai-plugins/common-tools/scripts/task-complete-notifier.sh)
+- [修复的配置: hooks.json](../../ai-plugins/common-tools/hooks/hooks.json)
 
 ## 总结
 
