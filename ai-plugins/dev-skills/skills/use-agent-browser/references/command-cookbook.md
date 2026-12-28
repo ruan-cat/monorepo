@@ -47,9 +47,9 @@ Windows 的普通 `download` 只点指定元素一次，沿用启动时设置的
 
 每条命令运行结束后再执行下一条。截图和 trace stop 省略文件名时分别使用 `screenshot.png` 和 `trace.json`。重复采集时显式选择新文件名。关闭会话前停止录制或 trace，确认工件所在位置和实际结果；截图证据须查看。Windows 的短临时目录由任务独占，和截图、下载、录屏、trace 所在任务目录同级。Windows 预计原生 profile 路径超过 128 字符时，由包装器在独占短目录内创建并登记 `p/`。关闭成功且身份和内容复核通过后回收 `p/`。若收尾发现异常或残留，按输出保留现场并标记失败。
 
-隔离任务使用项目内 `.use-agent-browser/<taskId>/`，包装器将 `TEMP`、`TMP`、`TMPDIR` 只应用于子进程。Linux 通过本用户专属的短链接访问项目内 `runtime/tmp/`，避免深目录耗尽 Unix 套接字路径长度。其他非 Windows 平台直接使用 `runtime/tmp/`。Windows 使用同一工件根下专属的 `.tmp-<taskId 末尾 16 位十六进制>` 短目录，缩短 Chromium 缓存路径。短目录归属写入任务内 `runtime/windows-temp.json`。Chrome 默认使用上游创建和自动回收的临时 profile。Windows 预计原生 profile 绝对路径超过 128 字符时，改用本任务短目录中新建的 `p/` 并在 `runtime/windows-profile.json` 登记身份，以缩短 Chromium 内部缓存路径。daemon IPC 元数据及浏览器安装缓存沿用上游位置。普通任务使用独立配置，用户级配置、持久 profile、登录态、CDP、扩展及共享 daemon 走 [会话与登录态分流](references/command-cookbook.md#3-会话profile-与登录态)。外接浏览器无法由 CLI 改写外部进程的临时目录，显式保存工件并记录归属。
+隔离任务使用项目内 `.use-agent-browser/<taskId>/`，包装器将 `TEMP`、`TMP`、`TMPDIR` 只应用于子进程。Linux 通过本用户专属的短链接访问项目内 `runtime/tmp/`，避免深目录耗尽 Unix 套接字路径长度。其他非 Windows 平台直接使用 `runtime/tmp/`。Windows 使用同一工件根下专属的 `.tmp-<taskId 末尾 16 位十六进制>` 短目录，缩短 Chromium 缓存路径。短目录归属写入任务内 `runtime/windows-temp.json`。Chrome 默认使用上游创建和自动回收的临时 profile。Windows 预计原生 profile 绝对路径超过 128 字符时，改用本任务短目录中新建的 `p/` 并在 `runtime/windows-profile.json` 登记身份，以缩短 Chromium 内部缓存路径。daemon IPC 元数据及浏览器安装缓存沿用上游位置。普通任务使用独立配置，用户级配置、持久 profile、登录态、CDP、扩展及共享 daemon 走 [会话与登录态分流](#3-会话profile-与登录态)。外接浏览器无法由 CLI 改写外部进程的临时目录，显式保存工件并记录归属。
 
-Linux 云机每次都要用同一用户、相同任务 ID 和相同参数执行 `close`，包括打开失败、取消和超时后的收尾。仅在命令结束、会话释放且临时数据和短入口均已清空后标记成功。异常退出、发现残留或无法判断时保留记录，按 [Linux 云机收尾](references/command-cookbook.md#linux-云机收尾) 报告并审计。禁止用共享的默认会话兜底。
+Linux 云机每次都要用同一用户、相同任务 ID 和相同参数执行 `close`，包括打开失败、取消和超时后的收尾。仅在命令结束、会话释放且临时数据和短入口均已清空后标记成功。异常退出、发现残留或无法判断时保留记录，按 [Linux 云机收尾](#linux-云机收尾) 报告并审计。禁止用共享的默认会话兜底。
 
 Windows 在 `close` 成功后复核短目录身份。如使用 `p/`，包装器核对其创建身份，检查是否有链接或保护项，只回收本次自建且通过复核的 profile，再移除空短目录。发现归属异常、保护项或其他残留时保留现场并报告路径，以失败退出。任务完成并确认会话已释放后标 `completed`，默认保留 7 天。失败或收尾无法确认时标 `failed`，用户指定保留时标 `keep`。这些状态仅登记，不执行删除。已有无标记目录维持原状。
 

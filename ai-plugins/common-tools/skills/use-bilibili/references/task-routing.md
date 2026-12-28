@@ -74,7 +74,7 @@ Focus 是开放集合。测试中的 Focus 只是示例，不是白名单。
 
 不要因为视频“看起来不错”就自动把内容学习升级成视觉拆解。
 
-视觉 Focus 的 Frame Plan 跟 mode 选型见 [`references/analysis/visual-decode.md` §4](analysis/visual-decode.md#4-14-focus-的阅读策略)。`cover` 走 metadata URL, 不调 frames Tool。
+视觉 Focus 的 Frame Plan 跟 mode 选型见 [`references/analysis/visual-decode.md` §4](analysis/visual-decode.md#4-focus-specific-阅读策略)。`cover` 走 metadata URL, 不调 frames Tool。
 
 ---
 
