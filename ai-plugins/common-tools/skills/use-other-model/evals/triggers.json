@@ -125,6 +125,16 @@
 			"id": "case-25",
 			"query": "门店交付前，库存账实和站点资源各给一份核对结论，最后告诉我能不能上线。只读，不实际发布。",
 			"should_trigger": true
+		},
+		{
+			"id": "case-26",
+			"query": "请只用这次发布提交的 Git 对象复核清单和安装路径，另给一份分发摘要的验收结果。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-27",
+			"query": "请只执行 git show --stat HEAD 这条命令。",
+			"should_trigger": false
 		}
 	]
 }

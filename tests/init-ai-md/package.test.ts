@@ -273,7 +273,7 @@ describe("init-ai-md instruction delivery package", () => {
 		const opening = files.find((file: { id: string }) => file.id === "pilot-01-language");
 		expect(opening.targets).toEqual(entry.targets);
 		expect(readFileSync(resolve(skillRoot, opening.relativePath), "utf8")).toMatch(
-			/独立核验.*主动任务调度.*use-other-model.*主动创建子代理.*禁止委托.*遗留资源/,
+			/本轮请求.*独立核验.*线程名.*旧摘要.*主动任务调度.*use-other-model.*主动创建子代理.*禁止委托.*遗留资源/,
 		);
 		const route = readFileSync(resolve(skillRoot, entry.relativePath), "utf8")
 			.split("### 主动任务调度")[1]
@@ -292,6 +292,10 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(route).toMatch(/两个.*子代理.*连续派出.*再等.*独立复核/);
 		expect(route).toMatch(/一个空位.*派一项.*自己做另一项/);
 		expect(route).toMatch(/负责汇总.*只读.*指定目录.*子线程.*执行包.*任务消息.*EXECUTION_ONLY.*不再派单/);
+		expect(route).toMatch(/指定提交.*证据来源.*同一.*SHA.*主代理/);
+		expect(route).toMatch(/当前生效.*技能正文.*待审提交.*旧规则.*版本差异.*不越界/);
+		expect(route).toMatch(/两个任务标识或查明限额.*自己的核验依据/);
+		expect(route).toMatch(/限定低成本.*先核实低价.*Fast.*不能只凭速度/);
 	});
 
 	test("五端收到可独立执行的排障入口，完整方法论按需读取", () => {

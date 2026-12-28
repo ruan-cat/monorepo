@@ -105,6 +105,16 @@
 			"id": "zh-release-readonly",
 			"query": "两个项目各做一份交付前复核，别把工作区草稿当成发布版。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-global-commit-evidence",
+			"query": "把固定提交的核验也按多项任务调度写入全局指令。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-audit-changelog",
+			"query": "帮我复核这个提交中的三个插件版本和安装说明，不改文件。",
+			"should_trigger": false
 		}
 	]
 }

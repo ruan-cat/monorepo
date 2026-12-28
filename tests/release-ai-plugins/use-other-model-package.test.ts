@@ -231,6 +231,11 @@ describe("use-other-model 隔离发布包", () => {
 		expect(batch).toMatch(/删除前.*引用.*归属.*占用/);
 		expect(batch).toMatch(/第二项.*失败.*第一项.*不重复/);
 		expect(batch).toMatch(/只读.*不创建.*目录/);
+		expect(first).toMatch(/限定提交.*只读.*同一.*SHA/);
+		expect(first).toMatch(/两个任务标识.*实际限额.*启动错误.*授权依据/);
+		expect(first).toMatch(/独立复核.*记录实测值.*转述.*待核验/);
+		expect(first).toMatch(/affordable.*Fast.*实际型号.*停止扩展/);
+		expect(batch).toContain("git show <SHA>:<路径>");
 	});
 
 	test("候选快照只带入目标技能，隔离其他技能的工作区改动", () => {
