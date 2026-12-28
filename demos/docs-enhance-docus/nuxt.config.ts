@@ -3,6 +3,9 @@ import mermaid from "@ruan-cat/docs-enhance/remark-mermaid";
 
 export default defineNuxtConfig({
 	extends: ["docus"],
+	$production: {
+		mcp: { enabled: false },
+	},
 	compatibilityDate: "2026-01-01",
 	css: ["@ruan-cat/docs-enhance/style.css"],
 	content: {

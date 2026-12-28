@@ -36,6 +36,8 @@ const userConfig = setUserConfig(
 		plugins: {
 			llmstxt: {
 				ignoreFiles: ["domain/**"],
+				// 动态域名页没有独立的 Markdown 文件，llms.txt 复用静态文档侧栏。
+				sidebar: () => sidebarAuto,
 			},
 		},
 
