@@ -56,14 +56,21 @@ jobs:
           pnpm --dir packages/vitepress-preset-config exec vitest run
           pnpm --filter @ruan-cat/vitepress-preset-config run build:docs
       - name: Vitest 运行四站真实浏览器交互与像素断言
+        id: visual_test
         env:
           RDI_SHOTS: ${{ runner.temp }}/docs-enhance-visual
-        run: pnpm --filter @ruan-cat/docs-enhance run test:visual --reporter=verbose
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p "$RDI_SHOTS"
+          pnpm --filter @ruan-cat/docs-enhance run test:visual --reporter=verbose 2>&1 | tee "$RDI_SHOTS/visual.log"
+          test -s "$RDI_SHOTS/parity.json"
+          test -n "$(find "$RDI_SHOTS" -type f -name '*.png' -size +0c -print -quit)"
       - name: 保留截图及原站交互报告
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (steps.visual_test.outcome == 'success' || steps.visual_test.outcome == 'failure') }}
         uses: actions/upload-artifact@v6
         with:
           name: docs-enhance-visual-${{ github.sha }}
           path: ${{ runner.temp }}/docs-enhance-visual
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7

@@ -54,7 +54,7 @@ jobs:
               break
             fi
           done
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         if: steps.previous.outputs.run != ''
         with:
           github-token: ${{ github.token }}
@@ -74,7 +74,7 @@ jobs:
         run: node --import vite-plus/register packages/skill-check/src/central.ts public
       - name: 保存已复核公开检查点
         if: always() && steps.verified.outcome == 'success' && steps.public.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skill-check-public
           path: ${{ runner.temp }}/skill-check.json
