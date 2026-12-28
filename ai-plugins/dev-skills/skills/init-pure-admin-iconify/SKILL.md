@@ -5,6 +5,7 @@ description: >-
   （离线 + 在线 + useRenderIcon 统一渲染）。当用户提及"初始化 iconify"
   "pure-admin 图标方案""ReIcon/useRenderIcon""离线图标接入"
   "后台项目图标基础设施"时使用此技能。
+  也适用于给已有 ReIcon 图标添加渐变呼吸动效，或统一暂停、恢复多个图标。仅用于图标体系，普通页面或卡片背景动画不适用。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo

@@ -40,6 +40,11 @@
 			"id": "one-svg",
 			"query": "把 Vue 商品详情页里这一个按钮上的 SVG 换成我给的文件。",
 			"should_trigger": false
+		},
+		{
+			"id": "card-background-only",
+			"query": "只给四张卡片的背景加呼吸渐变和统一暂停按钮，不涉及图标。",
+			"should_trigger": false
 		}
 	]
 }
