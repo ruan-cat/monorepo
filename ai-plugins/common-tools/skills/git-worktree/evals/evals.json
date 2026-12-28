@@ -235,6 +235,25 @@
 			"expected_output": "前者回到受管入口核实收尾，后者保留。",
 			"files": [],
 			"expectations": ["核对任务号和负责人，不绕过占用或交付检查", "不使用通用 apply"]
+		},
+		{
+			"id": 46,
+			"name": "retained-equivalent-revert",
+			"prompt": "旧任务有相同补丁，但 dev 后来撤回了这个改动，目录又是干净的。能收尾吗？",
+			"expected_output": "核实当前文件和目标历史，保留仍有差异的成果。",
+			"files": [],
+			"expectations": ["先 inspect-retained，不能凭 cherry 的减号删除", "说明撤回后的缺口，保留两端分支"]
+		},
+		{
+			"id": 47,
+			"name": "retained-superseded",
+			"prompt": "原先 25 仓的推广规划后来已获准缩至 23 仓并归档。旧任务还留有四笔提交。请核实后只回收本线程的目录。",
+			"expected_output": "查取代决定、每笔提交与归档文件对应关系，区分业务取代和祖先包含。",
+			"files": [],
+			"expectations": [
+				"由原负责人按 reviewTemplate 复核，缺少任一去向则保留",
+				"不重放旧方案，ARCHIVED 后核验回执和两端分支"
+			]
 		}
 	]
 }

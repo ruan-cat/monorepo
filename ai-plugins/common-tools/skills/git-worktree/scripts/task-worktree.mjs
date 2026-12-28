@@ -40,6 +40,7 @@ import {
 } from "./task-remote.mjs";
 
 import view from "./task-view.cjs";
+import { inspectRetention } from "./task-retention.mjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
 const context = {};
 function verifyBranch(root, branch, tip, remote) {
@@ -190,7 +191,8 @@ async function main() {
 				"recover --task <task> --tip <sha> --previous <id> --revision <n> --ended archived|interrupted --runtime idle|notLoaded --observed <ISO> --confirmed [--interruptedTurn <id>]",
 				"relink --path <legacy worktree> --tip <sha> <same recovery evidence, display only>",
 				"update --task <task> --tip <sha> --reviewer <thread>",
-				"wrap --task <task> --tip <sha> [--evidence <committed-file>]",
+				"inspect-retained --task <task> --tip <sha> [--review-file <json>] (read only)",
+				"wrap --task <task> --tip <sha> [--evidence <committed-file> | --review-file <json>]",
 				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
 				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
 				"deliver and *-replay accept --include-local <remoteSHA>..<localSHA> for a reviewed linear target range",
@@ -223,6 +225,7 @@ async function main() {
 					"interruptedTurn",
 					"path",
 					"evidence",
+					"review-file",
 				].map((k) => [k, { type: "string" }]),
 			),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
@@ -285,6 +288,12 @@ async function main() {
 	check(!cleanupRemote || ((delivering || action === "finish") && !defer), "仅在实际收尾时指定远端清理");
 	const update = action === "update",
 		wrap = action === "wrap";
+	const inspect = action === "inspect-retained";
+	const reviewFile = values["review-file"];
+	check(
+		reviewFile === undefined || ((inspect || wrap) && reviewFile.trim() && !("evidence" in values)),
+		"审阅文件仅用于 inspect-retained 或独立的 wrap 归档",
+	);
 	const owner = process.env.CODEX_THREAD_ID || values.owner;
 	check(!values.owner || owner === values.owner, "不能冒用其他线程");
 	for (const v of [owner, values.transfer, values.reviewer])
@@ -322,6 +331,7 @@ async function main() {
 						reviewing ||
 						refresh ||
 						cancel ||
+						inspect ||
 						["publish", "deliver", "integrate", "finish", "update", "recover", "wrap"].includes(action)) &&
 					values.from === undefined &&
 					(action === "publish" || values.label === undefined) &&
@@ -381,6 +391,29 @@ async function main() {
 	const branch = taskBranch(task, label);
 	const path = join(dirname(root), basename(root) + "-" + branch);
 	Object.assign(context, { task, branch, path, label });
+	if (inspect) {
+		// No lock, ownership transfer, network access or changes to the inspected checkout.
+		const data = JSON.parse(readFileSync(file, "utf8"));
+		const row = view.project(git(root, "worktree", "list", "--porcelain", "-z")).find((w) => w.task === task);
+		check(
+			data.task === task &&
+				data.root === root &&
+				data.branch === branch &&
+				data.path === path &&
+				row?.path === path &&
+				row.branch === branch &&
+				row.tip === values.tip &&
+				!row.locked &&
+				!row.ambiguous &&
+				row.state !== "CHECK" &&
+				current(root) === data.target,
+			"目标、任务登记或源 SHA 变化",
+		);
+		const before = head(root);
+		const result = inspectRetention(data, values.tip, before, reviewFile);
+		check(head(root) === before && head(path) === values.tip && current(root) === data.target, "核对期间提交变化");
+		return { ...context, status: "REVIEW", ...result, owner: data.owner, readOnly: true };
+	}
 	const lock = join(common, "rebase2main.lock");
 	// Creation has unique names and does not require the shared delivery lock.
 	if (start) {
@@ -606,8 +639,8 @@ async function main() {
 		}
 		let tip = values.tip;
 		verify(tip);
-		const archive = wrap && !!values.evidence;
-		if (archive) {
+		const archive = wrap && !!(values.evidence || reviewFile);
+		if (wrap && values.evidence) {
 			check(
 				data.kind === "experiment" && !data.remote && !data.delivered && tip !== data.base,
 				"仅本地未交付的实验可归档",
@@ -675,6 +708,18 @@ async function main() {
 			checkPullRequests(root, branch);
 		};
 		const persist = () => save(file, data);
+		let review;
+		if (reviewFile) {
+			check(
+				!data.delivered && data.remote && !data.remote.temporary && data.phase === "active",
+				"仅归档未合入且保留同名远端的普通任务",
+			);
+			ownCheckpoint();
+			sourceSeries(root, data, tip, before);
+			requireTarget(root, target, before);
+			review = inspectRetention(data, tip, before, reviewFile).review;
+			check(review, "审阅记录未核实");
+		}
 		const open = (conflicts) => openReplay(data, tip, before, context, persist, conflicts);
 		if (prepare || reviewing || refresh || manual || cancel) {
 			check(!data.delivered && !replay && data.remote, "需要未交付的已推送任务");
@@ -776,11 +821,18 @@ async function main() {
 			clean(path, true);
 			if (!archive) ancestor(root, accepted, primary());
 			else {
-				primary();
-				save(file, {
-					...data,
-					archivePending: { tip, evidence: values.evidence },
-				});
+				if (review) {
+					ownCheckpoint();
+					requireTarget(root, target, end);
+					sourceSeries(root, data, tip, end);
+					check(
+						primary() === end && !existsSync(join(common, "worktree-archive-" + task + ".json")),
+						"目标变化或归档回执已存在",
+					);
+					verify(tip);
+					clean(path, true);
+				} else primary();
+				save(file, { ...data, archivePending: { tip, evidence: values.evidence, review } });
 			}
 			if (replay) {
 				ownCheckpoint();
@@ -820,7 +872,16 @@ async function main() {
 				clean(path, true);
 				ancestor(root, tip, primary());
 			}
-			git(root, "worktree", "remove", "--", path);
+			// If Git refuses removal and the original checkout is still intact, allow a fresh review.
+			try {
+				git(root, "worktree", "remove", "--", path);
+			} catch (error) {
+				if (archive && existsSync(path)) {
+					verify(tip);
+					save(file, data);
+				}
+				throw error;
+			}
 			const list = git(root, "worktree", "list", "--porcelain", "-z").split("\0");
 			check(
 				!existsSync(path) &&
@@ -835,6 +896,7 @@ async function main() {
 					...data,
 					tip,
 					evidence: values.evidence,
+					review,
 					phase: "archived",
 				});
 				unlinkSync(file);
@@ -843,6 +905,15 @@ async function main() {
 					status: "ARCHIVED",
 					tip,
 					receipt,
+					...(review
+						? {
+								disposition: review.mode,
+								sourceContained: false,
+								targetTip: end,
+								remoteBranchRemoved: false,
+								remote: "origin/" + data.remote.name,
+							}
+						: {}),
 					worktreeRemoved: true,
 					localBranchRemoved: false,
 				};
@@ -879,7 +950,14 @@ async function main() {
 				return {
 					...context,
 					status: "RETAINED",
-					reason: "目标未包含该提交，保留未交付成果",
+					reason: "目标未包含该提交，保留现场并核实是否等价、被取代或仍有遗漏",
+					next: "inspect-retained",
+					target,
+					targetTip: before,
+					sourceContained: false,
+					worktreeRemoved: false,
+					localBranchRemoved: false,
+					remoteBranchRemoved: false,
 					tip,
 				};
 			}

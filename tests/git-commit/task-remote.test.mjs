@@ -39,6 +39,172 @@ function edit(path, file) {
 	return git(path, "rev-parse", "HEAD");
 }
 const at = (w, tip) => ["--task", w.task, "--tip", tip];
+
+function retainedLab(t, changes) {
+	const { a, b, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "retained", "--owner", owner);
+	const originals = changes.map((change) => change(w.path));
+	const tip = originals.at(-1);
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const file = join(a, "..", "review.json");
+	const wrap = (expected, proof) => {
+		if (proof) writeFileSync(file, JSON.stringify(proof));
+		return call(a, expected, "wrap", ...args, ...(proof ? ["--review-file", file] : []));
+	};
+	const inspect = (...extra) => call(a, "REVIEW", "inspect-retained", ...at(w, tip), ...extra);
+	return { a, b, origin, w, originals, tip, args, file, wrap, inspect };
+}
+
+test("等价交付须精确复核并显式归档，只移除检出，保留两端原始分支", (t) => {
+	const { a, origin, w, tip, file, wrap, inspect } = retainedLab(t, [(path) => edit(path, "roster")]);
+	edit(a, "other");
+	const equivalent = edit(a, "roster");
+	git(a, "push", "origin", "dev");
+	const retained = wrap("RETAINED");
+	assert.equal(retained.next, "inspect-retained");
+	const report = inspect();
+	assert.equal(report.assessment, "PATCH_CANDIDATE");
+	assert.equal(report.commits[0].patch, "-");
+	assert.deepEqual(report.changedPaths, []);
+	const proof = report.reviewTemplate;
+	proof.mode = "equivalent";
+	proof.validation = "核实路径修正已发布";
+	proof.commits[0].replacements = [equivalent];
+	proof.commits[0].reason = "名册条目逐项一致";
+	writeFileSync(file, JSON.stringify(proof));
+	assert.equal(inspect("--review-file", file).evidenceVerified, true);
+	assert.ok(existsSync(w.path));
+	wrap("BLOCKED", { ...proof, targetTip: w.base });
+	wrap("BLOCKED", { ...proof, tip: w.base });
+	writeFileSync(join(w.path, "only-here"), "do not remove");
+	wrap("BLOCKED", proof);
+	rmSync(join(w.path, "only-here"));
+	const done = wrap("ARCHIVED", proof);
+	assert.equal(done.localBranchRemoved, false);
+	assert.equal(done.remoteBranchRemoved, false);
+	assert.equal(done.disposition, "equivalent");
+	assert.equal(done.sourceContained, false);
+	assert.equal(existsSync(w.path), false);
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", "dev"), equivalent);
+	assert.deepEqual(JSON.parse(readFileSync(done.receipt, "utf8")).review, proof);
+});
+
+test("目标撤回等价改动后既不能凭 cherry 也不能凭旧审阅移除检出", (t) => {
+	const { a, w, wrap, inspect } = retainedLab(t, [(path) => edit(path, "roster")]);
+	edit(a, "other");
+	const equivalent = edit(a, "roster");
+	git(a, "revert", "--no-edit", equivalent);
+	git(a, "push", "origin", "dev");
+	const report = inspect();
+	assert.equal(report.commits[0].patch, "-");
+	assert.equal(report.assessment, "TARGET_CHANGED");
+	assert.deepEqual(report.changedPaths, ["roster"]);
+	const proof = report.reviewTemplate;
+	proof.mode = "equivalent";
+	proof.validation = "旧对照";
+	proof.commits[0].replacements = [equivalent];
+	proof.commits[0].reason = "曾经等价";
+	assert.match(wrap("BLOCKED", proof).reason, /最终|目标内容/);
+	assert.ok(existsSync(w.path));
+});
+
+test("取代旧规划须逐提交与路径举证，归档不重放旧范围，不把原提交标为已合入", (t) => {
+	const plan = (count) => (path) => {
+		writeFileSync(join(path, "plan.md"), count + "\n");
+		git(path, "add", "plan.md");
+		git(path, "commit", "-m", "plan " + count);
+		return git(path, "rev-parse", "HEAD");
+	};
+	const { a, origin, w, tip, wrap, inspect } = retainedLab(t, [
+		plan(27),
+		plan(25),
+		(p) => edit(p, "rules"),
+		(p) => edit(p, "stop"),
+	]);
+	const takeover = plan(23)(a);
+	writeFileSync(join(a, "rules"), "verified rules\n");
+	writeFileSync(join(a, "stop"), "new stop\n");
+	git(a, "add", "rules", "stop");
+	git(a, "commit", "-m", "complete checks");
+	const checks = git(a, "rev-parse", "HEAD");
+	git(a, "mv", "plan.md", "archive.md");
+	git(a, "commit", "-m", "archive");
+	const archive = git(a, "rev-parse", "HEAD");
+	git(a, "push", "origin", "dev");
+	const report = inspect();
+	assert.equal(report.assessment, "NEEDS_REVIEW");
+	assert.deepEqual(
+		report.commits.map((x) => x.patch),
+		["+", "+", "+", "+"],
+	);
+	const proof = report.reviewTemplate;
+	proof.mode = "superseded";
+	proof.validation = "已按用户决定收缩为 23 仓，验收和停止条件移交完成";
+	for (const [i, entry] of proof.commits.entries()) {
+		entry.replacements = i < 2 ? [takeover, archive] : [checks];
+		entry.reason = i < 2 ? "原范围已获准收缩并归档" : "规则已由新方案落实";
+	}
+	proof.files.find((x) => x.source === "plan.md").result = "archive.md";
+	wrap("BLOCKED", { ...proof, commits: proof.commits.slice(1) });
+	wrap("BLOCKED", { ...proof, files: proof.files.slice(1) });
+	wrap("BLOCKED", { ...proof, validation: "" });
+	const invalid = structuredClone(proof);
+	invalid.commits[0].replacements = [checks];
+	wrap("BLOCKED", invalid);
+	const invalidFile = structuredClone(proof);
+	invalidFile.files[0].result = "seed";
+	wrap("BLOCKED", invalidFile);
+	const crossed = structuredClone(proof);
+	crossed.files.find((x) => x.source === "plan.md").result = "rules";
+	assert.match(wrap("BLOCKED", crossed).reason, /本笔|无关/);
+	assert.ok(existsSync(w.path));
+	const done = wrap("ARCHIVED", proof);
+	assert.equal(done.disposition, "superseded");
+	assert.equal(done.sourceContained, false);
+	assert.equal(done.localBranchRemoved, false);
+	assert.equal(done.remoteBranchRemoved, false);
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", "dev"), archive);
+	assert.equal(git(a, "show", "dev:archive.md"), "23");
+	assert.ok(!existsSync(w.path));
+});
+
+test("本地独有提交、非负责人和远端新进度不能使用人工收尾", (t) => {
+	const { a, b, origin, w, args, tip, wrap, inspect, file } = retainedLab(t, [(path) => edit(path, "file")]);
+	edit(a, "unrelated");
+	const replacement = edit(a, "file");
+	git(a, "push", "origin", "dev");
+	const proof = inspect().reviewTemplate;
+	proof.mode = "equivalent";
+	proof.commits[0].reason = "对照";
+	proof.commits[0].replacements = [replacement];
+	proof.validation = "核实文件";
+	writeFileSync(file, JSON.stringify(proof));
+	const other = spawnSync(process.execPath, [cli, "wrap", ...at(w, tip), "--review-file", file], {
+		cwd: a,
+		encoding: "utf8",
+		env: { ...process.env, CODEX_THREAD_ID: "someone-else" },
+	});
+	assert.match(JSON.parse(other.stdout).reason, /非负责/);
+	call(a, "BLOCKED", "wrap", ...args, "--review-file", file, "--cleanup-remote");
+	git(b, "fetch", "origin");
+	git(b, "switch", w.branch);
+	const peer = edit(b, "later");
+	git(b, "push", "origin", w.branch);
+	assert.match(wrap("BLOCKED", proof).reason, /远端任务已变化/);
+	assert.equal(git(origin, "rev-parse", w.branch), peer);
+	assert.ok(existsSync(w.path));
+	const local = call(a, "STARTED", "start", "--label", "local", "--owner", process.env.CODEX_THREAD_ID || "worker");
+	const localTip = edit(local.path, "private");
+	const localArgs = [...at(local, localTip), "--owner", process.env.CODEX_THREAD_ID || "worker"];
+	call(a, "BLOCKED", "wrap", ...localArgs, "--review-file", file);
+	assert.ok(existsSync(local.path));
+});
 test("短名不接受路径，旧任务保持兼容", () => {
 	const id = "abcd1234abcd1234";
 	assert.equal(taskBranch(id), "task-" + id);

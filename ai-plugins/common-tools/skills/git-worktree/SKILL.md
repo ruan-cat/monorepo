@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.3.1"
+  version: "2.4.0"
   dependencies: "cleanup-agent-resources"
 ---
 
@@ -47,6 +47,7 @@ metadata:
 ## 任务归属和收尾
 
 - 通用清理预览显示 `blocked / managed-task` 时，按任务号回到本入口。负责人只用受管命令收尾。脚本会同时核对占用、锁、未交付数据和目标包含关系，不能手工跳过阻碍。旧版依赖 `would-remove` 的入口须与 cleanup-agent-resources 4 同步更新。
+- 「已交付但旧任务仍显示 RETAINED」先按 [未包含原提交的任务](references/task-worktree.md#未包含原提交的任务) 只读运行 `inspect-retained`。区分等价交付、明确被取代和仍有遗漏。只有原负责人在核实授权、逐笔与逐路径证据、远端和无占用后，才可用 `wrap --review-file` 归档检出，保留两端分支。不要仅凭目录干净、补丁等价或有归档就重放或删除。
 
 - 每组用 git-commit 主动判断旧用法是否失效，提交后核对实际标记再 publish。结束、交接和整合前按 [累计复核](references/task-worktree.md#累计复核) 检查整条任务链，重点查多组叠加才出现的行为变化。不要因已推送就跳过检查。
 
