@@ -267,6 +267,20 @@ describe("init-ai-md instruction delivery package", () => {
 		}
 	});
 
+	test("公共正文独立提供调度入口，技能描述不可见时仍有触发条件和例外", () => {
+		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8"));
+		const entry = files.find((file: { id: string }) => file.id === "pilot-05-engineering");
+		const route = readFileSync(resolve(skillRoot, entry.relativePath), "utf8")
+			.split("### 主动任务调度")[1]
+			?.split("\n### ")[0];
+		expect(route).toMatch(/多项目.*独立核验.*技能迭代发布.*5 分钟.*主动读取 `use-other-model`/);
+		expect(route).toMatch(/明确要求.*子代理.*原生/);
+		expect(route).toMatch(/禁止委托.*只读盘点.*不新增/);
+		expect(route).toMatch(/宿主允许.*主动安排.*主代理.*继续/);
+		expect(route).toMatch(/技能不可用.*不自动安装.*不外发/);
+		expect(route).toMatch(/复用.*证据.*即时复核/);
+	});
+
 	test("五端收到可独立执行的排障入口，完整方法论按需读取", () => {
 		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8"));
 		const entry = files.find((file: { id: string }) => file.id === "pilot-05-engineering");

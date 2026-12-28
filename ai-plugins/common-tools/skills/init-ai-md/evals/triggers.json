@@ -85,6 +85,16 @@
 			"id": "zh-rehearsal-only",
 			"query": "跟我预演一下这次打包器迁移，看看哪些验收要求太严，只讨论当前方案。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-global-dispatch",
+			"query": "把多项目复测时主动分工、只读盘点不新增资源写进所有项目共用的工程指令。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-dispatch-business",
+			"query": "请分别复测这 23 个项目，最后汇总失败项。",
+			"should_trigger": false
 		}
 	]
 }
