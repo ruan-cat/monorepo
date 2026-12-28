@@ -38,7 +38,7 @@ async function runPromiseByQueueV1<T>(promises: ((...args: any) => Promise<T>)[]
 
 /**
  * 以队列串行的形式 串行运行异步函数
- * @version 2
+ * 版本 2
  */
 export async function runPromiseByQueue<T>(promises: ((...args: any) => Promise<T>)[]) {
 	let response: typeof initFlag | Awaited<T> = initFlag;

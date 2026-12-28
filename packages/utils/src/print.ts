@@ -4,7 +4,7 @@ import consola from "consola";
 
 /**
  * 一个简单的格式化函数
- * @description
+ *
  * 用于将复杂对象变成纯文本 打印出来
  *
  * 主要用于测试框架打印完整的内容
@@ -32,7 +32,7 @@ export interface PrintListParams {
 
 /**
  * 输出字符串列表
- * @description
+ *
  * 1. 生成编号列表文本
  * 2. 生成标题文本
  * 3. 输出标题和列表

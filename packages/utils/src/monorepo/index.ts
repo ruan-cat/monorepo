@@ -19,7 +19,7 @@ function pathChange(path: string) {
 
 /**
  * 从给定目录开始，向上查找 monorepo 根目录。
- * @description
+ *
  * 通过查找 `pnpm-workspace.yaml` 文件来定位 monorepo 根目录。
  * 该函数适用于脚本在 monorepo 子包内运行的场景。
  *
@@ -46,7 +46,7 @@ export function findMonorepoRoot(startDir: string = process.cwd()): string | nul
 
 /**
  * 判断目标项目是否是 monorepo 格式的项目
- * @description
+ *
  * 判别逻辑：
  * 1. 目标项目同时存在 `pnpm-workspace.yaml` 文件
  * 2. `pnpm-workspace.yaml` 提供了有效的 packages 匹配配置

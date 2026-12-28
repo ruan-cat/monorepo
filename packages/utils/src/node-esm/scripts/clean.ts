@@ -23,7 +23,6 @@ export const defaultCleanTargets = <const>[
 
 /**
  * 删除node项目的依赖项便于重新安装依赖，也包括常见的各种垃圾文件。
- * @description
  */
 export async function clean(
 	/**

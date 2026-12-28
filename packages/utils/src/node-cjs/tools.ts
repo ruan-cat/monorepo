@@ -25,14 +25,14 @@ export interface SpawnSyncSimpleParams {
 	parameters: string[];
 	/**
 	 * 是否流式输出内容
-	 * @description 默认输出的命令数据全部以流式的方式输出
+	 * 默认输出的命令数据全部以流式的方式输出
 	 * @default true
 	 */
 	isFlow?: boolean;
 
 	/**
 	 * 是否显示命令？
-	 * @description
+	 *
 	 * 是否打印目前正在执行的命令？
 	 * @default true
 	 */
@@ -53,11 +53,11 @@ export const defPrintCurrentCommand: SpawnSyncSimpleParams["printCurrentCommand"
 
 /**
  * 生成简单的执行命令函数
- * @description
+ *
  * 对 spawnSync 做简单的包装
  *
  * 之前封装的是 execa 函数
- * @version 2
+ * 版本 2
  */
 export function generateSpawnSync(spawnSyncSimpleParams: SpawnSyncSimpleParams) {
 	const {

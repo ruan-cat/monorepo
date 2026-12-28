@@ -21,14 +21,14 @@ import type { PackageJson } from "pkg-types";
 
 const WINDOWS_GNU_COMMANDS = ["grep", "head", "sed"] as const;
 
-/** 发版基线 tag 校验所需的最小字段，由 {@link PackageJson} 派生。 */
+/** 发版基线 tag 校验所需的最小字段，由 `PackageJson` 派生。 */
 export type WorkspacePackageInfo = Required<Pick<PackageJson, "name" | "version">>;
 
 /**
  * relizy-runner 准备基线 tag 时依赖的最小 git 操作。
  *
  * 这里刻意只抽象出 tag 相关命令，避免测试直接 mock `child_process`：
- * 生产环境使用本文件内的 {@link defaultBootstrapGitRunner}，单测可注入内存实现，
+ * 生产环境使用本文件内的 `defaultBootstrapGitRunner`，单测可注入内存实现，
  * 从而精确断言“创建、推送、回滚”的顺序和边界。
  */
 export interface BootstrapGitRunner {
@@ -572,7 +572,6 @@ function rollbackBootstrapTagsAfterRelizyFailure(
 /**
  * 执行 relizy-runner。
  *
- * @description
  * 围绕 relizy 执行做以下前后置处理：
  * 1. Windows 下自动补齐 Git for Windows 的 `usr\bin` 路径，避免 relizy 内部调用 `grep`/`head`/`sed` 失败。
  * 2. 在 `release`/`bump` 前校验 independent 基线 tag，缺失时自动创建 annotated baseline tags。

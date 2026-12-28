@@ -146,7 +146,7 @@ function copyDirectoryContents(sourceDir: string, targetDir: string, dereference
 
 /**
  * 将当前子包内的 `.vercel/output` 移动到 monorepo 根目录。
- * @description
+ *
  * 该函数服务于 Vercel 在 monorepo 场景下的部署：
  * 1. 构建仍在子包目录内执行
  * 2. 产物默认出现在子包的 `.vercel/output`

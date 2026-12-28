@@ -52,7 +52,7 @@ function isTasksConfig(config: Task): config is TasksConfig {
 
 /**
  * 定义异步任务对象
- * @description
+ *
  * 这个对象是一揽子异步任务的配置
  */
 export function definePromiseTasks(config: TasksConfig) {
@@ -82,7 +82,7 @@ export async function executePromiseTasks(
 	config: TasksConfig,
 	/**
 	 * 上一次递归执行时提供的参数
-	 * @description
+	 *
 	 * 考虑到递归函数 这里提供了一个参数 用于传递上一次递归执行的结果
 	 */
 	lastParams: any = null,

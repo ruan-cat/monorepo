@@ -12,7 +12,7 @@ export interface PackageInfo {
 
 /**
  * 获得阮喵喵全部的包信息
- * @description
+ *
  * 这是一个node环境下的函数，用于获取阮喵喵的所有包的信息。
  *
  * 使用的是node的child_process模块，调用pnpm命令获取包信息。
