@@ -347,6 +347,30 @@ html:has(.rdi-dialog[open]) {
 	--diagram-accent: var(--vp-c-brand-1);
 	--diagram-text: var(--vp-c-text-1);
 }
+@media (forced-colors: none) {
+	/* Resolve DiagView's contrast fallback before hosts clear the selected-button edge on the modal. */
+	:root:has(.rdi-diagram) {
+		--rdi-viewer-focus: var(--dv-accent-edge, var(--dv-accent));
+	}
+	[data-rdi-root] .diagview-wrapper {
+		--rdi-viewer-focus: var(--dv-page-edge, var(--dv-accent));
+		--rdi-viewer-gap: var(--dv-bg);
+	}
+	[data-rdi-root] .diagview-wrapper .diagview-btn:focus-visible,
+	:root:has(.rdi-diagram) #diagview-modal :is(button, a):focus-visible,
+	:root:has(.rdi-diagram) #diagview-modal .dv-swatch-custom:has(:focus-visible) {
+		box-shadow:
+			0 0 0 2px var(--rdi-viewer-gap, var(--dv-panel-bg)),
+			0 0 0 4px var(--rdi-viewer-focus) !important;
+	}
+	:root:has(.rdi-diagram) #diagview-modal .diagview-search-wrapper:has(.diagview-search-input:focus-visible) {
+		border-color: var(--rdi-viewer-focus);
+	}
+	[data-rdi-root] .diagview-wrapper svg a:focus-visible,
+	:root:has(.rdi-diagram) #diagview-modal svg a:focus-visible {
+		outline-color: var(--rdi-viewer-focus) !important;
+	}
+}
 :root:has(.rdi-diagram) #diagview-modal .dv-theme-btn {
 	padding-inline: 3px;
 	white-space: nowrap;
