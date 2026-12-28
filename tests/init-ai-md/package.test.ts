@@ -154,6 +154,17 @@ describe("init-ai-md instruction delivery package", () => {
 				.trim(),
 		);
 	});
+	test("日常加词优先原地处理，冲突和行为变更仍需隔离", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
+		expect(git).toMatch(/单文件维护.*原工作区.*豆包加词.*无需加载 .*git-worktree.*不新建工作树、本地或远端任务分支/);
+		expect(git).toMatch(/只暂存本次授权.*已获当前分支提交和推送授权.*对应上游.*不得夹带/);
+		expect(git).toMatch(/同文件并发修改、暂存区冲突或归属不明.*改用隔离流程.*暂停/);
+		expect(git).toMatch(/其余独立写入.*改变程序行为、权限或共享指令.*隔离/);
+		expect(git).not.toMatch(/即使只改一行，普通本地任务|小改动和临时插单也适用/);
+		expect(engineering).toContain("日常低风险的单文件维护按 Git 规则原地完成");
+	});
+
 	test("独立写入主动隔离，复用已有任务并按交付状态回收", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		expect(git).toMatch(/独立写入任务默认自动使用独立 Git Worktree.*无需另问/);
