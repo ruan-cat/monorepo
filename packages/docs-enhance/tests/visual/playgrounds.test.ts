@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { chromium, type Browser } from "playwright";
-import { checkIcon, checkRing, preview, shots } from "./browser";
+import { checkIcon, checkRing, checkViewerFocus, preview, shots } from "./browser";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 const sites = [
@@ -83,6 +83,18 @@ for (const site of sites) {
 					await modal.getByRole("textbox", { name: "搜索图中节点" }).waitFor();
 					await modal.locator("svg .node").first().waitFor();
 					await shot("viewer");
+					// Common hides the extra edge on selected buttons. Keyboard focus must still be visible.
+					const reset =
+						site.name === "docus" && width === 390
+							? await page.addStyleTag({ content: "#diagview-modal { --dv-accent-edge: initial; }" })
+							: undefined;
+					if (reset) {
+						expect(await modal.evaluate((el) => getComputedStyle(el).getPropertyValue("--dv-accent-edge").trim())).toBe(
+							"",
+						);
+					}
+					await checkViewerFocus(page, modal);
+					await reset?.evaluate((el) => el.remove());
 					await page.keyboard.press("Escape");
 					await modal.waitFor({ state: "hidden" });
 

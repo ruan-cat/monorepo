@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { checkIcon, checkRing, preview, shots } from "./browser";
+import { checkIcon, checkRing, checkViewerFocus, preview, shots } from "./browser";
 
 let origin: string;
 let browser: Browser;
@@ -75,6 +75,7 @@ async function checkHistory(page: Page, path: string, shot: Shot) {
 	await modal.getByRole("textbox", { name: "搜索图中节点" }).waitFor();
 	await page.waitForFunction(() => history.state?.diagviewModal);
 	await shot(variant + "-modal");
+	if (variant === "clean") await checkViewerFocus(page, modal);
 	await page.keyboard.press("Escape");
 	await modal.waitFor({ state: "hidden" });
 	await page.waitForFunction(() => !history.state?.diagviewModal);

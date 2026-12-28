@@ -90,3 +90,57 @@ export async function checkRing(page: Page, trigger: Locator) {
 	);
 	for (const [side, ratio] of Object.entries(edges)) expect(ratio, side + " focus coverage").toBeGreaterThan(0.9);
 }
+
+export async function checkViewerFocus(page: Page, modal: Locator) {
+	const menu = modal.getByRole("button", { name: "切换图表菜单" });
+	// Keep the pointer away from the preset's floating controls behind the menu.
+	await menu.press("Enter");
+	await modal.locator(".diagview-menu.active:focus").waitFor();
+	await page.keyboard.press("Tab");
+	const button = modal.locator("#dv-zoomout:focus-visible");
+	await button.waitFor();
+	const panel = modal.locator(".diagview-menu");
+	const png = await panel.screenshot({ animations: "disabled", scale: "css" });
+	const contrast = await button.evaluate(async (el, data) => {
+		const image = new Image();
+		image.src = "data:image/png;base64," + data;
+		await image.decode();
+		const canvas = document.createElement("canvas");
+		canvas.width = image.width;
+		canvas.height = image.height;
+		const ctx = canvas.getContext("2d")!;
+		ctx.drawImage(image, 0, 0);
+		const panel = el.closest(".diagview-menu")!.getBoundingClientRect();
+		const rect = el.getBoundingClientRect();
+		const x = Math.round(rect.left) - Math.floor(panel.left);
+		const y = Math.round(rect.top) - Math.floor(panel.top);
+		const w = Math.round(rect.width);
+		const h = Math.round(rect.height);
+		function luminance(px: number, py: number) {
+			const [r, g, b] = Array.from(ctx.getImageData(px, py, 1, 1).data, (v) => v / 255).map((v) =>
+				v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+			);
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		}
+		// The outer ring is 3–4 px from the button. Check both the gap and the adjacent zoom row border.
+		function edge(sample: (distance: number) => number) {
+			const backgrounds = [sample(2), sample(5)];
+			return Math.min(
+				...[sample(3), sample(4)].flatMap((ring) =>
+					backgrounds.map((bg) => (Math.max(ring, bg) + 0.05) / (Math.min(ring, bg) + 0.05)),
+				),
+			);
+		}
+		return {
+			left: edge((d) => luminance(x - d, y + h / 2)),
+			right: edge((d) => luminance(x + w - 1 + d, y + h / 2)),
+			top: edge((d) => luminance(x + w / 2, y - d)),
+			bottom: edge((d) => luminance(x + w / 2, y + h - 1 + d)),
+		};
+	}, png.toString("base64"));
+	for (const [side, ratio] of Object.entries(contrast)) {
+		expect(ratio, "DiagView 缩小按钮焦点外环对比度 " + side).toBeGreaterThanOrEqual(3);
+	}
+	await page.keyboard.press("Escape");
+	expect(await menu.evaluate((el) => el === document.activeElement)).toBe(true);
+}
