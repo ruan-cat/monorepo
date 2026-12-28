@@ -163,7 +163,7 @@
 
 ## 12. 独立装包的五组延期项
 
-沿用 [原始消费矩阵](../02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1227-tar-consumers.md) 的编译器和宿主，在工作区外重装实际 tar。正例通过 28/33，负例按预期拒绝 33/33。保留 `strict`、`noEmit`、`skipLibCheck: false`，不引入仓内路径映射或宿主补丁。每组在原正例通过且负例仍被拒绝后勾选。若只复现上游问题，保留未勾选状态和复现条件。新增失败另计。
+沿用 [原始消费矩阵](../archive/26-1228-02-26-1225-migrate-tsup-to-tsdown/agent-evidence/26-1227-tar-consumers.md) 的编译器和宿主，在工作区外重装实际 tar。正例通过 28/33，负例按预期拒绝 33/33。保留 `strict`、`noEmit`、`skipLibCheck: false`，不引入仓内路径映射或宿主补丁。每组在原正例通过且负例仍被拒绝后勾选。若只复现上游问题，保留未勾选状态和复现条件。新增失败另计。
 
 - [ ] [验证] `packages/utils/src/unplugin-vue-router/index.ts` - 12.1 在 TS 5.0.4 对照路由单测样本与自动导入组合入口，定位组合下的 9 条诊断，保留错误参数检查。
 - [ ] [验证] `packages/utils/src/vueuse/index.ts` - 12.2 在 TS 5.0.4 分开核对 Vue 声明的 6 条和 useAxios 模块扩充的 TS2383，保留五泛型重载及公开版本范围。

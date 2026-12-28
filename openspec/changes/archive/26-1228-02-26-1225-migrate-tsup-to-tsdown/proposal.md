@@ -24,4 +24,4 @@
 
 涉及共享配置、Vite 插件、工具包、Creator 生成物和仓内建包规则。保留源码导出及公布的运行时与类型入口。
 
-按顺序验收，前一阶段未通过不得切换下一阶段。[1 脚本](../01-26-1225-migrate-tsx-to-vpx/design.md) → [2 构建](../02-26-1225-migrate-tsup-to-tsdown/design.md) → [3 类型与标签](../03-26-1225-upgrade-typescript-7-1/design.md)。
+按顺序验收，前一阶段未通过不得切换下一阶段。[1 脚本](../26-1228-01-26-1225-migrate-tsx-to-vpx/design.md) → [2 构建](design.md) → [3 类型与标签](../../03-26-1225-upgrade-typescript-7-1/design.md)。

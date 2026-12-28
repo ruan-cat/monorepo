@@ -76,7 +76,7 @@
 
 - [x] [验证] `packages/release-toolkit/tsdown.config.ts` - 7.1 核实清理顺序，实跑多轮冷暖构建，逐轮比对必需文件、压缩包和双格式加载。
 - [x] [验证] `packages/claude-notifier/tsdown.config.ts` - 7.2 审核复制、许可与链接边界，对照实装内容，去掉无必要的定制逻辑。
-- [x] [验证] `packages/utils/tsdown.config.ts` - 7.3 横查全部 tsdown 配置的共享输出与清理策略。Utils 兼容路径仅列入 [CJS 债务](../26-1227-migrate-commitlint-config-to-esm/tasks.md)。
+- [x] [验证] `packages/utils/tsdown.config.ts` - 7.3 横查全部 tsdown 配置的共享输出与清理策略。Utils 兼容路径仅列入 [CJS 债务](../../26-1227-migrate-commitlint-config-to-esm/tasks.md)。
 
 ### 复审实测（2026-12-27，Windows，基线 24a7f81d）
 

@@ -4,7 +4,7 @@
 
 ## Context
 
-当前 dev 短提交 ad1dad88 仅供定位。根脚本依赖 tsx 4，CI 还有全局安装、预加载和测试内动态导入。先按 [第三阶段标签方案](../03-26-1225-upgrade-typescript-7-1/design.md) 记录升级前基线，再做试点。
+当前 dev 短提交 ad1dad88 仅供定位。根脚本依赖 tsx 4，CI 还有全局安装、预加载和测试内动态导入。先按 [第三阶段标签方案](../../03-26-1225-upgrade-typescript-7-1/design.md) 记录升级前基线，再做试点。
 
 ## Goals / Non-Goals
 
@@ -124,7 +124,7 @@ STOP AND ASK ME 数据冲突、缺分母或候选版本漂移
 
 ### 每批 Git 提交
 
-唯一写入者先读仓内 [git-commit](../../../ai-plugins/common-tools/skills/git-commit/SKILL.md) 和本地 references/commit-types.ts 全文，按 [根配置](../../../commitlint.config.cjs) 核实 scope。按阶段、包、改动意图和可独立回退性拆分。工件、脚本、构建、类型、测试、纯格式各自归组；同步变动的锁文件与对应清单一起提交，生成物和生成源配套核验。禁止一次提交全部 12 包或混入无关格式化。
+唯一写入者先读仓内 [git-commit](../../../../ai-plugins/common-tools/skills/git-commit/SKILL.md) 和本地 references/commit-types.ts 全文，按 [根配置](../../../../commitlint.config.cjs) 核实 scope。按阶段、包、改动意图和可独立回退性拆分。工件、脚本、构建、类型、测试、纯格式各自归组；同步变动的锁文件与对应清单一起提交，生成物和生成源配套核验。禁止一次提交全部 12 包或混入无关格式化。
 
 ```text
 <emoji> type(scope): 中文动词短句

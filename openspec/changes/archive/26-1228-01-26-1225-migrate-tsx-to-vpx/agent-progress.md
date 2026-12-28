@@ -22,7 +22,7 @@
 - 已发生的 GitHub PR CI [51901636617](https://github.com/ruan-cat/monorepo/actions/runs/51901636617) 真实 `pr-paths`、`skill-commit-scopes`、`skill-router-mcp/verify` 均 success，full `tester` skipped。该 run 对测试合并 head 而非 Dot 独立候选，也非要求的本地六组选择器/Windows、普通完整 CI 生命周期，不以远端结果抵消上述未验。
 
 - 批次 `TC71-179-REAL-13`，输入 `2622038fc3a233f404c7d7c442337b9149ec3853`。独立审查真实规范的“保留退出语义”与“脚本抛出已知错误非零”，3.1 已验证的错误是源码主动捕获并公开约定的 stderr+ 空行 0，非向调用方抛出异常；历史 Bash fallback 依赖该语义。依据“解释器或用法”，原生 Astra X High 独审确认仅用法迁移及既有容错一致可签，明确不证明通用错误非零、源码栈、Windows 或完整 CI。REAL08 两岗原位真实 vpx/旧 loader 合成输入对照及文档命令通过，REAL12 新冻结候选抽样再证旧边界，不改任何业务源码、shebang 或公开合同。阶段 01 累计 38/42，剩 2.7/2.8（任务同时要求解释器/用法但公开兼容保留）、4.6、5.2 不勾。
-- 按用户单项受阻继续无依赖项的指示，保留上述门禁，开始阶段 02 独立 Taze 试点的实际构建/装包对照，不宣称阶段 01 整体关闭。详情见 [阶段02交接](../02-26-1225-migrate-tsup-to-tsdown/agent-progress.md)。
+- 按用户单项受阻继续无依赖项的指示，保留上述门禁，开始阶段 02 独立 Taze 试点的实际构建/装包对照，不宣称阶段 01 整体关闭。详情见 [阶段02交接](../26-1228-02-26-1225-migrate-tsup-to-tsdown/agent-progress.md)。
 
 - 批次 `TC71-179-REAL-11/12`，输入 `eaa97ffd5738eaa6ae8e423b0ec1ad3648417604`。2.1、4.2、4.3 限 Linux 清洁 PATH、当前自有活跃入口与实际锁范围通过；阶段 01 累计 37/42，总 37/142。4.6、5.2 与公开错误合同待处理项仍未勾；Windows/实际 VS Code、完整 GHA、普通生命周期另列。四路 GPT-6.2 Astra X High 原生执行与交叉独审，重安装/构建串行。
 - 真实官方 npm 正常网络配置取 tsdown0.23.12 元数据与 install --ignore-scripts 均 0；目标 SRI 与 package-lock 匹配，Rolldown 及 Linux binding1.6.0，351 项工具树（33,178,820 字节）SHA `2aa816aa8153adebf4b064a847dce796d8e895b8b1cc256baf928b88ff648a81`，独审重算一致，版本/帮助 0。旧 release-toolkit 与 claude-notifier 真实 tsup8.5.1 build/pack0，35dist、62tar 正则成员独审；四入口格式、旧内部 runner 包权限 0644、7 通知资产同源、真实外置 node-notifier 保留。未跑完整 prebuild 或正式发布，不算 02 阶段通过。

@@ -24,4 +24,4 @@
 
 含根、示例、练习、插件、测试和共享配置。排除独立模板、历史样本与第三方私有依赖。公开包独立定版。
 
-按顺序验收，前一阶段未通过不得切换下一阶段。[1 脚本](../01-26-1225-migrate-tsx-to-vpx/design.md) → [2 构建](../02-26-1225-migrate-tsup-to-tsdown/design.md) → [3 类型与标签](../03-26-1225-upgrade-typescript-7-1/design.md)。
+按顺序验收，前一阶段未通过不得切换下一阶段。[1 脚本](../archive/26-1228-01-26-1225-migrate-tsx-to-vpx/design.md) → [2 构建](../archive/26-1228-02-26-1225-migrate-tsup-to-tsdown/design.md) → [3 类型与标签](../03-26-1225-upgrade-typescript-7-1/design.md)。

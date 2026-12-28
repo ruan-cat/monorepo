@@ -23,4 +23,4 @@
 
 覆盖工作区、Actions、真实分发脚本及可选 peer 评估。保留 pnpm、Turbo，排除独立模板。
 
-按顺序验收，前一阶段未通过不得切换下一阶段。[1 脚本](../01-26-1225-migrate-tsx-to-vpx/design.md) → [2 构建](../02-26-1225-migrate-tsup-to-tsdown/design.md) → [3 类型与标签](../03-26-1225-upgrade-typescript-7-1/design.md)。
+按顺序验收，前一阶段未通过不得切换下一阶段。[1 脚本](design.md) → [2 构建](../26-1228-02-26-1225-migrate-tsup-to-tsdown/design.md) → [3 类型与标签](../../03-26-1225-upgrade-typescript-7-1/design.md)。
