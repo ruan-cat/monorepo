@@ -27,7 +27,12 @@
 		{
 			"id": "en-archive-only",
 			"query": "Archive the completed OpenSpec change through the official workflow.",
-			"should_trigger": false
+			"should_trigger": false,
+			"lifecycle": {
+				"status": "superseded",
+				"reason": "普通归档也应主动复核规格留存，归档操作仍由官方工作流负责。",
+				"superseded_by": "en-archive-retention"
+			}
 		},
 		{ "id": "zh-plain-checklist", "query": "把项目周会纪要整理成待办清单。", "should_trigger": false },
 		{
@@ -63,6 +68,26 @@
 		{
 			"id": "zh-unrelated-resume",
 			"query": "帮我接着整理上个月搁置的周会纪要。",
+			"should_trigger": false
+		},
+		{
+			"id": "en-archive-retention",
+			"query": "Use the official workflow to archive the completed OpenSpec change.",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-bulk-archive",
+			"query": "把这三个已经完成的 OpenSpec 变更一起归档。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-sync-only",
+			"query": "把导出 change 的增量同步到 OpenSpec 正式规格，先别归档。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-archive-help",
+			"query": "解释一下 openspec archive --help 中的参数。",
 			"should_trigger": false
 		}
 	]
