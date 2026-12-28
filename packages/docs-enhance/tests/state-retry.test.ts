@@ -22,7 +22,7 @@ before(async () => {
 	});
 	try {
 		md = new MarkdownIt().use((await import("../dist/markdown-it-mermaid.js")).default);
-		processor.use((await import("../dist/remark-mermaid.js")).default);
+		processor.use<[], ReturnType<typeof processor.parse>>((await import("../dist/remark-mermaid.js")).default);
 	} finally {
 		hooks.deregister();
 	}

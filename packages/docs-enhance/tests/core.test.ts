@@ -59,7 +59,7 @@ const stateSource = "stateDiagram-v2\n[*] --> A: abc\n[*] --> B: 测试标签测
 for (const host of ["Markdown-it", "remark"]) {
 	test(`${host} preserves both labelled starts in light and dark state diagrams`, () => {
 		const fence = "```mermaid\n" + stateSource + "\n```";
-		const doc = new Window().document;
+		const { document: doc, HTMLImageElement } = new Window();
 		let light: string;
 		let dark: string;
 		if (host === "Markdown-it") {
@@ -67,8 +67,12 @@ for (const host of ["Markdown-it", "remark"]) {
 			const figures = doc.querySelectorAll("[data-rdi-diagram]");
 			assert.equal(figures.length, 1);
 			assert.equal(figures[0].getAttribute("data-rdi-source"), stateSource);
-			light = figures[0].querySelector('[data-rdi-diagram-image="light"]').src;
-			dark = figures[0].querySelector('[data-rdi-diagram-image="dark"]').src;
+			const lightImage = figures[0].querySelector('[data-rdi-diagram-image="light"]');
+			const darkImage = figures[0].querySelector('[data-rdi-diagram-image="dark"]');
+			assert.ok(lightImage instanceof HTMLImageElement);
+			assert.ok(darkImage instanceof HTMLImageElement);
+			light = lightImage.src;
+			dark = darkImage.src;
 		} else {
 			const tree = processor.runSync(processor.parse(fence), fence);
 			assert.equal(tree.children.length, 1);
@@ -77,9 +81,14 @@ for (const host of ["Markdown-it", "remark"]) {
 			assert.equal(paragraph.children.length, 1);
 			const image = paragraph.children[0];
 			assert.equal(image.type, "image");
-			assert.equal(image.data.hProperties["data-rdi-source"], stateSource);
+			assert.ok(image.data && "hProperties" in image.data);
+			const props = image.data.hProperties;
+			assert.ok(props && typeof props === "object");
+			assert.ok("data-rdi-source" in props);
+			assert.equal(props["data-rdi-source"], stateSource);
+			assert.ok("data-rdi-dark" in props && typeof props["data-rdi-dark"] === "string");
 			light = image.url;
-			dark = image.data.hProperties["data-rdi-dark"];
+			dark = props["data-rdi-dark"];
 		}
 		assert.notEqual(light, dark);
 		for (const url of [light, dark]) {
