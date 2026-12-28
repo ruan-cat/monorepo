@@ -270,6 +270,11 @@ describe("init-ai-md instruction delivery package", () => {
 	test("公共正文独立提供调度入口，技能描述不可见时仍有触发条件和例外", () => {
 		const files = JSON.parse(readFileSync(resolve(skillRoot, "distribution.json"), "utf8"));
 		const entry = files.find((file: { id: string }) => file.id === "pilot-05-engineering");
+		const opening = files.find((file: { id: string }) => file.id === "pilot-01-language");
+		expect(opening.targets).toEqual(entry.targets);
+		expect(readFileSync(resolve(skillRoot, opening.relativePath), "utf8")).toMatch(
+			/独立核验.*主动任务调度.*use-other-model.*主动创建子代理.*禁止委托.*遗留资源/,
+		);
 		const route = readFileSync(resolve(skillRoot, entry.relativePath), "utf8")
 			.split("### 主动任务调度")[1]
 			?.split("\n### ")[0];
@@ -279,6 +284,13 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(route).toMatch(/宿主允许.*主动安排.*主代理.*继续/);
 		expect(route).toMatch(/技能不可用.*不自动安装.*不外发/);
 		expect(route).toMatch(/复用.*证据.*即时复核/);
+		expect(route).toMatch(/查第一项业务材料前.*use-other-model/);
+		expect(route).toMatch(/宿主清单.*指令文件.*切换材料目录不改变技能路径/);
+		expect(route.split("\n")[0]).toContain("use-other-model");
+		expect(route).toMatch(/直接工具.*spawn_agent.*延迟清单/);
+		expect(route).toMatch(/两个.*子代理.*连续派出.*再等.*独立复核/);
+		expect(route).toMatch(/一个空位.*派一项.*自己做另一项/);
+		expect(route).toMatch(/负责汇总.*只读.*指定目录.*子线程.*执行包.*任务消息.*EXECUTION_ONLY.*不再派单/);
 	});
 
 	test("五端收到可独立执行的排障入口，完整方法论按需读取", () => {

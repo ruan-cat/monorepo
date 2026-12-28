@@ -95,6 +95,16 @@
 			"id": "zh-dispatch-business",
 			"query": "请分别复测这 23 个项目，最后汇总失败项。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-update-dispatch-order",
+			"query": "请在跨项目工程指令中写明多项核验的启动顺序和缺少空位时的处理。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-release-readonly",
+			"query": "两个项目各做一份交付前复核，别把工作区草稿当成发布版。",
+			"should_trigger": false
 		}
 	]
 }
