@@ -8,6 +8,7 @@ description: >-
   以及删除项目里 OpenSpec 局部技能前先询问。
   单个或批量归档 OpenSpec 变更、同步增量规格（archive / bulk archive / sync specs）前，主动判断哪些行为应长期保留。
   不要用它替代官方路由去创建 proposal、执行 apply 或归档。
+  仅询问 OpenSpec CLI 用法、命令参数或帮助文本时不要选用本技能；实际归档或同步规格前仍需复核应保留的行为。
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo

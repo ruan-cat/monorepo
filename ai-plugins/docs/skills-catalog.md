@@ -133,7 +133,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 - [`use-openspec`](../dev-skills/skills/use-openspec/SKILL.md) · 版本 `2.0.0` · 必要依赖 无
 
-  用途 重新打开、接手或继续搁置的 OpenSpec change 时，先自检历史、实际进度、验收和停止条件，判断任务是否过期、还值不值得做。 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能还负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全、工件与验收条件的合理性复核， 以及删除项目里 OpenSpec 局部技能前先询问。 单个或批量归档 OpenSpec 变更、同步增量规格（archive / bulk archive / sync specs）前，主动判断哪些行为应长期保留。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。
+  用途 重新打开、接手或继续搁置的 OpenSpec change 时，先自检历史、实际进度、验收和停止条件，判断任务是否过期、还值不值得做。 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能还负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全、工件与验收条件的合理性复核， 以及删除项目里 OpenSpec 局部技能前先询问。 单个或批量归档 OpenSpec 变更、同步增量规格（archive / bulk archive / sync specs）前，主动判断哪些行为应长期保留。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。 仅询问 OpenSpec CLI 用法、命令参数或帮助文本时不要选用本技能；实际归档或同步规格前仍需复核应保留的行为。
 
 - [`use-vercel-deploy-in-monorepo`](../dev-skills/skills/use-vercel-deploy-in-monorepo/SKILL.md) · 版本 `2.3.0` · 必要依赖 无
 
