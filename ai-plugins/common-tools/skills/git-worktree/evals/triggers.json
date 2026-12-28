@@ -70,6 +70,11 @@
 			"id": "case-14",
 			"query": "把聊天记录里几个主题按时间排好，不涉及仓库或文件。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-15",
+			"query": "任务已归档，原提交在 dev 上被新方案取代，帮我核实后把两端任务分支也清掉。",
+			"should_trigger": true
 		}
 	]
 }

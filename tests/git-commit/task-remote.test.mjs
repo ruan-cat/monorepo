@@ -201,6 +201,7 @@ test("本地独有提交、非负责人和远端新进度不能使用人工收�
 	git(b, "switch", w.branch);
 	const peer = edit(b, "later");
 	git(b, "push", "origin", w.branch);
+	call(a, "BLOCKED", "wrap", ...args, "--review-file", file, "--remove-reviewed-branches");
 	assert.match(wrap("BLOCKED", proof).reason, /远端任务已变化/);
 	assert.equal(git(origin, "rev-parse", w.branch), peer);
 	assert.ok(existsSync(w.path));
@@ -208,8 +209,221 @@ test("本地独有提交、非负责人和远端新进度不能使用人工收�
 	const localTip = edit(local.path, "private");
 	const localArgs = [...at(local, localTip), "--owner", process.env.CODEX_THREAD_ID || "worker"];
 	call(a, "BLOCKED", "wrap", ...localArgs, "--review-file", file);
+	call(a, "BLOCKED", "wrap", ...localArgs, "--review-file", file, "--remove-reviewed-branches");
 	assert.ok(existsSync(local.path));
 });
+
+for (const mode of ["equivalent", "superseded", "archived"]) {
+	test(`审阅收尾 ${mode} 显式授权后回收三处，保留审阅记录和目标历史`, (t) => {
+		const { a, origin, w, tip, args, file, wrap, inspect } = retainedLab(t, [(path) => edit(path, "roster")]);
+		edit(a, "other");
+		if (mode === "superseded") {
+			writeFileSync(join(a, "roster"), "new scope\n");
+			git(a, "add", "roster");
+			git(a, "commit", "-m", "approved scope");
+		} else {
+			edit(a, "roster");
+		}
+		const target = git(a, "rev-parse", "dev");
+		git(a, "push", "origin", "dev");
+		const proof = inspect().reviewTemplate;
+		proof.mode = mode === "archived" ? "equivalent" : mode;
+		proof.validation = "核对已发布清单";
+		proof.commits[0].replacements = [target];
+		proof.commits[0].reason = mode === "superseded" ? "用户已批准新范围" : "清单内容一致";
+		let done;
+		if (mode === "archived") {
+			wrap("ARCHIVED", proof);
+			rmSync(file);
+			done = call(a, "COMPLETED", "wrap", ...args, "--remove-reviewed-branches");
+		} else {
+			writeFileSync(file, JSON.stringify(proof));
+			done = call(a, "COMPLETED", "wrap", ...args, "--review-file", file, "--remove-reviewed-branches");
+		}
+		assert.equal(done.disposition, proof.mode);
+		assert.equal(done.sourceContained, false);
+		assert.equal(done.worktreeRemoved, true);
+		assert.equal(done.localBranchRemoved, true);
+		assert.equal(done.remoteBranchRemoved, true);
+		assert.equal(existsSync(w.path), false);
+		assert.equal(git(a, "branch", "--list", w.branch), "");
+		assert.equal(git(a, "ls-remote", "--heads", "origin", "refs/heads/" + w.branch), "");
+		assert.equal(git(a, "rev-parse", "dev"), target);
+		assert.equal(git(origin, "rev-parse", "dev"), target);
+		const status = call(a, "STATUS", "status", "--remote");
+		assert.equal(status.tasks.length, 0);
+		assert.equal(status.worktrees.length, 1);
+		const closed = status.closed.find((row) => row.task === w.task);
+		assert.equal(closed.disposition, proof.mode);
+		assert.equal(closed.sourceContained, false);
+		assert.equal(closed.localState, "ABSENT");
+		assert.equal(closed.deliveredTip, undefined);
+		assert.equal(closed.remoteState, "ABSENT");
+		assert.deepEqual(JSON.parse(readFileSync(done.receipt, "utf8")).review, proof);
+	});
+}
+
+test("审阅收尾 缺少审阅时单独授权删除仍保留检出和两端分支", (t) => {
+	const { a, origin, w, tip, args } = retainedLab(t, [(path) => edit(path, "roster")]);
+	edit(a, "other");
+	edit(a, "roster");
+	git(a, "push", "origin", "dev");
+	call(a, "BLOCKED", "wrap", ...args, "--remove-reviewed-branches");
+	assert.ok(existsSync(w.path));
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(call(a, "STATUS", "status").tasks.length, 1);
+});
+
+function reviewContinuation(t) {
+	const fixture = retainedLab(t, [(path) => edit(path, "roster")]);
+	const { a, inspect, args } = fixture;
+	edit(a, "other");
+	const target = edit(a, "roster");
+	git(a, "push", "origin", "dev");
+	const proof = inspect().reviewTemplate;
+	proof.mode = "equivalent";
+	proof.validation = "核对已发布清单";
+	proof.commits[0].reason = "清单内容一致";
+	proof.commits[0].replacements = [target];
+	const resume = (expected) => call(a, expected, "wrap", ...args, "--remove-reviewed-branches");
+	return { ...fixture, target, proof, resume };
+}
+
+test("审阅续办 归档后拒绝非负责人、重新检出和目标撤销", (t) => {
+	const { a, origin, w, tip, file, target, proof, wrap, resume } = reviewContinuation(t);
+	wrap("ARCHIVED", proof);
+	rmSync(file);
+	const other = spawnSync(process.execPath, [cli, "wrap", ...at(w, tip), "--remove-reviewed-branches"], {
+		cwd: a,
+		encoding: "utf8",
+		env: { ...process.env, CODEX_THREAD_ID: "someone-else" },
+	});
+	assert.equal(other.status, 1);
+	assert.equal(JSON.parse(other.stdout).status, "BLOCKED");
+	git(a, "worktree", "add", w.path, w.branch);
+	resume("BLOCKED");
+	assert.equal(git(w.path, "rev-parse", "HEAD"), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	git(a, "worktree", "remove", w.path);
+	git(a, "revert", "--no-edit", target);
+	git(a, "push", "origin", "dev");
+	resume("BLOCKED");
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+});
+
+test("审阅续办 远端拒删后凭回执仅补删远端，拒绝再次删除同名同 SHA 分支", (t) => {
+	const { a, b, origin, w, tip, args, file, target, proof, resume } = reviewContinuation(t);
+	git(b, "fetch", "origin", "refs/heads/" + w.branch);
+	const hook = join(origin, "hooks", "pre-receive");
+	writeFileSync(hook, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+	writeFileSync(file, JSON.stringify(proof));
+	call(a, "BLOCKED", "wrap", ...args, "--review-file", file, "--remove-reviewed-branches");
+	assert.equal(existsSync(w.path), false);
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	const closed = () => call(a, "STATUS", "status", "--remote").closed.find((row) => row.task === w.task);
+	const pending = closed();
+	assert.equal(pending.state, "CLEANUP_PENDING");
+	assert.equal(pending.localState, "ABSENT");
+	assert.equal(pending.remoteState, "RETAINED");
+	assert.equal(pending.next, "review-cleanup");
+	rmSync(file);
+	rmSync(hook);
+	const done = resume("COMPLETED");
+	assert.equal(done.remoteBranchRemoved, true);
+	assert.equal(git(a, "ls-remote", "--heads", "origin", "refs/heads/" + w.branch), "");
+	assert.equal(git(origin, "rev-parse", "dev"), target);
+	git(b, "push", "origin", tip + ":refs/heads/" + w.branch);
+	resume("BLOCKED");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(closed().remoteState, "REAPPEARED");
+});
+
+test("审阅续办 本地删分支中断后同名同 SHA 和上游重建，保留两端", (t) => {
+	const { a, origin, w, tip, proof, wrap, resume } = reviewContinuation(t);
+	const { receipt } = wrap("ARCHIVED", proof);
+	const record = JSON.parse(readFileSync(receipt, "utf8"));
+	writeFileSync(receipt, JSON.stringify({ ...record, state: "CLEANUP_PENDING", cleanupStage: "local" }));
+	git(a, "branch", "-d", "--", w.branch);
+	git(a, "branch", "--track", w.branch, "origin/" + w.branch);
+	resume("BLOCKED");
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(call(a, "STATUS", "status", "--remote").closed[0].next, "review-drift");
+});
+
+test("审阅续办 新目标须更新审阅，未改变原成果时仍可一次收尾", (t) => {
+	const { a, w, file, proof, wrap, resume, args, inspect } = reviewContinuation(t);
+	wrap("ARCHIVED", proof);
+	const advanced = edit(a, "unrelated");
+	git(a, "push", "origin", "dev");
+	resume("BLOCKED");
+	const report = inspect();
+	assert.equal(report.archived, true);
+	assert.deepEqual(report.priorReview, proof);
+	assert.equal(report.targetTip, advanced);
+	assert.equal(existsSync(w.path), false);
+	writeFileSync(file, JSON.stringify({ ...proof, targetTip: advanced, validation: "复核新目标，清单仍一致" }));
+	const done = call(a, "COMPLETED", "wrap", ...args, "--remove-reviewed-branches", "--review-file", file);
+	assert.equal(done.targetTip, advanced);
+});
+
+test("审阅收尾 默认分支、共享引用和独有数据必须在移除目录前拦住", (t) => {
+	const { a, w, origin, args, tip, file, proof } = reviewContinuation(t);
+	writeFileSync(file, JSON.stringify(proof));
+	const blocked = () => call(a, "BLOCKED", "wrap", ...args, "--review-file", file, "--remove-reviewed-branches");
+	const draft = join(w.path, "private");
+	writeFileSync(draft, "keep");
+	blocked();
+	assert.equal(readFileSync(draft, "utf8"), "keep");
+	rmSync(draft);
+	git(origin, "symbolic-ref", "HEAD", "refs/heads/" + w.branch);
+	assert.match(blocked().reason, /默认分支/);
+	git(origin, "symbolic-ref", "HEAD", "refs/heads/dev");
+	git(a, "branch", "shared", tip);
+	assert.match(blocked().reason, /其他引用/);
+	assert.ok(existsSync(w.path));
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+});
+
+test("审阅断点 移除目录前后均可读回证据，登记切换前中断也能续办", (t) => {
+	const { a, origin, w, tip, proof, inspect, resume } = reviewContinuation(t);
+	const file = join(a, ".git", "task-worktree-" + w.task + ".json");
+	const data = JSON.parse(readFileSync(file, "utf8"));
+	// Simulate stopping at the last durable write before git worktree remove.
+	data.archivePending = { tip, review: proof, removeReviewed: true };
+	writeFileSync(file, JSON.stringify(data));
+	assert.deepEqual(inspect().priorReview, proof);
+	git(a, "worktree", "remove", w.path);
+	assert.deepEqual(inspect().priorReview, proof);
+	assert.equal(call(a, "STATUS", "status", "--remote").tasks[0].next, "review-cleanup");
+	const done = resume("COMPLETED");
+	assert.equal(existsSync(file), false);
+	assert.equal(done.remoteBranchRemoved, true);
+	assert.equal(git(origin, "branch", "--list", w.branch), "");
+});
+
+test("审阅断点 删除请求结果未知时不重发，确认远端已消失后仅更新回执", (t) => {
+	const { a, origin, w, tip, proof, wrap, resume } = reviewContinuation(t);
+	const { receipt } = wrap("ARCHIVED", proof);
+	git(a, "branch", "-d", "--", w.branch);
+	const record = JSON.parse(readFileSync(receipt, "utf8"));
+	writeFileSync(
+		receipt,
+		JSON.stringify({ ...record, state: "CLEANUP_PENDING", cleanupStage: "sent", localBranchRemoved: true }),
+	);
+	resume("BLOCKED");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(call(a, "STATUS", "status", "--remote").closed[0].next, "review-drift");
+	git(a, "push", "origin", "--delete", w.branch);
+	writeFileSync(receipt + ".new", "stale partial write");
+	assert.equal(resume("COMPLETED").remoteBranchRemoved, true);
+	assert.equal(readFileSync(receipt + ".new", "utf8"), "stale partial write");
+});
+
 test("短名不接受路径，旧任务保持兼容", () => {
 	const id = "abcd1234abcd1234";
 	assert.equal(taskBranch(id), "task-" + id);

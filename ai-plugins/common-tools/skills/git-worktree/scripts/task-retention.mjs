@@ -77,7 +77,8 @@ export function inspectRetention(data, tip, targetTip, reviewFile) {
 			},
 		};
 
-	const proof = readReview(reviewFile);
+	// An archived task can be rechecked after its temporary review file has gone.
+	const proof = typeof reviewFile === "string" ? readReview(reviewFile) : reviewFile;
 	check(
 		Object.entries(refs).every(([key, val]) => proof?.[key] === val),
 		"审阅的任务、源 SHA 或目标已变化",

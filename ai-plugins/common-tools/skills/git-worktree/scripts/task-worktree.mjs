@@ -36,11 +36,13 @@ import {
 	requireTarget,
 	pushTarget,
 	retire,
+	protectDefault,
 	checkPullRequests,
 } from "./task-remote.mjs";
 
 import view from "./task-view.cjs";
 import { inspectRetention } from "./task-retention.mjs";
+import { checkReviewedPaths, removeReviewedBranches } from "./task-reviewed-cleanup.mjs";
 import { lifecycle, closure, readClosure, transferFollowUp } from "./task-lifecycle.mjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
 const context = {};
@@ -80,9 +82,14 @@ function changes(root, base, tip) {
 }
 function save(file, data) {
 	data.updatedAt = new Date().toISOString();
-	const tmp = file + ".new";
+	const tmp = file + "." + randomBytes(8).toString("hex") + ".new";
 	writeFileSync(tmp, JSON.stringify(data), { flag: "wx", mode: 0o600 });
-	renameSync(tmp, file);
+	try {
+		renameSync(tmp, file);
+	} catch (error) {
+		unlinkSync(tmp);
+		throw error;
+	}
 }
 // Only inspect our records. Never infer ownership from a directory name or age.
 function inventory(root, common, registered) {
@@ -127,6 +134,8 @@ function inventory(root, common, registered) {
 				creationBase: data.creationBase ?? data.base,
 				state,
 				remote: data.remote?.name,
+				reviewedCleanupTip: data.archivePending?.removeReviewed ? data.archivePending.tip : undefined,
+				reviewedTargetTip: data.archivePending?.removeReviewed ? data.archivePending.review?.targetTip : undefined,
 				publishedTip: data.remote?.tip,
 				originId: data.remote?.originId,
 				createdBy: data.createdBy,
@@ -204,6 +213,7 @@ async function main() {
 				"update --task <task> --tip <sha> --reviewer <thread>",
 				"inspect-retained --task <task> --tip <sha> [--review-file <json>] (read only)",
 				"wrap --task <task> --tip <sha> [--evidence <committed-file> | --review-file <json>]",
+				"wrap --task <task> --tip <sha> [--review-file <json>] --remove-reviewed-branches (explicitly authorized, includes origin)",
 				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
 				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
 				"deliver and *-replay accept --include-local <remoteSHA>..<localSHA> for a reviewed linear target range",
@@ -252,6 +262,7 @@ async function main() {
 			accept: { type: "string", multiple: true },
 			validation: { type: "string" },
 			"cleanup-remote": { type: "boolean" },
+			"remove-reviewed-branches": { type: "boolean" },
 			"defer-cleanup": { type: "boolean" },
 			confirmed: { type: "boolean" },
 			temporary: { type: "boolean" },
@@ -330,6 +341,8 @@ async function main() {
 		"仅实际收尾并保留远端时记录原因",
 	);
 	const reviewFile = values["review-file"];
+	const removeReviewed = values["remove-reviewed-branches"];
+	check(!removeReviewed || (wrap && !keepReason && !("evidence" in values)), "仅可显式清理已审阅任务的两端分支");
 	check(
 		reviewFile === undefined || ((inspect || wrap) && reviewFile.trim() && !("evidence" in values)),
 		"审阅文件仅用于 inspect-retained 或独立的 wrap 归档",
@@ -428,7 +441,8 @@ async function main() {
 	const activeFile = join(common, "task-worktree-" + task + ".json");
 	const closedFile = join(common, "worktree-closed-" + task + ".json");
 	const archiveFile = join(common, "worktree-archive-" + task + ".json");
-	const file = followUp ? (existsSync(closedFile) ? closedFile : archiveFile) : activeFile;
+	const archived = (inspect || removeReviewed) && !existsSync(activeFile) && existsSync(archiveFile);
+	const file = followUp ? (existsSync(closedFile) ? closedFile : archiveFile) : archived ? archiveFile : activeFile;
 	if (!start && !relink) check(lstatSync(file).isFile(), "任务记录异常");
 	const label = start || relink ? values.label : JSON.parse(readFileSync(file, "utf8")).label;
 	const branch = taskBranch(task, label);
@@ -436,7 +450,33 @@ async function main() {
 	Object.assign(context, { task, branch, path, label });
 	if (inspect) {
 		// No lock, ownership transfer, network access or changes to the inspected checkout.
-		const data = JSON.parse(readFileSync(file, "utf8"));
+		const data = archived ? readClosure(archiveFile, root, task) : JSON.parse(readFileSync(file, "utf8"));
+		const pending = data.archivePending?.removeReviewed && data.archivePending;
+		if (archived || pending) {
+			const priorReview = pending ? pending.review : data.review;
+			check(
+				!existsSync(closedFile) &&
+					data.task === task &&
+					data.root === root &&
+					data.branch === branch &&
+					data.path === path &&
+					priorReview &&
+					(pending || data).tip === values.tip &&
+					data.state !== "COMPLETED" &&
+					current(root) === data.target,
+				"缺少匹配的待核对归档",
+			);
+			const attached = !!pending && existsSync(path);
+			checkReviewedPaths(data, attached);
+			if (attached) check(head(path) === values.tip, "任务提交已变化");
+			const before = head(root);
+			const result = inspectRetention({ ...data, archivePending: undefined }, values.tip, before, reviewFile);
+			check(
+				head(root) === before && current(root) === data.target && (!attached || head(path) === values.tip),
+				"核对期间目标变化",
+			);
+			return { ...context, status: "REVIEW", ...result, archived, priorReview, owner: data.owner, readOnly: true };
+		}
 		const row = view.project(git(root, "worktree", "list", "--porcelain", "-z")).find((w) => w.task === task);
 		check(
 			data.task === task &&
@@ -569,7 +609,23 @@ async function main() {
 			return { status: "RELINKED", relatedThread: next, revision: record.revision, displayOnly: true };
 		}
 		check(lstatSync(file).isFile(), "任务记录异常");
+		const resumeCleanup = (record, verified) =>
+			removeReviewedBranches(record, {
+				context,
+				owner,
+				tip: values.tip,
+				reviewFile,
+				receipt: archiveFile,
+				save,
+				verifyBranch,
+				verified,
+			});
+		if (archived) {
+			check(!existsSync(activeFile) && !existsSync(closedFile), "存在其他任务登记或回执");
+			return resumeCleanup(readClosure(archiveFile, root, task));
+		}
 		const data = JSON.parse(readFileSync(file, "utf8"));
+		const interrupted = removeReviewed && data.archivePending;
 		check(
 			data.task === task &&
 				data.branch === branch &&
@@ -577,9 +633,51 @@ async function main() {
 				data.root === root &&
 				data.target !== branch &&
 				!data.pending &&
-				!data.archivePending,
+				(!data.archivePending ||
+					(interrupted?.removeReviewed &&
+						interrupted.tip === values.tip &&
+						interrupted.review &&
+						owner &&
+						data.owner === owner)),
 			"任务不匹配或上次变基未通过复验",
 		);
+		// The active record journals the reviewed snapshot until the archive receipt is durable.
+		// If the process stopped after worktree removal, only settle that same task and snapshot.
+		const settleReview = (proof) => {
+			checkReviewedPaths(data);
+			check(!existsSync(closedFile), "已存在完成回执");
+			if (!existsSync(archiveFile)) {
+				const record = closure(data, values.tip, proof.targetTip, undefined, true, proof, false);
+				save(archiveFile, {
+					...data,
+					...record,
+					phase: "archived",
+					review: proof,
+					sourceContained: false,
+					keepReason: undefined,
+					state: "CLEANUP_PENDING",
+					cleanupStage: "verify",
+				});
+			}
+			const record = readClosure(archiveFile, root, task);
+			check(
+				record.cleanupStage === "verify" &&
+					record.owner === owner &&
+					record.tip === values.tip &&
+					record.gitDir === data.gitDir &&
+					JSON.stringify(record.remote) === JSON.stringify(data.remote) &&
+					JSON.stringify(record.review) === JSON.stringify(proof),
+				"收尾回执与任务不匹配",
+			);
+			unlinkSync(activeFile);
+			return resumeCleanup(record, interrupted ? undefined : proof);
+		};
+		if (interrupted) {
+			delete data.archivePending;
+			if (!existsSync(path)) return settleReview(interrupted.review);
+		}
+		const reviewInput = reviewFile ?? interrupted?.review;
+		check(!removeReviewed || reviewInput, "首次清理两端分支必须指定 --review-file");
 		if (data.createdAt)
 			check(JSON.parse(readFileSync(join(data.gitDir, "task-owner.json"), "utf8")).task === task, "任务身份不符");
 		if (data.integration) {
@@ -697,7 +795,7 @@ async function main() {
 		let tip = values.tip;
 		verify(tip);
 		if (keepReason) check(data.remote && !data.remote.temporary, "该任务没有要保留的普通远端");
-		const archive = wrap && !!(values.evidence || reviewFile);
+		const archive = wrap && !!(values.evidence || reviewInput);
 		if (wrap && values.evidence) {
 			check(
 				data.kind === "experiment" && !data.remote && !data.delivered && tip !== data.base,
@@ -774,15 +872,18 @@ async function main() {
 		};
 		const persist = () => save(file, data);
 		let review;
-		if (reviewFile) {
+		if (reviewInput) {
 			check(
 				!data.delivered && data.remote && !data.remote.temporary && data.phase === "active",
 				"仅归档未合入且保留同名远端的普通任务",
 			);
-			ownCheckpoint();
-			sourceSeries(root, data, tip, before);
-			requireTarget(root, target, before);
-			review = inspectRetention(data, tip, before, reviewFile).review;
+			// For full retirement these live checks run immediately before removing the checkout.
+			if (!removeReviewed) {
+				ownCheckpoint();
+				sourceSeries(root, data, tip, before);
+				requireTarget(root, target, before);
+			}
+			review = inspectRetention(data, tip, before, reviewInput).review;
 			check(review, "审阅记录未核实");
 		}
 		const open = (conflicts) => openReplay(data, tip, before, context, persist, conflicts);
@@ -916,6 +1017,10 @@ async function main() {
 			else {
 				if (review) {
 					ownCheckpoint();
+					if (removeReviewed) {
+						protectDefault(root, branch);
+						checkReviewedPaths(data, true);
+					}
 					requireTarget(root, target, end);
 					sourceSeries(root, data, tip, end);
 					check(
@@ -925,7 +1030,7 @@ async function main() {
 					verify(tip);
 					clean(path, true);
 				} else primary();
-				save(file, { ...data, archivePending: { tip, evidence: values.evidence, review } });
+				save(file, { ...data, archivePending: { tip, evidence: values.evidence, review, removeReviewed } });
 			}
 			if (replay) {
 				ownCheckpoint();
@@ -984,6 +1089,7 @@ async function main() {
 				"检出仍存在",
 			);
 			if (archive) {
+				if (removeReviewed) return settleReview(review);
 				verifyBranch(root, branch, tip, data.remote);
 				const receipt = archiveFile;
 				const record = closure(data, tip, end, accepted, true, review, false, keepReason);

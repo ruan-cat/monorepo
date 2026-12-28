@@ -19,7 +19,14 @@ function remote(root, ...args) {
 		env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_NO_REPLACE_OBJECTS: "1" },
 	});
 	// Git diagnostics can contain authenticated URLs.
-	if (result.status !== 0) throw Error("origin " + args[0] + " 未通过，请核对远端和权限，勿盲目重试");
+	if (result.status !== 0) {
+		const error = Error("origin " + args[0] + " 未通过，请核对远端和权限，勿盲目重试");
+		// Only a per-ref rejection is conclusive. A timeout can arrive after the server deleted the ref.
+		error.rejected =
+			args[0] === "push" &&
+			result.stdout?.split(/\r?\n/).some((line) => line.startsWith("!\t" + args.at(-1) + "\t[remote rejected]"));
+		throw error;
+	}
 	return result.stdout.trim();
 }
 
@@ -122,6 +129,11 @@ export function checkPullRequests(root, name) {
 		if (prs.status !== 0 || prs.stdout.trim() !== "[]") throw Error("存在开放 PR 或无法确认，保留任务分支");
 	}
 }
+export function protectDefault(root, name) {
+	const primary = remote(root, "ls-remote", "--symref", "origin", "HEAD");
+	if (!primary.startsWith("ref: refs/heads/") || primary.startsWith("ref: refs/heads/" + name + "\t"))
+		throw Error("不能删除默认分支或默认分支未知");
+}
 export function retire(root, data, tip, delivered = tip, authorized = false) {
 	const { name, temporary, originId } = data.remote;
 	checkName(name);
@@ -136,16 +148,37 @@ export function retire(root, data, tip, delivered = tip, authorized = false) {
 	const target = head(root, data.target);
 	if (!target) throw Error("远端目标不存在");
 	remote(root, "merge-base", "--is-ancestor", delivered, target);
-	const primary = remote(root, "ls-remote", "--symref", "origin", "HEAD");
-	if (!primary.startsWith("ref: refs/heads/") || primary.startsWith("ref: refs/heads/" + name + "\t"))
-		throw Error("不能删除默认分支或默认分支未知");
+	protectDefault(root, name);
 	checkPullRequests(root, name);
 	requireTarget(root, data.target, target);
-	const ref = "refs/heads/" + name;
-	// Exact lease guards the delete against an intervening push; never rewrite commits.
-	remote(root, "push", "--no-follow-tags", "--force-with-lease=" + ref + ":" + tip, "origin", ":" + ref);
+	deleteTaskRef(root, name, tip);
 	if (head(root, name)) throw Error("远端临时分支仍存在");
 	requireTarget(root, data.target, target);
+}
+
+// Shared by ancestor-based delivery and reviewed retirement, after their distinct evidence checks.
+function deleteTaskRef(root, name, tip) {
+	const ref = "refs/heads/" + name;
+	// Exact lease guards the delete against an intervening push; never rewrite commits.
+	remote(root, "push", "--porcelain", "--no-follow-tags", "--force-with-lease=" + ref + ":" + tip, "origin", ":" + ref);
+}
+
+export function retireReviewed(root, record, checkpoint) {
+	const { branch, target, targetTip, remote: published } = record;
+	if (published.name !== branch || published.tip !== record.tip || !published.originId || branch === target)
+		throw Error("审阅任务与远端分支不匹配");
+	protectDefault(root, branch);
+	checkPullRequests(root, branch);
+	verifyRemote(root, published);
+	requireTarget(root, target, targetTip);
+	checkpoint("sent");
+	try {
+		deleteTaskRef(root, branch, published.tip);
+	} catch (error) {
+		if (error.rejected) checkpoint("remote");
+		throw error;
+	}
+	checkpoint("removed");
 }
 export function publish(root, data, name, tip, temporary = false) {
 	checkName(name);

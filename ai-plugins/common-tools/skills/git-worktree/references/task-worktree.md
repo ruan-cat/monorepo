@@ -76,9 +76,18 @@ node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完�
 1. 从主检出执行 `node "<技能根>/scripts/task-worktree.mjs" inspect-retained --task <编号> --tip <原完整SHA>`。只读，不联网、不转移归属。REVIEW 列出基线、目标快照、每笔原提交及其路径。PATCH_CANDIDATE 表示 Git 发现等价补丁且相关路径当前一致。TARGET_CHANGED 提醒目标可能已撤销或继续修改。NEEDS_REVIEW 表示有无法按补丁解释的提交。三者都不授予回收许可。
 2. 逐笔核实后，把输出中的 `reviewTemplate` 保存为本任务临时目录的 UTF-8 JSON。保留 task、tip、target、targetTip 及原数组顺序。每个 commits 项填 `replacements`（目标分支上接续本笔的完整 SHA 数组）与 `reason`（具体去向或取代原因）。每个 files 项填 `result`（目标中的实际去向，仓库相对路径）。`validation` 写明决定依据和实际验收，说明各限 500 字单行，不写凭据。不得批量照抄通过结论。
 3. 选 `mode: "equivalent"` 时，每笔按原顺序对应一笔目标提交，逐项比对全部增删路径、前后对象和模式，目标最终状态须与源一致。历史 `git cherry -` 或某个文件碰巧相同都不够。选 `mode: "superseded"` 时须已有明确取代决定，每笔引用须覆盖该笔所有旧路径并证明对应结果文件现在仍存在且对象和模式一致。移入归档时同时列出接续与归档提交。脚本不能判断业务取舍，负责人须人工核实范围、实现、验收和未完成项。缺证、仅部分包含或有实质遗漏就保留。
-4. 给第 1 步加 `--review-file "<审阅文件>"` 预验。evidenceVerified 只说明提交和文件证据核验通过。确认原负责人已获准仅回收检出，任务为未交接、无评审关联的独占普通 work，同名非临时远端完整保留，无开放 PR、额外引用、草稿、忽略项、锁和占用，才由原负责人运行 `wrap --task <编号> --tip <原完整SHA> --review-file "<审阅文件>"`。目标变动要重新审阅。不能与实验归档或删除远端参数混用。
-5. ARCHIVED 表示只回收目录。核对 `sourceContained: false`、`disposition`、两端分支仍各自指向原 SHA 和 Git 公共目录下的 `worktree-archive-<编号>.json` 回执。回执保留负责人、原分支、审阅清单和目标提交，不宣称原分支已经合入。BLOCKED 时保留现场。回执确认后仅清理本轮临时审阅文件。
-6. 用户要求两端也清理时，原负责人继续跟进，不能把 ARCHIVED 当成全部完成。先查回执、最新引用和原授权，列明仍在的分支及保留理由。此入口不删除非祖先引用，不能用 `--released` 代替逐笔完整重放证明，也不能强删。其他线程已经处理的只回读，不重复执行。
+4. 给第 1 步加 `--review-file "<审阅文件>"` 预验。evidenceVerified 只表示文件与提交吻合。脚本不能代替业务判断或授予删除权。任务须为原负责人未交接、无评审关联的独占普通 work，非临时的同名上游与原 SHA 一致，无开放 PR、额外引用、草稿、忽略项、锁和占用。缺证、存在独有成果或目标已撤销时保留。
+5. 仅获准回收检出时运行 `wrap --task <编号> --tip <原完整SHA> --review-file "<审阅文件>"`。ARCHIVED 只移除目录，核对两端分支仍在原 SHA。实验归档、`--cleanup-remote` 和 `--released` 均不能用于这类审阅收尾。
+6. 已明确要求清理工作树、本地任务分支和远端任务分支时，原负责人给第 5 步加 `--remove-reviewed-branches`。一次处理一个任务。脚本锁内复核目标和证据，移除检出，以上游仍在原 SHA 为前提用 `git branch -d` 回收本地分支，再按精确 SHA 租约删除同名 origin 分支。保留目标历史和其他分支。不会将旧方案重放进目标。
+7. 按任务核对 Git 公共目录内的 `worktree-archive-<编号>.json`。它记录负责人、原 SHA、目标快照、审阅清单和实际进度。三处全清需 COMPLETED、三项移除标记均为 true，并回读目录与登记、本地引用和真实 origin 均已消失。保留 `sourceContained: false` 和实际 `disposition`，不声称原 SHA 已合入。回执确认后清理本次临时审阅文件。
+
+### 回执续办
+
+从主检出查 `status --thread <线程ID> --remote`。同时看 tasks 和 closed。只有原负责人、任务、原 SHA、目标和授权范围相符才续办。已处理的任务只回读。报障、转交复查或收到通知不转移删除权，也不要求用户重复授权。
+
+- ARCHIVED 后才要求清理两端，或 CLEANUP_PENDING 且 `next: review-cleanup`，可直接用 `wrap --task <编号> --tip <原完整SHA> --remove-reviewed-branches`。复用回执中的审阅并重新核实实时条件。远端明确拒删时，核实阻碍消失后用同一入口续办，无需重建目录、补推任务或重做已成功的步骤。
+- 目标前进时重新执行 `inspect-retained`，对照 priorReview 更新受影响的证据，按新目标复验后附上新的 `--review-file`。目标已撤销成果、归属或分支变化、删除结果不明且同名引用仍在时，阻止删除，不盲重试。不能通过强删、重设上游或改任务类型绕过。
+- BLOCKED 只停止受影响的任务。中断后若发现操作锁未释放，先核实持锁进程和登记，禁止抢锁。负责人报告已清部分、剩余资源、阻碍和恢复办法。其他任务继续执行。没有实时远端读回不能报告全部清理。
 
 ### 未登记旧工作树
 

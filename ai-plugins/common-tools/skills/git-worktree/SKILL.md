@@ -57,7 +57,8 @@ metadata:
 - 「这个线程可以关了吗」按 [整段会话清点](references/task-worktree.md#整段会话清点) 逐仓查 `status --thread <线程ID>`，有远端且获准读取时加 `--remote`。检查所有轮次的 tasks、closed 和 unattributedRemotes。列出未交付、需复查推送、保留的分支、原因和后续负责人。证据不全就标未知，不因本地登记清零宣称全部清理。
 - RECHECK_PUBLISH 提示复核阻碍和授权，不自动恢复、推送或删除。COMPLETED 后检查 retainedRemote，明确要保留远端时可在实际收尾命令加 `--keep-reason "跨机查看"`。已关闭任务的 `--follow-up` 只交接复查责任，不接管资源。不要根据旧创建者身份重复派单或重复询问用户。
 - 通用清理预览显示 `blocked / managed-task` 时，按任务号回到本入口。负责人只用受管命令收尾。脚本会同时核对占用、锁、未交付数据和目标包含关系，不能手工跳过阻碍。旧版依赖 `would-remove` 的入口须与 cleanup-agent-resources 4 同步更新。
-- 「已交付但旧任务仍显示 RETAINED」先按 [未包含原提交的任务](references/task-worktree.md#未包含原提交的任务) 只读运行 `inspect-retained`。区分等价交付、明确被取代和仍有遗漏。只有原负责人在核实授权、逐笔与逐路径证据、远端和无占用后，才可用 `wrap --review-file` 归档检出，保留两端分支。不要仅凭目录干净、补丁等价或有归档就重放或删除。
+- 「已交付但旧任务仍显示 RETAINED」先按 [未包含原提交的任务](references/task-worktree.md#未包含原提交的任务) 运行只读的 `inspect-retained`。原负责人核实每笔提交、每个路径、替代决定与实际验收，自己准备审阅文件。仅回收检出用 `wrap --review-file`，保留两端分支。仅凭目录干净、补丁等价或已有归档都不能重放或删除。
+- 「两棵旧树和本地、远端分支都清掉」明确授权覆盖三处且审阅通过时，逐个任务用 `wrap --task <编号> --tip <原完整SHA> --review-file "<审阅文件>" --remove-reviewed-branches` 一次收尾。已有审阅归档或中断时按 [回执续办](references/task-worktree.md#回执续办) 只补余项。沿用原授权，负责人主动核对实际结果，无需用户逐个催办。只归档、只删除本地或只读时不加该参数。
 
 - 每组用 git-commit 主动判断旧用法是否失效，提交后核对实际标记再 publish。结束、交接和整合前按 [累计复核](references/task-worktree.md#累计复核) 检查整条任务链，重点查多组叠加才出现的行为变化。不要因已推送就跳过检查。
 

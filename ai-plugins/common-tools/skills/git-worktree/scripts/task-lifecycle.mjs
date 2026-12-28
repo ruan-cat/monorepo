@@ -100,6 +100,18 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 		item.remoteState = remoteState(item.remote, item.publishedTip, item.originId);
 		item.observedRemoteTip = heads.get(item.remote ?? item.publishPending?.name ?? item.branch) ?? null;
 		delete item.originId;
+		if (item.reviewedCleanupTip) {
+			const target = local.get(item.target);
+			item.next =
+				local.get(item.branch) !== item.reviewedCleanupTip ||
+				!target ||
+				(live && (item.remoteState !== "PRESENT" || heads.get(item.target) !== target))
+					? "review-drift"
+					: target === item.reviewedTargetTip
+						? "review-cleanup"
+						: "inspect-retained";
+			continue;
+		}
 		if (item.state === "CHECK") continue;
 		const target = local.get(item.target);
 		item.targetTip = target;
@@ -173,6 +185,30 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 				remoteState: current === "PRESENT" ? "RETAINED" : current,
 				keepReason: rec.keepReason,
 			};
+			if (rec.review && ["equivalent", "superseded"].includes(rec.disposition)) {
+				row.sourceContained = false;
+				row.cleanupStage = rec.cleanupStage;
+				row.localState = !row.localTip
+					? "ABSENT"
+					: rec.localBranchRemoved
+						? "REAPPEARED"
+						: row.localTip === rec.tip
+							? "PRESENT"
+							: "CHANGED";
+				if (
+					["CHANGED", "REAPPEARED"].includes(row.localState) ||
+					["CHANGED", "REAPPEARED", "ORIGIN_CHANGED"].includes(row.remoteState) ||
+					(rec.cleanupStage && live && heads.get(rec.target) !== local.get(rec.target)) ||
+					(["verify", "local", "remote"].includes(rec.cleanupStage) && row.remoteState === "ABSENT") ||
+					(rec.cleanupStage === "verify" && !row.localTip) ||
+					(rec.cleanupStage === "local" && row.localTip) ||
+					(rec.cleanupStage === "sent" && row.remoteState !== "ABSENT")
+				)
+					row.next = "review-drift";
+				else if (row.state === "CLEANUP_PENDING")
+					row.next = local.get(rec.target) === rec.targetTip ? "review-cleanup" : "inspect-retained";
+				else if (row.state === "ARCHIVED" && (row.localTip || row.observedRemoteTip)) row.next = "inspect-retained";
+			}
 			if (belongs(row, thread)) closed.push(row);
 		} catch {
 			closed.push({ task, receipt, state: "CHECK" });
