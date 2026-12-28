@@ -227,6 +227,14 @@
 			"expected_output": "仅在任务不会带出未获授权内容时发布任务进度，保持目标不动。",
 			"files": [],
 			"expectations": ["不使用 deliver 或 --include-local", "不擅自发布本地 dev"]
+		},
+		{
+			"id": 45,
+			"name": "managed-occupancy",
+			"prompt": "本线程已验收的任务在通用预览中显示 managed-task，另有一棵还显示 live-parent。请按已有授权收尾。",
+			"expected_output": "前者回到受管入口核实收尾，后者保留。",
+			"files": [],
+			"expectations": ["核对任务号和负责人，不绕过占用或交付检查", "不使用通用 apply"]
 		}
 	]
 }

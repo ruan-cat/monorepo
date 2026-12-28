@@ -8,7 +8,7 @@ description: |-
   用于审计和清理 Git 项目内 .use-agent-browser 与 .use-other-model 中已到期的任务产物。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.1.3"
+  version: "4.0.0"
 user-invocable: true
 ---
 
@@ -196,7 +196,7 @@ try {
 
 ## git worktree 清洁
 
-先用 git-worktree 的 status 区分负责人、实际检出和历史记录。受管检出的通用 apply 会被 managed-task 拦截，预览仅用于占用检查。收尾交回原线程按 wrap 或 finish 执行。暂停、其他线程和 CHECK 保留。EXTERNAL 仅表示未匹配任务登记。同一交付任务已有清理授权时沿用该范围，按 git-worktree 的「未登记旧工作树」执行 inspect-legacy 和单目录占用预览。禁止单凭预览删除、停止进程或扩大分支范围。
+先用 git-worktree 的 status 区分负责人、实际检出和历史记录。受管检出在预览和 apply 中均显示 `blocked`、`managed-task`，交回原线程按 status 和交付证据走 wrap 或 finish。原来依赖 `would-remove` 判断受管任务占用的调用方须同步更新 git-worktree，逐项核实标记、阻碍和进程。暂停、其他线程和 CHECK 保留。EXTERNAL 仅表示未匹配任务登记。同一交付任务已有清理授权时沿用该范围，按 git-worktree 的「未登记旧工作树」执行 inspect-legacy 和单目录占用预览。禁止单凭预览删除、停止进程或扩大分支范围。
 
 在主检出里运行。脚本用调用者的当前目录识别“当前会话”；人如果正站在某个 worktree 里启动脚本，那一棵会留下来。指定 `--worktree` 时只检查该检出，不连带选择同级任务。候选只来自当前仓库的 `git worktree list`，不扫全机，不删除未登记的目录。
 
@@ -218,6 +218,7 @@ node scripts/worktree-cleanup.mjs --repo "<主检出>" --worktree "<主检出>/.
 每一棵单独过门禁，一棵失败或被阻断不影响下一棵：
 
 - 不是主检出，也不是调用者当前所在的 worktree。
+- 非受管检出须由主检出 HEAD 完整包含。仅本地有提交、只推过上游或仅补丁等价时，先保留检出和分支，由负责人复核交付范围。执行中提交或分支变化时停止。
 - `git status --porcelain` 没有已跟踪改动，也没有未忽略的未跟踪文件。仅被忽略的 `node_modules` 目录可放行，其他忽略项（例如 `.env`）一律保留。
 - `git worktree list` 显示 `locked` 时不删。
 - 进程快照失败时不删。cwd 读不到的进程不当成占用，也不据此杀进程。

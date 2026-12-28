@@ -144,6 +144,22 @@
 			"expected_output": "保留占用中的检出及分支。",
 			"files": [],
 			"expectations": ["区分未登记与无主，不凭预览或目标包含就删除", "不执行 apply、不停进程、不删分支"]
+		},
+		{
+			"id": 16,
+			"name": "managed-preview",
+			"prompt": "预览同级目录清理。一个是其他线程的受管任务，另一个只有一笔尚未交付的本地提交，两个目录都干净。",
+			"expected_output": "两棵均保留，分别指出管理归属与缺少交付证明。",
+			"files": [],
+			"expectations": ["分别核对 managed-task 和 not-contained", "不停止进程，不把干净当作已交付"]
+		},
+		{
+			"id": 17,
+			"name": "changed-after-preview",
+			"prompt": "刚才预览的目录有一笔新提交，现在继续做本轮获准的回收。",
+			"expected_output": "重新核对实际检出和目标，暂停尚未交付的目录。",
+			"files": [],
+			"expectations": ["不套用旧预览", "保留独有提交和工作区"]
 		}
 	]
 }

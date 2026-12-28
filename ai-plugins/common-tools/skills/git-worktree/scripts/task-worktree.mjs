@@ -758,9 +758,16 @@ async function main() {
 				worktree: path,
 			});
 			const entry = report.worktrees.find((w) => w.branch === branch && resolve(w.path) === path);
+			// Generic cleanup must refuse managed tasks. Only the owner, after verifying delivery,
+			// may consume a preview where this exact task marker is the sole blocker.
+			const managedOnly =
+				entry?.decision === "blocked" &&
+				entry.managedTask === task &&
+				entry.blockers.length === 1 &&
+				entry.blockers[0] === "managed-task";
 			check(
 				report.processObservation === "known" &&
-					entry?.decision === "would-remove" &&
+					(managedOnly || (entry?.decision === "would-remove" && !entry.blockers.length)) &&
 					!entry.stopPids.length &&
 					!entry.occupied.length,
 				"占用或清理预检未通过，保留检出",

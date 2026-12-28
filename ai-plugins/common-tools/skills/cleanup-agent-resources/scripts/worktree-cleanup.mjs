@@ -3,7 +3,7 @@
  * 默认只输出计划。`--apply` 才停止孤儿进程并删除通过门禁的 worktree。
  */
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -85,7 +85,7 @@ export function parseArgs(argv) {
  * @param {string} cwd 调用者当前目录
  * @param {(cwd: string, args: string[]) => Promise<{ code: number, stdout: string, stderr: string }>} execGit git 执行器
  * @param {NodeJS.Platform} platform 平台
- * @returns {Promise<{ mainPath: string, currentPath: string | null, worktrees: ReturnType<typeof parseWorktreePorcelain> }>} 仓库事实
+ * @returns {Promise<{ mainPath: string, mainHead: string | null, common: string, currentPath: string | null, worktrees: ReturnType<typeof parseWorktreePorcelain> }>} 仓库事实
  */
 async function readRepo(repo, cwd, execGit, platform) {
 	const listed = await execGit(repo, ["worktree", "list", "--porcelain"]);
@@ -106,7 +106,41 @@ async function readRepo(repo, cwd, execGit, platform) {
 			currentPath = top.stdout.trim();
 		}
 	}
-	return { mainPath: main.path, currentPath, worktrees };
+	if (repoCommon.code !== 0 || !repoCommon.stdout.trim()) throw new Error("无法核对 Git 公共目录");
+	return { mainPath: main.path, mainHead: main.head, common: repoCommon.stdout.trim(), currentPath, worktrees };
+}
+
+// A damaged marker is still a veto. A missing marker must not turn a registered task into a generic checkout.
+function taskRegistration(folder, common, platform) {
+	const pointer = path.join(folder, ".git");
+	const info = lstatSync(pointer);
+	if (!info.isFile() || info.size > 8192) throw new Error("检出指针异常");
+	const value = readFileSync(pointer, "utf8").trimEnd();
+	if (!value.startsWith("gitdir: ")) throw new Error("检出指针异常");
+	const gitDir = path.resolve(folder, value.slice(8));
+	if (normalizePath(path.dirname(gitDir), platform) !== normalizePath(path.join(common, "worktrees"), platform))
+		throw new Error("检出不属于本仓");
+	const marker = path.join(gitDir, "task-owner.json");
+	try {
+		const stat = lstatSync(marker);
+		if (!stat.isFile() || stat.size > 8192) return null;
+		const id = JSON.parse(readFileSync(marker, "utf8"))?.task;
+		return typeof id === "string" && /^[a-f0-9]{16}$/.test(id) ? id : null;
+	} catch (error) {
+		if (error.code !== "ENOENT") return null;
+	}
+	for (const name of readdirSync(common)) {
+		if (!/^task-worktree-[a-f0-9]{16}\.json$/.test(name)) continue;
+		const file = path.join(common, name);
+		if (!lstatSync(file).isFile()) throw new Error("任务记录异常");
+		const data = JSON.parse(readFileSync(file, "utf8"));
+		if (
+			normalizePath(data.gitDir, platform) === normalizePath(gitDir, platform) ||
+			normalizePath(data.path, platform) === normalizePath(folder, platform)
+		)
+			return null;
+	}
+	return undefined;
 }
 
 /**
@@ -249,7 +283,7 @@ export async function runWorktreeCleanup(options = {}) {
 	 * @param {typeof repoState.worktrees[number]} worktree 一条记录
 	 * @param {{ observation: "known" | "unknown", processes: Array<{ pid: number, ppid: number, name: string, commandLine: string, cwd: string | null }>, listeningPids: number[] }} snapshot 进程快照
 	 */
-	async function assess(worktree, snapshot) {
+	async function assess(worktree, snapshot, recheck = false) {
 		const selection = describeSelection(worktree, selectionContext);
 		/** @type {string[]} */
 		const blockers = [];
@@ -257,16 +291,40 @@ export async function runWorktreeCleanup(options = {}) {
 		let stopPids = [];
 		/** @type {Array<{ pid: number, reason: string }>} */
 		let occupied = [];
+		let managedTask;
 		if (selection.selected) {
 			if (worktree.locked) blockers.push("locked");
-			// The task owner must use wrap/finish, which also verifies branch, delivery and ownership.
-			if (apply && existsSync(path.join(worktree.path, ".git"))) {
-				const marker = readFileSync(path.join(worktree.path, ".git"), "utf8").trimEnd();
+			try {
+				managedTask = taskRegistration(worktree.path, repoState.common, platform);
+				if (managedTask !== undefined) blockers.push("managed-task");
+			} catch {
+				blockers.push("registration-error");
+			}
+			if (recheck) {
+				const list = await execGit(repoState.mainPath, ["worktree", "list", "--porcelain"]);
+				const fresh = list.code === 0 ? parseWorktreePorcelain(list.stdout) : [];
+				const current = fresh.find((row) => row.path === worktree.path);
 				if (
-					marker.startsWith("gitdir: ") &&
-					existsSync(path.resolve(worktree.path, marker.slice(8), "task-owner.json"))
+					!current ||
+					current.locked ||
+					current.head !== worktree.head ||
+					current.branch !== worktree.branch ||
+					fresh[0]?.head !== repoState.mainHead
 				)
-					blockers.push("managed-task");
+					blockers.push("checkout-changed");
+			}
+			if (!blockers.length) {
+				const included =
+					worktree.head &&
+					repoState.mainHead &&
+					(await execGit(repoState.mainPath, [
+						"--no-replace-objects",
+						"merge-base",
+						"--is-ancestor",
+						worktree.head,
+						repoState.mainHead,
+					]));
+				if (!included || included.code !== 0) blockers.push("not-contained");
 			}
 			const status = await execGit(worktree.path, [
 				"status",
@@ -305,6 +363,7 @@ export async function runWorktreeCleanup(options = {}) {
 			detached: worktree.detached,
 			selected: selection.selected,
 			keepReason: selection.keepReason,
+			...(managedTask !== undefined ? { managedTask, next: "git-worktree status" } : {}),
 			blockers,
 			occupied,
 			stopPids,
@@ -324,11 +383,11 @@ export async function runWorktreeCleanup(options = {}) {
 	let failed = 0;
 	if (apply) {
 		for (const entry of entries) {
-			if (!entry.selected) continue;
+			if (entry.decision !== "would-remove") continue;
 			const source = repoState.worktrees.find((item) => item.path === entry.path);
 			if (!source) continue;
 			const before = await loadProcesses();
-			const again = await assess(source, before);
+			const again = await assess(source, before, true);
 			Object.assign(entry, again);
 			if (entry.decision !== "would-remove") continue;
 			try {
@@ -341,13 +400,10 @@ export async function runWorktreeCleanup(options = {}) {
 				continue;
 			}
 			const afterStop = await loadProcesses();
-			const occupiedAfter = await assess(source, afterStop);
-			if (occupiedAfter.decision !== "would-remove") {
-				entry.decision = "blocked";
-				entry.blockers = occupiedAfter.blockers;
-				entry.occupied = occupiedAfter.occupied;
-				entry.stopPids = occupiedAfter.stopPids;
-				entry.error = "still-occupied";
+			const occupiedAfter = await assess(source, afterStop, true);
+			if (occupiedAfter.decision !== "would-remove" || occupiedAfter.stopPids.length) {
+				Object.assign(entry, occupiedAfter, { decision: "blocked" });
+				if (occupiedAfter.stopPids.length) entry.blockers.push("still-occupied");
 				continue;
 			}
 			const removed = await execGit(repoState.mainPath, ["worktree", "remove", "--", source.path]);

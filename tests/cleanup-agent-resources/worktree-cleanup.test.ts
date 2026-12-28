@@ -271,6 +271,141 @@ describe("worktree plan", () => {
 });
 
 describe("worktree cleanup", () => {
+	test("本地独有提交不会因目录干净而进入通用删除计划，受管检出在预览与执行时一致", async () => {
+		const repo = initMain();
+		try {
+			const tree = path.join(repo.parent, "monorepo-one");
+			git(repo.main, ["worktree", "add", "-b", "one", tree, "HEAD"]);
+			writeFileSync(path.join(tree, "data"), "only here");
+			git(tree, ["add", "data"]);
+			git(tree, ["commit", "-m", "local only"]);
+			const dir = git(tree, ["rev-parse", "--absolute-git-dir"]).trimEnd();
+			const task = "1234567890abcdef";
+			const stopped: number[] = [];
+			const assess = async (apply: boolean) => {
+				const result = await runWorktreeCleanup({
+					repo: repo.main,
+					cwd: repo.main,
+					worktree: tree,
+					apply,
+					loadProcesses: async () => ({
+						...emptySnapshot(),
+						processes: [{ pid: 9292, ppid: 9191, name: "node", commandLine: "test", cwd: tree }],
+					}),
+					stopProcess: (pid) => {
+						stopped.push(pid);
+					},
+				});
+				expect(result.report.summary).toMatchObject({ blocked: 1, wouldRemove: 0, removed: 0 });
+				expect(stopped).toEqual([]);
+				expect(git(tree, ["status", "--porcelain"])).toBe("");
+				return result.report.worktrees;
+			};
+			writeFileSync(path.join(dir, "task-owner.json"), JSON.stringify({ task }));
+			for (const apply of [false, true]) {
+				expect(await assess(apply)).toContainEqual(
+					expect.objectContaining({
+						decision: "blocked",
+						blockers: ["managed-task"],
+						managedTask: task,
+						next: "git-worktree status",
+					}),
+				);
+			}
+			rmSync(path.join(dir, "task-owner.json"));
+			for (const apply of [false, true]) {
+				expect(await assess(apply)).toContainEqual(
+					expect.objectContaining({
+						decision: "blocked",
+						blockers: ["not-contained"],
+					}),
+				);
+			}
+			expect(branchNames(repo.main)).toContain("one");
+		} finally {
+			repo.cleanup();
+		}
+	});
+
+	test("执行复检时新出现的本地提交必须保留", async () => {
+		const repo = initMain();
+		try {
+			const tree = path.join(repo.parent, "monorepo-one");
+			git(repo.main, ["worktree", "add", "-b", "one", tree, "HEAD"]);
+			let reads = 0;
+			const result = await runWorktreeCleanup({
+				repo: repo.main,
+				cwd: repo.main,
+				worktree: tree,
+				apply: true,
+				loadProcesses: async () => {
+					if (++reads === 2) {
+						writeFileSync(path.join(tree, "README.md"), "concurrent");
+						git(tree, ["commit", "-am", "local only"]);
+					}
+					return emptySnapshot();
+				},
+			});
+			expect(result.report.worktrees).toContainEqual(expect.objectContaining({ decision: "blocked" }));
+			expect(readFileSync(path.join(tree, "README.md"), "utf8")).toBe("concurrent");
+		} finally {
+			repo.cleanup();
+		}
+	});
+
+	test("缺失归属标记但仍有任务登记时保留检出", async () => {
+		const repo = initMain();
+		try {
+			const tree = path.join(repo.parent, "monorepo-one");
+			git(repo.main, ["worktree", "add", "-b", "one", tree, "HEAD"]);
+			writeFileSync(
+				path.join(repo.main, ".git", "task-worktree-1234567890abcdef.json"),
+				JSON.stringify({ path: tree }),
+			);
+			const result = await runWorktreeCleanup({
+				repo: repo.main,
+				cwd: repo.main,
+				worktree: tree,
+				apply: true,
+				loadProcesses: async () => emptySnapshot(),
+			});
+			expect(result.report.worktrees).toContainEqual(
+				expect.objectContaining({ decision: "blocked", managedTask: null, blockers: ["managed-task"] }),
+			);
+			expect(existsSync(tree)).toBe(true);
+		} finally {
+			repo.cleanup();
+		}
+	});
+
+	test("复查仍有孤儿占用时保留检出", async () => {
+		const repo = initMain();
+		try {
+			const tree = path.join(repo.parent, "monorepo-one");
+			git(repo.main, ["worktree", "add", "-b", "one", tree, "HEAD"]);
+			const result = await runWorktreeCleanup({
+				repo: repo.main,
+				cwd: repo.main,
+				worktree: tree,
+				apply: true,
+				stopProcess: () => {},
+				sleep: async () => {},
+				loadProcesses: async () => ({
+					...emptySnapshot(),
+					processes: [
+						{ pid: 4242, ppid: process.platform === "win32" ? 4241 : 1, name: "node", commandLine: "test", cwd: tree },
+					],
+				}),
+			});
+			expect(result.report.worktrees).toContainEqual(
+				expect.objectContaining({ decision: "blocked", blockers: ["still-occupied"] }),
+			);
+			expect(existsSync(tree)).toBe(true);
+		} finally {
+			repo.cleanup();
+		}
+	});
+
 	test("通用清理不能绕过受管任务的负责人和交付检查", async () => {
 		const repo = initMain();
 		try {

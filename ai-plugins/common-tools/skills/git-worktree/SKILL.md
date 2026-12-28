@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "2.3.0"
+  version: "2.3.1"
   dependencies: "cleanup-agent-resources"
 ---
 
@@ -45,6 +45,8 @@ metadata:
 - 打开对话、查看历史和刷新列表不变更归属。交接不自动提交、发布、恢复暂停或清理，保留独有草稿。
 
 ## 任务归属和收尾
+
+- 通用清理预览显示 `blocked / managed-task` 时，按任务号回到本入口。负责人只用受管命令收尾。脚本会同时核对占用、锁、未交付数据和目标包含关系，不能手工跳过阻碍。旧版依赖 `would-remove` 的入口须与 cleanup-agent-resources 4 同步更新。
 
 - 每组用 git-commit 主动判断旧用法是否失效，提交后核对实际标记再 publish。结束、交接和整合前按 [累计复核](references/task-worktree.md#累计复核) 检查整条任务链，重点查多组叠加才出现的行为变化。不要因已推送就跳过检查。
 
