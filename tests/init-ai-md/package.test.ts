@@ -281,6 +281,7 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(route).toMatch(/多项目.*独立核验.*技能迭代发布.*5 分钟.*主动读取 `use-other-model`/);
 		expect(route).toMatch(/明确要求.*子代理.*原生/);
 		expect(route).toMatch(/禁止委托.*只读盘点.*不新增/);
+		expect(route).toMatch(/merged.*delivered.*清理条件未核实.*归属.*草稿.*占用.*禁止写「可清理」/);
 		expect(route).toMatch(/宿主允许.*主动安排.*主代理.*继续/);
 		expect(route).toMatch(/技能不可用.*不自动安装.*不外发/);
 		expect(route).toMatch(/复用.*证据.*即时复核/);
