@@ -7,7 +7,7 @@ description: >-
   skill-registry.json discovery manifest for Skill Router MCP.
   当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、
   skill-registry.json、MCP skill registry 或 registry stale 校验时使用。
-  明确要求完整技能迭代发布时，串联本地校验、提交、推送、CI、本机与主力机更新、同步 main 和结果核对。
+  完整技能迭代发布涵盖校验、提交、推送、CI、双机更新、同步 main，成功后主动核查仍使用旧规则的活动线程并定向提醒重读。
 metadata:
   author: github.com/ruan-cat/monorepo
   version: "4.4.0"
@@ -18,7 +18,9 @@ metadata:
 
 完整发布默认包含 Windows 本机已配置的 Magpie 公共指令检查和按需分发，无需再点名其他技能。发布脚本复用全局安装的 `init-ai-md/scripts/sync-instructions.mjs`，不重复调用安装命令。只更新已分配的目标，不执行 `--link`，不创建新关联。首次接入或调整范围另用 [install-skills](../install-skills/SKILL.md)。只做本地版本准备或预检时不安装、不分发。
 
-**完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)，按“准备 → 审阅提交 → 运行 → 核对”执行。提交后的固定步骤由 `scripts/complete-release.mjs` 串联。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装。
+**完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)，按“准备 → 审阅提交 → 运行 → 核对 → 在用线程复查”执行。提交后的固定步骤由 `scripts/complete-release.mjs` 串联。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装。
+
+**发布成功后由主代理主动执行 [在用线程复查](references/full-skill-release-workflow.md#发布后复查在用线程)**，无需用户另行提醒。收到 `SKILL_RELOAD_CHECK` 且完整流程退出 0 后，只对仍在用本次旧规则、相关工作尚未结束的线程，在授权内定向提醒重读新版。发送前复核并去重。已完成、已处理、已用新版或证据不足的线程不打扰。脚本不会代发消息。
 
 本地版本准备使用同目录的
 `scripts/release-ai-plugins.ps1`；默认 DryRun，只有显式 `-Apply` 才允许写文件。
@@ -261,6 +263,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ai-plugins/common-tools/skil
 - [ ] registry 可解析、确定性重生成无 diff，entry 均为有效 POSIX repo-relative `SKILL.md` 路径。
 - [ ] Codex/Claude/Cursor 字段矩阵、安装文档和真实 smoke test 证据已核对；无法取得的证据标为“未验证”。
 - [ ] 本次计划路径的 `git diff --check` 通过，发布提交只包含本轮已审阅内容。
+- [ ] 仅完整发布成功后，主代理已复查在用线程，区分已送达、已重读和未核实。无人需要提醒时不发消息。
 
 ## 相关资源
 

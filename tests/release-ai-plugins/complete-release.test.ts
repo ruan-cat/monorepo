@@ -87,7 +87,12 @@ function fixture(fault = "") {
 				const id = args.at(-1)!;
 				out = id + " " + (id === sha ? baseline : id === baseline ? prior : old);
 			}
-			if (line.startsWith("diff --name-only")) out = "ai-plugins/common-tools/skills/use-other-model/SKILL.md";
+			if (line.startsWith("diff --name-only"))
+				out = [
+					"ai-plugins/common-tools/skills/use-other-model/SKILL.md",
+					"ai-plugins/common-tools/skills/use-other-model/references/example.md",
+					"ai-plugins/dev-skills/skills/use-pnpm/SKILL.md",
+				].join("\n");
 			if (line === "ls-files --unmerged" && fault === "conflict") out = "conflict";
 			if (line === "diff --cached --name-only" && fault === "dirty") out = "personal.md";
 			if (line.startsWith("ls-remote")) {
@@ -136,6 +141,7 @@ function fixture(fault = "") {
 	return {
 		calls,
 		logs,
+		reloadChecks: () => logs.filter((line) => line.startsWith("SKILL_RELOAD_CHECK")),
 		start: (apply = true, base?: string, included?: string[]) => release(sha, apply, io, base, included),
 	};
 }
@@ -147,6 +153,9 @@ describe("完整技能发布", () => {
 		expect(f.calls).toContain("git diff --check " + old + " " + sha);
 		expect(f.calls.filter((c) => c.startsWith("git push"))).toEqual(["git push origin " + sha + ":refs/heads/dev"]);
 		expect(f.calls).toContain("sync main");
+		expect(f.reloadChecks()).toEqual([
+			"SKILL_RELOAD_CHECK " + JSON.stringify({ base: old, sha, skills: ["use-other-model", "use-pnpm"] }),
+		]);
 	});
 	test("本地与远端 dev 相同时可以从已审阅的多笔任务链快进，漏项或错序不写入", async () => {
 		const preview = fixture("taskChain");
@@ -201,6 +210,7 @@ describe("完整技能发布", () => {
 	test("默认预检没有写入", async () => {
 		const f = fixture();
 		await f.start(false);
+		expect(f.reloadChecks()).toEqual([]);
 		expect(f.calls.filter((c) => c.includes("generate-skill-"))).toEqual([`${process.execPath} ${catalog} --check`]);
 		expect(f.calls.join("\n")).not.toMatch(/git push|skills add|update-main-skills|git checkout|sync-instructions/);
 	});
@@ -261,11 +271,13 @@ describe("完整技能发布", () => {
 	test.each(["CI", "AI Plugins Skill Registry Check", "wrong", "drift"])("%s 阻止安装", async (fault) => {
 		const f = fixture(fault);
 		await expect(f.start()).rejects.toThrow();
+		expect(f.reloadChecks()).toEqual([]);
 		expect(f.calls.join("\n")).not.toMatch(/skills add|update-main-skills|sync main/);
 	});
 	test.each(["block", "server", "missing"])("%s 不取消同步也不报全绿", async (fault) => {
 		const f = fixture(fault);
 		await expect(f.start()).rejects.toThrow(/安装拦截或主力机异常/);
+		expect(f.reloadChecks()).toEqual([]);
 		if (fault === "block") expect(f.calls.join(" ")).not.toContain("sync-instructions.mjs");
 		expect(f.calls.filter((c) => c.includes("skills add"))).toHaveLength(2);
 		expect(f.calls).toContain("sync main");
@@ -278,6 +290,7 @@ describe("完整技能发布", () => {
 	test.each(["zero", "install"])("%s 安装失败停止", async (fault) => {
 		const f = fixture(fault);
 		await expect(f.start()).rejects.toThrow(/安装失败/);
+		expect(f.reloadChecks()).toEqual([]);
 		expect(f.calls).not.toContain("sync main");
 	});
 	test.each(["timeout", "http", "empty"])("索引 %s 只查一次且不影响成功", async (fault) => {
@@ -285,16 +298,21 @@ describe("完整技能发布", () => {
 		await f.start();
 		expect(f.calls.filter((s) => s === "index")).toHaveLength(1);
 		expect(f.logs.join(" ")).toMatch(/未检出|不可核实/);
+		expect(f.reloadChecks()).toEqual([
+			"SKILL_RELOAD_CHECK " + JSON.stringify({ base: old, sha, skills: ["use-other-model", "use-pnpm"] }),
+		]);
 		expect(f.logs.join(" ")).toContain("发布流程通过");
 	});
 	test("同步途中竞态交回模型，不重复发布", async () => {
 		const f = fixture("race");
 		await expect(f.start()).rejects.toThrow(/交回模型/);
+		expect(f.reloadChecks()).toEqual([]);
 		expect(f.calls.filter((s) => s.startsWith("git push"))).toHaveLength(1);
 		expect(f.calls).not.toContain("index");
 	});
 	test("Release 红灯不报成功", async () => {
 		const f = fixture("Release");
 		await expect(f.start()).rejects.toThrow(/Release 未通过/);
+		expect(f.reloadChecks()).toEqual([]);
 	});
 });

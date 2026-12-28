@@ -301,6 +301,12 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 			/SSH_RC=0\b/.test(result.out),
 		"发布已推送，安装拦截或主力机异常或缺少摘要，禁止重跑",
 	);
+	// Only the publishing host can inspect live turns and send authorized messages.
+	// Hand off the pinned change set, never the entire set installed on both machines.
+	log("SKILL_RELOAD_CHECK", JSON.stringify({ base: dev, sha, skills: [...ids] }));
+	log(
+		"发布主代理待办：退出码为 0 后执行 release-ai-plugins 完整流程的「发布后复查在用线程」，只提醒仍使用旧规则且事项未完成的线程。",
+	);
 	log("发布流程通过", sha);
 }
 

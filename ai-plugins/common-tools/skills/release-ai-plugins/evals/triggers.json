@@ -70,6 +70,16 @@
 			"id": "standalone-sync",
 			"query": "单独把当前 dev 快进同步到 main，本次没有插件发布。",
 			"should_trigger": false
+		},
+		{
+			"id": "release-reload",
+			"query": "完整发布本轮技能迭代，收尾时只提醒仍在用旧规则、任务没结束的线程重读。",
+			"should_trigger": true
+		},
+		{
+			"id": "conversation-summary",
+			"query": "把这个对话刚才讨论的三个方案列出来，不发布技能，也不联系其他人。",
+			"should_trigger": false
 		}
 	]
 }
