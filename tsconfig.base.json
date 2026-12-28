@@ -26,6 +26,7 @@
 		"*.config.*",
 		"packages/*/package.json",
 		"packages/*/tsdown.config.ts",
+		"packages/*/tsdown.config.mts",
 		"packages/*/vitest*.config.ts",
 		"packages/*/vite.config.ts",
 		"packages/*/index.js",

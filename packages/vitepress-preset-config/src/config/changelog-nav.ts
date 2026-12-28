@@ -15,10 +15,7 @@ import { hasChangelogMd } from "../utils/vitepress-project.ts";
  * @private 内部使用即可
  */
 export function handleChangeLog(userConfig: UserConfig<DefaultTheme.Config>) {
-	if (!hasChangelogMd(userConfig)) {
-		consola.warn(` 未找到变更日志文件，不添加变更日志导航栏。 `);
-		return;
-	}
+	if (!hasChangelogMd(userConfig)) return;
 
 	const nav = userConfig?.themeConfig?.nav;
 

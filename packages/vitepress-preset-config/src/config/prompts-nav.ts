@@ -86,10 +86,7 @@ function writeYaml2PromptsIndexMd(userConfig: UserConfig<DefaultTheme.Config>, d
  * - 并且文档的顶部导航栏内，增加一个固定的提示词入口。
  */
 export function handlePrompts(userConfig: UserConfig<DefaultTheme.Config>) {
-	if (!hasPromptsIndexMd(userConfig)) {
-		consola.warn(` 未找到提示词索引文件，不添加提示词导航栏。 `);
-		return;
-	}
+	if (!hasPromptsIndexMd(userConfig)) return;
 
 	// 给提示词索引文件 写入排序值
 	writeYaml2PromptsIndexMd(userConfig);

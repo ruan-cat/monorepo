@@ -172,12 +172,7 @@ export function getVitepressSourceDirectory(userConfig: UserConfig<DefaultTheme.
  */
 export function hasPromptsIndexMd(userConfig: UserConfig<DefaultTheme.Config>): boolean {
 	const sourceDir = getVitepressSourceDirectory(userConfig);
-	const res = fs.existsSync(path.resolve(sourceDir, PROMPTS_INDEX_MD_PATH));
-	if (!res) {
-		consola.log("当前项目的 vitepress 源目录为：", sourceDir);
-		consola.warn(`当前项目的 vitepress 源目录不存在 ${PROMPTS_INDEX_MD_PATH} 文件`);
-	}
-	return res;
+	return fs.existsSync(path.resolve(sourceDir, PROMPTS_INDEX_MD_PATH));
 }
 
 /**
@@ -187,10 +182,5 @@ export function hasPromptsIndexMd(userConfig: UserConfig<DefaultTheme.Config>): 
  */
 export function hasChangelogMd(userConfig: UserConfig<DefaultTheme.Config>): boolean {
 	const sourceDir = getVitepressSourceDirectory(userConfig);
-	const res = fs.existsSync(path.resolve(sourceDir, CHANGELOG_MD_FILENAME));
-	if (!res) {
-		consola.log("当前项目的 vitepress 源目录为：", sourceDir);
-		consola.warn(`当前项目的 vitepress 源目录不存在 ${CHANGELOG_MD_FILENAME} 文件`);
-	}
-	return res;
+	return fs.existsSync(path.resolve(sourceDir, CHANGELOG_MD_FILENAME));
 }
