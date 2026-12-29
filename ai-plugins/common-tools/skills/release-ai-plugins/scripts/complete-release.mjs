@@ -94,7 +94,13 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 		);
 	}
 	async function remote(branch) {
-		return (await git("ls-remote", "--exit-code", "--heads", "origin", branch)).split(/\s/)[0];
+		const ref = "refs/heads/" + branch;
+		const rows = (await git("ls-remote", "--exit-code", "--heads", "origin", ref))
+			.split(/\r?\n/)
+			.map((line) => line.split("\t"))
+			.filter(([, name]) => name === ref);
+		check(rows.length === 1 && /^[0-9a-f]{40}$/.test(rows[0][0]), "远端分支不唯一或无效 " + ref);
+		return rows[0][0];
 	}
 	for (const a of [[], ["--push"]]) {
 		const url = await git("remote", "get-url", ...a, "--all", "origin");

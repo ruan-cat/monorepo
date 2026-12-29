@@ -98,6 +98,9 @@ function fixture(fault = "") {
 			if (line.startsWith("ls-remote")) {
 				out = line.endsWith("main") ? main : dev;
 				if (fault === "remoteMoved" && integrated && line.endsWith("dev")) out = "c".repeat(40);
+				const branch = line.endsWith("main") ? "main" : "dev";
+				const extra = "d".repeat(40) + "\trefs/heads/changeset-release/" + branch;
+				out = extra + "\n" + out + "\trefs/heads/" + branch;
 			}
 			if (line.startsWith("push origin")) {
 				if (line.endsWith("main")) main = sha;
@@ -147,6 +150,13 @@ function fixture(fault = "") {
 }
 
 describe("完整技能发布", () => {
+	test("通过完整引用查询目标分支，忽略同后缀的发布分支", async () => {
+		const f = fixture("taskChain");
+		await f.start(false, old, [prior, baseline]);
+		for (const name of ["dev", "main"]) {
+			expect(f.calls).toContain("git ls-remote --exit-code --heads origin refs/heads/" + name);
+		}
+	});
 	test("允许逐笔核对的本地提交接续整合，只推最终 SHA", async () => {
 		const f = fixture("chain");
 		await f.start(true, baseline, [prior, baseline]);
