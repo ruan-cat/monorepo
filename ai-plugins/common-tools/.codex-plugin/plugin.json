@@ -12,13 +12,14 @@
 	"license": "MIT",
 	"keywords": ["开发工具", "开发流程", "技能", "Codex"],
 	"skills": "./skills",
+	"hooks": "./.codex-plugin/hooks.json",
 	"interface": {
 		"displayName": "通用开发工具",
 		"shortDescription": "覆盖日常研发、配置、提交与协作的实用技能",
-		"longDescription": "为日常研发提供项目配置、代码提交、协作治理等通用技能。Codex 仅加载共享技能目录，不包含 Claude Code 专属命令、代理和钩子。",
+		"longDescription": "提供配置、提交和协作技能。经审阅启用的 Codex 消息钩子在本地识别多项核对请求，不保存原文。",
 		"developerName": "阮喵喵",
 		"category": "开发工具",
-		"capabilities": ["技能"],
+		"capabilities": ["技能", "消息提交钩子"],
 		"websiteURL": "https://github.com/ruan-cat/monorepo/tree/main/ai-plugins/common-tools",
 		"brandColor": "#149149",
 		"defaultPrompt": [

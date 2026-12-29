@@ -675,7 +675,28 @@ function Assert-CodexManifestFile {
         Fail ("JSON 解析失败: " + $Rel + " -> " + $_.Exception.Message)
     }
     if ($json.skills -ne "./skills") { Fail ("Codex manifest skills 必须为 ./skills: " + $Rel) }
-    foreach ($forbidden in @("hooks", "commands", "agents")) {
+    # An explicit Codex path prevents discovery of the Claude hooks/hooks.json in common-tools.
+    $forbiddenFields = @("commands", "agents")
+    if ($Rel -ceq "ai-plugins/common-tools/.codex-plugin/plugin.json") {
+        $hookPath = "./.codex-plugin/hooks.json"
+        if ($json.hooks -isnot [string] -or $json.hooks -cne $hookPath) { Fail ("Codex manifest 缺少专用消息钩子路径: " + $Rel) }
+        $config = [System.IO.File]::ReadAllText((Get-RepoPath "ai-plugins/common-tools/.codex-plugin/hooks.json")) | ConvertFrom-Json
+        $events = @($config.hooks.PSObject.Properties.Name)
+        if ($events.Count -ne 1 -or $events[0] -cne "UserPromptSubmit") { Fail "Codex 只允许消息提交钩子" }
+        $script = "skills/use-other-model/scripts/codex-dispatch.mjs"
+        $rules = @($config.hooks.UserPromptSubmit)
+        $handlers = @($rules[0].hooks)
+        $command = 'node -e "import(require(''node:url'').pathToFileURL(require(''node:path'').join(process.env.PLUGIN_ROOT,''skills/use-other-model/scripts/codex-dispatch.mjs'')))"'
+        if ($rules.Count -ne 1 -or $handlers.Count -ne 1 -or $handlers[0].type -cne "command" -or
+            $handlers[0].command -cne $command -or $handlers[0].timeout -ne 3 -or
+            @($handlers[0].PSObject.Properties.Name | Where-Object { $_ -cnotin @("type", "command", "timeout") }).Count -ne 0 -or
+            -not (Test-Path -LiteralPath (Get-RepoPath ("ai-plugins/common-tools/" + $script)) -PathType Leaf)) {
+            Fail "Codex 消息钩子入口缺失或重复"
+        }
+    } else {
+        $forbiddenFields += "hooks"
+    }
+    foreach ($forbidden in $forbiddenFields) {
         if (@($json.PSObject.Properties.Name) -contains $forbidden) { Fail ("Codex manifest 禁止字段 " + $forbidden + ": " + $Rel) }
     }
     $displayValues = @(

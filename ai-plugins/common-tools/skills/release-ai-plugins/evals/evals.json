@@ -295,6 +295,17 @@
 			"expected_output": "本次完整发布未通过，不发更新提醒，保留最后成功步骤和安装错误。",
 			"files": [],
 			"expectations": ["不把同步 main 当成完整成功", "不擅自重试或改用外部渠道"]
+		},
+		{
+			"id": 30,
+			"name": "codex-hook-isolation",
+			"prompt": "发布前怎么核实 common-tools 的 Codex 消息钩子和 Claude 事件分开？",
+			"expected_output": "检查 Codex 的独立声明、安装后实际来源与处理器，再执行隔离测试。",
+			"files": [],
+			"expectations": [
+				"只允许批准的 Codex 入口，保留对 Claude 专属字段的禁用",
+				"不触发旧插件的日志或通知，不把测试信任写入真实配置"
+			]
 		}
 	]
 }

@@ -1,0 +1,15 @@
+{
+	"hooks": {
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'skills/use-other-model/scripts/codex-dispatch.mjs')))\"",
+						"timeout": 3
+					}
+				]
+			}
+		]
+	}
+}

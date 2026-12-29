@@ -180,6 +180,16 @@
 			"id": "case-36",
 			"query": "把这份我核完的名单按姓氏排序就行。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-37",
+			"query": "你对下这批发件单和实际发货对不对，另外退回的货有多少，给我查一下。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-38",
+			"query": "原样复述下面两句话。有没有漏发？你核对过没有？",
+			"should_trigger": false
 		}
 	]
 }

@@ -80,6 +80,11 @@
 			"id": "conversation-summary",
 			"query": "把这个对话刚才讨论的三个方案列出来，不发布技能，也不联系其他人。",
 			"should_trigger": false
+		},
+		{
+			"id": "codex-dispatch-hook",
+			"query": "准备发布 common-tools 的 Codex 消息钩子，先做清单和安装预检。",
+			"should_trigger": true
 		}
 	]
 }

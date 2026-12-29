@@ -155,6 +155,11 @@
 			"id": "zh-require-recalculation",
 			"query": "把读表不算验收和主会话要亲自复算写进公共指令。",
 			"should_trigger": true
+		},
+		{
+			"id": "zh-codex-message",
+			"query": "帮我核对全局调度规则在 Codex 插件和普通客户端的分发边界。",
+			"should_trigger": true
 		}
 	]
 }
