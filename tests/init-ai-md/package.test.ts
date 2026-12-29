@@ -174,6 +174,14 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(engineering).toContain("日常低风险的单文件维护按 Git 规则原地完成");
 	});
 
+	test("完整发布在首推前识别回收授权，公共规则不代用户授权", () => {
+		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
+		expect(git).toMatch(
+			/sk,9.*首次推送前.*release-ai-plugins.*git-worktree.*仅当用户授权.*publish --temporary.*验收后.*回读.*保留优先/,
+		);
+		expect(git).not.toMatch(/sk,9.*默认授权/);
+	});
+
 	test("独立写入主动隔离，复用已有任务并按交付状态回收", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		expect(git).toMatch(/独立写入任务默认自动使用独立 Git Worktree.*无需另问/);
