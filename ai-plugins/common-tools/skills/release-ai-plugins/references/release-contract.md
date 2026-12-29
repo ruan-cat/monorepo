@@ -113,6 +113,8 @@ Worker，也不维护增量 registry 数据库。
 目录 CLI 根据通过校验的 Registry 和每个入口的 `metadata.dependencies` 生成 `ai-plugins/docs/skills-catalog.md`。
 默认和 `--check` 均只读。只有显式 `--apply` 才写入变化的目录并回读核对。
 完整发布脚本在读取远端分支前调用目录 CLI `--check`，一次覆盖清单和目录。缺失、陈旧或无效输入均须非零退出。
+
+远端核验按 `refs/heads/dev` 和 `refs/heads/main` 精确匹配，避免读到 `changeset-release/main`。同步维护发布与跨包安装测试。模拟 `git ls-remote` 时返回完整 SHA、制表符和完整引用名，只有 SHA 不足以验证分支。
 若版本已写入，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 单独处理生成物，不重复升版。
 
 ### CI 契约

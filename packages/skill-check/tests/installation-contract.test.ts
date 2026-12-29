@@ -183,7 +183,11 @@ async function isolated() {
 					if (line === "rev-parse main") out = base;
 					if (line.startsWith("rev-list --parents")) out = sha + " " + base;
 					if (line.startsWith("diff --name-only")) out = "ai-plugins/common-tools/skills/init-ai-md/SKILL.md";
-					if (line.startsWith("ls-remote")) out = line.endsWith("main") ? base : dev;
+					if (line.startsWith("ls-remote")) {
+						const ref = argv.at(-1);
+						if (ref !== "refs/heads/main" && ref !== "refs/heads/dev") throw Error("必须按完整分支名查询");
+						out = (ref === "refs/heads/main" ? base : dev) + "\t" + ref;
+					}
 					if (line.startsWith("push origin")) {
 						if (!checked) throw Error("推送前缺少目录校验");
 						dev = sha;
