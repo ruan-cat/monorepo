@@ -190,6 +190,16 @@
 			"id": "case-38",
 			"query": "原样复述下面两句话。有没有漏发？你核对过没有？",
 			"should_trigger": false
+		},
+		{
+			"id": "case-39",
+			"query": "你过一下这堆表呗，报销超标的、考勤少算的都给我捋出来，哪个人差多少，最后各自合计一下就行了。只看当前目录里的资料，不改东西。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-40",
+			"query": "帮我看这笔订单少收的钱、漏发的货。",
+			"should_trigger": false
 		}
 	]
 }

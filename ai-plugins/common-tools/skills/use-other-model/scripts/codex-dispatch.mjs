@@ -17,6 +17,18 @@ const check =
 const boundary =
 	/[。！？?!；;\n]+|(?=另外|顺便|还有|以及|同时|再(?:给我|帮我)?(?:查|看|核)|也(?:给我|帮我)?(?:过|对|查|看)|\band also\b)/iu;
 
+// In spoken requests a single verb can govern several exception lists.
+const anomaly =
+	/超[标额支限]|[少多错漏重][算计收付发记报扣退配交开装填]|[缺漏][单项货失配]|漏掉|不(?:一致|符|对|齐)|对不上|重复|冲突|异常|差[额异错]|过期|超时|失败|没[到发收对]|不足|超出/u;
+const collect = /捋|理[一出]|挑|找|筛|揪|列|整理|汇总|统计|算[一出下]|查|看|核|对[一账比]|给我|告诉我/u;
+
+function sharedChecks(text) {
+	if (!collect.test(text) || /(?:这|那|同一|单)[一]?[条笔张个](?:记录|订单)|(?:订单|单号)\s*[A-Z]*\d+\b/iu.test(text))
+		return false;
+	const parts = text.split(/(?:[、，,；;。！？?!\n]|以及|还有|和|跟|与|顺便)+/u);
+	return parts.filter((p) => p.trim().length >= 3 && anomaly.test(p)).length >= 2;
+}
+
 function needsReview(event) {
 	if (
 		event.hook_event_name !== "UserPromptSubmit" ||
@@ -29,14 +41,16 @@ function needsReview(event) {
 	if (!text || text.length > 6000 || /^(?:\/|!|<|# |[{\[]|~~~)/u.test(text)) return false;
 	if ([reserved, solo, denied, nonTask, dependent].some((rule) => rule.test(text))) return false;
 	// This is a candidate signal only. The parent checks independence, scope, cost and available tools.
-	return text.split(boundary).filter((part) => part.trim().length >= 5 && check.test(part)).length >= 2;
+	return (
+		sharedChecks(text) || text.split(boundary).filter((part) => part.trim().length >= 5 && check.test(part)).length >= 2
+	);
 }
 
 try {
 	const event = JSON.parse(readFileSync(0, "utf8"));
 	if (needsReview(event)) {
 		const additionalContext =
-			"本轮检测到多项核对。请先读取 use-other-model/SKILL.md 至「宿主原生并行」。若两项可分别验收且各需多步，本轮明确要求用两个原生子代理：查低价型号，连续调用两次 spawn_agent，再查业务材料。你亲自逐项复算，收齐两份回执再答复。用户限制、上级指令、执行包和实际名额优先。单项、依赖步骤或无权限不派。不外发。";
+			"先读 use-other-model/SKILL.md 至宿主原生并行。两项可分开核验且各需多步，查低价型号，连续调用两次 spawn_agent 再查材料。等待前亲自逐项复算明细及合计。收齐两份回执后必须再运行一次命令，把两份实际回报的编号、数值和合计与原始数据逐项比对，输出漏项、错值并纠正，答复说明差异。用户限制优先，单项、依赖、禁派不派，不外发。";
 		process.stdout.write(
 			JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext } }),
 		);

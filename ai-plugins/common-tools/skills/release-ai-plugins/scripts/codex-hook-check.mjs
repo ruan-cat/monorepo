@@ -6,7 +6,8 @@ import { realpathSync } from "node:fs";
 export const plugin = "common-tools@ruan-cat-tools";
 const local = "sk9_probe";
 const event = "userPromptSubmit";
-const positive = "请核对这批账单有没有重复收款。顺便检查另外那批物资是否全部退回。";
+const positive =
+	"你过一下这堆表呗，报销超标的、考勤少算的都给我捋出来，哪个人差多少，最后各自合计一下就行了。只看当前目录里的资料，不改东西。";
 const negative = "看一下表里编号 031 的名称，直接告诉我就行。";
 
 // Use the actual installed plugin, but never send a probe to a model. Port zero has no listener.

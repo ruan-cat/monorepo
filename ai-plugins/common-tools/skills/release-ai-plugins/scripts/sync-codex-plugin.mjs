@@ -23,7 +23,7 @@ const script = "skills/use-other-model/scripts/codex-dispatch.mjs";
 // Reviewed self-contained handler (only node:fs and stdin). Changing these pins requires a fresh review.
 const approved = {
 	[declaration]: "383e1e4b712c0064b00b229a616979aa6f03e1c646340e0c4835c17d55973227",
-	[script]: "927fad155a6d2ea21e6a6a9fa0dfe81e8c55221effc6d838782649346d0d971e",
+	[script]: "699153e19fadaaf0e711794ff378a61e8b6b787fb8c075249c485641d3aec51d",
 };
 
 function check(ok, message) {

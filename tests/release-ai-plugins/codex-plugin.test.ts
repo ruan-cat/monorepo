@@ -265,9 +265,12 @@ describe("只延续已审阅且执行代码未变的插件钩子", () => {
 			if (scenario === "corrupt-receipt") writeFileSync(receipt, "{");
 			if (scenario === "changed-script") {
 				const contents = readFileSync(receipt, "utf8");
-				const digest = "927fad155a6d2ea21e6a6a9fa0dfe81e8c55221effc6d838782649346d0d971e";
-				expect(contents).toContain(digest);
-				writeFileSync(receipt, contents.replace(digest, "0".repeat(64)));
+				const digest = JSON.parse(contents).approved[entry];
+				expect(digest).toMatch(/^[a-f0-9]{64}$/);
+				writeFileSync(
+					receipt,
+					contents.replace(digest, "927fad155a6d2ea21e6a6a9fa0dfe81e8c55221effc6d838782649346d0d971e"),
+				);
 			}
 			const scopedServer = {
 				...server,
