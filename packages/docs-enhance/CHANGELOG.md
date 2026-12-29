@@ -1,5 +1,11 @@
 # @ruan-cat/docs-enhance
 
+## 0.2.3
+
+### Patch Changes
+
+- 1. 修复快速按 Tab 首次进入屏幕外的 Mermaid 图表时键盘焦点丢失的问题。图表完成懒加载后仍可按 Enter 打开查看器，按 Esc 返回原图。 ([`12395bc`](https://github.com/ruan-cat/monorepo/commit/12395bca24695e93a02180ebe562d25bd4944f91))
+
 ## 0.2.2
 
 ### Patch Changes
