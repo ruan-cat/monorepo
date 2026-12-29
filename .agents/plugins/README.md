@@ -25,6 +25,12 @@ codex plugin add low-frequency-skill@ruan-cat-tools
 codex plugin marketplace add D:\code\ruan-cat\monorepo
 ```
 
+## 审阅消息钩子
+
+`common-tools` 提供独立的 [Codex 消息钩子](../../ai-plugins/common-tools/.codex-plugin/hooks.json)。在 CLI 输入 `/hooks` 或打开桌面应用的 Hooks 设置，核对 `UserPromptSubmit` 来源为 `common-tools@ruan-cat-tools`，审阅后启用。更新后若内容变化，按客户端提示重新审阅。不要重复注册到全局配置。
+
+[处理器](../../ai-plugins/common-tools/skills/use-other-model/scripts/codex-dispatch.mjs) 需要 Node.js，只在本地判断当前请求是否涉及多项核对。它不保存或外发消息，不启动其他模型。命中时，主代理再按权限决定分工。可随时在同一位置禁用。详见 [官方钩子说明](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks)。
+
 ## 更新
 
 ```powershell

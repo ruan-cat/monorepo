@@ -163,7 +163,8 @@ generator 缺失时也会失败。本次迁移不扩大 release 主脚本去解�
 `.codex-plugin/plugin.json`：
 
 - 必须包含 `version` 和 `skills: "./skills"`。
-- 禁止添加 Claude Code 专属的 `hooks`、`commands`、`agents`。
+- 禁止添加 Claude Code 专属声明及 `commands`、`agents`。`common-tools` 必须显式指定 `"hooks": "./.codex-plugin/hooks.json"`，避免默认发现 Claude 的 `hooks/hooks.json`。只允许一个 `UserPromptSubmit` 调用插件内 `skills/use-other-model/scripts/codex-dispatch.mjs`，不接受额外命令或平台覆盖。其他两个插件不得声明 `hooks`。
+- 安装后在隔离环境核实消息钩子的来源和命令。单独核对信任状态，未信任时不计为执行。运行 `node --test tests/use-other-model/codex-dispatch.test.mjs` 验证多项请求、受限请求和静默返回。
 - `interface` 中面向用户的展示字段使用中文；技术标识可保留插件名和 `Codex`。
 
 ## 发布后 smoke test
