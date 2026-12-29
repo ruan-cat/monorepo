@@ -75,7 +75,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 - [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.5.0` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
 
-  用途 在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。
+  用途 技能漏选、误触发、选中仍跳步、多技能协作失灵、题目答案可疑、入口臃肿或下游接手失败时主动复核。 在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。
 
 - [`sync-local-global-agents-skills`](../common-tools/skills/sync-local-global-agents-skills/SKILL.md) · 版本 `2.0.0` · 必要依赖 无
 

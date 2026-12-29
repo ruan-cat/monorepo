@@ -48,15 +48,18 @@ def review(items):
         if file.startswith(("scripts/", "src/", "templates/")):
             tools.add(skill)
     others = changed - {CREATOR}
+    signals = []
     if CREATOR in changed:
-        return "已触及 Creator，请核对原失败样本、应放行的对照及旧题保留。"
+        signals.append("已触及 Creator，请核对原失败样本、应放行的对照及旧题保留。")
     if len(others) >= 2:
-        return "多款技能同批变化，请判断是否有共同根因，若无则保留局部修复。"
+        signals.append("多款技能同批变化，请判断是否有共同根因，若无则保留局部修复。")
     if cases:
-        return "业务题集变化，请检查新增反例是否暴露通用规则或检查器漏判。"
+        signals.append("题集变化，请独立核对预期和反例，区分主入口与必需协作。")
     if tools:
-        return "脚本或模板有变化，请核对真实消费工具、边界输入和现有反例是否仍覆盖。"
-    return ""
+        signals.append("脚本或模板有变化，请核对真实消费工具、交接结果和边界输入。")
+    if not signals:
+        return ""
+    return "".join(signals) + "回执简述证据、归因、处置和未验项。提示本身不代表行为通过。"
 
 
 if __name__ == "__main__":

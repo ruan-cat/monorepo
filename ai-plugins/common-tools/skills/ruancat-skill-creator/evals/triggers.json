@@ -75,6 +75,56 @@
 			"id": "zh-downstream-compression-negative",
 			"query": "只缩短这篇技术博客，保留原有结论。",
 			"should_trigger": false
+		},
+		{
+			"id": "joint-routing",
+			"query": "两款技能各自都能用，合起来漏了校对，看看评测设计哪里错了。",
+			"should_trigger": true
+		},
+		{
+			"id": "host-selection",
+			"query": "技能装了两个版本，界面只列名字，换客户端后老是漏触发，请审查。",
+			"should_trigger": true
+		},
+		{
+			"id": "handoff-audit",
+			"query": "这个技能生成的任务包让下一班误以为已经执行，帮我查交接规范。",
+			"should_trigger": true
+		},
+		{
+			"id": "challenge-oracle",
+			"query": "技能题集全绿但用户仍出错，帮我复核标准答案。",
+			"should_trigger": true
+		},
+		{
+			"id": "architecture",
+			"query": "技能入口太长，模型总把预览当发布，该拆分吗？",
+			"should_trigger": true
+		},
+		{
+			"id": "self-review",
+			"query": "技能维护流程连续漏掉两次共同根因提醒，帮我审查维护规则本身。",
+			"should_trigger": true
+		},
+		{
+			"id": "joint-en",
+			"query": "Audit why two skills pass separately but fail together on a fresh handoff.",
+			"should_trigger": true
+		},
+		{
+			"id": "use-only",
+			"query": "按项目平时的流程给我开一个导出需求的提案，别改工具。",
+			"should_trigger": false
+		},
+		{
+			"id": "not-skill",
+			"query": "新同事的交接表有两处错别字，帮我改一下。",
+			"should_trigger": false
+		},
+		{
+			"id": "install-only",
+			"query": "只更新已经装好的技能，不评审内容。",
+			"should_trigger": false
 		}
 	]
 }
