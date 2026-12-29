@@ -167,6 +167,8 @@ generator 缺失时也会失败。本次迁移不扩大 release 主脚本去解�
 - 必须包含 `version` 和 `skills: "./skills"`。
 - 禁止添加 Claude Code 专属声明及 `commands`、`agents`。`common-tools` 必须显式指定 `"hooks": "./.codex-plugin/hooks.json"`，避免默认发现 Claude 的 `hooks/hooks.json`。只允许一个 `UserPromptSubmit` 调用插件内 `skills/use-other-model/scripts/codex-dispatch.mjs`，不接受额外命令或平台覆盖。其他两个插件不得声明 `hooks`。
 - 安装后在隔离环境核实消息钩子的来源和命令。单独核对信任状态，未信任时不计为执行。运行 `node --test tests/use-other-model/codex-dispatch.test.mjs` 验证多项请求、受限请求和静默返回。
+- 完整发布的 `CODEX_PLUGIN_CHECK` 必须对应同一个发布 SHA。核对实际启用范围和插件全部文件。安装了 `common-tools` 时还要验证 `trusted` 和两次真实宿主事件，依次追加一次和零次上下文。仅有 CLI 安装回执、脚本输出或 `enabled` 不够。
+- 续审仅适用于此前已信任、来源和命令一致的单个钩子。声明与脚本要逐份匹配已审阅版本。处理器有改动时重新检查源码、依赖和授权范围，不用更新摘要代替本次审阅。恢复方法见 [完整发布流程](full-skill-release-workflow.md#单独恢复插件验收)。
 - `interface` 中面向用户的展示字段使用中文；技术标识可保留插件名和 `Codex`。
 
 ## 发布后 smoke test

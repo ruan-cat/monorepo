@@ -33,13 +33,16 @@ codex plugin marketplace add D:\code\ruan-cat\monorepo
 
 ## 更新
 
+维护者执行 [完整发布](../../ai-plugins/common-tools/skills/release-ai-plugins/references/full-skill-release-workflow.md#单独恢复插件验收) 时，发布机已有的正式市场插件会按启用范围更新。仅版本变化也可能让 Codex 重新检查信任。已受信任、声明和脚本均与审阅版本一致的同一钩子可在发布时续审。新钩子或执行内容有变化时单独审阅。
+
+手动更新时先刷新市场，再对已安装的目标执行安装命令。
+
 ```powershell
 codex plugin marketplace upgrade ruan-cat-tools
-codex plugin remove common-tools@ruan-cat-tools
 codex plugin add common-tools@ruan-cat-tools
 ```
 
-对 `dev-skills` 与 `low-frequency-skill` 使用相同的 remove/add 流程。更新后新开一个 Codex task，以便加载新技能。
+对 `dev-skills` 与 `low-frequency-skill` 按需替换插件名。用 `codex plugin list --marketplace ruan-cat-tools --json` 确认安装版本，核实钩子状态后新开一个 Codex 任务验证。
 
 ## 卸载
 
