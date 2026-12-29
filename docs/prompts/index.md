@@ -330,7 +330,9 @@ packages\domains\package.json 子包：
 增加 qq-bot-task.ruan-cat.com 这个域名。
 这些域名用 cloudflare worker 完成部署的。
 
-## 019 <!-- TODO: --> 统一的文档增强功能的组件库制作
+## 019 <!-- 已完成 codex 任务工件 26-1219-docs-enhance --> docs-enhance 统一的文档增强功能的组件库制作与接入
+
+<!-- 历史codex对话： codex://threads/01a28b66-2dfe-7163-8a1b-50154d0a03ab -->
 
 具体生产环境验证页面：
 https://common.ruan-cat.com/one-use/2026-12-17-humanlayer-skills-research/01-architecture
@@ -340,5 +342,9 @@ demo 测试页面的生产环境页面：
 https://docs-enhance-vitepress.ruan-cat.com/
 https://docs-enhance-fumadocs.ruan-cat.com/cases
 https://docs-enhance-docus.ruan-cat.com/docs/cases
+
+---
+
+common 项目整合该组件库。
 
 ## 020 <!-- TODO: -->
