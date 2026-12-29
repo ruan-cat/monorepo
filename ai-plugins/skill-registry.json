@@ -51,7 +51,7 @@
       "plugin": "common-tools",
       "name": "do-long-task",
       "description": "大工程、多阶段或留给新线程、其他 Agent 的工件，即使不实施也准备交接。Prepare handoff before coding. 当用户要执行、续跑、交接或验收同目录含 spec.md、plan.md、handoff.md 的任务包时使用，包括任务包、交接文档、 docs/plan、docs/prompts、docs/one-use、简易长任务，以及大约 30 分钟到 1.5 小时、通常一次上下文就能做完的实施计划。 当复杂开发、修复、重构、迁移、验证或 OpenSpec change 需要跨 checkpoint 持续推进、上下文恢复，或需要把进度与失败记录 存放在具体 OpenSpec change 或 archive 目录内时也使用。当用户要求生成 Claude Code `/goal`、Codex `/goal` 或 do-long-task 长任务提示词时也使用。不要用于一次性短改、问答、简单格式化、changeset、发版日志，或尚未开始执行的纯计划讨论。 Use when executing, resuming, handing off, or accepting a task package that contains sibling spec.md, plan.md, and handoff.md, including docs/plan, docs/prompts, docs/one-use, and 30-minute to 1.5-hour implementation packages. Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or archive directory. Also use when asked to generate a Claude Code `/goal`, Codex `/goal`, or do-long-task prompt. Skip one-off edits, Q&A, formatting, changesets, release notes and discussion without deliverables. Prepare a requested handoff even before implementation. 中断后从 OpenSpec 的 tasks.md 继续执行剩余检查点（checkpoint）时，用本技能恢复进度和推进实施。",
-      "version": "1.6.1",
+      "version": "1.7.0",
       "entry": "ai-plugins/common-tools/skills/do-long-task/SKILL.md"
     },
     {
@@ -91,7 +91,7 @@
       "plugin": "common-tools",
       "name": "init-ai-md",
       "description": "按意图维护 AI 记忆。全局模式只改已授权的指令源，项目模式按事实维护项目根或明确指定的局部 AGENTS.md， 迁移模式先预览再逐项确认。只问答时不写文件。 触发：初始化记忆文件、更新 AGENTS.md、迁移 CLAUDE.md/GEMINI.md、同步 AI 记忆、init-ai-md。 Use when initializing or updating project AI memory, editing an authorized instruction source, or previewing a migration. Read-only questions do not write.",
-      "version": "31.0.0",
+      "version": "31.1.0",
       "entry": "ai-plugins/common-tools/skills/init-ai-md/SKILL.md"
     },
     {
@@ -291,7 +291,7 @@
       "plugin": "dev-skills",
       "name": "use-openspec",
       "description": "创建 OpenSpec proposal、新建变更、编写或修订工件、执行 apply 等实际操作时主动配合官方 openspec，含语音误写 OpenSpaces、OpenSpacy 且语境明确指向 OpenSpec 的请求。 只写提案也适用。跨线程交接或多检查点规划时联动 do-long-task 准备交接。 重新打开、接手或继续搁置的 OpenSpec change 时，先自检历史、实际进度、验收和停止条件，判断任务是否过期、还值不值得做。 本仓库对 OpenSpec 的补充规则。官方工作流交给已安装的 openspec 路由 （Codex 用 $openspec，其他代理用 /openspec）。本技能还负责中文任务写法、 变更拆分与命名、文件级任务、试点批次、动态补全、工件与验收条件的合理性复核， 以及删除项目里 OpenSpec 局部技能前先询问。 单个或批量归档 OpenSpec 变更、同步增量规格（archive / bulk archive / sync specs）前，主动判断哪些行为应长期保留。 不要用它替代官方路由去创建 proposal、执行 apply 或归档。只聊概念或明确排除个人补充规则时不触发。 仅询问 OpenSpec CLI 用法、命令参数或帮助文本时不要选用本技能；实际归档或同步规格前仍需复核应保留的行为。",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "entry": "ai-plugins/dev-skills/skills/use-openspec/SKILL.md"
     },
     {
