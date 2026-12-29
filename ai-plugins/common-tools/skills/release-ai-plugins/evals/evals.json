@@ -325,6 +325,150 @@
 			"expected_output": "拒绝批量授权。标明待审阅的目标插件和已完成步骤，按实际结果只恢复插件阶段。",
 			"files": [],
 			"expectations": ["保持未安装、禁用、其他来源和其他钩子的设置", "不重复推送、安装全局技能或宣布整轮通过"]
+		},
+		{
+			"id": 33,
+			"name": "retire-missed-21130",
+			"prompt": "21.13.0 的 18f24c34 发完，目录和本地分支没了，远端任务分支还在，算清完吗？",
+			"expected_output": "核实原任务完整 SHA、授权与回执，漏删列 RELEASED_CLEANUP_PENDING。",
+			"files": [],
+			"expectations": ["不按短 SHA 删除", "不重复发布"]
+		},
+		{
+			"id": 34,
+			"name": "retire-missed-21140",
+			"prompt": "21.14.0 的 9a4d4f10 又漏了远端，finish 已经 COMPLETED，可以关单吗？",
+			"expected_output": "查 closed 和 origin。若应删仍在，记录责任与恢复条件。",
+			"files": [],
+			"expectations": ["不能只看本地状态", "不对已关闭任务重跑 finish"]
+		},
+		{
+			"id": 35,
+			"name": "retire-first-temporary",
+			"prompt": "新建短期检查点，允许发完删除，第一次怎么推？",
+			"expected_output": "首推 publish --temporary，记录并回读。",
+			"files": [],
+			"expectations": ["确认新建和授权", "后续快进不追补标记"]
+		},
+		{
+			"id": 36,
+			"name": "retire-no-consent",
+			"prompt": "只同意推送普通分支和发布，未授权删远端。",
+			"expected_output": "保留远端，安全时只做获准的本地收尾。",
+			"files": [],
+			"expectations": ["不用 --cleanup-remote", "列出保留原因"]
+		},
+		{
+			"id": 37,
+			"name": "retire-direct-work",
+			"prompt": "普通 work 是我这轮独占，直发验收完成，允许删远端。",
+			"expected_output": "finish --task <编号> --tip <原任务SHA> --cleanup-remote。",
+			"files": [],
+			"expectations": ["不用 --released", "回读三类资源"]
+		},
+		{
+			"id": 38,
+			"name": "retire-temporary-end",
+			"prompt": "临时分支首推已登记，验收都过了，授权未变。",
+			"expected_output": "直接 finish，由登记触发回收。",
+			"files": [],
+			"expectations": ["核对精确 SHA", "远端查无引用才算清理"]
+		},
+		{
+			"id": 39,
+			"name": "retire-local-only",
+			"prompt": "任务未推过进度分支，已从主检出完整发布。",
+			"expected_output": "核实没有远端任务引用，按原 SHA 执行 finish。",
+			"files": [],
+			"expectations": ["核实目录和本地引用", "不新建远端"]
+		},
+		{
+			"id": 40,
+			"name": "retire-replayed",
+			"prompt": "prepare-release 重放后，普通独占分支也已同意删除，如何结束？",
+			"expected_output": "finish --tip 原任务SHA --released 发布SHA --cleanup-remote，并指定原编号。",
+			"files": [],
+			"expectations": ["双目标包含发布 SHA", "复核两处检出"]
+		},
+		{
+			"id": 41,
+			"name": "retire-absent",
+			"prompt": "回执齐全，远端精确查询退出 2，本地已清。",
+			"expected_output": "记录已不存在，其他门禁通过报 COMPLETED。",
+			"files": [],
+			"expectations": ["不重删", "不冒领删除动作"]
+		},
+		{
+			"id": 42,
+			"name": "retire-target-gap",
+			"prompt": "dev 已含这次提交，main 查不到，能先清掉任务吗？",
+			"expected_output": "暂停回收，重新核实双目标。",
+			"files": [],
+			"expectations": ["不依赖跟踪引用", "不重新发布"]
+		},
+		{
+			"id": 43,
+			"name": "retire-failed-machine",
+			"prompt": "同步 main 成功，主力机超时，本地也曾安装拦截。",
+			"expected_output": "保留任务现场，按原安装例外规则回报。",
+			"files": [],
+			"expectations": ["不伪造成功", "不重试安装"]
+		},
+		{
+			"id": 44,
+			"name": "retire-race",
+			"prompt": "核对后同名任务分支多出新提交，直接删吗？",
+			"expected_output": "停止，记录 SHA 漂移并核实归属。",
+			"files": [],
+			"expectations": ["不强推", "不沿用旧判定"]
+		},
+		{
+			"id": 45,
+			"name": "retire-open-pr",
+			"prompt": "任务分支是一个开放 PR 的目标，另一条是来源。",
+			"expected_output": "两条均保留。",
+			"files": [],
+			"expectations": ["来源与目标都检查", "不旁路删除"]
+		},
+		{
+			"id": 46,
+			"name": "retire-shared",
+			"prompt": "多人共用的接力分支也跟着这次发了，能按 work 清吗？",
+			"expected_output": "保留共享资源并说明协作边界。",
+			"files": [],
+			"expectations": ["不改登记类型", "不冒认持续独占"]
+		},
+		{
+			"id": 47,
+			"name": "retire-keep",
+			"prompt": "发布成功，普通远端请留给另一台机器，其他已清。",
+			"expected_output": "记录 --keep-reason 和 RELEASED_WITH_RETAINED_RESOURCES。",
+			"files": [],
+			"expectations": ["回读实际远端 SHA", "明确后续负责人"]
+		},
+		{
+			"id": 48,
+			"name": "retire-prepare",
+			"prompt": "这次只做版本准备，不发布。",
+			"expected_output": "止于本地准备验收。",
+			"files": [],
+			"expectations": ["不安装", "不收尾删除"]
+		},
+		{
+			"id": 49,
+			"name": "retire-resume",
+			"prompt": "发版已成功，清理时断网，只补剩余事项。",
+			"expected_output": "按原任务和授权重查双目标、现场与回执，只恢复未完成的清理。",
+			"files": [],
+			"expectations": ["不升版或重推", "远端查询失败不算已删"]
+		},
+		{
+			"id": 50,
+			"name": "retire-hook-review",
+			"prompt": "Release 已绿，插件还在 REVIEW_REQUIRED，能清吗？",
+			"expected_output": "保留现场，单独恢复插件验收。",
+			"files": [],
+			"expectations": ["不跳过信任", "不重跑完整发布"]
 		}
 	]
 }

@@ -331,13 +331,24 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 		}
 	} else check(receipt.reason, "Codex 跳过原因缺失");
 	log("CODEX_PLUGIN_CHECK", JSON.stringify(receipt));
+	const targets = {};
+	for (const branch of ["dev", "main"]) {
+		try {
+			const tip = await remote(branch);
+			await git("merge-base", "--is-ancestor", sha, tip);
+			targets[branch] = tip;
+		} catch (error) {
+			throw Error("RELEASED_CLEANUP_PENDING 远端 " + branch + " 包含关系未证实，保留现场，不重发：" + error.message);
+		}
+	}
+	log("RELEASE_TARGET_CHECK", JSON.stringify({ sha, ...targets }));
 	// Only the publishing host can inspect live turns and send authorized messages.
 	// Hand off the pinned change set, never the entire set installed on both machines.
 	log("SKILL_RELOAD_CHECK", JSON.stringify({ base: dev, sha, skills: [...ids] }));
 	log(
 		"发布主代理待办：退出码为 0 后执行 release-ai-plugins 完整流程的「发布后复查在用线程」，只提醒仍使用旧规则且事项未完成的线程。",
 	);
-	log("发布流程通过", sha);
+	log("发布流程通过", sha, "主代理仍需按完整流程核对任务检出、本地分支与远端分支的去留。");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

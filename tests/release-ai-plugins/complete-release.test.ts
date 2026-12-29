@@ -64,6 +64,9 @@ function fixture(fault = "") {
 						? old
 						: sha;
 			if (bin === process.execPath && args[0]?.endsWith("sync-codex-plugin.mjs")) {
+				if (fault === "lost-dev") dev = old;
+				if (fault === "lost-main") main = old;
+				if (fault === "advanced") dev = prior;
 				expect(args.slice(1)).toEqual([sha, "--apply"]);
 				if (fault === "pluginFail") code = 1;
 				out = JSON.stringify(
@@ -100,6 +103,7 @@ function fixture(fault = "") {
 				else integrated = true;
 			}
 			if (line === "merge-base --is-ancestor " + sha + " refs/heads/dev" && fault === "rewritten") code = 1;
+			if (line === "merge-base --is-ancestor " + sha + " " + old && fault.startsWith("lost-")) code = 1;
 			if (line === "rev-parse main") out = main;
 			if (line.startsWith("rev-list --parents")) out = sha + " " + old + (fault === "merge" ? " " + old : "");
 			if (["chain", "taskChain"].includes(fault) && line.startsWith("rev-list --parents")) {
@@ -169,6 +173,23 @@ function fixture(fault = "") {
 }
 
 describe("完整技能发布", () => {
+	test.each(["dev", "main"])("插件验收后远端 %s 不再包含发布提交，不能回收", async (branch) => {
+		const f = fixture("lost-" + branch);
+		await expect(f.start()).rejects.toThrow("RELEASED_CLEANUP_PENDING 远端 " + branch);
+		expect(f.logs.some((line) => line.startsWith("CODEX_PLUGIN_CHECK"))).toBe(true);
+		expect(f.logs.some((line) => line.startsWith("RELEASE_TARGET_CHECK"))).toBe(false);
+		expect(f.reloadChecks()).toEqual([]);
+	});
+
+	test("后续快进仍包含发布提交，按两个实时 SHA 验收，不删除任务引用", async () => {
+		const f = fixture("advanced");
+		await f.start();
+		expect(f.calls).toContain("git merge-base --is-ancestor " + sha + " " + prior);
+		expect(f.calls).toContain("git merge-base --is-ancestor " + sha + " " + sha);
+		expect(f.logs).toContain("RELEASE_TARGET_CHECK " + JSON.stringify({ sha, dev: prior, main: sha }));
+		expect(f.calls.some((line) => line.includes("--delete") || line.includes(" finish "))).toBe(false);
+	});
+
 	test("预检不更新插件，正式发布通过后只执行一次，回执早于在用线程复查", async () => {
 		const f = fixture();
 		await f.start(false);

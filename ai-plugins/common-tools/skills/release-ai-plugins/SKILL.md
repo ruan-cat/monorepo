@@ -20,7 +20,9 @@ metadata:
 
 从 5.0 起，完整发布（`sk,9`）在 main 的 Release 成功后，自动更新 Windows 本机正式 Git 市场已启用的 Codex 插件。只对上版已信任且声明与独立脚本均未变化的消息钩子续审。新脚本、来源不符或未经信任时停在审阅，禁止绕过信任。检查 `CODEX_PLUGIN_CHECK` 中实际安装版本、信任与正反例回执。插件阶段中断时只按 [单独恢复插件验收](references/full-skill-release-workflow.md#单独恢复插件验收) 处理，不重复发版。需要保留旧插件时，发布前先禁用对应插件，或只做本地版本准备。
 
-**完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)，按“准备 → 审阅提交 → 运行 → 核对 → 在用线程复查”执行。提交后的固定步骤由 `scripts/complete-release.mjs` 串联。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装。
+**完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)。首次推送前核对回收授权，获准删除的新短期检查点首推用 `publish --temporary`。准备、审阅提交后用 `scripts/complete-release.mjs` 发布。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装、不回收。
+
+**发布通过后仍须 [逐项回收](references/full-skill-release-workflow.md#发布后回收)**。双机、分发、Release、插件验收和远端 dev/main 双包含通过后，主代理从主检出用 `git-worktree` 收尾。获准删除的普通独占 work 远端用 `finish --cleanup-remote`。逐项回读检出、本地和远端分支，再报 `COMPLETED`、`RELEASED_WITH_RETAINED_RESOURCES` 或 `RELEASED_CLEANUP_PENDING`。清理中断只补清理，不重发。
 
 **发布成功后由主代理主动执行 [在用线程复查](references/full-skill-release-workflow.md#发布后复查在用线程)**，无需用户另行提醒。收到 `SKILL_RELOAD_CHECK` 且完整流程退出 0 后，只对仍在用本次旧规则、相关工作尚未结束的线程，在授权内定向提醒重读新版。发送前复核并去重。已完成、已处理、已用新版或证据不足的线程不打扰。脚本不会代发消息。
 

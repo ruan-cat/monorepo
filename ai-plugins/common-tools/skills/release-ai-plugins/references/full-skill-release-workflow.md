@@ -2,7 +2,11 @@
 
 仅在明确要求完整发布时进入。逐项核对提交、推送、安装、主力机更新与同步授权。缺少授权就停在对应操作前。遇到仓库不明、已有同目标发布、命令不一致或工作流失败时停止并保留脱敏错误。不得扩大修改范围。
 
-## 五步执行
+## 六步执行
+
+已分组提交的既有技能先核对基线到任务 HEAD 的改动。仅剩版本准备时用 `-SkillVersion id=x.y.z` 指定已审阅的版本，多项逗号分隔。不要给已无工作区差异的技能加 `-Skill`，它只检查相对 HEAD 的修改和未跟踪文件。新增技能仍按本地入口核对 `-NewSkill`。
+
+**首推前确认去留**。按 [任务 Worktree](../../git-worktree/references/task-worktree.md) 记录任务编号、负责人、目录、分支、origin、原任务完整 SHA 和授权范围。发布、合入、推送本身均不授予删除权。需推送且已获准交付后删除的本轮新短期检查点，首次用 `publish --task <编号> --tip <原任务SHA> --temporary`，核对远端与登记。后续普通快进 publish 沿用登记。普通首推不得追补临时标记。每次推送更新已审阅 SHA。
 
 新建 Worktree 不触发安装。先用现有 Node、Python 和 Git 做直接校验，轻量提交复用同仓钩子工具。实际回归需要 Vitest 或构建后的 CLI 时，先核对对应依赖和构建产物。完整发布仍须跑规定测试，不能只因改动是 Markdown 就跳过。
 
@@ -24,12 +28,31 @@ node $entry $sha --integrate $base --apply
 
 4. **核对**。按下方回报字段核对脚本输出。脚本非零或中断时，先查远端 dev/main SHA、相应工作流、残留进程和专用 stash，再决定尚未执行的步骤。已推送的提交禁止重新从头跑。索引只返回名称时写“已收录，版本未知”。
 5. **在用线程复查**。发布主代理在脚本成功退出、释放发布锁后，立即按 [发布后复查在用线程](#发布后复查在用线程) 处理。发布执行者若是子代理，只回传发布证据和 `SKILL_RELOAD_CHECK`，不另发通知。无需用户重复交代，不为复查新建代理、线程、工作树或定时任务。
+6. **发布后回收**。主代理按下节独立核验。线程工具受限不取消资源核查，通知回执与清理结果分开报告。
+
+## 发布后回收
+
+完整发布不跑普通 integrate 或 deliver。先核对同一发布 SHA 的 CI、Registry Check、Windows 两组安装、主力机摘要、Magpie、main 的 Release 和 `CODEX_PLUGIN_CHECK`。仅接受流程规定的有效跳过。安装拦截、主力机超时、插件待审或其他未通过项即使已同步 main 也保留现场，按原阶段恢复。预检或仅准备不进回收。
+
+脚本在插件验收后输出 `RELEASE_TARGET_CHECK`，证明查询时远端 dev 和 main 均包含发布 SHA。收尾前和收尾后从主检出分别回读本地及远端 dev、main，核对从各自基线起新增 merge 数为 0。用 `git ls-remote --heads origin refs/heads/dev refs/heads/main` 取得两个精确引用，对各自实时 SHA 执行 `git merge-base --is-ancestor <发布SHA> <远端SHA>`，均须退出 0。缺对象、引用漂移未核实或任一不包含就停。后续线性快进须重新证明包含。
+
+从主检出用 `node "<git-worktree技能根>/scripts/task-worktree.mjs"` 执行以下子命令。先查 `status --thread <线程ID> --remote` 和 `git worktree list --porcelain`，逐个匹配本轮任务及 closed 回执。复核负责人、精确上游、预期 SHA、无独有内容和占用。远端删除还须核对 origin、非默认分支、非共享、无开放来源或目标 PR。碰到并发推送、同名重建、未知归属或无法查证时保留，不手删、不强推、不改登记。
+
+1. 无任务远端时，直发用 `finish --task <编号> --tip <原任务SHA>`。已登记 temporary 且删除授权仍有效时用同一命令，交给脚本按登记回收。用户后来要求保留远端时，禁止裸跑 finish。已获准本地回收且当前 git-worktree 支持保留 temporary 时，追加 `--keep-reason "<实际原因>"`，否则保留现场。
+2. 普通 publish 且本线程持续独占的 work，已获准删除时必须用 `finish --task <编号> --tip <原任务SHA> --cleanup-remote`。明确保留或无删除授权时，仅在允许本地收尾且安全时用 `finish --task <编号> --tip <原任务SHA> --keep-reason "<实际原因>"`。共享、接力、长期或他人任务不套用独占删除。
+3. 仅有 [prepare-release 重放记录](../../git-worktree/references/task-worktree.md#完整技能发布的分叉收尾) 时，按相同授权选择参数，另加 `--released <发布SHA>`，`--tip` 仍用原任务 SHA。核对两处检出及本地分支。直发不加 `--released`。
+
+回读同一 status、closed、实际目录、Git 检出登记、`git show-ref --verify --quiet refs/heads/<任务分支>` 和 `git ls-remote --exit-code --heads origin refs/heads/<任务分支>`。本地退出 1、远端退出 2 才分别表示不存在。已删不重复删，不声称本轮删除。逐任务报告编号、路径、分支、原 SHA、发布 SHA、两目标 SHA、三类资源结果、例外原因和后续负责人。脚本的 COMPLETED 可能仍有 retainedRemote，按以下优先级汇总。
+
+- `RELEASED_CLEANUP_PENDING` 表示发布已生效，仍有应回收项未完成、命令失败、回执缺失或证据不明。记录最后成功步骤与恢复条件。
+- `RELEASED_WITH_RETAINED_RESOURCES` 表示无待补项，按授权或协作边界有意保留资源，明确列明去留。
+- `COMPLETED` 表示发布与回读均通过，本轮三类资源已清或不存在。原地发布无任务资源时说明不适用。
+
+**只补清理**。按原编号、双 SHA、授权及已成功阶段复核，重新核对双目标和现场。仅按 [回执续办](../../git-worktree/references/task-worktree.md#回执续办) 支持的条件恢复未完成步骤。已有完成回执不重复 finish，历史遗留缺登记不冒认。禁止重升版、重推、重装、重发通知或重建分支。
 
 ## 共享目录和模型接管
 
-任务分支推送在授权范围内时，可在发布前用 `git-worktree` 的 `publish` 备份已审阅提交，核对远端 SHA。短期检查点且授权覆盖回收时，首次使用 `publish --temporary`，发布复验后由 finish 安全回收并确认远端引用消失。完整发布不运行普通 deliver。它不能代替 dev 发布，已共享提交出现分叉时停止并核对交付路径，不强推。使用 git-worktree 的 `task-worktree.mjs start` 创建时保留编号，不另跑普通 integrate 或 deliver。发布及复验成功后从主检出用 `node "<git-worktree技能根>/scripts/task-worktree.mjs" finish --task <本轮编号> --tip <已审阅发布SHA>`，失败保留现场。旧检出按原核验流程处理。
-
-脚本固定审阅链并同步 main，不替调用者判断任务目录归属。发布成功后回读本地与远端 dev、main，分别从发布前的对应基线核对提交图和新增 merge 数为 0。再按 [任务 Worktree 回收](../../git-worktree/references/task-worktree.md#回收) 处理本轮自建临时检出与本地分支，分开验证路径、登记和分支引用。不能只删目录就报已清理。失败、归属不明或尚未交付时保留现场，不自动删远端。
+任务分支备份不能代替 dev 发布。共享提交分叉时停止并核对交付路径，不强推。按 [发布后回收](#发布后回收) 区分原任务与发布提交，旧检出按原核验流程处理。
 
 默认只接受远端 dev 的一个普通子提交。若用户明确把此前仅本地交付的改动一起发布，逐笔核对远端 dev 之后的提交、实际差异、归属和授权。仅限完整线性历史。预检与执行都在 `--apply` 之前加 `--include <按从旧到新排列的完整SHA，逗号分隔>`，不包含最终提交。带 `--integrate` 且本地 dev 与远端一致时，清单从基线之后的第一笔任务提交开始，直到最终提交的父提交，不含基线。若本地 dev 已领先远端，清单末尾必须是已审阅的本地 dev 基线。脚本从实时远端逐笔核对父提交。出现其他工作、漏项、分叉、已推送或基线漂移时停止，禁止自动扩围、重写历史或强推。
 
