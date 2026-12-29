@@ -153,6 +153,25 @@ integrate 在目标前进时仅对未共享提交变基，逐提交核对文件�
 3. 手动创建用无斜杠的唯一分支名，例如 `task-catalog-<随机短码>`，目录为主检出的直接同级 `<仓库目录名>-<分支名>`。先确认目录和分支都不存在，再运行 `git -C "<主检出>" worktree add --no-track -b "<分支名>" "<任务目录>" <起点SHA>`。冲突时换新名字，禁止强占。记录会话、绝对路径、分支、起点和目标。核对任务目录的根、分支和 HEAD 后再写。每条命令和补丁都显式指向该目录，不假定先前的 cd 仍有效。
 4. SQL、Markdown、提示词和纯文本默认零安装。检查客户端 setup、Git 钩子和任务脚本，不因存在 package.json 执行安装。先跑目标差异检查和已有的方言校验、格式化或提示词提取验证。不要为了验证 SQL 连接生产库。需要项目依赖的真实构建和测试按项目要求执行，不把静态检查替代集成测试。
 
+## 临时产物
+
+能把测试输出放到独占临时目录时优先放在外面。必须写入受管工作树时，**在创建链接或启动工具前**，从主检出使用本次加载的 `scripts/task-worktree.mjs`。仅限原负责人独占的普通 work。Agent 决定哪些结果可重建、哪些是交付物。脚本只核对具体路径和身份，不猜用途。
+
+1. 查 `status`、HEAD、已有文件与忽略规则。为本次计划一次列出原先不存在的根，父目录必须已经存在。使用检出相对路径和正斜杠。已有目录、用户数据和共享存储不能登记为本轮新建。下例中 `tests` 已存在。
+2. 测试结束，确认工具已退出，再逐个列出本任务产生的文件、链接本身和最深层空目录。父目录仅在预登记范围内自动计入。以实际路径替换示例，禁止直接登记含文件的目录、通配符或整棵依赖树。文件以最终内容为准，登记后不能覆盖。重要结果、测试报告、凭据和需保留的文件不登记。
+
+```sh
+node "<技能根>/scripts/task-worktree.mjs" artifacts --task <编号> --tip <当前完整SHA> --before node_modules --before tests/node_modules
+# 在任务目录运行测试，再从主检出登记本次实际产物
+node "<技能根>/scripts/task-worktree.mjs" artifacts --task <编号> --tip <当前完整SHA> --record node_modules/vitest --record node_modules/.vite-temp --record tests/node_modules/.vite-temp --record tests/node_modules/.vite/vitest/<实际目录>/results.json
+node "<技能根>/scripts/task-worktree.mjs" artifacts --task <编号> --tip <当前完整SHA>
+```
+
+最后一条只预览，不授予回收权限。只读盘点还可用 `status --thread <线程ID>`。在受管重放检出测试时，以上命令另加 `--candidate <当前候选完整SHA>`，`--tip` 仍绑定原任务。两处分别登记，不跨检出复用。
+
+3. 按原授权和交付流程收尾。只在确认目标包含成果或空任务获准回收后，脚本复查归属、草稿、占用、忽略范围和文件身份。只解除任务链接，不碰链接目标。空目录自底向上逐个移除。保留最后的严格 ignored 检查和分支保护。没有登记、混入未知内容、出现变化或占用时保留现场，报告具体阻碍，不能事后补造创建前证据。
+4. 中断后先查状态与预览。按原任务、当前已核实的提交和原授权只续办缺失步骤。已交付只补收尾，不再次交付。已移除的项跳过，已回收后重现的路径保留。对照回执 `clearedArtifacts` 和磁盘、登记、两端实际引用再报告结果。
+
 ## 零安装提交
 
 每组提交前检查实际 hooksPath、pre-commit、commit-msg、暂存任务及配置。没有工具门禁就不安装。优先用任务自己的工具。已有 `init-prettier-git-hooks` 入口在任务缺少 `node_modules/.bin` 时会对照主检出的 package.json、pnpm-lock.yaml 和 pnpm-workspace.yaml，一致才复用主检出 CLI。即使上一组成功，主检出也可能已经前进。不要整体链接 node_modules、替换锁文件或重装共享钩子。

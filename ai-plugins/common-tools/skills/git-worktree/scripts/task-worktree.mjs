@@ -134,6 +134,7 @@ function inventory(root, common, registered) {
 				base: data.base,
 				creationBase: data.creationBase ?? data.base,
 				state,
+				artifactScopes: Object.keys(data.artifacts ?? {}),
 				remote: data.remote?.name,
 				reviewedCleanupTip: data.archivePending?.removeReviewed ? data.archivePending.tip : undefined,
 				reviewedTargetTip: data.archivePending?.removeReviewed ? data.archivePending.review?.targetTip : undefined,
@@ -203,6 +204,7 @@ async function main() {
 			status: "HELP",
 			usage: [
 				"status [--thread <id>] [--remote] (read only, local tracking by default)",
+				"artifacts --task <id> --tip <sha> [--candidate <replaySHA>] [--before <absentPath> ... | --record <leaf> ...] (default preview)",
 				"update --follow-up --task <task> --tip <sourceSHA> --transfer <id> (closed receipt only)",
 				"recover --follow-up --task <task> --tip <sourceSHA> <same recovery evidence> (closed receipt only)",
 				"deliver|finish|wrap [--keep-reason <why the remote is retained>]",
@@ -254,6 +256,9 @@ async function main() {
 				].map((k) => [k, { type: "string" }]),
 			),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
+			...(action === "artifacts"
+				? { before: { type: "string", multiple: true }, record: { type: "string", multiple: true } }
+				: {}),
 			direct: { type: "boolean" },
 			remote: { type: "boolean" },
 			"follow-up": { type: "boolean" },
@@ -275,6 +280,7 @@ async function main() {
 		},
 	});
 	const legacy = action === "inspect-legacy";
+	const artifacts = action === "artifacts";
 	const start = action === "start";
 	const recover = action === "recover",
 		relink = action === "relink";
@@ -312,7 +318,7 @@ async function main() {
 		);
 	const manual = delivering && values.direct && "candidate" in values;
 	check(
-		reviewing || refresh || manual
+		reviewing || refresh || manual || (artifacts && "candidate" in values)
 			? /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.candidate)
 			: !("candidate" in values),
 		"仅审阅、刷新或直接交付时指定完整候选 SHA",
@@ -382,6 +388,7 @@ async function main() {
 			(start
 				? !values.task && !values.tip
 				: (prepare ||
+						artifacts ||
 						reviewing ||
 						refresh ||
 						cancel ||
@@ -724,6 +731,7 @@ async function main() {
 			context.replayPath = data.integration.path;
 			check(
 				(action === "finish" && (data.delivered || released)) ||
+					artifacts ||
 					(!data.delivered &&
 						(reviewing ||
 							refresh ||
@@ -821,7 +829,7 @@ async function main() {
 			);
 			idle(path);
 			verifyBranch(root, branch, tip, data.remote);
-			if (action !== "publish") clean(path);
+			if (action !== "publish" && !artifacts) clean(path);
 		};
 		const before = primary();
 		// Replay on the local tip, but only advance origin from the exact reviewed remote tip.
@@ -834,6 +842,10 @@ async function main() {
 		}
 		let tip = values.tip;
 		verify(tip);
+		if (artifacts) {
+			const { registerArtifacts } = await import("./task-artifacts.mjs");
+			return { ...context, ...registerArtifacts(data, owner, values, () => save(file, data)) };
+		}
 		if (keepReason) check(data.remote, "该任务没有要保留的远端");
 		const archive = wrap && !!(values.evidence || reviewInput);
 		if (wrap && values.evidence) {
@@ -997,7 +1009,7 @@ async function main() {
 			const session = data.integration;
 			check(!replay && !session.review && !session.refresh && !session.removed, "整合现场不适用发布收尾");
 			ownCheckpoint();
-			verifyReplay(data, tip, released, true);
+			verifyReplay(data, tip, released, !data.artifacts?.replay);
 			linear(root, session.before, released);
 			linear(root, released, before);
 			requireTarget(root, target, before);
@@ -1036,6 +1048,17 @@ async function main() {
 			let receipt;
 			check(!data.delivered || data.delivered === tip, "与已整合提交不符");
 			if (!archive) ancestor(root, accepted, end);
+			if (!archive && data.artifacts) {
+				const { retireArtifacts } = await import("./task-artifacts.mjs");
+				const recheck = () => {
+					verify(tip);
+					check(primary() === end, "目标变化，保留产物");
+					if (data.remote || data.requirePush) requireTarget(root, target, end);
+				};
+				data.clearedArtifacts = await retireArtifacts(data, owner, tip, accepted, recheck, persist);
+				context.clearedArtifacts = data.clearedArtifacts;
+				persist();
+			}
 			clean(path, true);
 			check(!existsSync(join(data.gitDir, "commit-message.txt")), "本次提交说明仍在，核对归属后再收尾");
 			const { runWorktreeCleanup } = await import("../../cleanup-agent-resources/scripts/worktree-cleanup.mjs");

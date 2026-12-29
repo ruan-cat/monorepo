@@ -219,7 +219,7 @@ node scripts/worktree-cleanup.mjs --repo "<主检出>" --worktree "<主检出>/.
 
 - 不是主检出，也不是调用者当前所在的 worktree。
 - 非受管检出须由主检出 HEAD 完整包含。仅本地有提交、只推过上游或仅补丁等价时，先保留检出和分支，由负责人复核交付范围。执行中提交或分支变化时停止。
-- `git status --porcelain` 没有已跟踪改动，也没有未忽略的未跟踪文件。仅被忽略的 `node_modules` 目录可放行，其他忽略项（例如 `.env`）一律保留。
+- `git status --porcelain` 没有已跟踪改动，也没有未忽略的未跟踪文件。所有未经核实的忽略项均保留，包括 `node_modules` 和 `.env`。受管任务由负责人按 git-worktree 的「临时产物」小节核实和处理已登记产物，通用入口继续阻断。
 - `git worktree list` 显示 `locked` 时不删。
 - 进程快照失败时不删。cwd 读不到的进程不当成占用，也不据此杀进程。
 - cwd 确实在这一棵里时：保护角色（IDE、编辑器、用户终端、语言服务、MCP、gateway）不杀；有监听端口的不杀；父进程还活着的不杀。这三种都会让这一棵留下。

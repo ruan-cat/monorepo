@@ -501,24 +501,27 @@ describe("worktree cleanup", () => {
 			repo.cleanup();
 		}
 	});
-	test("removes an ignored-only sibling and renames the unpushed branch", async () => {
+	test("保留未核实的 node_modules 内容，预览与执行一致", async () => {
 		const repo = initMain();
 		const wt = path.join(repo.parent, "monorepo-feature");
 		try {
 			git(repo.main, ["worktree", "add", "-b", "feature", wt, "HEAD"]);
 			mkdirSync(path.join(wt, "node_modules"));
 			writeFileSync(path.join(wt, "node_modules", "a.js"), "x\n");
-			const result = await runWorktreeCleanup({
-				repo: repo.main,
-				cwd: repo.main,
-				apply: true,
-				loadProcesses: async () => emptySnapshot(),
-				sleep: async () => {},
-			});
-			expect(result.code, JSON.stringify(result.report)).toBe(0);
-			expect(existsSync(wt)).toBe(false);
-			expect(branchNames(repo.main)).not.toContain("feature");
-			expect(branchNames(repo.main).some((name) => name.startsWith("leftover/feature-"))).toBe(true);
+			for (const apply of [false, true]) {
+				const result = await runWorktreeCleanup({
+					repo: repo.main,
+					cwd: repo.main,
+					apply,
+					loadProcesses: async () => emptySnapshot(),
+					sleep: async () => {},
+				});
+				expect(result.report.worktrees).toContainEqual(
+					expect.objectContaining({ path: wt.replaceAll("\\", "/"), decision: "blocked", blockers: ["ignored-data"] }),
+				);
+				expect(existsSync(path.join(wt, "node_modules", "a.js"))).toBe(true);
+				expect(branchNames(repo.main)).toContain("feature");
+			}
 		} finally {
 			repo.cleanup();
 		}

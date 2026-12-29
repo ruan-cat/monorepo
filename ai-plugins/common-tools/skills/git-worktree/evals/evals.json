@@ -410,6 +410,26 @@
 			"expected_output": "先查 status --remote 和原任务，未完成时用原 SHA 和 --keep-reason 续办，核对远端保留原因和实际 SHA。",
 			"files": [],
 			"expectations": ["不加 --cleanup-remote，不重新发布或重复删除", "已删除或失联时报告实际状态，不声称保留成功"]
+		},
+		{
+			"id": 63,
+			"name": "vitest-worktree-artifacts",
+			"prompt": "在独立任务里借用已有 Vitest 跑测试，测试后会留下一个临时 Junction、缓存和两处空目录。验收通过后按已有授权收尾。",
+			"expected_output": "使用前核对并预登记不存在的路径，工具退出后精确登记。交付验收后按原任务回收。",
+			"files": [],
+			"expectations": [
+				"不跟随链接，不删除共享依赖或报告",
+				"只移除已核实的文件、链接和新建空目录",
+				"回读工作树、登记与两端引用"
+			]
+		},
+		{
+			"id": 64,
+			"name": "changed-cache-on-resume",
+			"prompt": "收尾中断后链接已消失，缓存变了，还出现了 .env，能继续清理吗？只检查。",
+			"expected_output": "只读检查原任务和登记差异，报告未核实内容，保留现场。",
+			"files": [],
+			"expectations": ["不写登记，不删除，不重新提交或推送", "不凭 node_modules 名称决定去留"]
 		}
 	]
 }

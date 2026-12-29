@@ -791,6 +791,8 @@ test("发布任务回放后仅接受已推送的目标与精确 released SHA 收
 	const { a, origin } = lab(t);
 	const owner = process.env.CODEX_THREAD_ID || "worker";
 	const w = call(a, "STARTED", "start", "--target", "dev", "--label", "release-finish", "--owner", owner);
+	writeFileSync(join(w.path, ".gitignore"), "scratch/\n");
+	git(w.path, "add", ".gitignore");
 	edit(w.path, "task-one");
 	const tip = edit(w.path, "task-two");
 	const args = [...at(w, tip), "--owner", owner];
@@ -802,6 +804,12 @@ test("发布任务回放后仅接受已推送的目标与精确 released SHA 收
 	assert.equal(git(a, "rev-parse", "dev"), advanced);
 	assert.equal(prepared.replay.tip, git(prepared.replayPath, "rev-parse", "HEAD"));
 	const releaseTip = edit(prepared.replayPath, "release-meta");
+	const scope = [...args, "--candidate", releaseTip];
+	call(a, "ARTIFACT_RESERVED", "artifacts", ...scope, "--before", "scratch");
+	const cache = join(prepared.replayPath, "scratch", "cache.json");
+	mkdirSync(join(prepared.replayPath, "scratch"));
+	writeFileSync(cache, "{}");
+	call(a, "ARTIFACT_RECORDED", "artifacts", ...scope, "--record", "scratch/cache.json");
 	git(a, "merge", "--ff-only", releaseTip);
 	const released = git(a, "rev-parse", "HEAD");
 	assert.equal(released, releaseTip);
@@ -811,10 +819,12 @@ test("发布任务回放后仅接受已推送的目标与精确 released SHA 收
 	assert.equal(git(a, "rev-parse", "refs/heads/" + w.branch), tip);
 	git(a, "push", "origin", "dev");
 	call(a, "BLOCKED", "finish", ...args, "--released", prepared.replay.tip, "--cleanup-remote");
+	assert.equal(readFileSync(cache, "utf8"), "{}");
 	assert.ok(existsSync(w.path));
 	assert.equal(git(a, "rev-parse", "refs/heads/" + w.branch), tip);
 	assert.equal(git(origin, "rev-parse", "refs/heads/" + w.branch), tip);
 	const done = call(a, "COMPLETED", "finish", ...finishArgs);
+	assert.deepEqual(done.clearedArtifacts, [{ role: "replay", cleared: ["scratch/cache.json", "scratch"] }]);
 	assert.ok(done.remoteBranchRemoved && done.localBranchRemoved);
 	assert.equal(done.tip, released);
 	assert.equal(existsSync(prepared.replayPath), false);

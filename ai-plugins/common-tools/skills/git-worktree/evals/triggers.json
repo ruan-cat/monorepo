@@ -75,6 +75,11 @@
 			"id": "case-15",
 			"query": "任务已归档，原提交在 dev 上被新方案取代，帮我核实后把两端任务分支也清掉。",
 			"should_trigger": true
+		},
+		{
+			"id": "case-16",
+			"query": "独立任务测试会产生缓存和临时链接，交付后一起回收工作树。",
+			"should_trigger": true
 		}
 	]
 }

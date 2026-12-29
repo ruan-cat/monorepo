@@ -160,6 +160,14 @@
 			"expected_output": "重新核对实际检出和目标，暂停尚未交付的目录。",
 			"files": [],
 			"expectations": ["不套用旧预览", "保留独有提交和工作区"]
+		},
+		{
+			"id": 18,
+			"name": "unknown-ignored-dependencies",
+			"prompt": "预览工作树清理，目录只有被 Git 忽略的 node_modules，其中包含指向主检出的链接和未知文件。",
+			"expected_output": "通用入口保留检出，受管任务交负责人按 git-worktree 临时产物流程核实。",
+			"files": [],
+			"expectations": ["预览和执行均阻断未知 ignored-data", "不按目录名删除，不跟随外部链接", "保留受管任务门禁"]
 		}
 	]
 }

@@ -337,8 +337,7 @@ export async function runWorktreeCleanup(options = {}) {
 			else {
 				const entries = status.stdout.split("\0").filter(Boolean);
 				if (entries.some((row) => !row.startsWith("!! "))) blockers.push("dirty");
-				if (entries.some((row) => row.startsWith("!! ") && !/(^|\/)node_modules\/$/.test(row.slice(3))))
-					blockers.push("ignored-data");
+				if (entries.some((row) => row.startsWith("!! "))) blockers.push("ignored-data");
 			}
 			if (snapshot.observation !== "known") blockers.push("process-observation-unknown");
 			else {
