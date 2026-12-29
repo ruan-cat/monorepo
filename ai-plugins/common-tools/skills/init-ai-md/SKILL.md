@@ -9,7 +9,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "30.0.2"
+  version: "30.0.3"
   # install-skills 调用本技能的分发脚本。反向仅提供接入入口，不是运行依赖。
 ---
 
