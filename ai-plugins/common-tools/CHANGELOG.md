@@ -27,6 +27,14 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [21.18.1] - 2026-12-30
+
+### Changed
+
+- **pr-ruancat-repo**：`metadata.version` 保持 `4.0.3`。
+- pr-ruancat-repo 逐仓核对 PR 正文中的验证证据和限制，保留英文自然段及 Markdown 结构，区分拟稿、编辑与新建授权。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `21.18.1`。
+
 ## [21.18.0] - 2026-12-30
 
 ### Changed
