@@ -677,7 +677,11 @@ function Assert-CodexManifestFile {
     if ($json.skills -ne "./skills") { Fail ("Codex manifest skills 必须为 ./skills: " + $Rel) }
     # An explicit Codex path prevents discovery of the Claude hooks/hooks.json in common-tools.
     $forbiddenFields = @("commands", "agents")
-    if ($Rel -ceq "ai-plugins/common-tools/.codex-plugin/plugin.json") {
+    $hasHooks = @($json.PSObject.Properties.Name) -contains "hooks"
+    if ($Rel -ceq "ai-plugins/common-tools/.codex-plugin/plugin.json" -and (
+        $hasHooks -or (Test-Path -LiteralPath (Get-RepoPath "ai-plugins/common-tools/hooks/hooks.json")) -or
+        (Test-Path -LiteralPath (Get-RepoPath "ai-plugins/common-tools/.codex-plugin/hooks.json"))
+    )) {
         $hookPath = "./.codex-plugin/hooks.json"
         if ($json.hooks -isnot [string] -or $json.hooks -cne $hookPath) { Fail ("Codex manifest 缺少专用消息钩子路径: " + $Rel) }
         $config = [System.IO.File]::ReadAllText((Get-RepoPath "ai-plugins/common-tools/.codex-plugin/hooks.json")) | ConvertFrom-Json
