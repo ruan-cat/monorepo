@@ -11,22 +11,24 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.0.2"
+  version: "4.0.3"
 ---
 
 # PR ruan-cat Repo
 
 对已克隆的 ruan-cat 仓库做批量修改。默认在当前已经检出的分支上提交。只有用户原文明确要求开 PR 时，才使用后文。
 
-核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界。仓库清单放在 `references/target-repos.md`，任何路由都可以读。复杂度评估、混合执行策略、脚本模板和输出模板放在其余 `references/`，那些文件只属于 `pull-request`。
+核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界。仓库清单放在 `references/target-repos.md`，任何路由都可以读。复杂度评估、混合执行策略和批量脚本只属于 `pull-request`。
 
 ## 默认路由（CRITICAL，先于一切 PR 流程）
 
-先判定路由。路由不是 `pull-request` 时，只执行本节和 `references/target-repos.md`，然后停。后文不读、不抄进计划、不交给子代理。`target-repos.md` 是本机路径清单，读它不是进入后文。
+先判定路由。路由不是 `pull-request` 时，只执行本节及本节明确指定的参考资料，然后停。后文不读、不抄进计划、不交给子代理。`local-commit` 在本技能内只可额外读取本机路径清单 `references/target-repos.md`。
 
 违反字面要求就是违反本技能。调用本技能不等于要求开 PR。
 
 ### 判定
+
+用户只要正文时，按 [PR 正文核对](references/pr-body.md) 处理后停止。「用英文拟稿，先别发」只交草稿。「更新已有 PR 的验证段」须确认用户明确授权编辑的仓库、编号和范围，保留其他内容。两者均不启动建分支、提交或开 PR 流程。仅查看、复用链接或获准新开 PR 都不授权改写已有 PR。
 
 1. 用户原文要求本地修改、git commit、git push、当前分支收口，或明确不要 PR：路由 = `local-commit`。
 2. 用户原文写明开 PR、发 PR、批量 PR：路由 = `pull-request`。然后才可以读后文。
@@ -155,7 +157,7 @@ metadata:
 
 ### 阶段 2α：统一内容生成（协调者 Agent）
 
-由协调者一次性产出并冻结以下 4 项，避免仓库间语义漂移：
+由协调者统一生成以下 4 项，冻结改动意图、标题、提交说明和分支。正文先拟稿，实际验证后逐仓定稿。
 
 1. `prTitle`：PR 标题
 2. `prBody`：PR 正文（Markdown）
@@ -165,7 +167,7 @@ metadata:
 约束：
 
 - `commitMessage` 与 `prTitle` 必须语义一致（标题可由 commit 摘要派生）。
-- 未明确要求时，正文聚焦"做了什么 + 为什么做 + 如何验证"，避免仓库特化内容。
+- 按 [PR 正文核对](references/pr-body.md) 说明触发条件、改动和验证边界。英文每个自然段写成一个物理行，交给页面折行。计划和预览不能写成实测结果，失败、未跑和未知项要保留。
 
 ## git-commit 使用规范（仅 pull-request）
 
@@ -201,7 +203,7 @@ metadata:
 
 ## 阶段 2β：范围探索（主 Agent，仅 pull-request）
 
-在统一内容冻结后、进入执行阶段前，必须先对目标仓库做范围探索，产出结构化的范围分析数据。
+在统一意图确定后、进入执行阶段前，必须先对目标仓库做范围探索，产出结构化的范围分析数据。
 
 ### 探索目标
 
@@ -369,21 +371,7 @@ metadata:
    }
    ```
 
-3. **生成 `pr-body.md`**：面向用户的 PR 正文 Markdown。聚焦"改动了什么 + 为什么改 + 如何验证"。正文中建议包含：
-
-   ```markdown
-   ## 改动内容
-
-   - 列出具体变更点
-
-   ## 改动原因
-
-   - 说明业务或技术背景
-
-   ## 验证方式
-
-   - 构建、测试或人工检查步骤
-   ```
+3. **生成 `pr-body.md`**：按 [PR 正文核对](references/pr-body.md) 写所有仓库都成立的内容。有差异时生成第 7 步的逐仓完整正文，检查脚本最终选用的文本。
 
 4. **生成 `commit-message.txt`**：从阶段 2 冻结的 `commitMessage` 写入纯文本文件，**不带 Emoji**（`gh` CLI 创建的 PR 标题会独立使用 emoji，commit 内容保持干净）。例如：`feat(config): update vitepress base path configuration`。
 
@@ -397,6 +385,7 @@ metadata:
    - 必须在执行完成后写入 `execution-summary.md`。
    - 必须集成阶段 2β 产出的 `transformations[]` 规则，使脚本具备 inline 搜索替换能力而非仅整文件拷贝。转换规则以 `pr-transform.json` 文件形式与脚本同目录存放。
    - 必须支持 per-repo 差异化文件（`commit-message--<repo_safe>.txt`、`pr-body--<repo_safe>.md`），读取优先级：per-repo 文件 > 通用文件。
+   - 创建前逐仓核对最终差异、验证记录和实际发送的正文。需要差异稿却缺失或为空、结果与稿件不符时跳过该仓并报告，不能静默回退。创建后回读原始正文，核对结果记入汇总。
    - 保留任务失败后的重跑入口。遇到未提交改动时保留现场并报告，转换规则覆盖的文件集合不能证明改动归属。
    - 参考模板只供生成，运行前逐项核对 [脚本执行边界](references/workflow-and-template.md#脚本执行边界)。校验不通过时保留工件，切换到逐仓执行方式。
 
@@ -484,7 +473,7 @@ metadata:
 否则 -> 标记失败并返回（无法确定目标分支）
 ```
 
-5. 发起 PR（GitHub API/MCP；必要时配合本地 git commit/push）。不得把共享工作副本留在来源分支上。
+5. 按 [PR 正文核对](references/pr-body.md) 用本仓实际差异和验证记录补全草稿，发起 PR（GitHub API/MCP；必要时配合本地 git commit/push），回读原始正文。不得把共享工作副本留在来源分支上。
 6. 按「云流水线跟踪」查看该仓库的 GitHub Actions、Cloudflare Worker 和 Vercel。失败且无法在封包内修好时，把证据交回主代理，不要把 `status` 标成成功。
 7. 返回标准结果对象：
    - `repo`

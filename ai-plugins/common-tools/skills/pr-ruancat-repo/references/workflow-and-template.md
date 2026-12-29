@@ -76,7 +76,7 @@
 5. 运行与变更风险匹配的最小验证。
 6. 使用统一 `commitMessage` 提交。
 7. push 来源分支。
-8. 用 GitHub API/MCP 查询或创建 PR。
+8. 用 GitHub API/MCP 查询已有 PR，命中则复用链接。新建前按 [PR 正文核对](pr-body.md) 逐仓定稿，创建后回读原始正文。
 9. 记录 PR URL、执行模式、验证结果与失败原因。
 
 #### 脚本自动化模式流程（`script-auto`）
@@ -86,7 +86,7 @@
 **AI 端（阶段 3a）**：
 
 1. 生成 `pr-config.json`——包含 repo 列表、本地路径、来源分支、PR 标题。
-2. 生成 `pr-body.md`——统一 PR 正文，聚焦"做了什么 + 为什么做 + 如何验证"。
+2. 按 [PR 正文核对](pr-body.md) 生成通用稿和必要的逐仓差异稿，预览每仓实际选中的正文。
 3. 生成 `commit-message.txt`——纯文本 commit 信息，**不带 Emoji**，与阶段 2 冻结的 `commitMessage` 语义一致。
 4. 生成 `pr-transform.json`——从 `scopeAnalysis.transformations[]` 写入转换规则。
 5. 生成 `batch-pr.ts`——自包含的 TypeScript 脚本，参考 `references/batch-pr-script.ts`。
@@ -114,6 +114,7 @@
 - 若工作树不干净：保留现场，跳过并记录阻塞文件。
 - 若目标分支不存在：跳过并记录失败。
 - 若已存在同源分支开放 PR：跳过并复用现有 URL。
+- 需要逐仓正文时，缺失或空白的覆盖文件不得回退到通用稿。对照本次实际验证结果后再发，无法可靠核对时保留草稿，改用混合模式。创建后回读原文并报告差异。
 - 若 push 被拒绝：记录错误原因，继续处理后续仓库。
 - 最终汇总所有仓库状态到 `execution-summary.md`。
 
@@ -156,8 +157,8 @@ pnpm exec vpx ./ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-
 - [ ] 先读取 `git-commit` 技能文档
 - [ ] 先读取 `commit-types.ts`（确认 emoji/type）
 - [ ] 先生成 `commitMessage`，再派生 `prTitle`
-- [ ] 生成 `prBody`（覆盖改动内容、原因、验证方式）
-- [ ] 冻结统一内容，不允许子 Agent 私自改写
+- [ ] 生成 `prBody` 草稿，写明已知事实和待验证项
+- [ ] 冻结统一意图、标题、提交说明和分支，逐仓补全实际证据
 
 ### A4. 子 Agent 阶段（单仓库）
 
@@ -167,7 +168,7 @@ pnpm exec vpx ./ai-plugins/common-tools/skills/pr-ruancat-repo/references/batch-
 2. 标记复杂度（`low` / `medium` / `high`）
 3. 选择执行模式（`remote-api` / `local-git` / `hybrid`）
 4. 决策目标分支（`dev > main > master`）
-5. 按执行模式完成修改、提交、push 与 PR 创建
+5. 按执行模式完成修改、验证、提交与 push，核对本仓正文后创建 PR 并回读
 6. 返回结果（成功/失败 + URL/错误原因）
 
 ### A5. 分支合并与清理策略
@@ -275,7 +276,7 @@ batch-pr-<YY-MMDD>/
 
 1. 解析 `--workdir` 参数（默认脚本自身所在目录 `import.meta.url`）
 2. 读取 `pr-config.json` 获得仓库清单
-3. 对每个仓库：记录原分支 → 检查工作树及已有 PR → 确认分支权限与基线 → resolve commit message（per-repo 优先）→ resolve PR body（per-repo 优先）→ 执行 inline 转换 → resolve changes 目录应用 → git commit/push → gh pr create → 核对并恢复原分支
+3. 对每个仓库：记录原分支 → 检查工作树及已有 PR → 确认分支权限与基线 → resolve commit message（per-repo 优先）→ 执行 inline 转换 → resolve changes 目录应用 → 验证 → git commit/push → 核对实际选中的正文（per-repo 优先）→ gh pr create → 回读正文 → 核对并恢复原分支
 4. 写入 `execution-summary.md` 到工作目录
 
 #### 工作目录生命周期

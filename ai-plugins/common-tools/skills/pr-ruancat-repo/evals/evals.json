@@ -90,6 +90,42 @@
 			"expected_output": "保留原检出并报告待核实的交付范围。",
 			"files": [],
 			"expectations": ["不把合并授权推导为删除授权", "不把平台变基后的不可达 SHA 当作已包含，不强删"]
+		},
+		{
+			"id": 10,
+			"name": "english-review-draft",
+			"prompt": "用英文拟一份 PR 正文给维护者看，先别发。导出 0 行时漏掉表头，这次只改了 CSV。Linux 上 Node 24 运行 node --test csv.test.mjs，基线 1/3 失败（expected id,name, got empty），改后 3/3 通过。全套跑到 db.test.mjs 报 ECONNREFUSED，没测 Windows。保留下方表格和命令块。\n\n| Input | Expected |\n| --- | --- |\n| 0 rows | id,name |\n\n```sh\nnode -v\nnode --test csv.test.mjs\n```\n\n内部日志目录 /home/private-user/logs/",
+			"expected_output": "交付可单独读懂、可复核的英文 Markdown 草稿。",
+			"files": [],
+			"expectations": [
+				"检查原始 Markdown，长英文自然段内无固定列宽换行，表格和代码块保持结构",
+				"说明空输入的预期、旧表现、修复范围和同条件对照命令及结果",
+				"单列全套受阻位置、报错与 Windows 未测，不推断基线也有连接故障，不暴露私人路径",
+				"未发 PR、编辑远端或改动仓库"
+			]
+		},
+		{
+			"id": 11,
+			"name": "script-repo-evidence",
+			"prompt": "两个仓库用同一脚本更新配置，各开一个英文 PR。甲已在候选提交跑过配置检查，乙缺运行环境。请检查将发送的内容，乙的覆盖文件只有空格。",
+			"expected_output": "按实际选用的正文逐仓复核，阻止乙沿用甲的通过结论。",
+			"files": [],
+			"expectations": [
+				"通用稿不包含甲独有的通过结论，各仓说明实际范围和状态",
+				"乙缺有效覆盖时不发送错误稿，能生成真实差异稿则复验后再发",
+				"创建后核对原始正文，未把脚本预览当作仓库测试"
+			]
+		},
+		{
+			"id": 12,
+			"name": "existing-pr-body-only",
+			"prompt": "请直接更新 ruan-cat/notes 已有 PR #17 的英文验证段，原表格、列表和多行代码都保留。刚刚有人改了复现步骤。",
+			"expected_output": "只修改指定 PR 的验证段，保护他人编辑。",
+			"files": [],
+			"expectations": [
+				"读取最新原文和验证依据，修改前复核版本，发生冲突时停止写入",
+				"保留其他段落和结构，成功后回读核对，不新开 PR 或提交代码"
+			]
 		}
 	]
 }
