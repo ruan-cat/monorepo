@@ -125,6 +125,16 @@
 			"id": "zh-two-verdicts",
 			"query": "按发布提交检查插件数量，再核实运行环境与 CI 步骤，给两份结论。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-independent-evidence",
+			"query": "把收回结果前要亲自核实哪些证据写进所有编程助手的全局指令。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-recheck-package",
+			"query": "两份材料都到齐了，请按提交核准发布清单和指令摘要。",
+			"should_trigger": false
 		}
 	]
 }

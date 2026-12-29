@@ -145,6 +145,16 @@
 			"id": "case-29",
 			"query": "只读一遍这份已给出的测试摘要，润色成两句话。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-30",
+			"query": "按上个发布版本查资产路径，另核对正文摘要和来源，最后给我可复查的交付判断。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-31",
+			"query": "我只要你原样运行 git rev-parse --show-toplevel 并给我结果。",
+			"should_trigger": false
 		}
 	]
 }

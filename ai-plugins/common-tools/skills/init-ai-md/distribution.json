@@ -2,7 +2,7 @@
 	{
 		"id": "pilot-01-language",
 		"relativePath": "instructions/common/01-language.md",
-		"sha256": "b92581df4d1a07aee17f3ad1993589b73ecee72133936703c4829e29c4b455c0",
+		"sha256": "407043ec300fbeb365e93234a25dddc7b69857e1a852464b8714e07e9e98e697",
 		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
 	},
 	{
@@ -26,7 +26,7 @@
 	{
 		"id": "pilot-05-engineering",
 		"relativePath": "instructions/common/05-engineering.md",
-		"sha256": "b6d3d270e485f8c13eb081f3a09fc793e4ccb68b9df2c61f0c72a79d09124392",
+		"sha256": "f4f330826ddba354f3de4bd826ec47885d39caa519f4ad334b0af8f2a09bb15e",
 		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"],
 		"prompt": {
 			"relativePath": "references/prompts/engineering-practices.md",

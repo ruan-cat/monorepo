@@ -233,10 +233,15 @@ describe("use-other-model 隔离发布包", () => {
 		expect(batch).toMatch(/第二项.*失败.*第一项.*不重复/);
 		expect(batch).toMatch(/只读.*不创建.*目录/);
 		expect(first).toMatch(/限定提交.*只读.*同一.*SHA/);
-		expect(first).toContain("git rev-parse --verify '<提交>^{commit}'");
+		expect(first).toMatch(/rev-parse --show-toplevel.*log -1 --format=%H --end-of-options.*同一完整 SHA.*仓库根/);
+		expect(batch).toContain("git rev-parse --verify '<提交>^{commit}'");
+		expect(batch).toMatch(/ls-tree -r --full-tree.*git show/);
+		expect(first).toMatch(/已获准.*允许下一层.*分工、回收和验收.*名额.*普通执行者.*禁止再委托/);
 		expect(first).toMatch(/等待调用返回.*空状态.*不能证明执行完成.*只跟进缺少回执/);
 		expect(first).toMatch(/两个任务标识.*实际限额.*启动错误.*授权依据/);
-		expect(first).toMatch(/独立复核.*记录实测值.*转述.*待核验/);
+		expect(first).toMatch(/派完两项.*不要直接等待.*每项.*实测值.*再等待.*依赖新产物/);
+		expect(first).toMatch(/独立复核.*回执.*自己的实测值.*转述.*待核验/);
+		expect(first).toMatch(/实际入口.*原始字节.*提交号.*文件名.*不能证明/);
 		expect(first).toMatch(/affordable.*Fast.*实际型号.*停止扩展/);
 		expect(batch).toContain("git show <SHA>:<路径>");
 	});
