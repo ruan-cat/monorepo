@@ -2,8 +2,8 @@
 	"files": [
 		{
 			"relativePath": "instructions/common/01-language.md",
-			"bytes": 1694,
-			"sha256": "407043ec300fbeb365e93234a25dddc7b69857e1a852464b8714e07e9e98e697",
+			"bytes": 1627,
+			"sha256": "a1dff94d65b1ea8246c13422fff69619b1b6fa9584b30332ecff8f214089e5c1",
 			"target": "需要中文沟通的 Agent"
 		},
 		{
@@ -26,8 +26,8 @@
 		},
 		{
 			"relativePath": "instructions/common/05-engineering.md",
-			"bytes": 11557,
-			"sha256": "c83850573fb222df25260e9883043ec0d8d1ae0c96328da6ddf4ceeae6860d2c",
+			"bytes": 11562,
+			"sha256": "c6e808507c36467c90eee6603b4970be294d079631afa3a4fb55f2ea0ae2230c",
 			"target": "负责编码或排障的 Agent"
 		},
 		{

@@ -214,6 +214,15 @@ describe("use-other-model 隔离发布包", () => {
 		const single = read("references/quick-delegation.md");
 		const batch = read("references/independent-side-task.md");
 		expect(first).toMatch(/只读盘点.*不新增.*子代理.*工作树/);
+		expect(first).toMatch(/查漏遗留资源.*核实通知.*不新增.*业务表查漏.*分组/);
+		expect(first).toMatch(
+			/不等用户.*按用户要的结果分组.*匹配或计算.*去掉一组.*仍能做.*一个脚本.*只读.*省钱.*不取消分工/,
+		);
+		expect(first).toMatch(/同一条记录.*日期和状态.*直接做/);
+		expect(first).toMatch(/连续调用两次.*spawn_agent.*两个标识再查业务.*字段.*立即补分工/);
+		expect(first).toMatch(/亲自运行只读计算.*检查数量.*差异.*异常编号.*打印整表.*读回执.*不算复算.*命令报错.*重算/);
+		expect(first).toMatch(/计算输出.*补算.*无异常.*检查数量.*零差异/);
+		expect(entry + batch).not.toMatch(/一次简单查询能全部完成|协调成本高于收益/);
 		expect(first).toMatch(/主动安排.*Fast.*主线/);
 		expect(first).toMatch(/低成本.*主代理.*执行包.*不再委托/);
 		expect(first).toMatch(/先读到「宿主原生并行」末尾[\s\S]*### 宿主原生并行/);

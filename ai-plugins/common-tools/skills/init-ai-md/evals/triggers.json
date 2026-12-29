@@ -135,6 +135,26 @@
 			"id": "zh-recheck-package",
 			"query": "两份材料都到齐了，请按提交核准发布清单和指令摘要。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-spoken-route",
+			"query": "我平时就说还有那边呢，帮我把各端的全局开工规则调到听得懂这种说法。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-business-only",
+			"query": "那你帮我看一下，报了名没来的都有谁啊，有没有人签了两遍？还有借出去的东西都还齐了没，多的少的你都告诉我。",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-local-calculation",
+			"query": "这表排得有没有问题啊？看看谁的时间撞了，再看下哪些房间装不下，把差多少给我列出来。只读就好。",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-require-recalculation",
+			"query": "把读表不算验收和主会话要亲自复算写进公共指令。",
+			"should_trigger": true
 		}
 	]
 }

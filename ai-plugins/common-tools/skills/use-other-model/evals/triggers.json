@@ -155,6 +155,31 @@
 			"id": "case-31",
 			"query": "我只要你原样运行 git rev-parse --show-toplevel 并给我结果。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-32",
+			"query": "那你帮我看一下，报了名没来的都有谁啊，有没有人签了两遍？还有借出去的东西都还齐了没，多的少的你都告诉我。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-33",
+			"query": "今天这批账能结吗，货能发吗？库存按流水和实盘对，面单和订单也给我过一遍。省着点用，告诉我该先处理哪些单。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-34",
+			"query": "这表排得有没有问题啊？看看谁的时间撞了，再看下哪些房间装不下，把差多少给我列出来。只读就好。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-35",
+			"query": "这个表里 031 的名字和电话后四位是什么？",
+			"should_trigger": false
+		},
+		{
+			"id": "case-36",
+			"query": "把这份我核完的名单按姓氏排序就行。",
+			"should_trigger": false
 		}
 	]
 }
