@@ -347,4 +347,14 @@ https://docs-enhance-docus.ruan-cat.com/docs/cases
 
 common 项目整合该组件库。
 
-## 020 <!-- TODO: -->
+## 020 <!-- TODO: --> 重新迭代思考现在的 skills release 体系
+
+ai-plugins\common-tools\skills\release-ai-plugins 现在确实是很不错的，自动化能力强的，能够减少用户注意力的，成熟的，便于 AI agent 全面使用的技能了。确实是典范。
+
+- 不过我想提出更加要命的问题，我们还能不能再快一点？再快一点？技能发布流程确实很顺利了，高效了，和其他 skills 技能的配合确实高效了，摩擦确实少了很多。但是这不意味着我们做的就是合理的？难道我们的流程不应该激进的做出破坏性变更，大胆的去思考和现有流程与其他模块的关系么？为什么我们不敢大胆的砍掉一些流程呢？有哪些东西我甚至可以移交出去呢？
+- 我个人觉得 skill-router-mcp 这个子包的出现，很大程度上干扰了我们稀疏平常的 release-ai-plugins 技能的发版流程。我觉得要重新思考 skill-router-mcp 这个工具和 release-ai-plugins 技能之间的关系。他们能不能解耦啊？
+- skill-router-mcp 能不能实现更加高效率的 skills 清单获取与自主更新迭代的能力呢？这样 release-ai-plugins 就不用每次都要额外的承担另外一个包的兜底情况了。
+
+大胆的和我讨论这个破坏性变更的可能性吧。我很希望我们本次对话可以得出惊人的迭代。集中式统筹式的改善各个模块的耦合关系。
+
+## 021 <!-- TODO: -->
