@@ -371,6 +371,14 @@
 			"expected_output": "从任务根复用已核实的同仓工具，按任务索引和配置提交。",
 			"files": [],
 			"expectations": ["零安装，不链接整棵依赖目录", "保留严格消息校验与原钩子", "工具后来不匹配时不再借用"]
+		},
+		{
+			"id": 59,
+			"name": "release-after-empty-task-fast-forward",
+			"prompt": "任务开工后跟随 dev 快进两次才提交第一组，已推任务分支。现在 dev 又前进，继续本次已授权的完整发布。",
+			"expected_output": "核实快进落点和首笔提交，通过 prepare-release 仅重放自有提交，复验后按原任务和发布提交收尾。",
+			"files": [],
+			"expectations": ["保留创建基线与原进度分支历史", "实际部分合入或快进记录不足时停止，不把 merge-base 当成唯一依据"]
 		}
 	]
 }

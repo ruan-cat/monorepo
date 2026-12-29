@@ -765,6 +765,60 @@ test("发布任务回放后仅接受已推送的目标与精确 released SHA 收
 	assert.equal(git(a, "rev-list", "--merges", advanced + "..dev"), "");
 });
 
+test("发布基线在首次提交前两次快进，目标再前进时仅回放任务提交并清理两端", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--target", "dev", "--label", "release-follow", "--owner", owner);
+	for (const file of ["target-one", "target-two"]) {
+		const advanced = edit(a, file);
+		git(a, "push", "origin", "dev");
+		git(w.path, "merge", "--ff-only", advanced);
+	}
+	const base = git(a, "rev-parse", "dev");
+	const tip = edit(w.path, "task-only");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const latest = edit(a, "target-three");
+	git(a, "push", "origin", "dev");
+	const prepared = call(a, "RELEASE_READY", "prepare-release", ...args, "--target", "dev");
+	assert.equal(prepared.replay.count, 1);
+	assert.equal(git(prepared.replayPath, "rev-parse", "HEAD^"), latest);
+	assert.equal(git(prepared.replayPath, "diff", "--name-only", latest, "HEAD"), "task-only");
+	const task = call(a, "STATUS", "status").tasks.find((item) => item.task === w.task);
+	assert.equal(task.creationBase, w.base);
+	assert.equal(task.base, base);
+	const released = edit(prepared.replayPath, "release-meta");
+	git(a, "merge", "--ff-only", released);
+	git(a, "push", "origin", "dev");
+	const done = call(a, "COMPLETED", "finish", ...args, "--released", released, "--cleanup-remote");
+	assert.ok(done.remoteBranchRemoved && done.localBranchRemoved);
+	assert.equal(git(origin, "rev-parse", "dev"), released);
+	assert.equal(existsSync(prepared.replayPath), false);
+	assert.equal(existsSync(w.path), false);
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.equal(git(origin, "branch", "--list", w.branch), "");
+});
+
+test("发布基线不得越过已进入目标的首笔任务提交，阻断时保留登记", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--target", "dev", "--label", "release-partial", "--owner", owner);
+	const first = edit(w.path, "task-first");
+	git(a, "merge", "--ff-only", first);
+	const advanced = edit(a, "unrelated-after-partial");
+	git(a, "push", "origin", "dev");
+	const tip = edit(w.path, "task-second");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const file = join(a, ".git", "task-worktree-" + w.task + ".json");
+	const before = readFileSync(file, "utf8");
+	call(a, "BLOCKED", "prepare-release", ...args, "--target", "dev");
+	assert.equal(readFileSync(file, "utf8"), before);
+	assert.equal(git(origin, "rev-parse", "dev"), advanced);
+	assert.equal(git(origin, "rev-parse", "refs/heads/" + w.branch), tip);
+	assert.equal(git(w.path, "rev-parse", "HEAD"), tip);
+});
+
 test("两个已推送任务分叉后依次线性交付，保留主目录草稿，验收后按原 SHA 回收", (t) => {
 	const { a, origin } = lab(t);
 	const tasks = ["first", "second"].map((label) => {

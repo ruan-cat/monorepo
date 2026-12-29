@@ -12,6 +12,34 @@ const replayPath = (data) => join(dirname(data.root), basename(data.root) + "-re
 const entries = (raw) => raw.split("\0").filter(Boolean);
 const digest = (report) => createHash("sha256").update(JSON.stringify(report)).digest("hex");
 
+// A release may have fast-forwarded its empty task before the first commit.
+// A newer merge-base alone cannot distinguish this from partial delivery.
+export function releaseBase(root, data, source, before) {
+	const fork = git(root, "merge-base", before, source);
+	if (fork === data.base) return data.base;
+	const reason = "目标已部分包含任务，需核实范围";
+	check(!data.integration && data.creationBase === data.base && fork !== source && fork !== before, reason);
+	linear(root, data.base, fork);
+	const log = git(root, "reflog", "show", "--format=%H%x09%gs", "refs/heads/" + data.branch)
+		.split("\n")
+		.reverse();
+	check(log[0] === data.base + "\tbranch: Created from " + data.base, reason);
+	const targets = new Set(git(root, "reflog", "show", "--format=%H", "refs/heads/" + data.target).split("\n"));
+	let previous = data.base;
+	for (const entry of log.slice(1)) {
+		const [sha, action] = entry.split("\t");
+		if (previous === fork) {
+			check(action.startsWith("commit: ") && git(root, "rev-parse", sha + "^") === fork, reason);
+			ancestor(root, sha, source);
+			return fork;
+		}
+		check(action === "merge " + sha + ": Fast-forward" && targets.has(sha), reason);
+		ancestor(root, previous, sha);
+		previous = sha;
+	}
+	throw Error(reason);
+}
+
 export function sourceSeries(root, data, source, before) {
 	linear(root, data.base, source);
 	check(git(root, "merge-base", before, source) === data.base, "目标已部分包含任务，需核实范围");

@@ -108,6 +108,8 @@ integrate 在目标前进时仅对未共享提交变基，逐提交核对文件�
 
 ### 完整技能发布的分叉收尾
 
+首笔任务提交前若要跟随已经同步的目标，用完整 SHA 在空任务分支上执行 `git merge --ff-only --no-autostash --no-overwrite-ignore <目标完整SHA>`，先核实没有重叠改动。之后目标再前进时，只有任务分支从创建到首笔提交前的每次快进都有记录、各落点可从目标 reflog 核实时，`prepare-release` 才按快进后的分叉点重放，保留原 `creationBase`。首笔成果已进入目标或证据不足仍停止。
+
 任务分支已推送且与 dev 分叉时，先核对任务归属、原提交和最新 dev。获准完整发布后，从主检出运行 `prepare-release --task <编号> --target dev --tip <原完整SHA>`。收到 RELEASE_READY 后，在返回的 `replayPath` 中逐笔核对 dev 基线到 `replay.tip` 的重放链，再审阅后续的发布提交。不要给这个检出另建分支，也不要先执行普通 deliver。
 
 按 [完整技能发布流程](../../release-ai-plugins/references/full-skill-release-workflow.md) 用 `--include` 列出最终发布提交之前的待推提交，预检通过后再执行。验收通过后从主检出运行 `finish --task <编号> --tip <原完整SHA> --released <发布完整SHA>`。两处 SHA 分别对应原进度分支和已发布的最终提交。只有获准删除本任务远端分支时才加 `--cleanup-remote`。核实两处检出、本地分支和远端分支的实际去留。

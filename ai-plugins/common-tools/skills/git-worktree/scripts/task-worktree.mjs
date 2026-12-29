@@ -1,5 +1,6 @@
 import { check, run, git, head, current, idle, clean, ancestor, linear } from "./task-git.mjs";
 import {
+	releaseBase,
 	sourceSeries,
 	replaySeries,
 	openReplay,
@@ -893,6 +894,7 @@ async function main() {
 			ownCheckpoint();
 			if (!includeLocal) requireTarget(root, target, before);
 			check(before !== data.base, "目标未分叉，无需人工整合");
+			if (release) data.base = releaseBase(root, data, tip, before);
 			sourceSeries(root, data, tip, before);
 			if (cancel) {
 				const session = data.integration;
