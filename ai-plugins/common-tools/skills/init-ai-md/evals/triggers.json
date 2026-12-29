@@ -160,6 +160,11 @@
 			"id": "zh-codex-message",
 			"query": "帮我核对全局调度规则在 Codex 插件和普通客户端的分发边界。",
 			"should_trigger": true
+		},
+		{
+			"id": "global-plan-route",
+			"query": "给我的用户级 AGENTS.md 加一句跨项目的提案和交接路由，不要把工作流全文都塞进去。",
+			"should_trigger": true
 		}
 	]
 }

@@ -70,6 +70,26 @@
 			"id": "release-notes",
 			"query": "根据这三条提交写一段发版日志。",
 			"should_trigger": false
+		},
+		{
+			"id": "prepare-phased-changes",
+			"query": "这场大迁移分四阶段，今天只把各组 OpenSpec 工件写齐，不实施。",
+			"should_trigger": true
+		},
+		{
+			"id": "prepare-next-session",
+			"query": "把导出变更写成新线程能接手的工件，代码交给另一个 Agent。",
+			"should_trigger": true
+		},
+		{
+			"id": "prepare-next-session-en",
+			"query": "Prepare this OpenSpec change for another agent to pick up in a fresh session. Leave implementation for later.",
+			"should_trigger": true
+		},
+		{
+			"id": "discuss-large-migration",
+			"query": "这个大工程要不要分阶段交给其他 Agent？只聊利弊，不写工件。",
+			"should_trigger": false
 		}
 	]
 }

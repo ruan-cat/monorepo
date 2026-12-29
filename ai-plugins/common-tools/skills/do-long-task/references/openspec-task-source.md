@@ -37,7 +37,7 @@ openspec/changes/<change-name>/tasks.md
 
 ## 动态任务补全
 
-动态补全不是创建新计划，而是把执行中发现的遗漏任务回写到当前 OpenSpec change 的唯一任务源。
+按 [工件复核](handoff.md#工件复核) 对照用户目标和独立反例。除补漏外，在授权内主动删减冗余、纠正错误任务与验收，记录依据，保留原承诺与失败证据。同步相关工件并严格校验后再实施。
 
 发现缺口时，先判断是否属于当前 `openspec/changes/<change-name>` 范围：
 
@@ -95,7 +95,7 @@ OpenSpec change 根目录不是报告目录。若执行中需要保存过程报�
 
 OpenSpec 负责 change 的规格、设计、任务拆分、验收验证和归档，是长任务的文件记忆来源。
 
-执行 OpenSpec change 时，目标和验收来源优先级为：
+以用户决定和现行契约为准，按以下顺序核对各份材料。顺序不裁决冲突，进度与风险记录只提供证据线索。
 
 1. `proposal.md`
 2. `design.md`

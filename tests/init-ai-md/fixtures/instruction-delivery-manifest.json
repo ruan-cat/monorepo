@@ -26,8 +26,8 @@
 		},
 		{
 			"relativePath": "instructions/common/05-engineering.md",
-			"bytes": 11562,
-			"sha256": "c6e808507c36467c90eee6603b4970be294d079631afa3a4fb55f2ea0ae2230c",
+			"bytes": 11850,
+			"sha256": "46b244b24db0816ebe63e284b0568c497d183e94db6e2fd2cf5aa5470d3e0100",
 			"target": "负责编码或排障的 Agent"
 		},
 		{

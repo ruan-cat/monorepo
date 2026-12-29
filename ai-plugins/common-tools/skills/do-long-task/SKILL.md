@@ -1,6 +1,7 @@
 ---
 name: do-long-task
 description: >-
+  大工程、多阶段或留给新线程、其他 Agent 的工件，即使不实施也准备交接。Prepare handoff before coding.
   当用户要执行、续跑、交接或验收同目录含 spec.md、plan.md、handoff.md 的任务包时使用，包括任务包、交接文档、
   docs/plan、docs/prompts、docs/one-use、简易长任务，以及大约 30 分钟到 1.5 小时、通常一次上下文就能做完的实施计划。
   当复杂开发、修复、重构、迁移、验证或 OpenSpec change 需要跨 checkpoint 持续推进、上下文恢复，或需要把进度与失败记录
@@ -10,7 +11,7 @@ description: >-
   and handoff.md, including docs/plan, docs/prompts, docs/one-use, and 30-minute to 1.5-hour implementation packages.
   Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or
   archive directory. Also use when asked to generate a Claude Code `/goal`, Codex `/goal`, or do-long-task prompt.
-  Do not use for one-off edits, Q&A, formatting, changesets, release notes, or pure planning that has not started execution.
+  Skip one-off edits, Q&A, formatting, changesets, release notes and discussion without deliverables. Prepare a requested handoff even before implementation.
   中断后从 OpenSpec 的 tasks.md 继续执行剩余检查点（checkpoint）时，用本技能恢复进度和推进实施。
 user-invocable: true
 metadata:
@@ -20,15 +21,22 @@ metadata:
 
 # do-long-task
 
-这是一个面向长任务执行的入口 skill。它不负责替你决定“大任务做什么”，而是负责把已经确定的长任务稳定推进到底。
+按用户授权区分准备交接、执行、只读验收和生成提示词。只读时不改工件、不迁移文件。单份简单提案交给官方 `openspec`，纯讨论不启动长任务。
 
 ## 从用户请求选入口
 
+- 「把迁移拆成三组 OpenSpec 变更，写好给新线程接手，今天不动代码。」走 [交接准备](#交接准备)，交付可独立接手的入口、各组快照与风险，到工件验收为止。
 - 「接着做这个目录里的迁移任务包。上次已经做过一轮，启动后先对一下现在的工作区。」走简易包执行。先看交接记录，复核其中的 HEAD、工作区和依赖门，再从计划选一项推进。
 - 「会话压缩过，接着把 `openspec/changes/report-export/tasks.md` 里没做完的任务做完。」走 OpenSpec 恢复。先刷新 change 工件和状态，再选未完成任务，验证通过才勾选。
 - 「帮我验收这个任务包，告诉我还有什么没验证，不改文件。」按对应工件族复核任务和已有验证证据，到证据缺口为止，遵守只读范围。
 - 「给这个迁移任务包写一段约 600 字的 Codex `/goal`，稍后我自己开会话。」按 [提示词生成模式](#提示词生成模式) 交付一段可复制的提示词。
 - 「先聊聊迁移方案，今天先不做。」继续方案讨论。单独写 changeset、更新发版日志、格式化文档也直接按相应短任务处理。
+
+## 交接准备
+
+编写大工程、多阶段工件，或明确交给其他 Agent、新线程时，主动读 [交接与复核](references/handoff.md)。按下方协作声明组织 OpenSpec。每组通过位置门禁，关联变更共用第一组的 `handoff.md`，各组反链并独立维护快照和风险。简易包沿用三文件。只准写指定文件时在其中交接并说明缺口。只授权准备时，回读链接、核对证据和下一步后停止，不实施、不勾实现任务。
+
+**唯一任务源也会错。** 准备、接手、执行和验收时均按 [工件复核](references/handoff.md#工件复核) 区分用户决定、推断和证据，找独立反例。获准写入且目标不变时，主动删减、改正、补齐错误任务与验收并同步相关工件，保留理由。禁止降标，遇到目标或授权冲突只暂停受影响部分。
 
 ## 执行与恢复速查
 
@@ -42,7 +50,7 @@ metadata:
 动手或生成提示词之前，先判定只有一个工件族：
 
 1. 用户点名的目录，或当前目录，有同级 `spec.md`、`plan.md`、`handoff.md`，且不是 OpenSpec change：简易任务包。读取 `references/simple-task-package.md`。任务源只使用 `plan.md`，状态只写入 `handoff.md`。接手时先复核 handoff 的易腐栏，过期则原位改正后再实现。
-2. 用户点名 `openspec/changes/<change>` 或其 `tasks.md`，或当前目录就是该 change：OpenSpec。继续使用下面的 OpenSpec 纪律。
+2. 用户要新建 OpenSpec 工件，或点名 `openspec/changes/<change>`、其 `tasks.md` 或当前变更目录时，按 OpenSpec 处理。新建时主动读 `use-openspec` 并走官方 `openspec`，由官方工作流定位变更目录，无需用户先给路径。
 3. 两边都像：以用户点名的那个目录为准。
 4. 两边都不能唯一确定：先问路径。不要猜，也不要把简易包改写成 OpenSpec。
 
@@ -70,7 +78,7 @@ OpenSpec 提示词保留：读取 OpenSpec 工件、只使用 `tasks.md`、小�
 ## 协作声明
 
 - OpenSpec 工作流交给官方路由 `openspec`（Codex 为 `$openspec`，其他代理为 `/openspec`）。执行 change 时，用它理解 `proposal.md`、`design.md`、`specs/` 和 `tasks.md`。
-- 本仓库的补充规则读 `use-openspec`：文件级任务、试点批次、动态补全。不要把 `use-openspec` 当成创建 proposal、执行 apply 或归档的入口。
+- 准备或接手 OpenSpec 时主动从宿主查读 `use-openspec` 的工件复核、文件级任务、试点批次与动态补全。官方 `openspec` 负责工作流，本技能负责交接与执行纪律。已由对方路由进来就沿用本轮判断，不递归调用或重复创建。缺少补充技能时说明并按本技能复核，缺官方入口时说明受阻的工作流，不自行替代。
 - 项目规则以根目录 `AGENTS.md` 和 `openspec/config.yaml` 为准。不要为了执行 change 先去读 `.agents/skills`、`.claude/skills`、`.codex/skills` 或 `.agent/skills` 里的 `openspec-*` 副本。
 - 当检测到当前任务位于 `openspec/changes/<change>` 下时，必须以当前 OpenSpec 工件链为准，`tasks.md` 是唯一可执行任务源。
 - 长任务执行中发现遗漏任务时，先更新当前 change 的 `tasks.md`，再继续执行。
@@ -80,7 +88,7 @@ OpenSpec 提示词保留：读取 OpenSpec 工件、只使用 `tasks.md`、小�
 
 本门禁只约束 OpenSpec。简易任务包禁止创建 `agent-progress.md` 和 `agent-findings.md`，状态只写该包的 `handoff.md`。
 
-OpenSpec 执行模式下，必须先确定唯一的 OpenSpec change 根目录，再创建或更新 `agent-progress.md` / `agent-findings.md`。
+OpenSpec 交接准备和执行时，逐个确定唯一的 OpenSpec change 根目录，再创建或更新 `agent-progress.md` / `agent-findings.md`。交接入口按 [交接与复核](references/handoff.md) 定位。
 
 规范位置只有两类：
 
@@ -97,7 +105,7 @@ OpenSpec 执行模式下，必须先确定唯一的 OpenSpec change 根目录，
 
 ## 错位文件检查与迁移
 
-执行模式每次启动、恢复、上下文压缩后、创建固定产物前，以及完成前，都要检查工作区内是否已有错位文件。可使用 `rg --files -g agent-progress.md -g agent-findings.md` 或等价文件搜索。
+准备交接和执行模式每次启动、恢复、上下文压缩后、创建固定产物前，以及完成前，都要检查工作区内是否已有错位文件。可使用 `rg --files -g agent-progress.md -g agent-findings.md` 或等价文件搜索。迁移限已授权、归属明确的文件。
 
 对每个命中的 `agent-progress.md` / `agent-findings.md`：
 
@@ -144,7 +152,7 @@ OpenSpec change 再读：
 8. 当前 OpenSpec change 的 `tasks.md`
 9. 先扫描并处理错位的 `agent-progress.md` / `agent-findings.md`
 10. change 根目录的 `agent-progress.md`
-11. change 根目录的 `agent-findings.md`
+11. change 根目录的 `agent-findings.md`，以及从工件链接或目录定位的已有 `handoff.md`
 
 OpenSpec 工件缺失时先补齐，再继续。简易包缺三文件之一时停止，不补齐。
 
@@ -159,7 +167,7 @@ OpenSpec 工件缺失时先补齐，再继续。简易包缺三文件之一时�
 - 代码修改后必须做相关验证。
 - OpenSpec 工件链必须完整维护：先读 `proposal.md`、`design.md`、`specs/*/spec.md`、`tasks.md`，再动手；发现遗漏任务先扩展 `tasks.md`；改变用户可见行为先同步 `specs/*/spec.md`；改变技术路线先同步 `design.md`。
 - 过程报告、进度文档、调研文档若需要保存在当前 OpenSpec change 内，必须放入 `tasks.md` 或项目 OpenSpec 规范明确指定的子目录，并使用 `YY-MMDD-*.md` 命名；不得在 change 根目录散放 markdown。
-- change 根目录只保留 OpenSpec 核心工件、`agent-progress.md`、`agent-findings.md` 以及项目规范明确允许的根级文件；不要把阶段报告、验证报告、调研记录直接写到根目录。
+- change 根目录只保留 OpenSpec 核心工件、`agent-progress.md`、`agent-findings.md`、交接时的固定入口 `handoff.md` 以及项目规范明确允许的根级文件。项目另有限制按 [交接与复核](references/handoff.md) 处理。阶段报告、验证报告、调研记录仍放指定子目录。
 - `agent-progress.md` 固定在 change 根目录，不能移动、改名或日期化；只记录 checkpoint、当前 task、核心进度、验证摘要和下一步，不承载超长执行流水。
 - `agent-findings.md` 固定在 change 根目录，不能移动、改名或日期化；只记录核心痛点、风险、失败索引、禁止重复路径和待办入口，不承载完整长报告。
 - 新建、读取、写入这两个文件前必须先通过位置门禁；若发现仓库根目录、普通 reports 目录、skill 目录或多个任务共用的错位文件，先警告并迁移到具体 active/archive change，再继续执行。

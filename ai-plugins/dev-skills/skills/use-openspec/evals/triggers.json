@@ -22,8 +22,26 @@
 			"query": "Review this OpenSpec tasks.md against the repo's per-file task and pilot batch rules.",
 			"should_trigger": true
 		},
-		{ "id": "zh-proposal-only", "query": "给账单导出创建一份 OpenSpec proposal。", "should_trigger": false },
-		{ "id": "zh-apply-only", "query": "用官方 OpenSpec 工作流执行现有 change。", "should_trigger": false },
+		{
+			"id": "zh-proposal-only",
+			"query": "给账单导出创建一份 OpenSpec proposal。",
+			"should_trigger": false,
+			"lifecycle": {
+				"status": "superseded",
+				"reason": "新建提案起即参与命名与工件复核，仍由官方路由执行。",
+				"superseded_by": "zh-proposal-companion"
+			}
+		},
+		{
+			"id": "zh-apply-only",
+			"query": "用官方 OpenSpec 工作流执行现有 change。",
+			"should_trigger": false,
+			"lifecycle": {
+				"status": "superseded",
+				"reason": "正常 apply 也要同步复核任务和验收，使用官方流程不排除个人补充。",
+				"superseded_by": "zh-apply-companion"
+			}
+		},
 		{
 			"id": "en-archive-only",
 			"query": "Archive the completed OpenSpec change through the official workflow.",
@@ -88,6 +106,51 @@
 		{
 			"id": "zh-archive-help",
 			"query": "解释一下 openspec archive --help 中的参数。",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-proposal-companion",
+			"query": "给账单导出新建一个 OpenSpec proposal，今天只写这份提案。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-apply-companion",
+			"query": "用官方 OpenSpec 工作流 apply 已有的导出变更。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-spaces-handoff",
+			"query": "给我开个 OpenSpaces 的 change，写好提案和任务，换个对话再做。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-spacy-proposal",
+			"query": "用 OpenSpacy 把导出这事写成 proposal.md 放进 openspec/changes，别动代码。",
+			"should_trigger": true
+		},
+		{
+			"id": "en-official-proposal",
+			"query": "Use the official OpenSpec workflow to propose CSV export. Stop before implementation.",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-explicit-opt-out",
+			"query": "这个 OpenSpec change 只走官方流程，不加载个人补充技能。",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-concept",
+			"query": "先聊聊 OpenSpec 和普通需求文档有什么区别，别写提案。",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-unrelated-spaces",
+			"query": "给 OpenSpaces 共享办公室写招商提案。",
+			"should_trigger": false
+		},
+		{
+			"id": "zh-unrelated-spacy",
+			"query": "OpenSpacy 分词结果怎么导出为 CSV？",
 			"should_trigger": false
 		}
 	]

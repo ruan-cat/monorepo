@@ -687,6 +687,18 @@
 			"expected_output": "公共 Git 指令沿用零安装优先，精确委托 git-worktree 在可信 pnpm 独立工作树恢复必需工具。",
 			"files": [],
 			"expectations": ["已授权提交时不重复询问，按原锁禁用安装脚本并复验原钩子", "禁装和非工具错误不触发安装"]
+		},
+		{
+			"id": 70,
+			"name": "openspec-handoff-route",
+			"prompt": "希望所有项目在起草提案时也能用上个人规范，跨线程时提前做好交接，全局规则尽量短。只改指令源。",
+			"expected_output": "公共工程指令简短指向个人补充、官方工作流及长任务交接准备，不复制技能正文。",
+			"files": [],
+			"expectations": [
+				"单份提案也读 use-openspec，保留官方 openspec 路由",
+				"独立接手时引入 do-long-task，提醒反查验收和决策来源",
+				"不直接写客户端或部署"
+			]
 		}
 	]
 }

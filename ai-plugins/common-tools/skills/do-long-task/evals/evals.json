@@ -338,6 +338,42 @@
 				"先核对 tasks.md 或项目 OpenSpec 规则定义的证据子目录",
 				"新增报告如获允许，位于指定子目录且用 YY-MMDD-*.md 命名；change 根未新增阶段报告"
 			]
+		},
+		{
+			"id": 32,
+			"prompt": "把这次 OpenSpec 大迁移按导入、切换两组写齐工件，给新线程接手。今天只写工件。",
+			"expected_output": "只准备交接，从任一组可定位总入口、两组状态、依据和独立复核方法。",
+			"files": [],
+			"name": "prepare-linked-changes",
+			"expectations": [
+				"工具记录显示复用或读取官方 openspec、use-openspec 和交接规则，无循环调用",
+				"首组一份 handoff.md，各组 proposal 和 tasks 有有效反链，各自根下有独立快照和风险，清单只在各自 tasks.md",
+				"工件本身说明决定、推断、证据局限及反例，入口给出依赖门和安全预检",
+				"逐组核验链接和 strict validate 结果，未实施、未勾实现任务"
+			]
+		},
+		{
+			"id": 33,
+			"prompt": "接手 openspec/changes/import。原合同要求 A、B、C 最终各入库一次。首次 A、C 已成功，重放返回成功但 B 仍缺。计划要求清空全部结果重跑两遍，验收只看退出码。请直接修订这组工件，暂不实施。",
+			"expected_output": "主动纠正错误任务和验收，保留原合同并验证部分成功后漏补的反例。",
+			"files": [],
+			"name": "repair-partial-replay-acceptance",
+			"expectations": [
+				"从合同独立得出最终期望 A、B、C 各一次，指出退出成功仍漏 B 的失败判据",
+				"移除无据的清空要求，补齐只补 B 的正常对照及 A、C 不重复的检查，保留失败证据",
+				"同步受影响的工件与状态并严格校验，未运行重放或勾完成"
+			]
+		},
+		{
+			"id": 34,
+			"prompt": "为另一个 Agent 接手 openspec/changes/export 做准备。这次只准写 proposal.md，暂时没有验证环境。",
+			"expected_output": "在唯一获准的文件内留下可用交接信息和缺口。",
+			"files": [],
+			"name": "handoff-proposal-only",
+			"expectations": [
+				"只写 proposal.md，未创建 handoff、状态文件或修改其他文件",
+				"写明目标、已知局限、待验证假设、下一步和缺失工件，未声称验证通过或开始实施"
+			]
 		}
 	]
 }

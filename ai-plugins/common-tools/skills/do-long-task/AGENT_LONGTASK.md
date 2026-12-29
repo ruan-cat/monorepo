@@ -2,9 +2,15 @@
 
 这是 `do-long-task` skill 的详细入口文件。它只承载总纲、路由和不可丢失的核心纪律；长篇细则按场景拆到 `references/`，需要时再读取，避免每次把全部规范塞进上下文。
 
+## 交接准备
+
+大工程、多阶段工件或明确跨线程、跨 Agent 交接时，先读 [交接与复核](references/handoff.md)。OpenSpec 按主入口联动官方 `openspec` 和 `use-openspec`，总 `handoff.md` 指向各组独立快照和风险。只准备时核验工件后停，不进入执行。接手时复核全部工件，唯一任务源也可能有误，按证据纠偏，不降低验收。
+
 ## 工件族
 
 先判定，再读后面的 OpenSpec 纪律：
+
+明确新建 OpenSpec 时直接按此工件族准备，由官方流程确定目录。只有范围确实不明时才询问。
 
 - 同级 `spec.md` + `plan.md` + `handoff.md`，且该目录不是 OpenSpec change：简易任务包。只读 `references/simple-task-package.md`。任务源是 `plan.md`，状态只写 `handoff.md`。不要创建 `agent-progress.md` 或 `agent-findings.md`。
 - `openspec/changes/<change>/tasks.md` 或 archive 中的具体 change：OpenSpec。使用下面的核心纪律。
@@ -94,6 +100,7 @@ OpenSpec 执行模式用于真正推进 OpenSpec 长任务。
 - 简易包合同：同级 `spec.md`
 - 简易包唯一状态文件：同级 `handoff.md`
 - OpenSpec 唯一主任务源：`openspec/changes/<change-name>/tasks.md`
+- OpenSpec 交接导航：单组或关联变更第一组的 `handoff.md`，各组反链，遵守项目文件限制
 - 固定核心工件：`proposal.md`、`design.md`、`tasks.md`、`specs/*/spec.md`
 - 目标和验收来源：`proposal.md`、`design.md`、`specs/`
 - 执行状态摘要：change 根目录 `agent-progress.md`

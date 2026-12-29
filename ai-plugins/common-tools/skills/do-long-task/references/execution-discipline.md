@@ -44,6 +44,7 @@
 - 工作区内全部 `agent-progress.md` / `agent-findings.md` 的位置扫描结果
 - change 根目录的 `agent-progress.md`
 - change 根目录的 `agent-findings.md`
+- 已有的交接入口 `handoff.md`，按 [工件复核](handoff.md#工件复核) 复核任务和验收，未变部分沿用已核实证据
 
 刷新后，先确认 `agent-progress.md` / `agent-findings.md` 位于具体 active/archive change 根目录；若发现错位文件，先警告并迁移或合并，再在规范位置的 `agent-progress.md` 写入当前状态确认。
 

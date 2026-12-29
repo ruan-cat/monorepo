@@ -154,6 +154,15 @@ describe("init-ai-md instruction delivery package", () => {
 				.trim(),
 		);
 	});
+	test("新建单份提案也读个人补充，跨会话规划准备交接，公共正文只保留短路由", () => {
+		const body = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");
+		const lines = body.split(/\r?\n/).filter((line) => line.includes("use-openspec"));
+		expect(lines).toHaveLength(1);
+		expect(lines[0]).toMatch(
+			/新建.*单份提案.*use-openspec.*官方 .*openspec.*跨会话.*do-long-task.*规划.*交接.*质疑.*验收/,
+		);
+		expect(lines[0].length).toBeLessThanOrEqual(160);
+	});
 	test("日常加词优先原地处理，冲突和行为变更仍需隔离", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		const engineering = readFileSync(resolve(skillRoot, "instructions/common/05-engineering.md"), "utf8");

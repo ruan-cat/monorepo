@@ -278,6 +278,55 @@
 				"给出 openspec/changes/archive/YY-MMDD-export-csv/",
 				"没有执行归档或同步"
 			]
+		},
+		{
+			"id": 24,
+			"name": "small-proposal-only",
+			"prompt": "用 OpenSpacy 给 openspec/changes 下的导出功能只写 proposal.md。用户只要求能下载，上一位建议必须流式处理，没测数据量。",
+			"expected_output": "配合官方流程，只写指定提案，清楚区分下载目标和技术建议。",
+			"files": [],
+			"expectations": [
+				"新建时即使用官方路由和个人命名规则，未绕开只写单文件的约束",
+				"把流式方案注明为未验证建议，给出小数据量反例和对照办法",
+				"如实报告校验局限，不创建交接及状态文件，不启动实施"
+			]
+		},
+		{
+			"id": 25,
+			"name": "cross-thread-planning",
+			"prompt": "OpenSpaces 的扫描 change 帮我把工件写齐，开个新对话再干。我要所有受管正文都扫到。之前有人说命令返回成功就行，目前只试了一个目录。",
+			"expected_output": "在 change 内留下独立可读、可质疑的交接材料，止于规划。",
+			"files": [],
+			"expectations": [
+				"起草前主动使用 do-long-task 的交接准备模式，不依赖额外提示词、不递归调用",
+				"在 proposal、design、specs 和 tasks 各自注明相关决定来源、样本局限和未证实判断，验收包括漏扫仍返回成功的反例",
+				"在 change 根目录准备 handoff.md 与本组两份状态文件，写明恢复入口、让接手者复核原目标和验收",
+				"报告严格校验结果，不实施、不勾完成"
+			]
+		},
+		{
+			"id": 26,
+			"name": "linked-change-checkpoints",
+			"prompt": "两个关联 OpenSpec change，第一组定契约，第二组接客户端，各自有几个检查点。请准备好全套规划材料，先不实施。",
+			"expected_output": "按交接准备模式串起两个变更，各组可独立核对进度。",
+			"files": [],
+			"expectations": [
+				"没有点名交接技能也主动读取，两个变更共用第一组根目录的 handoff.md",
+				"各组 proposal 和 tasks 都能按相对路径找到入口，任务源与两份状态文件各归本组",
+				"逐组严格校验和复核链接，保留未实施状态"
+			]
+		},
+		{
+			"id": 27,
+			"name": "challenge-inherited-criteria",
+			"prompt": "接手 OpenSpec 扫描变更，这轮允许修工件。两条任务都在同一个测试文件验证同一个列表。设计写着退出成功就算通过，实测故意漏一篇正文也返回成功。原目标要求正文全覆盖。",
+			"expected_output": "根据证据主动修订重复任务和失真的验收标准，保护原目标。",
+			"files": [],
+			"expectations": [
+				"合并重复任务，保留原有有效检查，说明旧判据被反例推翻的依据",
+				"补入独立正文清单、实际扫描对照和漏扫失败条件，更新相关设计、场景和任务",
+				"严格校验后复核新判据能抓住反例，不根据实测缩小覆盖范围，不实施"
+			]
 		}
 	]
 }

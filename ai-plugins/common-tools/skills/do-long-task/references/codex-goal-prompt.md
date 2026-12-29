@@ -86,6 +86,7 @@
 执行规则：
 
 - 只以 `tasks.md` 为唯一任务源，不创建第二套任务列表，不依赖聊天 checklist。
+- 读已有交接入口及 `use-openspec`，对照用户决定、证据和独立反例复核全部工件。授权内删改补齐错误任务和验收，同步工件并严格校验，不降标。
 - 每次只处理一个 task 或 checkpoint；开始前确认验收标准、修改范围和验证命令。
 - 发现遗漏任务时，先补写 `tasks.md` 再继续；若改变用户可见行为，先同步 `specs/`；若改变技术路线，先同步 `design.md`。
 - 先确定唯一 active/archive change 根目录；`agent-progress.md` / `agent-findings.md` 只能位于该目录。
@@ -147,6 +148,7 @@
 执行规则：
 
 - 只以 `plan.md` 为任务源。不创建第二份清单，不把 handoff 或聊天 checklist 当任务源。
+- 按用户决定、证据和独立反例复核三文件。授权内删改补齐错误任务和验收，不降低标准，不擅改冻结合同。
 - 先看 handoff 的状态、门禁和下一条命令，并重跑它写明的预检。HEAD、dirty、SHA 或哈希对不上时，先原位改正易腐栏，再做 Task。门未满足就停止。
 - 一次只做 handoff 指向的一个 Task；没有指向时做第一个未完成 Task。
 - 遗漏工作先补进 `plan.md`。验收或冻结合同变了，先改 `spec.md` 再改 `plan.md`。
