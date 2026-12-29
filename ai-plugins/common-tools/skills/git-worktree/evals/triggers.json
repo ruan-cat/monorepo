@@ -80,6 +80,16 @@
 			"id": "case-16",
 			"query": "独立任务测试会产生缓存和临时链接，交付后一起回收工作树。",
 			"should_trigger": true
+		},
+		{
+			"id": "case-17",
+			"query": "长期协作已经有几轮成果进入上游，帮我清点各工作树和还在用的分支。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-18",
+			"query": "只介绍仓库的发布日志写作风格，不操作代码。",
+			"should_trigger": false
 		}
 	]
 }

@@ -3,8 +3,10 @@ import { basename, dirname, join } from "node:path";
 import { check, git, run, idle, current, head, linear } from "./task-git.mjs";
 import { checkPullRequests, protectDefault, remoteSnapshot, retireReviewed } from "./task-remote.mjs";
 import { inspectRetention } from "./task-retention.mjs";
-import { sourceSeries } from "./task-replay.mjs";
+import { sourceSeries, checkSourceRefs } from "./task-replay.mjs";
 import view from "./task-view.cjs";
+import { recheckDelivery } from "./task-delivery.mjs";
+import { checkDependents } from "./task-dependencies.mjs";
 
 const present = (path) => !!lstatSync(path, { throwIfNoEntry: false });
 const hasRef = (root, ref) => run(root, ["show-ref", "--verify", "--quiet", ref], [0, 1]).status === 0;
@@ -44,7 +46,7 @@ export function checkReviewedPaths(data, attached = false) {
 // standing in for the task. Keep the original evidence and the actual progress in one receipt.
 export function removeReviewedBranches(
 	record,
-	{ context, owner, tip, reviewFile, receipt, save, verifyBranch, verified },
+	{ context, owner, tip, reviewFile, receipt, save, verifyBranch, verified, localOnly, retentionReason },
 ) {
 	const { root, branch, target, remote, review } = record;
 	const tracking = "refs/remotes/origin/" + branch;
@@ -62,7 +64,7 @@ export function removeReviewedBranches(
 			record.followUp.revision === 0 &&
 			!record.history?.length &&
 			!record.reviewers?.length &&
-			record.kind === "work" &&
+			(record.kind === "work" || (review?.mode === "pr" && ["pr", "long"].includes(record.kind))) &&
 			remote?.name === branch &&
 			remote.tip === tip &&
 			remote.temporary === false &&
@@ -74,12 +76,13 @@ export function removeReviewedBranches(
 			review.target === target &&
 			review.tip === tip &&
 			review.targetTip === record.targetTip &&
-			["equivalent", "superseded"].includes(review.mode),
+			["equivalent", "superseded", "pr"].includes(review.mode),
 		"仅原负责人可收尾具备完整审阅记录的独占任务",
 	);
 	const stage = record.cleanupStage;
 	check(
-		(record.state === "ARCHIVED" && !stage && !record.localBranchRemoved && !record.remoteBranchRemoved) ||
+		(record.state === "ARCHIVED" && stage === "remote" && record.localBranchRemoved && !record.remoteBranchRemoved) ||
+			(record.state === "ARCHIVED" && !stage && !record.localBranchRemoved && !record.remoteBranchRemoved) ||
 			(record.state === "CLEANUP_PENDING" &&
 				["verify", "local", "remote", "sent", "removed"].includes(stage) &&
 				record.localBranchRemoved === ["remote", "sent", "removed"].includes(stage) &&
@@ -105,6 +108,12 @@ export function removeReviewedBranches(
 	if (verified) check(end === verified.targetTip, "目标已变化，请重新审阅");
 	const proof = verified ?? inspectRetention(record, tip, end, reviewFile ?? review).review;
 	check(proof?.mode === review.mode, "归档判定变化，保留原分支");
+	const pr = proof.mode === "pr";
+	if (pr) {
+		for (const key of ["remote", "receiver", "branch", "pr", "merge", "release", "releaseTip"])
+			check(proof.delivery[key] === review.delivery[key], "不得更换已审阅的交付身份");
+		context.delivery = proof.delivery;
+	}
 	const checkLocal = () => {
 		idle(root);
 		check(current(root) === target && head(root) === end, "本地目标已变化，请重新审阅");
@@ -112,12 +121,13 @@ export function removeReviewedBranches(
 	};
 	const snapshot = () => {
 		const live = remoteSnapshot(root);
-		check(live.originId === remote.originId && live.heads.get(target) === end, "origin 或已审阅目标已变化");
+		check(live.originId === remote.originId && (pr || live.heads.get(target) === end), "origin 或已审阅目标已变化");
 		return live.heads.get(branch);
 	};
 	const checkpoint = (step) => {
 		if (step === "sent") {
 			checkLocal();
+			checkDependents(dirname(receipt), record);
 			check(!local(), "本地任务分支已重建，保留远端");
 		}
 		const progress = {
@@ -147,7 +157,8 @@ export function removeReviewedBranches(
 			// A crash between branch -d and the next receipt write is indistinguishable
 			// from a same-tip recreation. Never send a second deletion for that local ref.
 			check(!stage || stage === "verify", "本地分支删除结果不明或已重建，保留现场");
-			sourceSeries(root, record, tip, end);
+			if (pr) checkSourceRefs(root, record, proof.commits[0].source, proof.delivery);
+			else sourceSeries(root, record, tip, end);
 			protectDefault(root, branch);
 			checkPullRequests(root, branch);
 			check(snapshot() === tip, "远端任务变化");
@@ -159,24 +170,24 @@ export function removeReviewedBranches(
 					run(root, ["symbolic-ref", "-q", "refs/heads/" + branch], [0, 1]).status === 1,
 				"须保留已登记的同名上游及原提交",
 			);
+			if (pr) recheckDelivery(record, tip, proof.delivery);
+			checkDependents(dirname(receipt), record);
 			checkpoint("local");
 			git(root, "branch", "-d", "--", branch);
 			check(!local(), "本地分支仍存在");
 		} else check(stage === "local" || stage === "remote", "本地引用与归档记录不符");
+		if (localOnly) {
+			checkLocal();
+			check(!local() && snapshot() === tip, "本地或远端引用变化，保留现场");
+			const keepReason = retentionReason ?? record.keepReason ?? "已按授权回收本地，保留远端";
+			const progress = { localBranchRemoved: true, remoteBranchRemoved: false, cleanupStage: "remote", keepReason };
+			save(receipt, { ...record, ...progress, state: "ARCHIVED", review: proof, targetTip: end });
+			return { ...context, ...progress, status: "ARCHIVED", next: undefined };
+		}
 		checkpoint("remote");
 		check(git(root, "rev-parse", "--verify", tracking) === tip, "远端跟踪分支变化");
-		const refs = git(
-			root,
-			"for-each-ref",
-			"--contains",
-			proof.commits[0].source,
-			"--format=%(refname)",
-			"refs/heads",
-			"refs/remotes",
-			"refs/tags",
-		);
-		check(refs === tracking, "原任务已有其他引用，请核实共享范围");
-		retireReviewed(root, record, checkpoint);
+		checkSourceRefs(root, record, proof.commits[0].source, pr ? proof.delivery : undefined, false);
+		retireReviewed(root, record, checkpoint, pr ? () => recheckDelivery(record, tip, proof.delivery) : undefined);
 	}
 	checkLocal();
 	check(!local() && !snapshot(), "任务引用仍在或已重建");

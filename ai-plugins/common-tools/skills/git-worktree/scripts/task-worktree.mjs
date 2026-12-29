@@ -2,6 +2,7 @@ import { check, run, git, head, current, idle, clean, ancestor, linear } from ".
 import {
 	releaseBase,
 	sourceSeries,
+	checkSourceRefs,
 	replaySeries,
 	openReplay,
 	prepareReplay,
@@ -43,6 +44,8 @@ import {
 
 import view from "./task-view.cjs";
 import { inspectRetention } from "./task-retention.mjs";
+import { recheckDelivery } from "./task-delivery.mjs";
+import { checkDependents, dependencies } from "./task-dependencies.mjs";
 import { checkReviewedPaths, removeReviewedBranches } from "./task-reviewed-cleanup.mjs";
 import { lifecycle, closure, readClosure, transferFollowUp, verifyFinishedDelivery } from "./task-lifecycle.mjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
@@ -138,6 +141,7 @@ function inventory(root, common, registered) {
 				remote: data.remote?.name,
 				reviewedCleanupTip: data.archivePending?.removeReviewed ? data.archivePending.tip : undefined,
 				reviewedTargetTip: data.archivePending?.removeReviewed ? data.archivePending.review?.targetTip : undefined,
+				delivery: data.archivePending?.review?.delivery,
 				publishedTip: data.remote?.tip,
 				originId: data.remote?.originId,
 				createdBy: data.createdBy,
@@ -214,9 +218,9 @@ async function main() {
 				"recover --task <task> --tip <sha> --previous <id> --revision <n> --ended archived|interrupted --runtime idle|notLoaded --observed <ISO> --confirmed [--interruptedTurn <id>]",
 				"relink --path <legacy worktree> --tip <sha> <same recovery evidence, display only>",
 				"update --task <task> --tip <sha> --reviewer <thread>",
-				"inspect-retained --task <task> --tip <sha> [--review-file <json>] (read only)",
+				"inspect-retained --task <task> --tip <sha> [--review-file <json>] (read only, mode pr checks live delivery)",
 				"wrap --task <task> --tip <sha> [--evidence <committed-file> | --review-file <json>]",
-				"wrap --task <task> --tip <sha> [--review-file <json>] --remove-reviewed-branches (explicitly authorized, includes origin)",
+				"wrap --task <task> --tip <sha> [--review-file <json>] --remove-reviewed-local | --remove-reviewed-branches (latter includes origin, explicit authorization)",
 				"publish --task <task> --tip <reviewedSHA> [--temporary] [--label <legacySlug>]",
 				"deliver --target <branch> --task <task> --tip <reviewedSHA> [--direct] [--cleanup-remote] [--defer-cleanup]",
 				"deliver and *-replay accept --include-local <remoteSHA>..<localSHA> for a reviewed linear target range",
@@ -269,6 +273,7 @@ async function main() {
 			validation: { type: "string" },
 			"cleanup-remote": { type: "boolean" },
 			"remove-reviewed-branches": { type: "boolean" },
+			"remove-reviewed-local": { type: "boolean" },
 			"defer-cleanup": { type: "boolean" },
 			confirmed: { type: "boolean" },
 			temporary: { type: "boolean" },
@@ -348,8 +353,13 @@ async function main() {
 		"仅实际收尾并保留远端时记录原因",
 	);
 	const reviewFile = values["review-file"];
-	const removeReviewed = values["remove-reviewed-branches"];
-	check(!removeReviewed || (wrap && !keepReason && !("evidence" in values)), "仅可显式清理已审阅任务的两端分支");
+	const localOnly = values["remove-reviewed-local"];
+	check(!localOnly || !values["remove-reviewed-branches"], "请选择一种审阅回收范围");
+	const removeReviewed = values["remove-reviewed-branches"] || localOnly;
+	check(
+		!removeReviewed || (wrap && (localOnly || !keepReason) && !("evidence" in values)),
+		"审阅回收范围不符，保留原因只能用于保留远端",
+	);
 	check(
 		reviewFile === undefined || ((inspect || wrap) && reviewFile.trim() && !("evidence" in values)),
 		"审阅文件仅用于 inspect-retained 或独立的 wrap 归档",
@@ -417,6 +427,7 @@ async function main() {
 		const primary = realpathSync(registered.split("\0")[0].slice(9));
 		const worktrees = view.project(registered);
 		const tasks = inventory(primary, common, registered);
+		for (const item of tasks) item.dependents = dependencies(tasks, item);
 		for (const item of tasks) {
 			const actual = worktrees.find((w) => w.task === item.task);
 			if (item.integration && !item.integration.removed) {
@@ -457,7 +468,7 @@ async function main() {
 	const path = join(dirname(root), basename(root) + "-" + branch);
 	Object.assign(context, { task, branch, path, label });
 	if (inspect) {
-		// No lock, ownership transfer, network access or changes to the inspected checkout.
+		// No lock, ownership transfer or mutation. Only an explicit PR proof requests live hosted checks.
 		const data = archived ? readClosure(archiveFile, root, task) : JSON.parse(readFileSync(file, "utf8"));
 		const pending = data.archivePending?.removeReviewed && data.archivePending;
 		if (archived || pending) {
@@ -624,6 +635,8 @@ async function main() {
 				tip: values.tip,
 				reviewFile,
 				receipt: archiveFile,
+				localOnly,
+				retentionReason: keepReason,
 				save,
 				verifyBranch,
 				verified,
@@ -681,11 +694,12 @@ async function main() {
 			return resumeCleanup(record, interrupted ? undefined : proof);
 		};
 		if (interrupted) {
+			check(!!interrupted.localOnly === !!localOnly, "请按中断前的范围续办");
 			delete data.archivePending;
 			if (!existsSync(path)) return settleReview(interrupted.review);
 		}
 		const reviewInput = reviewFile ?? interrupted?.review;
-		check(!removeReviewed || reviewInput, "首次清理两端分支必须指定 --review-file");
+		check(!removeReviewed || reviewInput, "首次清理审阅分支必须指定 --review-file");
 		if (action === "finish" && data.delivered && !existsSync(path)) {
 			check(!released && !keepReason && !lstatSync(archiveFile, { throwIfNoEntry: false }), "收尾范围或归档状态不符");
 			const tip = values.tip;
@@ -904,7 +918,7 @@ async function main() {
 				check(git(root, "rev-parse", tracking) === tip, "本地记录显示远端已变化");
 		}
 		let replay = data.replay;
-		const ownCheckpoint = () => {
+		const ownCheckpoint = (proof) => {
 			check(
 				data.createdAt &&
 					owner &&
@@ -912,7 +926,7 @@ async function main() {
 					data.owner === owner &&
 					!data.history?.length &&
 					!data.reviewers?.length &&
-					data.kind === "work" &&
+					(data.kind === "work" || (proof?.mode === "pr" && ["pr", "long"].includes(data.kind))) &&
 					data.remote?.name === branch &&
 					data.remote.originId &&
 					verifyBranch(root, branch, tip, data.remote) &&
@@ -936,12 +950,6 @@ async function main() {
 				!data.delivered && data.remote && !data.remote.temporary && data.phase === "active",
 				"仅归档未合入且保留同名远端的普通任务",
 			);
-			// For full retirement these live checks run immediately before removing the checkout.
-			if (!removeReviewed) {
-				ownCheckpoint();
-				sourceSeries(root, data, tip, before);
-				requireTarget(root, target, before);
-			}
 			review = inspectRetention(data, tip, before, reviewInput).review;
 			check(review, "审阅记录未核实");
 		}
@@ -1048,6 +1056,7 @@ async function main() {
 			let receipt;
 			check(!data.delivered || data.delivered === tip, "与已整合提交不符");
 			if (!archive) ancestor(root, accepted, end);
+			if (!archive || removeReviewed) checkDependents(common, data);
 			if (!archive && data.artifacts) {
 				const { retireArtifacts } = await import("./task-artifacts.mjs");
 				const recheck = () => {
@@ -1087,13 +1096,16 @@ async function main() {
 			if (!archive) ancestor(root, accepted, primary());
 			else {
 				if (review) {
-					ownCheckpoint();
+					ownCheckpoint(review);
 					if (removeReviewed) {
 						protectDefault(root, branch);
 						checkReviewedPaths(data, true);
+						checkDependents(common, data);
 					}
-					requireTarget(root, target, end);
-					sourceSeries(root, data, tip, end);
+					if (review.mode === "pr") recheckDelivery(data, tip, review.delivery);
+					else requireTarget(root, target, end);
+					if (review.mode === "pr") checkSourceRefs(root, data, review.commits[0].source, review.delivery);
+					else sourceSeries(root, data, tip, end);
 					check(
 						primary() === end && !existsSync(join(common, "worktree-archive-" + task + ".json")),
 						"目标变化或归档回执已存在",
@@ -1101,7 +1113,7 @@ async function main() {
 					verify(tip);
 					clean(path, true);
 				} else primary();
-				save(file, { ...data, archivePending: { tip, evidence: values.evidence, review, removeReviewed } });
+				save(file, { ...data, archivePending: { tip, evidence: values.evidence, review, removeReviewed, localOnly } });
 			}
 			if (replay) {
 				ownCheckpoint();
@@ -1124,6 +1136,7 @@ async function main() {
 			}
 			if (!replay && data.remote?.temporary && retainedReason) requireTarget(root, target, end);
 			if (!replay && removeRemote) {
+				checkDependents(common, data);
 				// Only detach our verified temporary tracking pair. Shared branches keep their upstream until local deletion.
 				const detach = verifyBranch(root, branch, tip, data.remote);
 				retire(root, data, tip, tip, cleanupRemote);
@@ -1183,6 +1196,7 @@ async function main() {
 					...(review
 						? {
 								disposition: review.mode,
+								delivery: review.delivery,
 								sourceContained: false,
 								targetTip: end,
 								remoteBranchRemoved: false,
@@ -1195,9 +1209,11 @@ async function main() {
 			}
 			ancestor(root, accepted, primary());
 			verifyBranch(root, branch, tip, data.remote);
+			checkDependents(common, data);
 			git(root, "branch", "-d", "--", branch);
 			run(root, ["show-ref", "--verify", "--quiet", "refs/heads/" + branch], [1]);
 			if (replay && removeRemote) {
+				checkDependents(common, data);
 				context.worktreeRemoved = true;
 				context.localBranchRemoved = true;
 				retire(root, data, tip, accepted, cleanupRemote);

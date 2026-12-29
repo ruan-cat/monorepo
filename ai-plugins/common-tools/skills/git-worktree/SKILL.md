@@ -52,6 +52,8 @@ metadata:
 
 ## 任务归属和收尾
 
+长线程每次确认交付、PR 合入、发布或恢复下一阶段时，用已有授权 [按依赖选择动作](references/task-worktree.md#按依赖选择动作)。默认路径不匹配时，按实际交付位置、独有成果和在用关系分别取证。已合入其他仓库的任务用 [PR 交付证据](references/task-worktree.md#pr-交付证据)。只停受阻动作，继续独立项，不等用户催办或结束对话。
+
 多项交付或清理已经获准时，先按 [并行核验与复用证据](references/task-worktree.md#并行核验与复用证据) 把独立的只读检查分给可用的 fast 子代理。主代理复用结果，继续互不依赖的发布准备。同一目标的合入、推送和回收由一名负责人串行执行。用户禁止派生时不启动子代理。简单核查或无可用名额时直接处理。
 
 向维护线程报障只移交问题。原负责人继续负责现场，直到明确交接并回读新负责人。按任务号把所有 `parentTask` 相同的检出一起核对。已明确要求收全的，复用原授权，逐项回读目标、目录与登记、本地引用、`git ls-remote --heads origin refs/heads/<任务分支>`。查询失败不能当作不存在。缺项写明原因、下一步和负责人。
@@ -64,13 +66,13 @@ metadata:
 - RECHECK_PUBLISH 提示复核阻碍和授权，不自动恢复、推送或删除。COMPLETED 后检查 retainedRemote，明确要保留远端时可在实际收尾命令加 `--keep-reason "跨机查看"`。已关闭任务的 `--follow-up` 只交接复查责任，不接管资源。不要根据旧创建者身份重复派单或重复询问用户。
 - 通用清理预览显示 `blocked / managed-task` 时，按任务号回到本入口。负责人只用受管命令收尾。脚本会同时核对占用、锁、未交付数据和目标包含关系，不能手工跳过阻碍。旧版依赖 `would-remove` 的入口须与 cleanup-agent-resources 4 同步更新。
 - 「已交付但旧任务仍显示 RETAINED」先按 [未包含原提交的任务](references/task-worktree.md#未包含原提交的任务) 运行只读的 `inspect-retained`。原负责人核实每笔提交、每个路径、替代决定与实际验收，自己准备审阅文件。仅回收检出用 `wrap --review-file`，保留两端分支。仅凭目录干净、补丁等价或已有归档都不能重放或删除。
-- 「两棵旧树和本地、远端分支都清掉」明确授权覆盖三处且审阅通过时，逐个任务用 `wrap --task <编号> --tip <原完整SHA> --review-file "<审阅文件>" --remove-reviewed-branches` 一次收尾。已有审阅归档或中断时按 [回执续办](references/task-worktree.md#回执续办) 只补余项。沿用原授权，负责人主动核对实际结果，无需用户逐个催办。只归档、只删除本地或只读时不加该参数。
+- 「两棵旧树和本地、远端分支都清掉」明确授权覆盖三处且审阅通过时，逐个任务用 `wrap --task <编号> --tip <原完整SHA> --review-file "<审阅文件>" --remove-reviewed-branches` 一次收尾。已有审阅归档或中断时按 [回执续办](references/task-worktree.md#回执续办) 只补余项。沿用原授权，负责人主动核对实际结果，无需用户逐个催办。只删除已审阅任务的检出及本地分支用 `--remove-reviewed-local`。只归档或只读时不加删除参数。
 
 - 每组用 git-commit 主动判断旧用法是否失效，提交后核对实际标记再 publish。结束、交接和整合前按 [累计复核](references/task-worktree.md#累计复核) 检查整条任务链，重点查多组叠加才出现的行为变化。不要因已推送就跳过检查。
 
 - 取业务短名和用户看得懂的标题。类型选 `work`、`experiment`、`pr`、`long`。Codex 自动绑定 CODEX_THREAD_ID，其他宿主有稳定会话编号时每次传 `--owner`，无可靠编号不代填。不要把进程号或分支名当负责人。
 - 用途改变用 `update --task <编号> --tip <完整SHA> --title "新名称" --kind long`。不移动目录，不改分支。暂停、接力先按 [操作与恢复](references/task-worktree.md) 登记。
-- 正常结束及用户要求清理时，主动运行 `status`，按 `worktrees` 盘点真实检出，按 `tasks` 查漏。受管任务只处理本轮自建、负责线程一致、已获准收尾的检出。EXTERNAL 表示未匹配任务记录，按 [未登记旧工作树](references/task-worktree.md#未登记旧工作树) 核实原任务和既有清理授权，不因升级重复询问。已由 deliver 或 finish 完成的不重复处理。无成果的空任务或已确认交付的任务用 `wrap --task <编号> --tip <已复核完整SHA>`，逐个确认结果。
+- 正常结束及用户要求清理时，主动运行 `status`，按 `worktrees` 盘点真实检出，按 `tasks` 查漏。受管任务只处理本线程有创建记录、负责线程一致、已获准收尾的检出。跨轮次核对原授权与最新限制。EXTERNAL 表示未匹配任务记录，按 [未登记旧工作树](references/task-worktree.md#未登记旧工作树) 核实原任务和既有清理授权，不因升级重复询问。已由 deliver 或 finish 完成的不重复处理。无成果的空任务或已确认交付的任务用 `wrap --task <编号> --tip <已复核完整SHA>`，逐个确认结果。
 - 实验淘汰先核实证据、复跑步骤和无人依赖。获准保留历史分支并回收目录时，给 wrap 加 `--evidence <已提交的实验记录相对路径>`。其他情况保留并说明下一步。会话结束、文件干净或 PR 关闭都不能单独证明已交付。
 
 ## 其他请求

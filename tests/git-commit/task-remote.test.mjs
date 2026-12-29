@@ -437,6 +437,41 @@ test("短名不接受路径，旧任务保持兼容", () => {
 		assert.throws(() => taskBranch(id, label));
 });
 
+test("续推复用已核实的同源任务回执，首次发布仍保护私有基线", (t) => {
+	const { a, b, origin } = lab(t);
+	const base = git(a, "rev-parse", "HEAD");
+	git(a, "push", "origin", "dev:main");
+	git(origin, "symbolic-ref", "HEAD", "refs/heads/main");
+	const w = call(a, "STARTED", "start", "--label", "continue");
+	const first = edit(w.path, "first");
+	call(a, "PUBLISHED", "publish", ...at(w, first));
+	const next = edit(w.path, "next");
+	git(b, "switch", "--orphan", "replacement");
+	const replacement = edit(b, "replacement");
+	git(b, "push", "origin", "replacement:dev", "--force-with-lease=refs/heads/dev:" + base);
+	call(a, "BLOCKED", "publish", ...at(w, next));
+	git(origin, "update-ref", "-d", "refs/heads/dev", replacement);
+	edit(a, "private");
+	const fresh = call(a, "STARTED", "start", "--label", "private");
+	call(a, "BLOCKED", "publish", ...at(fresh, edit(fresh.path, "job")));
+	assert.equal(git(origin, "branch", "--list", fresh.branch), "");
+	const status = () => call(a, "STATUS", "status", "--remote").tasks.find((item) => item.task === w.task);
+	assert.equal(status().publishCheck, "RECHECK_PUBLISH");
+	const data = { base, target: "dev", branch: w.branch, remote: { name: w.branch, tip: first } };
+	assert.throws(() => publish(a, data, w.branch, next), /缺少可复核的同源发布回执/);
+	git(origin, "update-ref", "refs/heads/" + w.branch, base, first);
+	assert.equal(status().publishCheck, "CHECK_REMOTE");
+	call(a, "BLOCKED", "publish", ...at(w, next));
+	git(origin, "update-ref", "-d", "refs/heads/" + w.branch, base);
+	call(a, "BLOCKED", "publish", ...at(w, next));
+	git(origin, "update-ref", "refs/heads/" + w.branch, first);
+	assert.equal(git(origin, "rev-parse", w.branch), first);
+	call(a, "PUBLISHED", "publish", ...at(w, next));
+	assert.equal(git(origin, "rev-parse", w.branch), next);
+	assert.equal(git(origin, "branch", "--list", "dev"), "");
+	assert.equal(status().publication, "PUBLISHED");
+});
+
 test("发布基线恢复只提示负责人复查，暂停不自动恢复，离线和实时远端明确区分", (t) => {
 	const { a, origin } = lab(t);
 	const owner = process.env.CODEX_THREAD_ID || "worker";

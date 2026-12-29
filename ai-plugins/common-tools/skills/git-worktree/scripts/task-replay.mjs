@@ -50,22 +50,36 @@ function originalsOf(root, data, source, before) {
 
 export function sourceSeries(root, data, source, before) {
 	const originals = originalsOf(root, data, source, before);
+	checkSourceRefs(root, data, originals[0]);
+	return originals;
+}
+
+export function checkSourceRefs(root, data, first, delivery, local = true) {
 	const allowed = ["refs/heads/" + data.branch, "refs/remotes/origin/" + data.branch];
+	if (!local) allowed.shift();
+	const received = new Map();
+	if (delivery) {
+		received.set("refs/remotes/" + delivery.remote + "/" + delivery.branch, delivery.targetTip);
+		if (delivery.release) received.set("refs/tags/" + delivery.release, delivery.releaseTip);
+	}
 	const refs = git(
 		root,
 		"for-each-ref",
 		"--contains",
-		originals[0],
+		first,
 		"--format=%(refname)",
 		"refs/heads",
 		"refs/remotes",
 		"refs/tags",
 	).split("\n");
 	check(
-		refs.every((ref) => allowed.includes(ref)) && allowed.every((ref) => refs.includes(ref)),
+		refs.every(
+			(ref) =>
+				allowed.includes(ref) ||
+				(received.has(ref) && git(root, "rev-parse", "--verify", ref + "^{commit}") === received.get(ref)),
+		) && allowed.every((ref) => refs.includes(ref)),
 		"任务有其他引用或上游缺失",
 	);
-	return originals;
 }
 
 // Automatic delivery keeps the stronger per-commit proof. No checkout is created on a preflight conflict.

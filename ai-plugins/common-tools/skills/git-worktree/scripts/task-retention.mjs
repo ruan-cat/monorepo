@@ -1,5 +1,6 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { check, git, linear, ancestor } from "./task-git.mjs";
+import { verifyDelivery } from "./task-delivery.mjs";
 
 // Keep paths, modes and full blob IDs. Patch IDs alone ignore whitespace and cannot detect a later revert.
 function delta(root, sha) {
@@ -38,8 +39,35 @@ export function inspectRetention(data, tip, targetTip, reviewFile) {
 		"已有整合或归档记录，请先查看 status",
 	);
 	linear(root, base, tip);
-	check(tip !== base && git(root, "merge-base", targetTip, tip) === base, "仅核对原提交未合入、未部分合入的任务");
+	check(tip !== base, "空任务没有可审阅的交付");
 	const refs = { task, tip, target, targetTip };
+	const proof = typeof reviewFile === "string" ? readReview(reviewFile) : reviewFile;
+	if (proof?.mode === "pr") {
+		check(
+			["pr", "work", "long"].includes(data.kind) &&
+				data.remote?.name === data.branch &&
+				data.remote.tip === tip &&
+				data.remote.originId &&
+				!data.remote.temporary &&
+				!data.publishPending,
+			"需要本任务已发布的同名分支和完整回执",
+		);
+		check(
+			Object.entries(refs).every(([key, val]) => proof[key] === val) && note(proof.validation),
+			"审阅的任务、源 SHA、本地目标或验收依据不符",
+		);
+		check(git(root, "merge-base", targetTip, tip) !== tip, "本地目标已包含原提交，先核实既有交付");
+		const { commits, delivery } = verifyDelivery(data, tip, proof.delivery);
+		return {
+			...refs,
+			base,
+			assessment: "PR_VERIFIED",
+			evidenceVerified: true,
+			sourceContained: false,
+			review: { ...refs, mode: "pr", validation: proof.validation, delivery, commits },
+		};
+	}
+	check(git(root, "merge-base", targetTip, tip) === base, "仅核对原提交未合入、未部分合入的任务");
 	const patches = new Map(
 		git(root, "cherry", targetTip, tip, base)
 			.split("\n")
@@ -78,7 +106,6 @@ export function inspectRetention(data, tip, targetTip, reviewFile) {
 		};
 
 	// An archived task can be rechecked after its temporary review file has gone.
-	const proof = typeof reviewFile === "string" ? readReview(reviewFile) : reviewFile;
 	check(
 		Object.entries(refs).every(([key, val]) => proof?.[key] === val),
 		"审阅的任务、源 SHA 或目标已变化",

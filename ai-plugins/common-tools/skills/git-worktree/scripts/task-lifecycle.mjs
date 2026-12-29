@@ -151,13 +151,14 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 	for (const item of tasks) {
 		item.remoteState = remoteState(item.remote, item.publishedTip, item.originId);
 		item.observedRemoteTip = heads.get(item.remote ?? item.publishPending?.name ?? item.branch) ?? null;
+		const verifiedOrigin = live && item.originId && item.originId === live.originId;
 		delete item.originId;
 		if (item.reviewedCleanupTip) {
 			const target = local.get(item.target);
 			item.next =
 				local.get(item.branch) !== item.reviewedCleanupTip ||
 				!target ||
-				(live && (item.remoteState !== "PRESENT" || heads.get(item.target) !== target))
+				(live && (item.remoteState !== "PRESENT" || (!item.delivery && heads.get(item.target) !== target)))
 					? "review-drift"
 					: target === item.reviewedTargetTip
 						? "review-cleanup"
@@ -183,7 +184,10 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 		else if (item.sourceContained) item.next = "review-wrap";
 		else if (item.publication === "PUBLISHED") item.next = "inspect-retained";
 		if (["LOCAL_ONLY", "LOCAL_AHEAD"].includes(item.publication) && !item.sourceContained && !item.replay) {
-			const ready = contains(root, item.base, heads.get(item.target));
+			const ready =
+				verifiedOrigin && !heads.has(item.target) && item.publication === "LOCAL_AHEAD"
+					? contains(root, item.base, item.publishedTip)
+					: contains(root, item.base, heads.get(item.target));
 			const conflict = item.remote ? item.remoteState !== (live ? "PRESENT" : "TRACKED") : !!item.observedRemoteTip;
 			item.publishCheck = conflict
 				? "CHECK_REMOTE"
@@ -238,7 +242,8 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 				remoteState: current === "PRESENT" ? "RETAINED" : current,
 				keepReason: rec.keepReason,
 			};
-			if (rec.review && ["equivalent", "superseded"].includes(rec.disposition)) {
+			if (rec.review && ["equivalent", "superseded", "pr"].includes(rec.disposition)) {
+				if (rec.disposition === "pr") row.delivery = rec.review.delivery;
 				row.sourceContained = false;
 				row.cleanupStage = rec.cleanupStage;
 				row.localState = !row.localTip
@@ -251,7 +256,7 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 				if (
 					["CHANGED", "REAPPEARED"].includes(row.localState) ||
 					["CHANGED", "REAPPEARED", "ORIGIN_CHANGED"].includes(row.remoteState) ||
-					(rec.cleanupStage && live && heads.get(rec.target) !== local.get(rec.target)) ||
+					(rec.cleanupStage && live && !row.delivery && heads.get(rec.target) !== local.get(rec.target)) ||
 					(["verify", "local", "remote"].includes(rec.cleanupStage) && row.remoteState === "ABSENT") ||
 					(rec.cleanupStage === "verify" && !row.localTip) ||
 					(rec.cleanupStage === "local" && row.localTip) ||

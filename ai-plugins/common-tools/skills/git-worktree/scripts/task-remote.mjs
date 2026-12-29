@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { spawnSync } from "node:child_process";
+import { linear } from "./task-git.mjs";
 
 export function taskBranch(task, label) {
 	if (label === undefined) return "task-" + task;
@@ -164,14 +165,14 @@ function deleteTaskRef(root, name, tip) {
 	remote(root, "push", "--porcelain", "--no-follow-tags", "--force-with-lease=" + ref + ":" + tip, "origin", ":" + ref);
 }
 
-export function retireReviewed(root, record, checkpoint) {
+export function retireReviewed(root, record, checkpoint, verifyTarget = requireTarget) {
 	const { branch, target, targetTip, remote: published } = record;
 	if (published.name !== branch || published.tip !== record.tip || !published.originId || branch === target)
 		throw Error("审阅任务与远端分支不匹配");
 	protectDefault(root, branch);
 	checkPullRequests(root, branch);
 	verifyRemote(root, published);
-	requireTarget(root, target, targetTip);
+	verifyTarget(root, target, targetTip);
 	checkpoint("sent");
 	try {
 		deleteTaskRef(root, branch, published.tip);
@@ -193,8 +194,14 @@ export function publish(root, data, name, tip, temporary = false) {
 	if (data.remote) remote(root, "merge-base", "--is-ancestor", data.remote.tip, tip);
 	// Do not expose any other local-only commits from the original base.
 	const target = head(root, data.target);
-	if (!target) throw Error("远端目标分支不存在");
-	if (target !== data.base) {
+	if (!target) {
+		// The previous publication already exposed the base, but never trust a pending push or a resumed checkout.
+		if (!data.remote || data.remote.originId !== originId || data.remote.name !== name || previous !== data.remote.tip)
+			throw Error("远端目标分支不存在，缺少可复核的同源发布回执");
+		linear(root, data.base, previous);
+		linear(root, previous, tip);
+		verifyRemote(root, data.remote);
+	} else if (target !== data.base) {
 		remote(
 			root,
 			"fetch",
