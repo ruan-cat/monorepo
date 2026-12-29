@@ -82,6 +82,7 @@ describe("real Skill resource contracts", () => {
 			"references/batch-pr-script.ts",
 			"references/data-contracts.md",
 			"references/design-spec-template.md",
+			"references/pr-body.md",
 			"references/target-repos.md",
 			"references/workflow-and-template.md",
 		]) {
@@ -96,6 +97,7 @@ describe("real Skill resource contracts", () => {
 			"references/batch-pr-script.ts",
 			"references/data-contracts.md",
 			"references/design-spec-template.md",
+			"references/pr-body.md",
 			"references/target-repos.md",
 			"references/workflow-and-template.md",
 		]);

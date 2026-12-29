@@ -561,5 +561,6 @@ metadata:
 
 - **新增/移除仓库**：改 `references/target-repos.md`
 - **调整执行规范或报告结构**：改 `references/workflow-and-template.md`
+- **调整 PR 正文**：改 `references/pr-body.md`。增删或改名任何参考文件时，同步源码仓 `packages/skill-router-mcp/tests/real-skill-resources.test.ts` 中的逐份加载和完整列表两项断言。
 - **更新脚本模板或自动化执行规范**：改 `references/batch-pr-script.ts`
 - **本文件仅保留入口与流程，不重复维护仓库明细**
