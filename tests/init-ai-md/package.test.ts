@@ -168,7 +168,11 @@ describe("init-ai-md instruction delivery package", () => {
 	test("独立写入主动隔离，复用已有任务并按交付状态回收", () => {
 		const git = readFileSync(resolve(skillRoot, "instructions/common/03-git.md"), "utf8");
 		expect(git).toMatch(/独立写入任务默认自动使用独立 Git Worktree.*无需另问/);
-		expect(git).toMatch(/SQL、Markdown、提示词.*零安装.*隐式安装.*不共享整棵 node_modules.*不自动补装或跳过门禁/);
+		expect(git).toMatch(/SQL、Markdown、提示词.*零安装.*隐式安装.*不共享整棵 node_modules/);
+		expect(git).toMatch(
+			/已授权提交纯文档或 OpenSpec.*git-worktree.*可信 pnpm 独立工作树.*冻结锁文件.*最小门禁依赖.*禁用安装脚本.*无需再问/,
+		);
+		expect(git).toMatch(/复验原钩子.*禁止跳过校验或改共享钩子.*禁装.*混合代码.*非工具故障.*不自动补装/);
 		expect(git).toMatch(
 			/可信的 pnpm 项目.*确需安装.*Global Virtual Store.*worktree-pnpm.mjs.*仅给本次子进程.*全局 pnpm 设置不变/,
 		);

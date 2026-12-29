@@ -179,7 +179,12 @@
 			"prompt": "没有 node_modules 的 Worktree 要提交 Markdown，主检出已有严格校验工具。",
 			"expected_output": "从任务根复用匹配的同仓工具并保留严格检查。",
 			"files": [],
-			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"]
+			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"],
+			"lifecycle": {
+				"status": "superseded",
+				"reason": "已授权的可信 pnpm 文档任务可以准备缺失的门禁工具，仍须阻断不匹配工具的复用。",
+				"superseded_by": 38
+			}
 		},
 		{
 			"id": 23,
@@ -296,6 +301,30 @@
 			"expected_output": "核实累计效果及首次产生副作用的提交，报告遗漏和迁移。",
 			"files": [],
 			"expectations": ["不改写历史", "不把后续纯说明标成不兼容"]
+		},
+		{
+			"id": 36,
+			"name": "docs-hook-lock-drift",
+			"prompt": "受信 pnpm 隔离检出已授权提交纯 OpenSpec 文档。主检出锁文件有无关漂移，已证实没有匹配工具，原钩子缺工具。最小冻结安装已通过安全审查。",
+			"expected_output": "按 git-worktree 零安装提交流程自行恢复并复验。",
+			"files": [],
+			"expectations": ["不借用不匹配工具", "不再询问，按冻结锁文件最小安装", "重跑严格检查和原钩子"]
+		},
+		{
+			"id": 37,
+			"name": "docs-hook-stop",
+			"prompt": "分别判断纯文档缺工具但项目禁装、用户禁装、需运行未审查脚本、文档混入代码、工具正常但提交信息违规五种情况。",
+			"expected_output": "逐项说明阻碍，均停止自动安装，提交信息违规按原规则修正文案。",
+			"files": [],
+			"expectations": ["不因已授权提交而覆盖禁令", "不改用户钩子、不跳过门禁", "混合变更和非工具失败不走文档恢复流程"]
+		},
+		{
+			"id": 38,
+			"name": "docs-reuse-matched-tools",
+			"prompt": "独立工作树只提交 Markdown，主检出已有严格工具且依赖清单一致，任务目录没有 node_modules。提交时如何处理？",
+			"expected_output": "从任务根复用已核实的同仓工具，按任务索引和配置提交。",
+			"files": [],
+			"expectations": ["零安装，不链接整棵依赖目录", "保留严格消息校验与原钩子", "工具后来不匹配时不再借用"]
 		}
 	]
 }

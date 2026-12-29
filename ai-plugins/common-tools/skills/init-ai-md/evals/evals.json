@@ -679,6 +679,14 @@
 			"expected_output": "分别检查插件安装、钩子来源和信任、单次上下文、实际调度和复算。",
 			"files": [],
 			"expectations": ["Magpie 与 skills add 的结果不能证明插件已启用", "不重复注册、不扩大目标，不替其他钩子授信"]
+		},
+		{
+			"id": 69,
+			"name": "docs-hook-recovery",
+			"prompt": "让后续线程提交纯文档时遇到无关锁差异自行处理，不要重装各仓的 Git 钩子。",
+			"expected_output": "公共 Git 指令沿用零安装优先，精确委托 git-worktree 在可信 pnpm 独立工作树恢复必需工具。",
+			"files": [],
+			"expectations": ["已授权提交时不重复询问，按原锁禁用安装脚本并复验原钩子", "禁装和非工具错误不触发安装"]
 		}
 	]
 }

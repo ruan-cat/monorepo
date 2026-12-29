@@ -137,6 +137,7 @@ metadata:
      3. **修改类型**：新增功能 vs 修复 Bug vs 重构 vs 格式化（不同 type 的改动分开）
      4. **修改范围**：前端 vs 后端，依赖升级 vs 行为变更，生产代码 vs 测试代码
    - 如果变更混合在一个文件中，计划使用补丁暂存 (`patch staging`)。
+   - 实际提交纯文档或 OpenSpec 时，分组后先按 [git-worktree 的零安装提交](../git-worktree/references/task-worktree.md#零安装提交) 检查原钩子的工具。清单漂移或缺工具导致无法复用时，在可信且已授权提交的 pnpm 隔离检出按该流程自动准备最小依赖，无需再问。禁装、混合代码、非工具故障或需执行未审查脚本时不自动安装。只拟文案或查询范围不触发安装。
    - **先分组后查询**。只有目标项目的受信配置明确启用 `skillScopes` 时，主代理才按 [本地查询说明](references/command-reference.md#只读查询标题范围) 核对本地包、版本、bin 和根 `--help` 命令表。有明确文件组可用 `--files-from` 预查。仅拟文案不创建临时文件，使用已有输入或实际暂存。普通项目或确认不支持查询的旧版沿用本地规则，不联网、不安装。
 3. **仅暂存属于下一个提交的内容**（暂存区为空时才执行此步）
    - 对于混合变更首选补丁暂存：`git add -p`
@@ -187,7 +188,7 @@ metadata:
    - 实际提交前从技能根运行 `node scripts/compatibility.mjs --message "<消息文件绝对路径>" --verdict compatible --reason "<旧用法仍有效的依据>"`。不兼容时改用 `--verdict breaking --reason "<旧调用为何失效>" --migration "<脚注中实际迁移动作原文>"`。非零先修正判断或文案。无 Node 时逐项人工核对，不省略仓库校验。
    - 优先检查当前仓库是否存在本地 commit 规则：`commitlint.config.*`、`.commitlintrc*`、`package.json` 的 `commitlint` 字段、`commit-msg` hook。
    - 如果仓库存在本地 commitlint 配置或可执行 `commitlint`，必须先对 `commit-message.txt` 做预校验，再允许进入 `git commit`。
-   - 执行已核实的本地 `commitlint --edit "commit-message.txt" --strict`，与项目 hook 使用相同配置和索引。轻量 Worktree 按 [零安装提交](references/task-worktree.md#零安装提交) 复用同仓工具或已核实的严格钩子。缺依赖时停止，不自动安装。
+   - 执行已核实的本地 `commitlint --edit "commit-message.txt" --strict`，与项目 hook 使用相同配置和索引。轻量 Worktree 优先复用匹配工具。若提交期间主检出前进导致工具不可用，回到 [零安装提交](references/task-worktree.md#零安装提交)，恢复后重新核对 HEAD 和暂存内容，重跑严格检查和原钩子。禁止借用不匹配工具、修改共享钩子或绕过门禁。
    - 任何 warning、error 或 rule violation 都视为阻塞，必须先修正文案，再继续。
    - 若仓库要求 scope，必须使用合法 scope；若无法确定合法 scope，停止并说明原因。
    - 普通项目未要求 scope 时优先省略。启用技能范围的项目须逐项核对合法值与实际归属，不能用合法但无关的值替代。

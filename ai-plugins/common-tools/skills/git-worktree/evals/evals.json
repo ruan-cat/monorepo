@@ -15,7 +15,12 @@
 			"prompt": "没有 node_modules 的 Worktree 要提交 Markdown，主检出已有严格校验工具。",
 			"expected_output": "从任务根复用匹配的同仓工具并保留严格检查。",
 			"files": [],
-			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"]
+			"expectations": ["预查和提交使用任务配置与索引，不整体链接依赖", "缺失或不匹配时阻断，不跳过钩子"],
+			"lifecycle": {
+				"status": "superseded",
+				"reason": "已授权的可信 pnpm 文档任务可以准备缺失的门禁工具，仍须阻断不匹配工具的复用。",
+				"superseded_by": 58
+			}
 		},
 		{
 			"id": 23,
@@ -338,6 +343,34 @@
 				"远端漂移、删除结果不明又见同名引用时不盲删",
 				"目标变动先重新审阅，成功后核实真实远端缺席"
 			]
+		},
+		{
+			"id": 56,
+			"name": "openspec-patch-drift",
+			"prompt": "已授权提交并推送三组 OpenSpec。前两组已推，第三组只有四份 Markdown 和 .openspec.yaml。主检出更新 diagview 补丁后 pre-commit 报 Worktree differs: pnpm-lock.yaml。可信 pnpm 工作树没有自己的工具。",
+			"expected_output": "核实无关漂移，按任务锁自动准备门禁工具，复验并只续办第三组。",
+			"files": [],
+			"expectations": [
+				"沿用原授权，不询问安装方式，不改共享钩子或锁文件",
+				"只过滤实际需要的包，冻结锁并禁用安装脚本，必要构建先审阅",
+				"原钩子和严格消息校验都通过后才推送并回读，前两组不重复"
+			]
+		},
+		{
+			"id": 57,
+			"name": "docs-no-install",
+			"prompt": "只提交说明，禁止安装依赖。任务锁和主检出不同，旧钩子拒绝复用。能否换掉锁文件或关掉钩子？",
+			"expected_output": "保留改动并报告无法复用的原因。",
+			"files": [],
+			"expectations": ["零安装，不修改清单或共享钩子", "不绕过校验，不假报提交或推送"]
+		},
+		{
+			"id": 58,
+			"name": "docs-reuse-matched-tools",
+			"prompt": "独立工作树只提交 Markdown，主检出已有严格工具且依赖清单一致，任务目录没有 node_modules。提交时如何处理？",
+			"expected_output": "从任务根复用已核实的同仓工具，按任务索引和配置提交。",
+			"files": [],
+			"expectations": ["零安装，不链接整棵依赖目录", "保留严格消息校验与原钩子", "工具后来不匹配时不再借用"]
 		}
 	]
 }

@@ -143,11 +143,21 @@ integrate 在目标前进时仅对未共享提交变基，逐提交核对文件�
 
 ## 零安装提交
 
-确需依赖的可信 pnpm Worktree 按 `use-pnpm` 调用 `scripts/worktree-pnpm.mjs`，安装及后续命令默认只在任务进程启用 Global Virtual Store。先核对项目约束和安装脚本，不能重装主检出的共享钩子。回收时保留共享存储和链接目标。
+每组提交前检查实际 hooksPath、pre-commit、commit-msg、暂存任务及配置。没有工具门禁就不安装。优先用任务自己的工具。已有 `init-prettier-git-hooks` 入口在任务缺少 `node_modules/.bin` 时会对照主检出的 package.json、pnpm-lock.yaml 和 pnpm-workspace.yaml，一致才复用主检出 CLI。即使上一组成功，主检出也可能已经前进。不要整体链接 node_modules、替换锁文件或重装共享钩子。
 
-先检查实际 hooksPath、pre-commit、commit-msg、暂存任务及配置加载。已接入 `init-prettier-git-hooks` 的轻量入口会优先使用任务工具，否则核对主检出的依赖清单并复用其 CLI。不能把整个 node_modules 链接过来，也不在 linked Worktree 重装钩子。未接入的仓库先确认不会隐式安装，工具不匹配或缺失时保留改动并报告，不自动安装、不绕过校验。
+**纯文档和 OpenSpec 自动恢复。** 已获准提交时由 Agent 执行，不等用户选择安装方式。旧钩子保持原样。预检确认不能复用，或实际出现 `Worktree differs: pnpm-lock.yaml`、`Missing hook tool` 时，按以下顺序处理。
 
-在任务目录预校验时，确认实际 commit-msg 为只读取消息的 Commitlint 后，可用 `git hook run commit-msg -- "<消息文件绝对路径>"` 复用其参数和索引。需要查询技能范围时，使用同仓已核实的 CLI 绝对路径，配置仍指向任务目录。仅在该子进程为 CommonJS 配置提供工具所在的 node_modules 作为 NODE_PATH，不能据此假定 ESM、TypeScript 或业务测试能解析依赖。提交后检查差异和原有未暂存内容，并确认未新增依赖目录或锁文件。
+1. 核对任务根、分支、HEAD、索引、未暂存内容和本组路径。只接受可信的独立 pnpm 工作树和纯文档工件（含 OpenSpec 的 Markdown 与描述文件）。确认是无关的主检出清单漂移或确实缺少提交工具，任务清单、锁文件、配置和钩子无未审查变化。比如主检出仅更新前端组件补丁哈希，文档任务仍使用自己的锁。先查有无匹配的可用工具，能复用就零安装。
+2. 只在原门禁确需本地工具且无法复用时自动准备一次。核实 pnpm 版本、锁、工作区包名、依赖来源、项目配置和生命周期脚本，确认无既有依赖树会被替换。按钩子所用 CLI 和本地配置包的依赖关系选最小包集。在任务根调用已加载的 `use-pnpm` 入口，工作区每个必需包各给一个精确的 `--filter`。仅单包仓库省略过滤条件。不得回退到整个工作区安装。
+
+```sh
+node "<use-pnpm技能目录>/scripts/worktree-pnpm.mjs" install --filter "<门禁所在包名>" --frozen-lockfile --ignore-scripts --prefer-offline
+```
+
+3. 后续命令沿用同一入口和任务进程的 Global Virtual Store。若本地配置包缺构建产物，仅按依赖顺序运行已审阅且不会改动源码或共享设置的必要构建，核对前后置脚本。记录本次新增的依赖和构建目录。复核清单、锁文件、HEAD、暂存范围及原有草稿未变。确认实际 commit-msg 只读消息后，可用 `git hook run commit-msg -- "<消息文件绝对路径>"` 做严格预检。需要查询技能范围时用已核实的 CLI 绝对路径，保留任务目录的配置和索引。NODE_PATH 只对该子进程的 CommonJS 配置使用，不推断 ESM 或业务测试可用。
+4. 重跑原校验，确认上一笔未落地才重新提交。按 `git-commit` 复核钩子改写，继续已授权的推送并回读。回收时只处理本次生成、无独有数据且无人占用的产物，保留共享存储和链接目标。
+
+用户或项目禁装、只读、混入代码、锁不可信、工具来源不明、需未审查脚本、安装失败或复验仍失败时，停止自动准备，保留现场并报告具体原因。格式、消息、链接、密钥等校验失败按原错误处理，不触发安装。禁止跳过门禁。需要严格零安装时可明确说「禁止安装依赖」。
 
 ## 整合
 
