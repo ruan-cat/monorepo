@@ -1,5 +1,12 @@
 # @ruan-cat/vitepress-preset-config 更新日志
 
+## 3.3.3
+
+### Patch Changes
+
+- Updated dependencies [[`12395bc`](https://github.com/ruan-cat/monorepo/commit/12395bca24695e93a02180ebe562d25bd4944f91)]:
+  - @ruan-cat/docs-enhance@0.2.3
+
 ## 3.3.2
 
 ### Patch Changes
