@@ -149,6 +149,40 @@ for (const site of sites) {
 	}
 }
 
+// Start outside the viewport. Scrolling to the diagram first would let DiagView wrap it before Tab.
+for (const fallback of [false, true]) {
+	it(`窄屏暗色首次 Tab 到图表时保持键盘焦点（${fallback ? "兼容路径" : "原生移动"}）`, async () => {
+		const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+		page.setDefaultTimeout(8_000);
+		try {
+			if (fallback) {
+				await page.addInitScript(() => Object.defineProperty(Element.prototype, "moveBefore", { value: undefined }));
+			}
+			await page.goto(new URL("/cases", origins.get("vitepress")).href);
+			await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
+			const canvas = await page.locator(".rdi-viewer-canvas").first().elementHandle();
+			if (!canvas) throw new Error("缺少图表画布");
+			await page
+				.locator("#流转关系 .header-anchor")
+				.evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+			expect(await canvas.getAttribute("data-diagview-init")).toBeNull();
+			await page.keyboard.press("Tab");
+			await page.waitForFunction((el) => el.hasAttribute("data-diagview-init"), canvas);
+			expect(await canvas.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+			await page.keyboard.press("Enter");
+			const modal = page.locator("#diagview-modal.open");
+			await modal.waitFor();
+			await page.waitForFunction(() => history.state?.diagviewModal);
+			await page.keyboard.press("Escape");
+			await modal.waitFor({ state: "hidden" });
+			await page.waitForFunction(() => !history.state?.diagviewModal);
+			expect(await canvas.evaluate((el) => document.activeElement === el)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+}
+
 // Start each entry on a fresh article. Opening a flowchart first can mask the dual-start diagram's first-close bug.
 for (const diagram of ["flowchart LR", "stateDiagram-v2"]) {
 	for (const via of ["SVG", "Enter", "工具栏"]) {
