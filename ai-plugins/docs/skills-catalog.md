@@ -29,7 +29,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息 （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、 暂存变更或将工作拆分为多个提交时使用此技能。每组主动判断旧用法能否继续工作， 不依赖用户提示。确有不兼容变化时同时写 ! 和 BREAKING CHANGE: 迁移说明。 优先针对 git 暂存区（staged）中的文件进行提交，只有当暂存区为空时才考虑整个工作树。 当用户提及【分门别类】关键词时，必须按照本技能的多提交拆分规范， 从文件类型、业务模块、修改类型、修改范围四个维度认真拆分多个提交。 本技能只追加 Assisted-by，不再生成、审核或拦截 Co-authored-by。 emoji/type 只读取本技能 references/commit-types.ts，不要联网查询。 多个 agent 共用同一工作副本时，按 references/shared-worktree-race.md 用 git stash 保存、排序、弹出并清掉自己的提交；提交失败先看状态和 HEAD， 禁止盲目重试或强推。
 
-- [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `3.2.0` · 必要依赖 `cleanup-agent-resources`、`use-pnpm`
+- [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `3.3.0` · 必要依赖 `cleanup-agent-resources`、`use-pnpm`
 
   用途 独立新增或修改文件前隔离任务，包括临时插单、SQL、文档、提示词、多会话并发。 创建或复用 Git Worktree，查看任务进度、远端任务分支、旧对话归档后续接、跨线程交接、跨机接力、合入 dev、线性整合与回收。 Use for isolated edits, parallel worktrees, task handoff, delivery and cleanup. 只读咨询、给现有改动拟提交信息、原地操作不新建工作树。
 
@@ -73,7 +73,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or generating/checking the skill-registry.json discovery manifest for Skill Router MCP. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 skill-registry.json、MCP skill registry 或 registry stale 校验时使用。 完整技能迭代发布涵盖校验、提交、推送、CI、双机更新、同步 main，成功后主动核查仍使用旧规则的活动线程并定向提醒重读。
 
-- [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.6.0` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
+- [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.7.0` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
 
   用途 技能漏选、误触发、选中仍跳步、多技能协作失灵、题目答案可疑、入口臃肿或下游接手失败时主动复核。 在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。
 
