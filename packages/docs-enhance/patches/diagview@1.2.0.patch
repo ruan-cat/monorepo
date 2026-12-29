@@ -1,5 +1,5 @@
 diff --git a/dist/esm/index-DQRtvqbH.js b/dist/esm/index-DQRtvqbH.js
-index 3b4c240039c8864a69e9e46700b8c34367690d43..3986f3f54719019b3e4dc9e3aa7274112ec3c360 100644
+index 3b4c240039c8864a69e9e46700b8c34367690d43..345a9cd65c237d2c1cdb0afb1d9e04ebbb5c6120 100644
 --- a/dist/esm/index-DQRtvqbH.js
 +++ b/dist/esm/index-DQRtvqbH.js
 @@ -3860,3 +3860,3 @@
@@ -538,22 +538,35 @@ index 3b4c240039c8864a69e9e46700b8c34367690d43..3986f3f54719019b3e4dc9e3aa727411
 -    title: "Open fullscreen"
 +    title: "全屏查看"
    }, getIcon("fullscreen", ICONS.fs, styleClass), {
-@@ -9616,3 +9616,3 @@
+@@ -9295,2 +9299,11 @@
+   }
+-  viewport.appendChild(element);
++  // Tab can reach the diagram before its lazy viewport is ready.
++  if (typeof viewport.moveBefore === "function") {
++    viewport.moveBefore(element, null);
++  } else {
++    var focused = element.ownerDocument.activeElement;
++    viewport.appendChild(element);
++    if (element.contains(focused) && element.ownerDocument.activeElement === element.ownerDocument.body) {
++      focused.focus({ preventScroll: true });
++    }
++  }
+@@ -9616,3 +9629,3 @@
      if (!link) {
 -      showErrorToast("Cannot generate share link");
 +      showErrorToast("无法生成分享链接");
        return;
-@@ -9624,3 +9624,3 @@
+@@ -9624,3 +9637,3 @@
          yield navigator.clipboard.writeText(link);
 -        showSuccessToast("Share link copied!");
 +        showSuccessToast("已复制分享链接");
          return;
-@@ -9655,3 +9655,3 @@
+@@ -9655,3 +9668,3 @@
      if (copied) {
 -      showSuccessToast("Share link copied!");
 +      showSuccessToast("已复制分享链接");
      } else {
-@@ -9658,2 +9658,2 @@
+@@ -9658,2 +9671,2 @@
 -      showErrorToast("Failed to copy share link");
 +      showErrorToast("复制分享链接失败");
      }
