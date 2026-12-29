@@ -1,0 +1,39 @@
+# 实施任务
+
+前置条件为 01、02 的离线验收通过。独立线程先看 [实施入口](./design.md#独立实施线程入口)。本阶段完成后仍要区分包级交付与真实环境上线。
+
+## 1. 试点批次（Pilot Batch）
+
+- [ ] [新增] `packages/github-reviewer/server/conversations/commands.ts` - 1.1 解析明确提及、定向追问和维护命令，忽略引用、编辑与自身回声。
+- [ ] [新增] `packages/github-reviewer/tests/commands.test.ts` - 1.2 分别用 PR、Issue、行评和代码块验证 C1 的命令及非命令输入，单独运行后再接入路由。
+
+## 2. 原线程沟通
+
+- [ ] [修改] `packages/github-reviewer/server/core/events.ts` - 2.1 扩充评论、线程、回复关系及 Issue 版本引用，保留 01 工作键。
+- [ ] [修改] `packages/github-reviewer/server/core/router.ts` - 2.2 区分 issue_comment 与 pull_request_review_comment，登记初诊、追问和复核，拒绝错误对象。
+- [ ] [新增] `packages/github-reviewer/server/conversations/authorize.ts` - 2.3 按身份、实时权限与工作项判断可执行动作，令牌失败时拒绝管理操作。
+- [ ] [新增] `packages/github-reviewer/server/conversations/threads.ts` - 2.4 分页回读原发现和回复，核对归属、最新代码、异议和权限后决定是否解决。
+- [ ] [新增] `packages/github-reviewer/server/conversations/reply.ts` - 2.5 生成有提交依据的中文回复，按本 App 标记进行写前检查和重投对账。
+- [ ] [修改] `packages/github-reviewer/server/runtime/coordinator.ts` - 2.6 维护待补充状态和每版本自动互答上限，重启后保持计数，不吞掉独立人工追问。
+
+## 3. Issue 与回归
+
+- [ ] [新增] `packages/github-reviewer/server/issues/triage.ts` - 3.1 读取固定默认分支版本和本仓相似记录，产生分类、证据、补充问题和建议，更新本 App 摘要。
+- [ ] [新增] `packages/github-reviewer/server/issues/labels.ts` - 3.2 核对白名单、仓库现有标签及人工移除历史，缺失权限或无法判断时跳过，独立恢复失败写入。
+- [ ] [修改] `packages/github-reviewer/server/runtime/workflow.ts` - 3.3 注册对话和初诊步骤，复用 02 的模型预算，接回受控复审，分别处理回复、解决和标签的终态。
+- [ ] [新增] `packages/github-reviewer/tests/conversations.worker.test.ts` - 3.4 对 C1、C2、C4 注入跨仓同号、重复事件、重启、机器人循环、权限变化和扩展能力，检查无越权副作用。
+- [ ] [新增] `packages/github-reviewer/tests/triage.worker.test.ts` - 3.5 对 C3 预置源码行、相似事项和标签，核对误判、信息补充、重开、关闭与部分失败。
+- [ ] [新增] `packages/github-reviewer/tests/acceptance.worker.test.ts` - 3.6 串行重放下方贯通样本，再并发处理两个安装，核对最终对象、事件计数、预算和隔离。
+- [ ] [修改] `packages/github-reviewer/THIRD_PARTY_NOTICES.md` - 3.7 补齐对话与 Issue 模块移植记录，逐文件检查来源和附带声明。
+- [ ] [修改] `packages/github-reviewer/README.md` - 3.8 给出配置矩阵、最小权限与可选权限、命令示例、预算与停用、真实验收清单和脱敏回执格式。
+- [ ] [新增] `packages/github-reviewer/docs/acceptance.md` - 3.9 按 R1–R4、P1–P5、C1–C4 记录离线及授权环境回执、实际版本与差距，禁止记录原始私有载荷；未实测的项目标为待验证。
+
+## 验收与交接
+
+复跑 01 的四条包级命令以及 `pnpm --filter @ruan-cat/github-reviewer run test`，验证 test 包含单测和构建后的 Worker 测试。三个 change 逐项运行 `openspec validate <变更名> --strict`。以下预期在执行前固定，每一项独立判断。
+
+1. 获准开发 Bot 提交 A，固定样本有一处双方确认的高影响回归。在开启阻塞时产生一份 REQUEST_CHANGES 和一条行评。作者追问只收到一条同线程解释。
+2. 连推 B、C，A 的迟到回执与重复投递不能覆盖 C。C 修复问题且所需检查通过时，获准的策略产生一份 APPROVE，只解决本 App 的已修复讨论。人工线程保持原状，不合并。
+3. 仅评论模式重放上述样本，所有正式审核事件只能是 COMMENT。取消授权后不得新增写入。模拟外部中断后回读无重复项。
+4. 新 Issue 缺少步骤，先得到一次追问。补充材料后更新原摘要，引用准确行号，只追加允许的分类标签。另一安装的同号事项无变化。
+5. 真实试运行需另行获得目标 GitHub App、测试仓库、Cloudflare 环境和喜鹊用量授权。记录安装和绑定、投递号、SHA、可回读的审核与讨论链接、实际标签、模型用量及撤销开关效果。若缺授权或某项平台能力不可用，交付离线结果并明列线上缺口，不宣称首期已经上线或所有能力实测成功。
