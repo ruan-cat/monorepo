@@ -1,6 +1,8 @@
 # 实施任务
 
-前置条件为 01、02 的离线验收通过。独立线程先看 [实施入口](./design.md#独立实施线程入口)。本阶段完成后仍要区分包级交付与真实环境上线。
+先读 [总交接](../01-26-1229-add-github-reviewer-runtime/handoff.md)、[当前检查点](./agent-progress.md) 与 [风险](./agent-findings.md)。前置条件为 01、02 的离线验收通过。本阶段完成后仍要区分包级交付与真实环境上线。
+
+本组采用上游优先移植。下方许可登记项从首个复制操作起随批更新，末次全面对账。每批在对应测试文件中保留能验证移植一致性和裁剪差异的上游样本，缺文件先补单文件条目。验收时对照固定版本逐项核实来源、调整理由、正反例和许可。若需长证据，存入本变更的 `evidence/YY-MMDD-主题.md`，由进度快照索引。
 
 ## 1. 试点批次（Pilot Batch）
 
@@ -10,16 +12,16 @@
 ## 2. 原线程沟通
 
 - [ ] [修改] `packages/github-reviewer/server/core/events.ts` - 2.1 扩充评论、线程、回复关系及 Issue 版本引用，保留 01 工作键。
-- [ ] [修改] `packages/github-reviewer/server/core/router.ts` - 2.2 区分 issue_comment 与 pull_request_review_comment，登记初诊、追问和复核，拒绝错误对象。
-- [ ] [新增] `packages/github-reviewer/server/conversations/authorize.ts` - 2.3 按身份、实时权限与工作项判断可执行动作，令牌失败时拒绝管理操作。
-- [ ] [新增] `packages/github-reviewer/server/conversations/threads.ts` - 2.4 分页回读原发现和回复，核对归属、最新代码、异议和权限后决定是否解决。
+- [ ] [修改] `packages/github-reviewer/server/core/router.ts` - 2.2 优先移植 src/router.ts、src/agent/issue-events.ts。区分 issue_comment 与 pull_request_review_comment，登记初诊、追问和复核，拒绝错误对象。
+- [ ] [新增] `packages/github-reviewer/server/conversations/authorize.ts` - 2.3 优先移植 src/agent/tools/issue-guards.ts 的操作门槛。按身份、实时权限与工作项判断可执行动作，令牌失败时拒绝管理操作。
+- [ ] [新增] `packages/github-reviewer/server/conversations/threads.ts` - 2.4 优先移植 src/author/comments.ts 的讨论上下文。分页回读原发现和回复，核对归属、最新代码、异议和权限后决定是否解决。
 - [ ] [新增] `packages/github-reviewer/server/conversations/reply.ts` - 2.5 生成有提交依据的中文回复，按本 App 标记进行写前检查和重投对账。
 - [ ] [修改] `packages/github-reviewer/server/runtime/coordinator.ts` - 2.6 维护待补充状态和每版本自动互答上限，重启后保持计数，不吞掉独立人工追问。
 
 ## 3. Issue 与回归
 
-- [ ] [新增] `packages/github-reviewer/server/issues/triage.ts` - 3.1 读取固定默认分支版本和本仓相似记录，产生分类、证据、补充问题和建议，更新本 App 摘要。
-- [ ] [新增] `packages/github-reviewer/server/issues/labels.ts` - 3.2 核对白名单、仓库现有标签及人工移除历史，缺失权限或无法判断时跳过，独立恢复失败写入。
+- [ ] [新增] `packages/github-reviewer/server/issues/triage.ts` - 3.1 优先移植 src/agent/issue-events.ts 和 src/agent/tools/issue.ts 中适用的处理逻辑，裁掉自动修复。读取固定默认分支版本和本仓相似记录，产生分类、证据、补充问题和建议，更新本 App 摘要。
+- [ ] [新增] `packages/github-reviewer/server/issues/labels.ts` - 3.2 优先移植 src/agent/tools/issue.ts 中允许的标签操作。核对白名单、仓库现有标签及人工移除历史，缺失权限或无法判断时跳过，独立恢复失败写入。
 - [ ] [修改] `packages/github-reviewer/server/runtime/workflow.ts` - 3.3 注册对话和初诊步骤，复用 02 的模型预算，接回受控复审，分别处理回复、解决和标签的终态。
 - [ ] [新增] `packages/github-reviewer/tests/conversations.worker.test.ts` - 3.4 对 C1、C2、C4 注入跨仓同号、重复事件、重启、机器人循环、权限变化和扩展能力，检查无越权副作用。
 - [ ] [新增] `packages/github-reviewer/tests/triage.worker.test.ts` - 3.5 对 C3 预置源码行、相似事项和标签，核对误判、信息补充、重开、关闭与部分失败。

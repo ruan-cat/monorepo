@@ -1,5 +1,7 @@
 # GitHub Reviewer 的运行基架
 
+[GitHub Reviewer 总交接](./handoff.md) · 先移植上游实现与测试，再按本阶段规格适配、裁剪。规划允许随实施证据补全。
+
 ## Why
 
 多仓库的 PR 需要独立于开发会话的审阅者。先把 Astro Factory 的事件分派、持久化协调与可恢复工作流移入本仓，证明 Nitro 产物能承载它们。GitHub 负责展示和讨论，服务不依赖常驻 VPS。

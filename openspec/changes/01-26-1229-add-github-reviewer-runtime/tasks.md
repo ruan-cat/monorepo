@@ -1,12 +1,14 @@
 # 实施任务
 
-依赖顺序为运行基架 → PR 审核 → 讨论与 Issue。只在收到实施任务后勾选。每批先写可失败的用例，再完成对应实现。若需要额外文件，先在本清单按单文件补项并严格校验。
+先读 [总交接](./handoff.md)、[当前检查点](./agent-progress.md) 与 [风险](./agent-findings.md)。依赖顺序为运行基架 → PR 审核 → 讨论与 Issue。只在收到实施任务后勾选。每批先写可失败的用例，再完成对应实现。若需要额外文件，先在本清单按单文件补项并严格校验。
+
+本组采用上游优先移植。下方许可登记项从首个复制操作起随批更新，末次全面对账。每批在对应测试文件中保留能验证移植一致性和裁剪差异的上游样本，缺文件先补单文件条目。验收时对照固定版本逐项核实来源、调整理由、正反例和许可。若需长证据，存入本变更的 `evidence/YY-MMDD-主题.md`，由进度快照索引。
 
 ## 1. 试点批次（Pilot Batch）
 
-- [ ] [新增] `packages/github-reviewer/server/core/events.ts` - 1.1 定义 R1、R3 的最小事件、工作键和业务键，禁止包含源码、密钥或安装令牌。
-- [ ] [新增] `packages/github-reviewer/server/core/router.ts` - 1.2 实现纯函数，按安装、仓库、事件类型和动作返回处理或跳过原因，未注册能力不运行。
-- [ ] [新增] `packages/github-reviewer/tests/router.test.ts` - 1.3 用两个安装、重复投递、普通 PR 评论和无关事件核对路由及稳定键，先以仓内 Vitest 在 Node 环境单独运行该文件。
+- [ ] [新增] `packages/github-reviewer/server/core/events.ts` - 1.1 优先移植 src/router.ts、src/review/contracts.ts。定义 R1、R3 的最小事件、工作键和业务键，禁止包含源码、密钥或安装令牌。
+- [ ] [新增] `packages/github-reviewer/server/core/router.ts` - 1.2 优先移植 src/router.ts 的纯判定，去掉 Astro 专属分支。实现纯函数，按安装、仓库、事件类型和动作返回处理或跳过原因，未注册能力不运行。
+- [ ] [新增] `packages/github-reviewer/tests/router.test.ts` - 1.3 优先移植 上游路由测试中适用的夹具，增加触发差异断言。用两个安装、重复投递、普通 PR 评论和无关事件核对路由及稳定键，先以仓内 Vitest 在 Node 环境单独运行该文件。
 
 ## 2. 私有包和构建
 
@@ -24,8 +26,8 @@
 
 - [ ] [新增] `packages/github-reviewer/server/github/app.ts` - 3.1 组合 @octokit/app、octokit，按安装创建最小权限客户端，隔离缓存及撤销状态。
 - [ ] [新增] `packages/github-reviewer/server/routes/github/webhook.post.ts` - 3.2 通过 @octokit/webhooks 对原始字节验签，按 R2 应答并等待持久接收，不等待审核。
-- [ ] [新增] `packages/github-reviewer/server/runtime/coordinator.ts` - 3.3 移植 Factory 协调器，登记任务、去重、合并最新提交、保留人工队列，实现期限恢复和完成通知核对。
-- [ ] [新增] `packages/github-reviewer/server/runtime/workflow.ts` - 3.4 移植 WorkflowEntrypoint 分步执行、重试上限和终态回报，测试替身只在测试装配。
+- [ ] [新增] `packages/github-reviewer/server/runtime/coordinator.ts` - 3.3 优先移植 src/coordination/queue-coordinator.ts、src/review/coordinator.ts。移植 Factory 协调器，登记任务、去重、合并最新提交、保留人工队列，实现期限恢复和完成通知核对。
+- [ ] [新增] `packages/github-reviewer/server/runtime/workflow.ts` - 3.4 优先移植 src/review/workflow.ts 的持久步骤与回调。移植 WorkflowEntrypoint 分步执行、重试上限和终态回报，测试替身只在测试装配。
 - [ ] [新增] `packages/github-reviewer/tests/runtime.worker.test.ts` - 3.5 覆盖 R1、R2 的产物加载、签名、权限、计时和故障注入，断言调用次数。
 - [ ] [新增] `packages/github-reviewer/tests/coordinator.worker.test.ts` - 3.6 覆盖 R3、R4 全部场景，断言恢复前后实例、待办、外发次数与终态。
 - [ ] [新增] `packages/github-reviewer/README.md` - 3.7 写清配置名、权限、启动方式、重送、停用、回滚及后续能力注册点，示例不含实际密钥。
