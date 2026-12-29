@@ -83,6 +83,10 @@ node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完�
 
 ### 回执续办
 
+普通任务用 `finish --task <编号> --tip <原任务完整SHA> --cleanup-remote` 清理后仍显示 CHECK 时，先核对原授权与 `status --thread <线程ID> --remote`。原负责人可重试同一命令。已登记为临时远端的任务沿用原参数。只补完成回执，已有匹配回执时保留原件并移除重复的活动登记。
+
+此入口仅处理已推送的快进或自动重放交付。脚本复查原提交、逐笔重放结果、当前本地和 origin 目标以及原检出、管理目录和两端任务引用。资源仍在或重现、远端不可读、交付证据不足或回执不符时保留现场。收到 COMPLETED 后只用 status 回读，不再执行删除。
+
 例如，2.5 已按审阅结果归档了检出，升级到 2.6 后仍可沿用原 `ARCHIVED` 回执。无需重建目录，先用 `status --remote` 核对 `localState`、`remoteState` 和 `next`。默认归档仍保留两端分支。
 
 从主检出查 `status --thread <线程ID> --remote`。同时看 tasks 和 closed。只有原负责人、任务、原 SHA、目标和授权范围相符才续办。已处理的任务只回读。报障、转交复查或收到通知不转移删除权，也不要求用户重复授权。

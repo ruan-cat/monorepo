@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.0.0"
+  version: "3.0.1"
   dependencies: "cleanup-agent-resources use-pnpm"
 ---
 
@@ -53,6 +53,8 @@ metadata:
 向维护线程报障只移交问题。原负责人继续负责现场，直到明确交接并回读新负责人。按任务号把所有 `parentTask` 相同的检出一起核对。已明确要求收全的，复用原授权，逐项回读目标、目录与登记、本地引用、`git ls-remote --heads origin refs/heads/<任务分支>`。查询失败不能当作不存在。缺项写明原因、下一步和负责人。
 
 中断后先查状态，只补未完成步骤。CLEANUP_PENDING 先复核原任务和已推送目标。仅在确认是本次提交的自有说明、内容已提交且不再占用时移除遗留的 `commit-message.txt`，再继续 finish。长期协作任务保留原类型，分开核对已交付范围和在研成果，不为通过独占检查改成 work。
+
+普通交付清理中断后，若 `status --remote` 仍显示 CHECK，但检出和两端任务分支都已消失，按 [回执续办](references/task-worktree.md#回执续办) 用原 SHA 和原清理范围重试 finish。不要重建检出、手改登记或重发删除。
 
 - 「这个线程可以关了吗」按 [整段会话清点](references/task-worktree.md#整段会话清点) 逐仓查 `status --thread <线程ID>`，有远端且获准读取时加 `--remote`。检查所有轮次的 tasks、closed 和 unattributedRemotes。列出未交付、需复查推送、保留的分支、原因和后续负责人。证据不全就标未知，不因本地登记清零宣称全部清理。
 - RECHECK_PUBLISH 提示复核阻碍和授权，不自动恢复、推送或删除。COMPLETED 后检查 retainedRemote，明确要保留远端时可在实际收尾命令加 `--keep-reason "跨机查看"`。已关闭任务的 `--follow-up` 只交接复查责任，不接管资源。不要根据旧创建者身份重复派单或重复询问用户。

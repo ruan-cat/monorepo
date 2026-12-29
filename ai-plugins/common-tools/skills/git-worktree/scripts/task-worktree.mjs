@@ -44,7 +44,7 @@ import {
 import view from "./task-view.cjs";
 import { inspectRetention } from "./task-retention.mjs";
 import { checkReviewedPaths, removeReviewedBranches } from "./task-reviewed-cleanup.mjs";
-import { lifecycle, closure, readClosure, transferFollowUp } from "./task-lifecycle.mjs";
+import { lifecycle, closure, readClosure, transferFollowUp, verifyFinishedDelivery } from "./task-lifecycle.mjs";
 import { verifyRecovery, changeOwner } from "./handoff.mjs";
 const context = {};
 function verifyBranch(root, branch, tip, remote) {
@@ -679,6 +679,45 @@ async function main() {
 		}
 		const reviewInput = reviewFile ?? interrupted?.review;
 		check(!removeReviewed || reviewInput, "首次清理两端分支必须指定 --review-file");
+		if (action === "finish" && data.delivered && !existsSync(path)) {
+			check(!released && !keepReason && !lstatSync(archiveFile, { throwIfNoEntry: false }), "收尾范围或归档状态不符");
+			const tip = values.tip;
+			const end = verifyFinishedDelivery(data, owner, tip, cleanupRemote);
+			const accepted = data.replay?.tip ?? tip;
+			const record = closure(data, tip, end, accepted, false, undefined, true);
+			if (lstatSync(closedFile, { throwIfNoEntry: false })) {
+				// The previous process may have stopped between saving the receipt and unlinking the registration.
+				const prior = readClosure(closedFile, root, task);
+				check(
+					prior.state === "COMPLETED" &&
+						prior.closedBy === owner &&
+						prior.tip === tip &&
+						prior.target === data.target &&
+						prior.deliveredTip === accepted &&
+						prior.disposition === record.disposition &&
+						(!prior.replay || JSON.stringify(prior.replay) === JSON.stringify(record.replay)) &&
+						prior.worktreeRemoved &&
+						prior.localBranchRemoved &&
+						prior.remoteBranchRemoved &&
+						JSON.stringify(prior.remote) === JSON.stringify(record.remote),
+					"已存在的完成回执与原任务不符",
+				);
+				ancestor(root, accepted, prior.targetTip);
+				ancestor(root, prior.targetTip, end);
+			} else save(closedFile, record);
+			unlinkSync(file);
+			return {
+				...context,
+				status: "COMPLETED",
+				completionReceipt: closedFile,
+				resumed: true,
+				tip: accepted,
+				...(data.replay ? { sourceTip: tip, replay: data.replay } : {}),
+				worktreeRemoved: true,
+				localBranchRemoved: true,
+				remoteBranchRemoved: true,
+			};
+		}
 		if (data.createdAt)
 			check(JSON.parse(readFileSync(join(data.gitDir, "task-owner.json"), "utf8")).task === task, "任务身份不符");
 		if (data.integration) {

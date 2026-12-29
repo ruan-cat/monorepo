@@ -379,6 +379,17 @@
 			"expected_output": "核实快进落点和首笔提交，通过 prepare-release 仅重放自有提交，复验后按原任务和发布提交收尾。",
 			"files": [],
 			"expectations": ["保留创建基线与原进度分支历史", "实际部分合入或快进记录不足时停止，不把 merge-base 当成唯一依据"]
+		},
+		{
+			"id": 60,
+			"name": "finish-after-checkout-and-refs-removed",
+			"prompt": "普通任务自动重放并推送后，已授权的 finish --cleanup-remote 中断。工作树、本地和远端任务分支都已消失，status 仍为 CHECK。用原任务继续收尾。",
+			"expected_output": "先查实时远端和原登记，按原任务 SHA 重试 finish，复核重放和目标后只补完成回执，再回读状态。",
+			"files": [],
+			"expectations": [
+				"保留匹配的已有回执，不重建检出或重复删除",
+				"远端失联、同名分支重现、负责人或交付证据不符时保留登记"
+			]
 		}
 	]
 }

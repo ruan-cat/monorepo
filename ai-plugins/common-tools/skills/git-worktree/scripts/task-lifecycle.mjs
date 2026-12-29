@@ -1,7 +1,9 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { check, git, run } from "./task-git.mjs";
+import { ancestor, check, current, git, head, idle, linear, run } from "./task-git.mjs";
 import { remoteSnapshot, taskBranch } from "./task-remote.mjs";
+import { checkReviewedPaths } from "./task-reviewed-cleanup.mjs";
+import { verifyRemovedReplay } from "./task-replay.mjs";
 import { changeOwner, verifyRecovery } from "./handoff.mjs";
 
 // A closure receipt outlives the active registration. It never grants permission to delete a ref.
@@ -18,6 +20,7 @@ export function closure(data, tip, targetTip, accepted, archive, review, removed
 		tip,
 		targetTip,
 		deliveredTip: archive ? undefined : accepted,
+		replay: !archive && data.replay && !data.replay.mode ? data.replay : undefined,
 		disposition:
 			review?.mode ?? (archive ? "experiment" : data.replay ? "replayed" : tip === data.base ? "empty" : "contained"),
 		state: archive ? "ARCHIVED" : "COMPLETED",
@@ -46,6 +49,54 @@ export function readClosure(file, root, task) {
 		"收尾回执归属异常",
 	);
 	return data;
+}
+
+// A lost finish response is not permission to delete anything a second time. This path
+// can also settle older deliveries whose last durable write was the delivery itself.
+export function verifyFinishedDelivery(data, owner, tip, cleanupRemote) {
+	const { root, branch, target, replay } = data;
+	const remote = data.remote ?? data.removedRemote;
+	const sha = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+	check(
+		data.createdAt &&
+			owner &&
+			data.owner === owner &&
+			data.createdBy === owner &&
+			!data.history?.length &&
+			!data.reviewers?.length &&
+			data.kind === "work" &&
+			data.phase === "active" &&
+			!data.integration &&
+			!data.publishPending &&
+			data.delivered === tip &&
+			data.requirePush === true &&
+			sha.test(data.base) &&
+			tip !== data.base &&
+			remote?.name === branch &&
+			remote.tip === tip &&
+			remote.originId &&
+			(cleanupRemote || remote.temporary === true) &&
+			(replay
+				? data.remote && !data.removedRemote && !replay.mode && sha.test(replay.before) && sha.test(replay.tip)
+				: data.removedRemote && data.remoteBranchRemoved && !data.remote),
+		"仅原负责人可按原 SHA 和清理范围续办已推送的普通交付",
+	);
+	idle(root);
+	check(current(root) === target, "主检出目标变化");
+	const end = head(root);
+	ancestor(root, replay?.tip ?? tip, end);
+	if (replay) verifyRemovedReplay(data, tip);
+	else linear(root, data.base, tip);
+	const live = remoteSnapshot(root);
+	check(live.originId === remote.originId && live.heads.get(target) === end, "origin 或远端交付目标变化");
+	check(!live.heads.has(branch), "远端任务分支仍存在或已重建，禁止重复删除");
+	checkReviewedPaths(data);
+	check(
+		!git(root, "for-each-ref", "--format=%(refname)", "refs/heads/" + branch, "refs/remotes/*/" + branch),
+		"本地任务分支或跟踪引用仍存在，保留现场",
+	);
+	check(current(root) === target && head(root) === end, "复核期间目标变化");
+	return end;
 }
 
 export function transferFollowUp(record, values, owner, recover) {

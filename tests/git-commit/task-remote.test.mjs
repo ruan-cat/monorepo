@@ -852,6 +852,126 @@ test("两个已推送任务分叉后依次线性交付，保留主目录草稿�
 	assert.equal(readFileSync(join(a, "draft"), "utf8"), "unrelated");
 	assert.equal(git(a, "worktree", "list", "--porcelain").split("worktree ").length, 2);
 });
+function interruptedDelivery(t, replay = true) {
+	const { a, b, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "finish-retry", "--owner", owner);
+	const tip = edit(w.path, "task");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	if (replay) {
+		edit(a, "other");
+		git(a, "push", "origin", "dev");
+	}
+	const result = call(a, "PUSHED", "deliver", "--direct", "--defer-cleanup", "--target", "dev", ...args);
+	const file = join(a, ".git", "task-worktree-" + w.task + ".json");
+	const record = JSON.parse(readFileSync(file, "utf8"));
+	const resume = (status) => call(a, status, "finish", "--cleanup-remote", ...args);
+	return { a, b, origin, w, args, tip, delivered: result.tip, file, record, resume };
+}
+
+test("普通收尾中断 旧版自动重放三处均已清理，重验交付后只补回执", (t) => {
+	const { a, origin, w, args, tip, delivered, file, record, resume } = interruptedDelivery(t);
+	assert.notEqual(tip, delivered);
+	git(a, "worktree", "remove", w.path);
+	git(a, "branch", "-d", "--", w.branch);
+	git(a, "push", "origin", "--delete", w.branch);
+	const end = edit(a, "later");
+	git(a, "push", "origin", "dev");
+	writeFileSync(join(a, "draft"), "untouched");
+	const status = () => call(a, "STATUS", "status", "--remote");
+	assert.equal(status().tasks[0].state, "CHECK");
+	call(a, "BLOCKED", "finish", ...args);
+	call(a, "BLOCKED", "finish", "--cleanup-remote", ...at(w, delivered), "--owner", w.owner);
+	for (const change of [
+		{ owner: "someone-else" },
+		{ remote: { ...record.remote, originId: "changed" } },
+		{ replay: { ...record.replay, tip: end } },
+		{ replay: { ...record.replay, count: 2 } },
+		{ requirePush: false },
+	]) {
+		writeFileSync(file, JSON.stringify({ ...record, ...change }));
+		resume("BLOCKED");
+	}
+	writeFileSync(file, JSON.stringify(record));
+	const done = resume("COMPLETED");
+	assert.equal(done.tip, delivered);
+	assert.equal(done.sourceTip, tip);
+	assert.equal(existsSync(file), false);
+	const closed = status();
+	assert.equal(closed.tasks.length, 0);
+	assert.equal(closed.closed[0].state, "COMPLETED");
+	assert.equal(closed.closed[0].deliveredTip, delivered);
+	assert.equal(closed.closed[0].targetTip, end);
+	assert.equal(closed.closed[0].remoteState, "ABSENT");
+	assert.equal(closed.closed[0].localTip, null);
+	assert.equal(git(origin, "rev-parse", "dev"), end);
+	assert.equal(readFileSync(join(a, "draft"), "utf8"), "untouched");
+	// A second interruption after writing the receipt must not replace its timestamps or evidence.
+	const receipt = readFileSync(done.completionReceipt, "utf8");
+	assert.deepEqual(JSON.parse(receipt).replay, record.replay);
+	writeFileSync(file, JSON.stringify(record));
+	writeFileSync(done.completionReceipt, JSON.stringify({ ...JSON.parse(receipt), tip: delivered }));
+	resume("BLOCKED");
+	assert.equal(existsSync(file), true);
+	writeFileSync(done.completionReceipt, receipt);
+	resume("COMPLETED");
+	assert.equal(readFileSync(done.completionReceipt, "utf8"), receipt);
+	assert.equal(existsSync(file), false);
+});
+
+test("普通收尾中断 旧登记不重删同名引用，也不把远端失联或目标漂移当成已清理", (t) => {
+	const { a, b, origin, w, tip, file, resume } = interruptedDelivery(t);
+	git(a, "worktree", "remove", w.path);
+	resume("BLOCKED");
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	git(a, "branch", "-d", "--", w.branch);
+	resume("BLOCKED");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	git(a, "push", "origin", "--delete", w.branch);
+	git(a, "remote", "set-url", "origin", join(b, "unavailable"));
+	resume("BLOCKED");
+	git(a, "remote", "set-url", "origin", origin);
+	git(b, "pull", "--ff-only");
+	edit(b, "remote-only");
+	git(b, "push", "origin", "dev");
+	resume("BLOCKED");
+	git(a, "pull", "--ff-only");
+	git(a, "branch", w.branch, tip);
+	resume("BLOCKED");
+	assert.equal(git(a, "rev-parse", w.branch), tip);
+	assert.equal(existsSync(file), true);
+});
+
+test("普通收尾中断 快进交付在写完成回执时失败，原命令只补登记", (t) => {
+	const { a, w, args, tip, file, resume } = interruptedDelivery(t, false);
+	// Fail the actual atomic receipt rename in this child only, after all three Git operations.
+	const fault = `
+		import fs from "node:fs";
+		import { syncBuiltinESMExports } from "node:module";
+		const rename = fs.renameSync;
+		fs.renameSync = (from, to) => {
+			if (to.endsWith("worktree-closed-${w.task}.json")) throw Error("interrupted receipt");
+			return rename(from, to);
+		};
+		syncBuiltinESMExports();
+	`;
+	const failed = spawnSync(
+		process.execPath,
+		["--import", "data:text/javascript," + encodeURIComponent(fault), cli, "finish", "--cleanup-remote", ...args],
+		{ cwd: a, encoding: "utf8" },
+	);
+	assert.equal(failed.status, 1, failed.stdout + failed.stderr);
+	assert.equal(JSON.parse(failed.stdout).reason, "interrupted receipt");
+	assert.equal(existsSync(w.path), false);
+	assert.equal(JSON.parse(readFileSync(file, "utf8")).removedRemote.tip, tip);
+	const done = resume("COMPLETED");
+	assert.equal(done.resumed, true);
+	assert.equal(done.tip, tip);
+	assert.equal(existsSync(file), false);
+	assert.equal(JSON.parse(readFileSync(done.completionReceipt, "utf8")).disposition, "contained");
+});
+
 test("进度分支冲突或有其他引用时不改目标，不重写远端，不留重放检出", (t) => {
 	const { a, origin } = lab(t);
 	const w = call(a, "STARTED", "start", "--label", "conflict", "--owner", process.env.CODEX_THREAD_ID || "worker");

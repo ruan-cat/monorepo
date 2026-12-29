@@ -40,10 +40,16 @@ export function releaseBase(root, data, source, before) {
 	throw Error(reason);
 }
 
-export function sourceSeries(root, data, source, before) {
+function originalsOf(root, data, source, before) {
 	linear(root, data.base, source);
 	check(git(root, "merge-base", before, source) === data.base, "目标已部分包含任务，需核实范围");
 	const originals = series(root, data.base, source);
+	check(originals.length > 0, "没有任务提交");
+	return originals;
+}
+
+export function sourceSeries(root, data, source, before) {
+	const originals = originalsOf(root, data, source, before);
 	const allowed = ["refs/heads/" + data.branch, "refs/remotes/origin/" + data.branch];
 	const refs = git(
 		root,
@@ -65,6 +71,18 @@ export function sourceSeries(root, data, source, before) {
 // Automatic delivery keeps the stronger per-commit proof. No checkout is created on a preflight conflict.
 export function replaySeries(root, data, source, before, existing, open, context) {
 	const originals = sourceSeries(root, data, source, before);
+	return compareReplay(root, data, originals, source, before, existing, open, context);
+}
+
+// The source refs have already been removed. Recheck the objects without opening a replay checkout.
+export function verifyRemovedReplay(data, source) {
+	const { root, replay } = data;
+	const originals = originalsOf(root, data, source, replay.before);
+	check(originals.length === replay.count, "登记的重放数量不符");
+	compareReplay(root, data, originals, source, replay.before, replay.tip);
+}
+
+function compareReplay(root, data, originals, source, before, existing, open, context) {
 	const expected = originals.map((sha) => {
 		const result = run(root, ["merge-tree", "--write-tree", before, sha], [0, 1]);
 		if (result.status === 1 && !existing) {

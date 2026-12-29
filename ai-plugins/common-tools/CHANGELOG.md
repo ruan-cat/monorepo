@@ -27,6 +27,14 @@
 - **init-ai-md 26.0.0（破坏性变更）**：单入口按意图选择全局、项目或迁移。项目模式只按事实维护根目录 `AGENTS.md`，允许零新增。不再默认清空 `CLAUDE.md` / `GEMINI.md`，不再无条件安装 `record-bug-fix-memory`，不再整节覆盖。公共正文在 `instructions/`。插件市场版本不因此发布。
 - 22.0.0 曾把旧入口清空成重定向，并在事故技能缺失时无条件安装。该行为已由 26.0.0 取代，不再作为待发布行为执行。
 
+## [21.13.1] - 2026-12-29
+
+### Changed
+
+- **git-worktree**：`metadata.version` `3.0.0` -> `3.0.1`。
+- git-worktree 修复普通交付清理中断后登记停留在 CHECK 的问题，按原 SHA 复核交付和远端后补齐完成回执，不重复删除任务分支。
+- 根级 Claude / Cursor marketplace 与 `common-tools` / `dev-skills` / `low-frequency-skill` 的九份三平台 `plugin.json` 版本统一提升至 `21.13.1`。
+
 ## [21.13.0] - 2026-12-29
 
 ### Changed
