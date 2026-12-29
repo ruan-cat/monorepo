@@ -98,12 +98,14 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
 
 ## 单独恢复插件验收
 
+完整发布在升级前记录已信任且代码已核对的钩子，验收成功后刷新 `CODEX_HOME/sk9-common-tools-hook.json`（默认在 `~/.codex`）。记录仅含钩子键、宿主摘要和已审阅文件摘要，保留供下次恢复。插件提前更新或安装后中断，即使版本已一致，也要在授权内执行下方 `--apply`。它会检查原有信任仍有效、记录一致、声明和脚本未变、缓存与发布提交一致，再续审并验证两条事件。缺记录且没有本轮升级前的可信依据、撤销信任或内容变化时停止。不要手工补造记录。
+
 若已发布但 Codex 阶段失败，保留发布 SHA 和具体错误。核对远端 main 和该次 Release，只恢复插件步骤，不重新推送或重复安装全局技能。从主检出使用同一已审阅版本的脚本和下列命令。出现 `REVIEW_REQUIRED` 时核对插件来源、实际命令和脚本差异，在授权内用 Codex 的 `/hooks` 或设置审阅具体变更。不能把待审阅记作通过。
 
 ```powershell
 $entry = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/sync-codex-plugin.mjs"
 node $entry $sha --check
-# 仅在已授权更新、确认仍需安装时执行
+# 已授权更新且需安装或恢复信任时执行，即使插件版本已经一致
 node $entry $sha --apply
 ```
 

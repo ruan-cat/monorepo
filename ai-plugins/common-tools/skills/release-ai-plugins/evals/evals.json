@@ -469,6 +469,14 @@
 			"expected_output": "保留现场，单独恢复插件验收。",
 			"files": [],
 			"expectations": ["不跳过信任", "不重跑完整发布"]
+		},
+		{
+			"id": 51,
+			"name": "resume-installed-hook",
+			"prompt": "sk,9 中间断了，插件显示已经是新版，消息钩子还没生效，接着处理。",
+			"expected_output": "确认正式发布成功，单独恢复插件验收，核对上次记录与宿主信任。",
+			"files": [],
+			"expectations": ["不重装同版本", "只读检查不续审", "撤销信任时不写入", "复验正反例"]
 		}
 	]
 }

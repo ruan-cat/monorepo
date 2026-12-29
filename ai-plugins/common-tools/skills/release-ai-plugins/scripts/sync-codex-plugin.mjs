@@ -1,6 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { lstatSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import {
+	lstatSync,
+	mkdtempSync,
+	readFileSync,
+	realpathSync,
+	readdirSync,
+	renameSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -128,19 +137,53 @@ export function selectPlugins(rows, root) {
 	return result;
 }
 
-export async function verifyActiveHook(server, root, prior) {
+// Keep the last reviewed bundle across plugin upgrades and process restarts.
+// This receipt is evidence only. Codex must still hold the same user approval.
+export function rememberTrust(row, root, path) {
+	if (!path || row.trustStatus !== "trusted" || !row.enabled || !inspectHook(row, root)) return;
+	const temp = path + "." + randomUUID();
+	try {
+		writeFileSync(temp, JSON.stringify({ key: row.key, hash: row.currentHash, approved }), { flag: "wx", mode: 0o600 });
+		renameSync(temp, path);
+	} finally {
+		rmSync(temp, { force: true });
+	}
+}
+
+async function canRenew(server, row, prior, receipt) {
+	const [definition, content, ...extra] = row.currentHash.split("/");
+	if (extra.length || ![definition, content].every((x) => /^sha256:[0-9a-f]{64}$/.test(x))) return false;
+	const { config } = await server.call("config/read", { includeLayers: false });
+	const state = config.hooks?.state?.[row.key];
+	if (state?.trusted_hash !== definition || !/^sha256:[0-9a-f]{64}$/.test(state.trusted_content_hash)) return false;
+	const hash = definition + "/" + state.trusted_content_hash;
+	if (hash === row.currentHash) return false;
+	if (prior?.trusted)
+		return prior.known && prior.key === row.key && prior.command === row.command && prior.hash === hash;
+	if (
+		!receipt ||
+		(prior && (!prior.known || !prior.modified || prior.key !== row.key || prior.command !== row.command))
+	)
+		return false;
+	try {
+		const saved = json(receipt);
+		return (
+			saved.key === row.key &&
+			saved.hash === hash &&
+			Object.entries(approved).every(([file, digest]) => saved.approved?.[file] === digest)
+		);
+	} catch {
+		return false;
+	}
+}
+
+export async function verifyActiveHook(server, root, prior, receipt) {
 	const row = await inventory(server);
 	const known = inspectHook(row, root);
 	let trust = "unchanged";
 	if (row.trustStatus !== "trusted") {
 		check(
-			row.trustStatus === "modified" &&
-				known &&
-				prior?.known &&
-				prior.trusted &&
-				prior.key === row.key &&
-				prior.command === row.command &&
-				prior.hash !== row.currentHash,
+			row.trustStatus === "modified" && known && (prior || receipt) && (await canRenew(server, row, prior, receipt)),
 			"REVIEW_REQUIRED 请单独审阅 common-tools 的 UserPromptSubmit",
 		);
 		// Same single-key upsert as Codex /hooks, only after verifying the previously trusted executable and the new package.
@@ -161,7 +204,9 @@ export async function verifyActiveHook(server, root, prior) {
 			realpathSync(active.sourcePath) === realpathSync(row.sourcePath),
 		"Codex 信任回读不一致",
 	);
-	return { trust, hits: await probe(server, active) };
+	const hits = await probe(server, active);
+	if (receipt) rememberTrust(active, root, receipt);
+	return { trust, hits };
 }
 
 export async function syncPlugins(sha, apply, io) {
@@ -206,7 +251,7 @@ export async function syncPlugins(sha, apply, io) {
 		"Codex 已安装版本或范围变化",
 	);
 	for (const p of after) io.verify(p);
-	const hook = common ? await io.accept(common, apply && updated.includes(common.name) ? prior : null) : null;
+	const hook = common ? await io.accept(common, apply && updated.includes(common.name) ? prior : null, apply) : null;
 	return {
 		status: "verified",
 		plugins: after.map((p) => p.name + "@" + p.version),
@@ -220,6 +265,7 @@ export async function syncPlugins(sha, apply, io) {
 function adapter(sha, cwd) {
 	const home = resolve(process.env.CODEX_HOME || join(homedir(), ".codex"));
 	const cache = (p) => join(home, "plugins/cache", market, p.name, p.version);
+	const receipt = join(home, "sk9-common-tools-hook.json");
 	return {
 		market() {
 			let list;
@@ -237,9 +283,11 @@ function adapter(sha, cwd) {
 		review: (p) =>
 			withCodex(bin, cwd, async (server) => {
 				const row = await inventory(server);
+				rememberTrust(row, cache(p), receipt);
 				return {
 					known: inspectHook(row, cache(p)),
 					trusted: row.trustStatus === "trusted",
+					modified: row.trustStatus === "modified",
 					key: row.key,
 					command: row.command,
 					hash: row.currentHash,
@@ -299,7 +347,8 @@ function adapter(sha, cwd) {
 			);
 		},
 		verify: (p) => verifyTree(sha, p.name, cache(p)),
-		accept: (p, prior) => withCodex(bin, cwd, (server) => verifyActiveHook(server, cache(p), prior)),
+		accept: (p, prior, apply) =>
+			withCodex(bin, cwd, (server) => verifyActiveHook(server, cache(p), prior, apply ? receipt : undefined)),
 	};
 }
 

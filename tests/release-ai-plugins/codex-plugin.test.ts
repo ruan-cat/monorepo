@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { plugin } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/codex-hook-check.mjs";
 import {
 	inspectHook,
+	rememberTrust,
 	selectPlugins,
 	syncPlugins,
 	verifyActiveHook,
@@ -63,6 +64,41 @@ describe("只更新已启用的正式 Git 市场插件", () => {
 		log.length = 0;
 		expect(await syncPlugins(sha, true, io)).toMatchObject({ updated: [] });
 		expect(log).toEqual(["cache", "hook"]);
+	});
+	test("安装后进程中断，恢复时先核缓存，只在 apply 模式续审，不重装", async () => {
+		const { io, log } = fixture();
+		const { server, row, prior, writes } = host();
+		const dir = mkdtempSync(join(tmpdir(), "hook-resume-"));
+		dirs.push(dir);
+		const receipt = join(dir, "receipt.json");
+		await expect(
+			syncPlugins(sha, true, {
+				...io,
+				review() {
+					rememberTrust({ ...row, trustStatus: "trusted", currentHash: prior.hash }, common, receipt);
+					return prior;
+				},
+				accept() {
+					throw Error("interrupted");
+				},
+			}),
+		).rejects.toThrow("interrupted");
+		log.length = 0;
+		const restarted = {
+			...io,
+			accept(_plugin: unknown, previous: unknown, apply: boolean) {
+				expect(previous).toBeNull();
+				return verifyActiveHook(server, common, previous, apply ? receipt : undefined);
+			},
+		};
+		await expect(syncPlugins(sha, false, restarted)).rejects.toThrow("REVIEW_REQUIRED");
+		expect(writes).toHaveLength(0);
+		expect(await syncPlugins(sha, true, restarted)).toMatchObject({
+			updated: [],
+			hook: { trust: "renewed", hits: [1, 0] },
+		});
+		expect(writes).toHaveLength(1);
+		expect(log).toEqual(["cache", "cache"]);
 	});
 	test("仅市场目录激活被 Windows 拒绝时使用当前提交的临时源", async () => {
 		const { io, log } = fixture();
@@ -138,6 +174,10 @@ afterEach(() => {
 	for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
+const definition = "sha256:6c2191514cb3f68fafcfb2474e91751c3ef8fbc2c1773e26e6e78e6a2851a9ae";
+const oldContent = "sha256:58d543b99d24472882998161b78290b75e81591e0dbb6eaa8da490022080e802";
+const newContent = "sha256:1aec108b8e9d0b8e285ca9690a8ac16d3e74bb4a83dc00eb7df099c31e6b0700";
+
 function host() {
 	const sourcePath = join(common, hooks);
 	const command = JSON.parse(readFileSync(sourcePath, "utf8")).hooks.UserPromptSubmit[0].hooks[0].command;
@@ -153,9 +193,15 @@ function host() {
 		command,
 		timeoutSec: 3,
 		trustStatus: "modified",
-		currentHash: "new-reviewed-bundle",
+		currentHash: definition + "/" + newContent,
 	};
-	const prior = { trusted: true, known: true, hash: "old-reviewed-bundle", command, key: row.key };
+	const prior = {
+		trusted: true,
+		known: true,
+		hash: definition + "/" + oldContent,
+		command,
+		key: row.key,
+	};
 	const writes: unknown[] = [];
 	const events: unknown[] = [];
 	let count = 0;
@@ -164,6 +210,10 @@ function host() {
 		async call(method: string, params: any) {
 			if (method === "hooks/list")
 				return { data: [{ hooks: [params.threadId ? { ...row, currentHash: "definition-only" } : row] }] };
+			if (method === "config/read") {
+				const state = { [row.key]: { trusted_hash: definition, trusted_content_hash: oldContent } };
+				return { config: { hooks: { state } } };
+			}
 			if (method === "config/batchWrite") {
 				writes.push(params);
 				row.trustStatus = "trusted";
@@ -204,6 +254,51 @@ function host() {
 }
 
 describe("只延续已审阅且执行代码未变的插件钩子", () => {
+	test.each(["unchanged", "missing-trust", "changed-history", "changed-script", "corrupt-receipt"])(
+		"从已信任的 21.13.1 恢复到 21.15.0：%s",
+		async (scenario) => {
+			const { server, writes, prior, row } = host();
+			const dir = mkdtempSync(join(tmpdir(), "hook-receipt-"));
+			dirs.push(dir);
+			const receipt = join(dir, "receipt.json");
+			rememberTrust({ ...row, trustStatus: "trusted", currentHash: prior.hash }, common, receipt);
+			if (scenario === "corrupt-receipt") writeFileSync(receipt, "{");
+			if (scenario === "changed-script") {
+				const contents = readFileSync(receipt, "utf8");
+				const digest = "927fad155a6d2ea21e6a6a9fa0dfe81e8c55221effc6d838782649346d0d971e";
+				expect(contents).toContain(digest);
+				writeFileSync(receipt, contents.replace(digest, "0".repeat(64)));
+			}
+			const scopedServer = {
+				...server,
+				async call(method: string, params: any) {
+					if (method === "config/read" && scenario === "missing-trust") return { config: {} };
+					if (method === "config/read" && scenario === "changed-history")
+						return {
+							config: {
+								hooks: {
+									state: {
+										[row.key]: {
+											trusted_hash: definition,
+											trusted_content_hash: newContent,
+										},
+									},
+								},
+							},
+						};
+					return server.call(method, params);
+				},
+			};
+			if (scenario !== "unchanged") {
+				await expect(verifyActiveHook(scopedServer, common, null, receipt)).rejects.toThrow();
+				expect(writes).toHaveLength(0);
+				return;
+			}
+			expect(await verifyActiveHook(scopedServer, common, null, receipt)).toEqual({ trust: "renewed", hits: [1, 0] });
+			expect(await verifyActiveHook(scopedServer, common, null, receipt)).toEqual({ trust: "unchanged", hits: [1, 0] });
+			expect(writes).toHaveLength(1);
+		},
+	);
 	test("只更新目标键，回读后用临时会话验证正反例，复查不重复写", async () => {
 		const { server, writes, prior, row } = host();
 		expect(await verifyActiveHook(server, common, prior)).toEqual({ trust: "renewed", hits: [1, 0] });
