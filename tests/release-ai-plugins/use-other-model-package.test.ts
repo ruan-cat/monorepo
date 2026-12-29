@@ -238,6 +238,8 @@ describe("use-other-model 隔离发布包", () => {
 		expect(batch).toMatch(/ls-tree -r --full-tree.*git show/);
 		expect(first).toMatch(/已获准.*允许下一层.*分工、回收和验收.*名额.*普通执行者.*禁止再委托/);
 		expect(first).toMatch(/等待调用返回.*空状态.*不能证明执行完成.*只跟进缺少回执/);
+		expect(first).toMatch(/另一项的原标识.*继续等待.*超时.*不减少.*取消.*未完成项/);
+		expect(first).toMatch(/派出数.*已收回数.*已复核数.*每项成功返回.*独立证据/);
 		expect(first).toMatch(/两个任务标识.*实际限额.*启动错误.*授权依据/);
 		expect(first).toMatch(/派完两项.*不要直接等待.*每项.*实测值.*再等待.*依赖新产物/);
 		expect(first).toMatch(/独立复核.*回执.*自己的实测值.*转述.*待核验/);
