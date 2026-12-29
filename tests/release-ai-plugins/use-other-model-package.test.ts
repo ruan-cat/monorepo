@@ -242,8 +242,23 @@ describe("use-other-model 隔离发布包", () => {
 		expect(first).toMatch(/派完两项.*不要直接等待.*每项.*实测值.*再等待.*依赖新产物/);
 		expect(first).toMatch(/独立复核.*回执.*自己的实测值.*转述.*待核验/);
 		expect(first).toMatch(/实际入口.*原始字节.*提交号.*文件名.*不能证明/);
+		expect(first).toMatch(/自查为 0.*非零.*ls-tree -r --full-tree.*不一致.*未核验/);
 		expect(first).toMatch(/affordable.*Fast.*实际型号.*停止扩展/);
 		expect(batch).toContain("git show <SHA>:<路径>");
+	});
+
+	test("从子目录核验提交时能看到根目录的注册表与所有技能入口", () => {
+		const nested = join(repo, skillPath);
+		const sha = execute("git", ["log", "-1", "--format=%H", "--end-of-options", "HEAD", "--"], nested).trim();
+		expect(sha).toBe(execute("git", ["rev-parse", "HEAD"], repo).trim());
+		const paths = new Set(
+			execute("git", ["ls-tree", "-r", "--full-tree", "--name-only", sha, "--", "ai-plugins"], nested)
+				.trim()
+				.split(/\r?\n/),
+		);
+		expect(paths.has(registryPath)).toBe(true);
+		expect(baselineRegistry.length).toBeGreaterThan(0);
+		expect(baselineRegistry.filter(({ entry }) => !paths.has(entry))).toEqual([]);
 	});
 
 	test("候选快照只带入目标技能，隔离其他技能的工作区改动", () => {

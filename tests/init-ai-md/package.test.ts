@@ -299,6 +299,7 @@ describe("init-ai-md instruction delivery package", () => {
 		expect(route).toMatch(/当前生效.*技能正文.*待审提交.*旧规则.*版本差异.*不越界/);
 		expect(route).toMatch(/两个任务标识或查明限额.*再开始自己的核验/);
 		expect(route).toMatch(/收齐回执.*逐项独立复核.*自己的核验依据.*未核验/);
+		expect(route).toMatch(/零结果.*矛盾.*重查/);
 		expect(route).toMatch(/限定低成本.*先核实低价.*Fast.*不能只凭速度/);
 	});
 
