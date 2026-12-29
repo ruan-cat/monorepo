@@ -244,6 +244,7 @@ describe("use-other-model 隔离发布包", () => {
 		expect(first).toMatch(/派完两项.*不要直接等待.*每项.*实测值.*再等待.*依赖新产物/);
 		expect(first).toMatch(/独立复核.*回执.*自己的实测值.*转述.*待核验/);
 		expect(first).toMatch(/实际入口.*原始字节.*提交号.*文件名.*不能证明/);
+		expect(first).toMatch(/技能目录.*注册表.*指令分发.*正文路径.*目标客户端.*技能数不能证明/);
 		expect(first).toMatch(/自查为 0.*非零.*ls-tree -r --full-tree.*不一致.*未核验/);
 		expect(first).toMatch(/affordable.*Fast.*实际型号.*停止扩展/);
 		expect(batch).toContain("git show <SHA>:<路径>");
