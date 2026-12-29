@@ -85,6 +85,16 @@
 			"id": "codex-dispatch-hook",
 			"query": "准备发布 common-tools 的 Codex 消息钩子，先做清单和安装预检。",
 			"should_trigger": true
+		},
+		{
+			"id": "sk9-codex-verify",
+			"query": "这次技能走完 sk,9，连 Codex 插件刷新和消息钩子的生效都给我核实了。",
+			"should_trigger": true
+		},
+		{
+			"id": "codex-data-check",
+			"query": "帮我核对这次报名和签到，另外检查物资借还数量，只要编号。",
+			"should_trigger": false
 		}
 	]
 }

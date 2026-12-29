@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 const connect = "install-skills/scripts/connect-client.mjs";
 const release = "release-ai-plugins/scripts/complete-release.mjs";
+const codex = "release-ai-plugins/scripts/sync-codex-plugin.mjs";
 const catalog = "release-ai-plugins/scripts/check-release-catalog.mjs";
 const sync = "init-ai-md/scripts/sync-instructions.mjs";
 const clients = "init-ai-md/scripts/optional-clients.mjs";
@@ -23,7 +24,16 @@ beforeEach(() => {
 		writeFileSync(path, text);
 	}
 	const source = resolve(import.meta.dirname, "../../../ai-plugins/common-tools/skills");
-	for (const file of [connect, release, catalog, sync, clients, "init-ai-md/scripts/compare-outside.mjs"]) {
+	for (const file of [
+		connect,
+		release,
+		catalog,
+		codex,
+		"release-ai-plugins/scripts/codex-hook-check.mjs",
+		sync,
+		clients,
+		"init-ai-md/scripts/compare-outside.mjs",
+	]) {
 		put(join(skills, file), readFileSync(join(source, file), "utf8"));
 	}
 	for (const name of ["install-skills", "release-ai-plugins", "init-ai-md"]) {
@@ -166,6 +176,17 @@ async function isolated() {
 				async run(bin: string, argv: string[]) {
 					const line = argv.join(" ");
 					let out = "";
+					if (bin === "node" && argv[0] === resolve(dirname(entry), "sync-codex-plugin.mjs")) {
+						if (!fs.existsSync(argv[0]) || !fs.existsSync(resolve(dirname(entry), "codex-hook-check.mjs")))
+							throw Error("缺少 Codex 验收脚本");
+						if (argv[1] !== sha || argv[2] !== "--apply" || codes.length) throw Error("Codex 验收顺序或提交错误");
+						calls.push([bin, ...argv]);
+						return {
+							code: 0,
+							out: JSON.stringify({ sha, status: "skipped", reason: "隔离环境没有已装插件" }),
+							err: "",
+						};
+					}
 					if (bin === "node") {
 						calls.push([bin, ...argv]);
 						return { code: codes.shift(), out, err: "" };
@@ -276,7 +297,9 @@ test.each([
 	{ codes: [2, 0, 0], modes: ["--check", "--sync", "--check"], code: 0 },
 ])("release-ai-plugins 收到 $codes 后的同步顺序与结果", async ({ codes, modes, code }) => {
 	const result = await run(release, [], codes);
-	expect(result.calls, result.error).toEqual(modes.map((mode) => ["node", join(skills, sync), mode]));
+	const expected = modes.map((mode) => ["node", join(skills, sync), mode]);
+	if (code === 0) expected.push(["node", join(skills, codex), "a".repeat(40), "--apply"]);
+	expect(result.calls, result.error).toEqual(expected);
 	expect(result.code, result.error).toBe(code);
 	if (code) expect(result.error).toContain("Windows Magpie");
 });

@@ -159,6 +159,16 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 	log("Windows Magpie", configured ? "安装成功后自动检查已有分配" : "未配置资料库，跳过分发");
 	await cmd("gh", "auth", "status", "--hostname", "github.com");
 	await cmd("powershell", "-NoProfile", "-Command", "Get-Command skills -ErrorAction Stop | Out-Null");
+	const codexStep = resolve(import.meta.dirname, "sync-codex-plugin.mjs");
+	for (const name of ["sync-codex-plugin.mjs", "codex-hook-check.mjs"]) {
+		const path = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/" + name;
+		check(
+			(await git("rev-parse", sha + ":" + path)) ===
+				(await git("hash-object", "--no-filters", resolve(import.meta.dirname, name))),
+			"Codex 验收脚本与发布提交不符 " + name,
+		);
+	}
+	log("Codex 插件", "Release 成功后只更新正式市场已启用的插件，核对 Hook 信任和正反例");
 	log("预检通过", sha, "main 待同步范围", main + ".." + sha);
 	if (!apply) return;
 	async function workflows(branch, names) {
@@ -307,6 +317,20 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 			/SSH_RC=0\b/.test(result.out),
 		"发布已推送，安装拦截或主力机异常或缺少摘要，禁止重跑",
 	);
+	const codex = await io.run(process.execPath, [codexStep, sha, "--apply"], 300000);
+	check(codex.code === 0, "已发布，单独恢复 Codex 插件阶段，禁止重推 " + sha + " " + clean(codex.err).slice(-380));
+	const receipt = JSON.parse(codex.out);
+	check(receipt.sha === sha && ["verified", "skipped"].includes(receipt.status), "Codex 插件回执无效");
+	if (receipt.status === "verified") {
+		check(receipt.plugins?.length, "Codex 未返回已验收插件");
+		if (receipt.plugins.some((name) => name.startsWith("common-tools@"))) {
+			check(
+				["unchanged", "renewed"].includes(receipt.hook?.trust) && JSON.stringify(receipt.hook.hits) === "[1,0]",
+				"Codex Hook 缺少信任或实际执行证据",
+			);
+		}
+	} else check(receipt.reason, "Codex 跳过原因缺失");
+	log("CODEX_PLUGIN_CHECK", JSON.stringify(receipt));
 	// Only the publishing host can inspect live turns and send authorized messages.
 	// Hand off the pinned change set, never the entire set installed on both machines.
 	log("SKILL_RELOAD_CHECK", JSON.stringify({ base: dev, sha, skills: [...ids] }));

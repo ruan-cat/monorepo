@@ -57,7 +57,26 @@ function fixture(fault = "") {
 			let code = 0;
 			if (line.includes("Get-Process -Name magpie")) out = fault === "running" ? "running" : "stopped";
 			if (line.startsWith("rev-parse " + sha + ":")) out = sha;
-			if (line.startsWith("hash-object ")) out = fault === "wrongInstall" ? old : sha;
+			if (line.startsWith("hash-object "))
+				out =
+					(fault === "wrongInstall" && line.includes("init-ai-md")) ||
+					(fault === "pluginDrift" && line.includes("codex-hook-check.mjs"))
+						? old
+						: sha;
+			if (bin === process.execPath && args[0]?.endsWith("sync-codex-plugin.mjs")) {
+				expect(args.slice(1)).toEqual([sha, "--apply"]);
+				if (fault === "pluginFail") code = 1;
+				out = JSON.stringify(
+					fault === "noPlugin"
+						? { sha, status: "skipped", reason: "未安装" }
+						: {
+								sha: fault === "wrongSha" ? old : sha,
+								status: "verified",
+								plugins: ["common-tools@1.2.3"],
+								hook: { trust: "unchanged", hits: fault === "noTrigger" ? [0, 0] : [1, 0] },
+							},
+				);
+			}
 			if (line.includes("sync-instructions.mjs")) {
 				if (args.at(-1) === "--check") {
 					if (fault === "badCheck") code = 1;
@@ -150,6 +169,34 @@ function fixture(fault = "") {
 }
 
 describe("完整技能发布", () => {
+	test("预检不更新插件，正式发布通过后只执行一次，回执早于在用线程复查", async () => {
+		const f = fixture();
+		await f.start(false);
+		expect(f.calls.some((c) => c.includes("sync-codex-plugin.mjs") && c.endsWith("--apply"))).toBe(false);
+		await f.start();
+		const calls = f.calls.filter((c) => c.includes("sync-codex-plugin.mjs") && c.endsWith("--apply"));
+		expect(calls).toHaveLength(1);
+		expect(f.calls.indexOf(calls[0])).toBeGreaterThan(
+			f.calls.findIndex((c) => c.includes("run list") && c.includes("--branch main")),
+		);
+		const receipt = f.logs.findIndex((c) => c.startsWith("CODEX_PLUGIN_CHECK"));
+		expect(receipt).toBeGreaterThan(-1);
+		expect(receipt).toBeLessThan(f.logs.findIndex((c) => c.startsWith("SKILL_RELOAD_CHECK")));
+	});
+	test.each(["pluginFail", "pluginDrift", "noTrigger", "wrongSha"])(
+		"插件验收 %s 时不能误报成功或通知",
+		async (fault) => {
+			const f = fixture(fault);
+			await expect(f.start()).rejects.toThrow(/Codex/);
+			expect(f.reloadChecks()).toEqual([]);
+			expect(f.calls.filter((c) => c.startsWith("git push"))).toHaveLength(fault === "pluginDrift" ? 0 : 1);
+		},
+	);
+	test("未配置插件要明确记录跳过原因", async () => {
+		const f = fixture("noPlugin");
+		await f.start();
+		expect(f.logs.join(" ")).toMatch(/CODEX_PLUGIN_CHECK.*skipped.*未安装/);
+	});
 	test("通过完整引用查询目标分支，忽略同后缀的发布分支", async () => {
 		const f = fixture("taskChain");
 		await f.start(false, old, [prior, baseline]);

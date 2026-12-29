@@ -18,6 +18,8 @@ metadata:
 
 完整发布默认包含 Windows 本机已配置的 Magpie 公共指令检查和按需分发，无需再点名其他技能。发布脚本复用全局安装的 `init-ai-md/scripts/sync-instructions.mjs`，不重复调用安装命令。只更新已分配的目标，不执行 `--link`，不创建新关联。首次接入或调整范围另用 [install-skills](../install-skills/SKILL.md)。只做本地版本准备或预检时不安装、不分发。
 
+从 5.0 起，完整发布（`sk,9`）在 main 的 Release 成功后，自动更新 Windows 本机正式 Git 市场已启用的 Codex 插件。只对上版已信任且声明与独立脚本均未变化的消息钩子续审。新脚本、来源不符或未经信任时停在审阅，禁止绕过信任。检查 `CODEX_PLUGIN_CHECK` 中实际安装版本、信任与正反例回执。插件阶段中断时只按 [单独恢复插件验收](references/full-skill-release-workflow.md#单独恢复插件验收) 处理，不重复发版。需要保留旧插件时，发布前先禁用对应插件，或只做本地版本准备。
+
 **完整技能迭代发布**直接打开 [完整流程](references/full-skill-release-workflow.md)，按“准备 → 审阅提交 → 运行 → 核对 → 在用线程复查”执行。提交后的固定步骤由 `scripts/complete-release.mjs` 串联。只要求版本更新或本地检查时，继续以下本地流程，不推送、不安装。
 
 **发布成功后由主代理主动执行 [在用线程复查](references/full-skill-release-workflow.md#发布后复查在用线程)**，无需用户另行提醒。收到 `SKILL_RELOAD_CHECK` 且完整流程退出 0 后，只对仍在用本次旧规则、相关工作尚未结束的线程，在授权内定向提醒重读新版。发送前复核并去重。已完成、已处理、已用新版或证据不足的线程不打扰。脚本不会代发消息。
