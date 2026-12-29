@@ -2,6 +2,8 @@
 
 先读 [总交接](./handoff.md)、[当前检查点](./agent-progress.md) 与 [风险](./agent-findings.md)。依赖顺序为运行基架 → PR 审核 → 讨论与 Issue。只在收到实施任务后勾选。每批先写可失败的用例，再完成对应实现。若需要额外文件，先在本清单按单文件补项并严格校验。
 
+**先反查再执行。** 清单全部完成，用户还会在哪里失败？按安装隔离与恢复是目标。检查额外的持久化组件能否用已有机制替代，用只完成一半的事件检验去重。 以实际契约和独立样本检验过严、遗漏或冲突的条件。在授权范围内可直接删减、合并、重排、替换和补充任务及验收，同步受影响工件、记录依据并严格校验。不得为通过测试倒推预期或删除用户承诺。
+
 本组采用上游优先移植。下方许可登记项从首个复制操作起随批更新，末次全面对账。每批在对应测试文件中保留能验证移植一致性和裁剪差异的上游样本，缺文件先补单文件条目。验收时对照固定版本逐项核实来源、调整理由、正反例和许可。若需长证据，存入本变更的 `evidence/YY-MMDD-主题.md`，由进度快照索引。
 
 ## 1. 试点批次（Pilot Batch）
@@ -26,10 +28,10 @@
 
 - [ ] [新增] `packages/github-reviewer/server/github/app.ts` - 3.1 组合 @octokit/app、octokit，按安装创建最小权限客户端，隔离缓存及撤销状态。
 - [ ] [新增] `packages/github-reviewer/server/routes/github/webhook.post.ts` - 3.2 通过 @octokit/webhooks 对原始字节验签，按 R2 应答并等待持久接收，不等待审核。
-- [ ] [新增] `packages/github-reviewer/server/runtime/coordinator.ts` - 3.3 优先移植 src/coordination/queue-coordinator.ts、src/review/coordinator.ts。移植 Factory 协调器，登记任务、去重、合并最新提交、保留人工队列，实现期限恢复和完成通知核对。
+- [ ] [新增] `packages/github-reviewer/server/runtime/coordinator.ts` - 3.3 优先移植 src/coordination/queue-coordinator.ts、src/review/coordinator.ts。移植 Factory 协调器，登记任务、去重、合并最新提交、保留人工队列，实现期限恢复和完成通知核对。区分事件已接收与全部动作已完成，恢复时保留分步进度和重试余额。
 - [ ] [新增] `packages/github-reviewer/server/runtime/workflow.ts` - 3.4 优先移植 src/review/workflow.ts 的持久步骤与回调。移植 WorkflowEntrypoint 分步执行、重试上限和终态回报，测试替身只在测试装配。
 - [ ] [新增] `packages/github-reviewer/tests/runtime.worker.test.ts` - 3.5 覆盖 R1、R2 的产物加载、签名、权限、计时和故障注入，断言调用次数。
-- [ ] [新增] `packages/github-reviewer/tests/coordinator.worker.test.ts` - 3.6 覆盖 R3、R4 全部场景，断言恢复前后实例、待办、外发次数与终态。
+- [ ] [新增] `packages/github-reviewer/tests/coordinator.worker.test.ts` - 3.6 覆盖 R3、R4 全部场景，断言恢复前后实例、待办、外发次数与终态。注入首项写入后中断，重投两次，核对原任务唯一、第二项确实补齐且各只成功一次。
 - [ ] [新增] `packages/github-reviewer/README.md` - 3.7 写清配置名、权限、启动方式、重送、停用、回滚及后续能力注册点，示例不含实际密钥。
 
 ## 验收与交接
