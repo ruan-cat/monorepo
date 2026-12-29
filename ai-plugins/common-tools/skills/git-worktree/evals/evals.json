@@ -390,6 +390,26 @@
 				"保留匹配的已有回执，不重建检出或重复删除",
 				"远端失联、同名分支重现、负责人或交付证据不符时保留登记"
 			]
+		},
+		{
+			"id": 61,
+			"name": "authorized-checkpoint-retirement",
+			"prompt": "新任务分组推送进度，验收后把本次独占临时分支和工作树一起收掉。上次的普通任务分支也获准删除，怎么分别操作？",
+			"expected_output": "新任务首次 publish --temporary，后续正常推送。旧分支复核独占 work 和原 SHA，收尾时用 --cleanup-remote。",
+			"files": [],
+			"expectations": [
+				"不追补 temporary、不改 long 类型",
+				"开放 PR、远端变化或失联时保留",
+				"验收后逐项回读检出、登记和两端分支"
+			]
+		},
+		{
+			"id": 62,
+			"name": "retain-temporary-checkpoint",
+			"prompt": "临时检查点原本约定交付后删除。现在保留远端给同事查阅，只收本地。上次收尾中断了。",
+			"expected_output": "先查 status --remote 和原任务，未完成时用原 SHA 和 --keep-reason 续办，核对远端保留原因和实际 SHA。",
+			"files": [],
+			"expectations": ["不加 --cleanup-remote，不重新发布或重复删除", "已删除或失联时报告实际状态，不声称保留成功"]
 		}
 	]
 }

@@ -834,7 +834,7 @@ async function main() {
 		}
 		let tip = values.tip;
 		verify(tip);
-		if (keepReason) check(data.remote && !data.remote.temporary, "该任务没有要保留的普通远端");
+		if (keepReason) check(data.remote, "该任务没有要保留的远端");
 		const archive = wrap && !!(values.evidence || reviewInput);
 		if (wrap && values.evidence) {
 			check(
@@ -911,6 +911,13 @@ async function main() {
 			checkPullRequests(root, branch);
 		};
 		const persist = () => save(file, data);
+		// A later finish retry must not restore automatic deletion after an explicit retention request.
+		if (keepReason && data.remote.temporary && data.keepRemoteReason !== keepReason) {
+			data.keepRemoteReason = keepReason;
+			persist();
+		}
+		const retainedReason = cleanupRemote ? undefined : (keepReason ?? data.keepRemoteReason);
+		const removeRemote = cleanupRemote || (data.remote?.temporary && !retainedReason);
 		let review;
 		if (reviewInput) {
 			check(
@@ -1092,7 +1099,8 @@ async function main() {
 					requireTarget(root, target, end);
 				}
 			}
-			if (!replay && (data.remote?.temporary || cleanupRemote)) {
+			if (!replay && data.remote?.temporary && retainedReason) requireTarget(root, target, end);
+			if (!replay && removeRemote) {
 				// Only detach our verified temporary tracking pair. Shared branches keep their upstream until local deletion.
 				const detach = verifyBranch(root, branch, tip, data.remote);
 				retire(root, data, tip, tip, cleanupRemote);
@@ -1166,14 +1174,14 @@ async function main() {
 			verifyBranch(root, branch, tip, data.remote);
 			git(root, "branch", "-d", "--", branch);
 			run(root, ["show-ref", "--verify", "--quiet", "refs/heads/" + branch], [1]);
-			if (replay && (data.remote.temporary || cleanupRemote)) {
+			if (replay && removeRemote) {
 				context.worktreeRemoved = true;
 				context.localBranchRemoved = true;
 				retire(root, data, tip, accepted, cleanupRemote);
 				context.remoteBranchRemoved = true;
 			}
 			const removed = context.remoteBranchRemoved ?? data.remoteBranchRemoved ?? false;
-			const record = closure(data, tip, end, accepted, false, undefined, removed, keepReason);
+			const record = closure(data, tip, end, accepted, false, undefined, removed, retainedReason);
 			save(closedFile, record);
 			unlinkSync(file);
 			return {

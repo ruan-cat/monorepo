@@ -81,6 +81,12 @@ node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完�
 6. 已明确要求清理工作树、本地任务分支和远端任务分支时，原负责人给第 5 步加 `--remove-reviewed-branches`。一次处理一个任务。脚本锁内复核目标和证据，移除检出，以上游仍在原 SHA 为前提用 `git branch -d` 回收本地分支，再按精确 SHA 租约删除同名 origin 分支。保留目标历史和其他分支。不会将旧方案重放进目标。
 7. 按任务核对 Git 公共目录内的 `worktree-archive-<编号>.json`。它记录负责人、原 SHA、目标快照、审阅清单和实际进度。三处全清需 COMPLETED、三项移除标记均为 true，并回读目录与登记、本地引用和真实 origin 均已消失。保留 `sourceContained: false` 和实际 `disposition`，不声称原 SHA 已合入。回执确认后清理本次临时审阅文件。
 
+### 远端去留与验收
+
+1. 明确保留优先。即使首次已声明 temporary，实际收尾也能用 `--keep-reason "保留供交接"` 取消自动删除，与 `--cleanup-remote` 互斥。延后验收先用 `--defer-cleanup`，验收后在 finish 指定保留原因。中断后复核同一任务和授权，续办时带原保留原因。
+2. 已授权自动回收新建短期分支时，首次 `publish --temporary`，核对返回的 temporary 和 upstream，后续 publish 不重复加。普通 publish 不追补 temporary。已明确授权删除现有普通独占 work 分支，才在实际 deliver 或 finish 加 `--cleanup-remote`。long 原有临时检查点按原授权处理，不改任务类型来套用普通 work 的删除权限。
+3. 交付或验收未完、远端变化、存在开放 PR 或托管查询失败时保留并报告。中断先查 `status --remote`，只续办未完成步骤。已消失的分支不重删，回执缺失按 [回执续办](#回执续办) 核对适用范围。分别报告检出和登记、本地分支、远端分支与目标 SHA。COMPLETED 也可能保留远端，核对 retainedRemote 和实时远端状态，失联不能记为已删。
+
 ### 回执续办
 
 普通任务用 `finish --task <编号> --tip <原任务完整SHA> --cleanup-remote` 清理后仍显示 CHECK 时，先核对原授权与 `status --thread <线程ID> --remote`。原负责人可重试同一命令。已登记为临时远端的任务沿用原参数。只补完成回执，已有匹配回执时保留原件并移除重复的活动登记。

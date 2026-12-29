@@ -1,10 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync, execFileSync } from "node:child_process";
+import childProcess, { spawnSync, execFileSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import { taskBranch } from "../../ai-plugins/common-tools/skills/git-worktree/scripts/task-remote.mjs";
+import {
+	checkPullRequests,
+	publish,
+	retire,
+	taskBranch,
+} from "../../ai-plugins/common-tools/skills/git-worktree/scripts/task-remote.mjs";
 const cli = resolve(import.meta.dirname, "../../ai-plugins/common-tools/skills/git-worktree/scripts/task-worktree.mjs");
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
 function call(cwd, expect, ...args) {
@@ -636,6 +642,64 @@ test("临时任务允许推送已审阅提交，未交付或有草稿时禁止�
 	assert.equal(recreated.closed[0].remoteState, "REAPPEARED");
 	assert.deepEqual(recreated.unattributedRemotes, [{ name: w.branch, tip: latest, owner: null }]);
 });
+test("临时远端明确保留优先，中断后只续办本地，长任务不能借普通删除参数越权", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "long-note", "--kind", "long", "--owner", owner);
+	const tip = edit(w.path, "first");
+	const args = [...at(w, tip), "--owner", owner];
+	assert.equal(call(a, "PUBLISHED", "publish", "--temporary", ...args).temporary, true);
+	call(a, "INTEGRATED", "integrate", ...args);
+	const reason = "交接后仍需查阅";
+	call(a, "BLOCKED", "finish", ...args, "--keep-reason", reason, "--cleanup-remote");
+	call(a, "BLOCKED", "finish", ...args, "--keep-reason", reason);
+	assert.ok(existsSync(w.path));
+	git(a, "push", "origin", "dev");
+	call(a, "BLOCKED", "finish", ...args, "--cleanup-remote");
+	const done = call(a, "COMPLETED", "finish", ...args);
+	assert.equal(done.retainedRemote.reason, reason);
+	assert.equal(done.remoteBranchRemoved, false);
+	assert.ok(done.worktreeRemoved && done.localBranchRemoved && !existsSync(w.path));
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(call(a, "STATUS", "status", "--remote").closed[0].remoteState, "RETAINED");
+});
+
+test("临时远端删除前复查，已消失或被并发推进时不再发删除请求", (t) => {
+	const { a, origin } = lab(t);
+	const tip = git(a, "rev-parse", "HEAD");
+	const data = { base: tip, branch: "task-race-abcd1234", target: "dev" };
+	data.remote = publish(a, data, data.branch, tip, true);
+	git(origin, "branch", "-d", data.branch);
+	assert.throws(() => retire(a, data, tip), /远端任务已变化/);
+	const next = edit(a, "concurrent");
+	git(a, "push", "origin", next + ":refs/heads/" + data.branch);
+	assert.throws(() => retire(a, data, tip), /远端任务已变化/);
+	assert.equal(git(origin, "rev-parse", data.branch), next);
+});
+
+test("临时远端遇到开放来源或目标 PR 及查询失败都停止", (t) => {
+	const { a } = lab(t);
+	git(a, "remote", "set-url", "origin", "https://github.com/example/fixture.git");
+	const original = childProcess.spawnSync;
+	let blocked;
+	t.mock.method(childProcess, "spawnSync", (cmd, args, opts) => {
+		if (cmd === "git" && args[0] === "remote") return original(cmd, args, opts);
+		assert.equal(cmd, "gh");
+		if (blocked === "offline") return { status: 1 };
+		return { status: 0, stdout: args.includes(blocked) ? '[{"number":1}]' : "[]" };
+	});
+	syncBuiltinESMExports();
+	try {
+		for (blocked of ["--head", "--base", "offline"]) {
+			assert.throws(() => checkPullRequests(a, "task-pr-abcd1234"), /开放 PR 或无法确认/);
+		}
+	} finally {
+		t.mock.restoreAll();
+		syncBuiltinESMExports();
+	}
+});
+
 test("换机接力的分支不可升级为临时分支，旧端不得删除新进度", (t) => {
 	const { a, b, origin } = lab(t);
 	const w = call(a, "STARTED", "start", "--target", "dev", "--label", "safe");

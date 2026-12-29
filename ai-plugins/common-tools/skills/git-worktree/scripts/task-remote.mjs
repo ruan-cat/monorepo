@@ -151,6 +151,7 @@ export function retire(root, data, tip, delivered = tip, authorized = false) {
 	protectDefault(root, name);
 	checkPullRequests(root, name);
 	requireTarget(root, data.target, target);
+	verifyRemote(root, data.remote);
 	deleteTaskRef(root, name, tip);
 	if (head(root, name)) throw Error("远端临时分支仍存在");
 	requireTarget(root, data.target, target);

@@ -26,6 +26,8 @@ metadata:
 4. 每组提交并复核后立即执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <本组已审阅完整SHA>`，回读 origin 对应任务分支和 SHA，首次核对同名上游，后续仅快进。报告分支和进度，再做下一组，长任务不等收尾。仅本地、明确不推、没有推送授权或无法确认 origin 安全时只保留本地成果并说明。未合入保留任务检出和分支，不自行开 PR、合并、推主干、打标签或发布。
 5. 「提交并推到 dev」等另获授权直接合入并推送原目标时，执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`。它会排队、对齐、快进、推送、回读并回收。已推送的本线程独占进度分支按 [分叉直接交付](references/task-worktree.md#分叉直接交付) 加 `--direct`。分叉本身不要求 PR。明确授权删除该远端时才加 `--cleanup-remote`。需要安装或验收后再清理时改加 `--defer-cleanup`，收到 PUSHED 后按原任务 SHA 收尾。COMPLETED 即结束。不要另建其他远端分支、提前变基、重复推送或再跑 finish。
 
+首次推送前按授权选定远端去留。新建独占短期检查点已获准交付后自动删除时，首次 `publish --temporary`，后续正常 publish。明确保留优先，临时远端也可在收尾时加 `--keep-reason`。详见 [远端去留与验收](references/task-worktree.md#远端去留与验收)。
+
 ## 目标分支已有本地提交
 
 「把这次修改线性合入 dev 并推送。」按用户允许合并推送的习惯，本地目标仅领先时，Agent 自动核对并附加 [已审阅区间](references/task-worktree.md#合并推送已有提交) `--include-local <远端完整SHA>..<本地目标完整SHA>`。保留已有提交的顺序和 SHA，不因来自多个任务再询问。只发布任务分支、用户明确限制范围或项目禁止时不扩大推送。
