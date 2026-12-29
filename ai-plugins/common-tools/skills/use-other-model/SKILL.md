@@ -23,7 +23,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.0.3"
+  version: "4.0.4"
 ---
 
 # Use Other Model
