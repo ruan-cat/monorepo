@@ -115,6 +115,16 @@
 			"id": "zh-audit-changelog",
 			"query": "帮我复核这个提交中的三个插件版本和安装说明，不改文件。",
 			"should_trigger": false
+		},
+		{
+			"id": "zh-first-action",
+			"query": "请调整所有项目的公共开工顺序，先判断要不要分工，再查业务证据。",
+			"should_trigger": true
+		},
+		{
+			"id": "zh-two-verdicts",
+			"query": "按发布提交检查插件数量，再核实运行环境与 CI 步骤，给两份结论。",
+			"should_trigger": false
 		}
 	]
 }

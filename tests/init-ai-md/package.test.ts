@@ -272,29 +272,32 @@ describe("init-ai-md instruction delivery package", () => {
 		const entry = files.find((file: { id: string }) => file.id === "pilot-05-engineering");
 		const opening = files.find((file: { id: string }) => file.id === "pilot-01-language");
 		expect(opening.targets).toEqual(entry.targets);
-		expect(readFileSync(resolve(skillRoot, opening.relativePath), "utf8")).toMatch(
-			/本轮请求.*独立核验.*线程名.*旧摘要.*主动任务调度.*use-other-model.*主动创建子代理.*禁止委托.*遗留资源/,
-		);
-		const route = readFileSync(resolve(skillRoot, entry.relativePath), "utf8")
-			.split("### 主动任务调度")[1]
-			?.split("\n### ")[0];
-		expect(route).toMatch(/多项目.*独立核验.*技能迭代发布.*5 分钟.*主动读取 `use-other-model`/);
+		const first = readFileSync(resolve(skillRoot, opening.relativePath), "utf8").split("\n## ")[0];
+		expect(first).toMatch(/两项独立.*多步.*本轮请求.*线程名.*旧摘要/);
+		expect(first).toMatch(/预检.*use-other-model\/SKILL\.md.*允许.*连续创建两名子代理.*再查业务.*收齐.*复核/);
+		expect(first).toMatch(/禁止委托.*限制人数.*遗留资源.*指定执行者.*简单任务/);
+		const sections = readFileSync(resolve(skillRoot, entry.relativePath), "utf8").split("\n## ");
+		const route = sections.at(-1)!;
+		expect(route).toMatch(/^主动任务调度.*use-other-model/);
+		expect(route).toMatch(/多项目.*独立核验.*技能迭代发布.*5 分钟/);
 		expect(route).toMatch(/明确要求.*子代理.*原生/);
 		expect(route).toMatch(/禁止委托.*只读盘点.*不新增/);
 		expect(route).toMatch(/merged.*delivered.*清理条件未核实.*归属.*草稿.*占用.*禁止写「可清理」/);
-		expect(route).toMatch(/宿主允许.*主动安排.*主代理.*继续/);
+		expect(route).toMatch(/宿主允许.*主动安排/);
+		expect(route).toMatch(/主代理继续无依赖的工作/);
 		expect(route).toMatch(/技能不可用.*不自动安装.*不外发/);
 		expect(route).toMatch(/复用.*证据.*即时复核/);
-		expect(route).toMatch(/查第一项业务材料前.*use-other-model/);
-		expect(route).toMatch(/宿主清单.*指令文件.*切换材料目录不改变技能路径/);
-		expect(route.split("\n")[0]).toContain("use-other-model");
+		expect(route).toMatch(/查第一项业务材料前.*主动读取 `use-other-model\/SKILL\.md`.*不要先搜文件/);
+		expect(route).toMatch(/项目指定入口.*指令文件.*不相对业务仓库.*宿主清单.*切换材料目录不改变技能路径/);
+		expect(route).toMatch(/读到「宿主原生并行」末尾.*不能只读文件头/);
 		expect(route).toMatch(/直接工具.*spawn_agent.*延迟清单/);
-		expect(route).toMatch(/两个.*子代理.*连续派出.*再等.*独立复核/);
+		expect(route).toMatch(/两个.*子代理.*连续调用两次.*spawn_agent.*再等待/);
 		expect(route).toMatch(/一个空位.*派一项.*自己做另一项/);
 		expect(route).toMatch(/负责汇总.*只读.*指定目录.*子线程.*执行包.*任务消息.*EXECUTION_ONLY.*不再派单/);
 		expect(route).toMatch(/指定提交.*证据来源.*同一.*SHA.*主代理/);
 		expect(route).toMatch(/当前生效.*技能正文.*待审提交.*旧规则.*版本差异.*不越界/);
-		expect(route).toMatch(/两个任务标识或查明限额.*自己的核验依据/);
+		expect(route).toMatch(/两个任务标识或查明限额.*再开始自己的核验/);
+		expect(route).toMatch(/收齐结果.*逐项独立复核.*自己的核验依据/);
 		expect(route).toMatch(/限定低成本.*先核实低价.*Fast.*不能只凭速度/);
 	});
 

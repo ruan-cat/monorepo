@@ -216,6 +216,7 @@ describe("use-other-model 隔离发布包", () => {
 		expect(first).toMatch(/只读盘点.*不新增.*子代理.*工作树/);
 		expect(first).toMatch(/主动安排.*Fast.*主线/);
 		expect(first).toMatch(/低成本.*主代理.*执行包.*不再委托/);
+		expect(first).toMatch(/先读到「宿主原生并行」末尾[\s\S]*### 宿主原生并行/);
 		expect(first).toMatch(/两个.*子代理.*第一项.*第二项.*等待/);
 		expect(first).toMatch(/任务标识.*逐项.*独立复核/);
 		expect(first).toMatch(/时间.*重叠.*并行/);
@@ -232,6 +233,8 @@ describe("use-other-model 隔离发布包", () => {
 		expect(batch).toMatch(/第二项.*失败.*第一项.*不重复/);
 		expect(batch).toMatch(/只读.*不创建.*目录/);
 		expect(first).toMatch(/限定提交.*只读.*同一.*SHA/);
+		expect(first).toContain("git rev-parse --verify '<提交>^{commit}'");
+		expect(first).toMatch(/等待调用返回.*空状态.*不能证明执行完成.*只跟进缺少回执/);
 		expect(first).toMatch(/两个任务标识.*实际限额.*启动错误.*授权依据/);
 		expect(first).toMatch(/独立复核.*记录实测值.*转述.*待核验/);
 		expect(first).toMatch(/affordable.*Fast.*实际型号.*停止扩展/);

@@ -135,6 +135,16 @@
 			"id": "case-27",
 			"query": "请只执行 git show --stat HEAD 这条命令。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-28",
+			"query": "核对发布提交里的技能数与目录页，另外查 CI 环境和安装文档是否一致，最后一起给结论。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-29",
+			"query": "只读一遍这份已给出的测试摘要，润色成两句话。",
+			"should_trigger": false
 		}
 	]
 }
