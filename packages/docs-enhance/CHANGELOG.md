@@ -1,5 +1,11 @@
 # @ruan-cat/docs-enhance
 
+## 0.2.2
+
+### Patch Changes
+
+- 1. 修复 DiagView 在亮色背景下键盘焦点环对比度偏低的问题。站点主色过浅时，工具栏和查看器改用高对比度焦点色，保留按钮原有的选中配色和系统强制颜色样式。 ([`5c1f21a`](https://github.com/ruan-cat/monorepo/commit/5c1f21a4739c561a42271cf20745de1ea80dbfd0))
+
 ## 0.2.1
 
 ### Patch Changes
