@@ -100,6 +100,21 @@
 			"id": "database-replay-unrelated",
 			"query": "检查 PostgreSQL 备库的事务日志重放延迟。",
 			"should_trigger": false
+		},
+		{
+			"id": "replace-observation",
+			"query": "用现在的结论全量覆盖这条 Memorix 旧决策，别写迭代经过。",
+			"should_trigger": true
+		},
+		{
+			"id": "check-vector-cleanup",
+			"query": "Memorix 记忆物理删除以后检查各个模型的残留向量。",
+			"should_trigger": true
+		},
+		{
+			"id": "unrelated-vector-cleanup",
+			"query": "给商品推荐服务的测试向量表做清洁，不涉及记忆工具。",
+			"should_trigger": false
 		}
 	]
 }

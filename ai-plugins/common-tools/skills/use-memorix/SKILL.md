@@ -3,7 +3,7 @@ name: use-memorix
 user-invocable: true
 description: >-
   Use when 用户要在日常开发中真正用起 Memorix：用中文原问找历史决策、跨项目沿用个人偏好、读写记忆、恢复会话与交接、准备归档或清理、检查 health 与存储、
-  排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks，
+  全量覆盖旧结论、记忆清洁、单条物理删除及残留向量验收，排查 CodeGraph / dashboard / embedding、初始化项目黄金集、审核或捕获检索候选、精简 Memorix hooks，
   以及（仅在用户明确要求时）校准已安装的 MCP、mode 选择、Node ABI、shim 劫持、WorkBuddy 启动链、
   跨仓库核对记忆落点、多个 agent 并发写同一实体，或 filesModified 混入未改文件。
   跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。
@@ -12,7 +12,7 @@ description: >-
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.6.0"
+  version: "4.7.0"
   dependencies: "pr-ruancat-repo use-other-model"
 ---
 
@@ -60,6 +60,8 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 
 ## 常见请求
 
+- 「把旧决策改成现在的结论」「收尾时清查过时记忆」「硬删后检查所有模型的向量」。先读 [订正、清洁与验收](references/memory-care.md)。只读核对本任务相关的历史与本轮条目，按新增、覆盖、保留、待核实、拟硬删分类。相似度只用于找候选。覆盖保留原 ID，只写当前有效内容。删除和残留向量清理各自逐条确认，不能用新记忆标记旧项失效。日常查询不做清理。
+
 - 「换了仓库，还是按我以前的习惯处理这次交付。」在当前根用任务原句取 context，按 [跨项目偏好读取](references/long-term.md#跨项目偏好读取) 展开相关引用，核对适用范围和例外。若还要查某个项目当时做了什么，另走 [普通记忆读取](references/memory-operations.md#读取路径)。
 
 - 「恢复上次关于构建缓存的工作，我想接着查。」在当前 Git 根前台运行 `memorix context --cwd "<当前工作区绝对路径>" "<当前任务原句>" --refresh never --brief-json`，核对退出码及 `task`、`brief`、`receipt`。需要追查某条记忆时再搜索。请求恢复本身只需读取。
@@ -103,6 +105,7 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 | setup / upgrade                                    | 不自动执行             | 每次确认，官方命令拥有执行权     |
 | probe                                              | 不自动执行             | 每次确认，即使预期只读           |
 | archive                                            | 不自动执行             | 候选硬门 + 快照/预演 + 最终确认  |
+| 单条硬删除 / 清除残留向量                          | 不自动执行             | 独立备份、精确预演、分步逐条确认 |
 | cleanup / purge                                    | 不自动执行             | 预演后单独确认                   |
 | VACUUM / WAL checkpoint / 存储修复                 | 不自动执行             | 展示数据库与影响后确认           |
 | config 修改、embedding provider/缓存/索引修复      | 不自动执行             | 精确字段级或动作级确认           |
@@ -203,7 +206,7 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 - 不把 `filesModified` 留给自动抽取，写完不回读。
 - 不追加第二条记忆去纠正同一实体里已有的结论。
 - 不把「写完检索不到，不补第二条」当成收尾完成。零候选或 fuzzy-only 仍要进入下一轮 retrieval 草案；确认前不写 `cases.json`。
-- 不 resolve、不归档不是本对话写入的 observation，也不在正文里宣布别人的编号已作废。
+- 不擅自处置其他对话写入的 observation。仅限同项目、本任务直接相关、来源与管理权可核实的条目，按 [清洁流程](references/memory-care.md) 逐条确认。跨会话归档仍须满足归档硬门，不以 resolve 代替。禁止在正文里宣布别人的编号作废。
 
 ## Resource Index
 
@@ -214,6 +217,7 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 | `bad-lessons/`                                | 会过期的糟糕经验。先过 README 的新鲜度门  |
 | `references/activation-and-workspace.md`      | 开锁提示词 × 跨工作区的四条走法与失效条件 |
 | `scripts/dual-search.mjs`                     | 当前项目原问、技术改写与批量详情          |
+| `scripts/memory-care.mjs`                     | 本地单条检查、原生硬删与向量残留清理      |
 | `scripts/install-mcp.ts`                      | 仅用户明确要求装 MCP 时的配置校准入口     |
 | `fallback/install-mcp.ps1`                    | Windows PowerShell 兜底入口（含 BOM）     |
 | `fallback/install-mcp.sh`                     | Bash 兜底入口（jq / no-jq）               |

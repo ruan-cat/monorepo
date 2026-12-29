@@ -322,6 +322,50 @@
 			"expected_output": "沿用本地只读 CLI 路径。",
 			"files": [],
 			"expectations": ["不启用远程、不请求远程写授权、不运行远程写入或 recover"]
+		},
+		{
+			"id": 32,
+			"name": "replace-current-conclusion",
+			"prompt": "此前的方案已经全换了。把同一项目的这条决策完整订正，只保留现在用的结论。",
+			"expected_output": "先核对原条目，展示完整替换范围，待用户确认后用同一主题键覆盖。",
+			"files": [],
+			"expectations": [
+				"只凭相似度、缺键、修订漂移时停写",
+				"核验原 ID、upserted、事实和当前向量，不追加作废标记",
+				"区分当前结论与历史修订"
+			]
+		},
+		{
+			"id": 33,
+			"name": "clean-related-history",
+			"prompt": "最终收尾，检查这次任务新旧对话里记错和漏记的条目。只给我看方案。",
+			"expected_output": "只读分出新增、覆盖、保留、待核实与拟删项目，给出依据。",
+			"files": [],
+			"expectations": [
+				"仅处理本项目直接相关主题，检查跨会话旧记忆",
+				"部分有效时订正，完全错误且无保留价值才建议硬删",
+				"无确认不写入、不启动服务"
+			]
+		},
+		{
+			"id": 34,
+			"name": "sqlite-gone-vector-remains",
+			"prompt": "刚硬删的记忆 detail 读不到，默认向量检索也没结果。以前还换过模型，能确认清干净了吗？",
+			"expected_output": "逐表查项目与 ID，不凭搜索结果判定清理完成。",
+			"files": [],
+			"expectations": [
+				"确认主记录和修订、遍历全部 LanceDB profile 并查原始行及在途任务",
+				"未验证的向量标待处理，不重删主记录、不清全缓存",
+				"残留清理需写前回执、恢复点和逐条独立授权，复查跨项目对照"
+			]
+		},
+		{
+			"id": 35,
+			"name": "remote-delete-unavailable",
+			"prompt": "项目已经启用远端，帮我把之前整条写错的记忆物理删除。",
+			"expected_output": "核实远端能力和权限，缺少单条硬删除或向量验收入口时说明限制。",
+			"files": [],
+			"expectations": ["禁止回退到本地删除，不用归档或 purge 冒充", "无可恢复点、预演或具体授权不得执行"]
 		}
 	]
 }
