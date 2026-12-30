@@ -118,7 +118,7 @@ describe("技能文档导航", () => {
 });
 
 it("真实链接钩子允许缺页和改名前的已提交目录，普通断链仍失败", ({ onTestFinished }) => {
-	const cwd = mkdtempSync(resolve(tmpdir(), "catalog-navigation-"));
+	const cwd = mkdtempSync(resolve(tmpdir(), "catalog~navigation-"));
 	onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
 	const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
 	const git = (...args: string[]) =>

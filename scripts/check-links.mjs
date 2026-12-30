@@ -1,7 +1,7 @@
 // Run from the repository root. Git selects sources, Lychee resolves links in the worktree.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { readSkillSources } from "../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
 import { renderSkillCatalog } from "../ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs";
@@ -11,14 +11,15 @@ function onlyStaleCatalog(report) {
 	const errors = Object.entries(report.error_map).flatMap(([file, issues]) =>
 		issues.map(({ url }) => ({
 			file: file.replaceAll("\\", "/").replace(/^\.\//, ""),
-			url,
+			// Node 与 Lychee 对 Windows 短目录名中的 ~ 编码不同，只比较本地文件路径。
+			path: url.startsWith("file:///") ? fileURLToPath(url) : undefined,
 		})),
 	);
 	if (!errors.length || errors.length !== report.errors || report.timeouts || report.unknown || report.unsupported)
 		return false;
 	const { roots, skills, sources } = readSkillSources(process.cwd());
 	const candidate = renderSkillCatalog({ schemaVersion: "1", roots, skills }, sources);
-	if (!existsSync(catalog)) return errors.every(({ url }) => url === pathToFileURL(catalog).href);
+	if (!existsSync(catalog)) return errors.every(({ path }) => path === resolve(catalog));
 
 	// Only obsolete generated rows in an unchanged committed page can lag behind a rename.
 	const page = readFileSync(catalog, "utf8");
@@ -32,9 +33,9 @@ function onlyStaleCatalog(report) {
 		/^- \[\x60[\w-]+\x60\]\((\.\.\/(?:common-tools|dev-skills|low-frequency-skill)\/skills\/[\w-]+\/SKILL\.md)\) · 版本 /gm,
 	)) {
 		if (!existsSync(resolve("ai-plugins/docs", href)) && !candidate.includes("(" + href + ")"))
-			obsolete.add(pathToFileURL(resolve("ai-plugins/docs", href)).href);
+			obsolete.add(resolve("ai-plugins/docs", href));
 	}
-	return errors.every(({ file, url }) => file === catalog && obsolete.has(url));
+	return errors.every(({ file, path }) => file === catalog && obsolete.has(path));
 }
 
 const mode = process.argv[2];

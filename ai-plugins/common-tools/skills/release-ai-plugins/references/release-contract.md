@@ -63,7 +63,7 @@ ai-plugins/low-frequency-skill/skills
 - transition (Windows PowerShell 5.1)
 - transition (PowerShell 7)
 
-运行真实导航回归前，Linux 与两套 Windows CI 都要准备 Lychee。用 `lychee --version` 核对工具可用性。若 CI 在安装技能前因工具缺失失败，先确认远端 dev、main 和双机回执，再补齐工具并验证修复提交。保留原发布版本，复查技能范围时包含上次中断前已推送的变更。
+运行真实导航回归前，Linux 与两套 Windows CI 都要准备 Lychee。用 `lychee --version` 核对工具可用性。Windows 短目录名中的 `~` 可能在文件 URL 中显示为 `%7E`。排查缺页误报时核对解码后的绝对路径，其他断链仍须修复。若 CI 在安装技能前因工具缺失失败，先确认远端 dev、main 和双机回执，再补齐工具并验证修复提交。保留原发布版本，复查技能范围时包含上次中断前已推送的变更。
 
 Skill Router 的类型、单测、Worker 和集成验证独立运行并单独报告，不加入发布等待链。CI 不自动修复、提交或推送文件。迁移期间应先让新检查名在代表性分支和事件上跑通，再确认分支保护实际要求后撤销旧 workflow。
 
