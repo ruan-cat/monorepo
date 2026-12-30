@@ -10,7 +10,7 @@ description: >-
   完整技能迭代发布涵盖校验、提交、推送、CI、双机更新、同步 main，成功后主动核查仍使用旧规则的活动线程并定向提醒重读。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.1.2"
+  version: "5.2.0"
   dependencies: "git-commit git-worktree rebase2main init-ai-md"
 ---
 
