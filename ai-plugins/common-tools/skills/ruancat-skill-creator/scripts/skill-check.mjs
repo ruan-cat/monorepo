@@ -10095,6 +10095,14 @@ async function glob(globInput, options) {
 
 const lockPath = "skills-lock.json";
 const registryPath = "ai-plugins/skill-registry.json";
+const distributionRoots = [
+	"common-tools",
+	"dev-skills",
+	"low-frequency-skill"
+].map((plugin) => `ai-plugins/${plugin}/skills`);
+function distributionRoot(path) {
+	return distributionRoots.find((root) => path === root || path.startsWith(`${root}/`));
+}
 const markers = /* @__PURE__ */ new Set([
 	"SKILL.md",
 	"evals/evals.json",
@@ -10230,13 +10238,16 @@ function installedHash(files, root, version, onlyEntry) {
 	}
 	return hash.digest("hex");
 }
-function discover(files, single) {
+function discover(files, single, distribution = false) {
 	const candidates = /* @__PURE__ */ new Set();
 	const roots = [];
 	const findings = [];
 	for (const [path, bytes] of files) {
 		if (!safePath(path) || blockedPath(files, path)) continue;
+		const official = distribution && !single && path.startsWith("ai-plugins/");
+		if (official && !distributionRoot(path)) continue;
 		const root = single ?? sourceRoot(path);
+		if (official && root) candidates.add(root);
 		if (root === void 0 || root.split("/").some((part) => reserved.test(part))) continue;
 		const marker = root === "." ? path : path.slice(root.length + 1);
 		if (path !== skillPath(root, marker) || !markers.has(marker)) continue;
@@ -10332,7 +10343,7 @@ async function readTextPolicies(root, files) {
 	}
 	worktreePolicies.set(files, policies);
 }
-async function readWorktree(root, single) {
+async function readWorktree(root, single, distribution = false) {
 	if (single !== void 0 && single !== "." && !safePath(single)) throw new Error("invalid-skill-path");
 	const files = /* @__PURE__ */ new Map();
 	const lock = join(root, lockPath);
@@ -10341,7 +10352,24 @@ async function readWorktree(root, single) {
 	if (single === void 0) {
 		const plugins = join(root, "ai-plugins");
 		if ((await pathInfo(plugins))?.isDirectory() && !await pathInfo(join(plugins, ".git"))) {
-			patterns.push("ai-plugins/*/skills/*");
+			if (distribution) for (const path of distributionRoots) {
+				const plugin = join(root, posix.dirname(path));
+				const directory = join(root, path);
+				if (!(await pathInfo(plugin))?.isDirectory() || await pathInfo(join(plugin, ".git"))) continue;
+				if (!(await pathInfo(directory))?.isDirectory() || await pathInfo(join(directory, ".git"))) continue;
+				for (const item of await readdir(directory, { withFileTypes: true })) {
+					if (!safePath(item.name)) throw new Error("invalid-distribution-path");
+					const candidate = skillPath(path, item.name);
+					if (!item.isDirectory() || reserved.test(item.name) || await pathInfo(join(directory, item.name, ".git"))) {
+						files.set(candidate, null);
+						continue;
+					}
+					const before = files.size;
+					await collect(root, join(directory, item.name), candidate, files);
+					if (files.size === before) files.set(candidate, null);
+				}
+			}
+			else patterns.push("ai-plugins/*/skills/*");
 			const registry = join(root, registryPath);
 			if (await pathInfo(registry)) files.set(registryPath, await readRegular(registry));
 		}
@@ -16003,7 +16031,7 @@ function declarations(bytes, value) {
 	return required;
 }
 /** 每个版本独立分析。历史边可用于追溯调用方，不能证明当前目标仍存在。 */
-function analyzeDependencies(files, roots, single) {
+function analyzeDependencies(files, roots, single, scope = "open") {
 	const result = {
 		edges: [],
 		findings: /* @__PURE__ */ new Map(),
@@ -16020,6 +16048,9 @@ function analyzeDependencies(files, roots, single) {
 		entries.set(root, header);
 	}
 	if (!single && files.has("ai-plugins/skill-registry.json")) checkRegistry(files, names, result);
+	if (!single && scope === "distribution") {
+		for (const [root, name] of names) if (distributionRoot(root)) result.registered.set(root, name);
+	}
 	for (const root of roots) {
 		const path = skillPath(root, "SKILL.md");
 		const metadata = entries.get(root)?.metadata;
@@ -16034,7 +16065,7 @@ function analyzeDependencies(files, roots, single) {
 			reason: "核对 metadata.dependencies 是否为按空白分隔的字符串。"
 		});
 		const distributed = root.startsWith("ai-plugins/");
-		const closed = result.registered.has(root);
+		const closed = scope !== "incomplete" && result.registered.has(root);
 		const providers = closed ? result.registered : names;
 		for (const [target, line] of required) {
 			const matches = [...providers].filter(([to, name]) => name === target && (!distributed || to.startsWith("ai-plugins/")));
@@ -16083,7 +16114,7 @@ async function blobs(root, ids) {
 	if (offset !== output.length) throw new Error("baseline-blob-unavailable");
 	return byId;
 }
-async function readBaseline(root, base, single) {
+async function readBaseline(root, base, single, distribution = false) {
 	if (base !== void 0 && /^0+$/.test(base)) return { reason: "baseline-zero" };
 	if (base !== void 0 && (!base || base.startsWith("-") || /[\0-\x20\x7f]/.test(base))) return { reason: "baseline-invalid" };
 	if (single !== void 0 && single !== "." && !safePath(single)) return { reason: "baseline-invalid-path" };
@@ -16145,7 +16176,17 @@ async function readBaseline(root, base, single) {
 			const match = /^(100644|100755|120000|160000) (blob|commit) ([a-f0-9]+)$/.exec(field.slice(0, tab));
 			const path = field.slice(tab + 1);
 			if (!match || !objectId.test(match[3])) throw new Error("baseline-tree-unavailable");
-			if (!safePath(path)) continue;
+			if (!safePath(path)) {
+				if (distribution && distributionRoot(path)) throw new Error("invalid-distribution-path");
+				continue;
+			}
+			if (distribution && !single && path.startsWith("ai-plugins/") && path !== "ai-plugins/skill-registry.json" && !path.startsWith(`${"ai-plugins/skill-registry.json"}/`)) {
+				if (!distributionRoot(path)) continue;
+				if (!sourceRoot(path)) {
+					files.set(path, null);
+					continue;
+				}
+			}
 			if (path.startsWith(`${"ai-plugins/skill-registry.json"}/`)) {
 				if (single === void 0) files.set(registryPath, null);
 				continue;
@@ -16337,28 +16378,81 @@ function dependencyImpacts(history, oldRoots, before, current) {
 }
 
 const version = version$2;
-function discoverRoots(files, single) {
-	return discover(files, single);
+function inspectScope(files, single, distribution = false) {
+	const { roots, findings } = discover(files, single, distribution);
+	if (!distribution || single) return {
+		roots,
+		findings,
+		analysis: analyzeDependencies(files, roots, single)
+	};
+	const missing = new Set(distributionRoots);
+	const candidates = new Set(roots);
+	for (const path of files.keys()) {
+		const root = distributionRoot(path);
+		if (!root) continue;
+		const candidate = path.split("/").slice(0, 4).join("/");
+		if (!safePath(path) || !candidates.has(candidate)) findings.push({
+			code: "invalid-distribution-path",
+			path,
+			severity: "incomplete"
+		});
+		else missing.delete(root);
+	}
+	for (const path of missing) findings.push({
+		code: "missing-distribution-root",
+		path,
+		severity: "incomplete"
+	});
+	const scope = findings.some(({ severity }) => severity === "incomplete") ? "incomplete" : "distribution";
+	const analysis = analyzeDependencies(files, roots, single, scope);
+	const seen = /* @__PURE__ */ new Set();
+	for (const [path, name] of analysis.registered) {
+		if (seen.has(name)) findings.push({
+			code: "duplicate-distribution-name",
+			path,
+			target: name,
+			severity: "error"
+		});
+		seen.add(name);
+	}
+	return {
+		roots,
+		findings,
+		analysis
+	};
 }
 /** 静态快照只输出摘要，原始材料留在调用者提供的 Map 中。 */
-function checkSnapshot(files, old, single, unavailable, incremental = false) {
-	const { roots, findings } = discoverRoots(files, single);
-	const oldRoots = old ? discoverRoots(old, single).roots : [];
+function checkSnapshot(files, old, single, unavailable, incremental = false, distribution = false) {
+	const { roots, findings, analysis: current } = inspectScope(files, single, distribution);
+	const baseline = old ? inspectScope(old, single, distribution) : void 0;
+	const oldRoots = baseline?.roots ?? [];
+	const before = baseline?.analysis;
+	if (distribution && !single && old) for (const root of oldRoots) {
+		if (!distributionRoot(root)) continue;
+		const path = `${root}/SKILL.md`;
+		if (!old.get(path)) findings.push({
+			code: "baseline-missing-or-unreadable-entry",
+			path,
+			severity: "incomplete"
+		});
+	}
+	for (const finding of baseline?.findings ?? []) if (finding.severity === "incomplete") findings.push({
+		...finding,
+		code: `baseline-${finding.code}`
+	});
 	const history = old ? compare(files, old, roots, oldRoots) : void 0;
 	if (history) findings.push(...history.findings);
 	if (unavailable) findings.push({
 		code: unavailable,
 		severity: "incomplete"
 	});
-	const current = analyzeDependencies(files, roots, single);
-	const before = old ? analyzeDependencies(old, oldRoots, single) : void 0;
 	findings.push(...current.registryFindings);
 	for (const finding of before?.registryFindings ?? []) findings.push({
 		...finding,
 		code: "baseline-invalid-registry",
 		reason: "核对基线中的分发清单与对应技能入口。"
 	});
-	if (!single && old?.has("ai-plugins/skill-registry.json") && !files.has("ai-plugins/skill-registry.json")) findings.push({
+	if (!distribution && !single && old?.has("ai-plugins/skill-registry.json") && !files.has("ai-plugins/skill-registry.json")) findings.push({
 		code: "registry-missing",
 		path: registryPath,
 		kind: "registry",
@@ -16371,7 +16465,7 @@ function checkSnapshot(files, old, single, unavailable, incremental = false) {
 	const skills = roots.map((path) => {
 		const changes = history ? history.changes.get(path) ?? [] : ["new"];
 		const previous = history?.previous.get(path);
-		const skipped = incremental && !!history && !changes.length && !registryOnly && !affected.has(path) && current.registered.get(path) === before?.registered.get(path) && isDeepStrictEqual(current.findings.get(path), before?.findings.get(path));
+		const skipped = incremental && !!history && !changes.length && !registryOnly && !(distribution && old && old.has("ai-plugins/skill-registry.json") !== files.has("ai-plugins/skill-registry.json")) && !affected.has(path) && current.registered.get(path) === before?.registered.get(path) && isDeepStrictEqual(current.findings.get(path), before?.findings.get(path));
 		if (skipped) return {
 			path,
 			previous,
@@ -16423,7 +16517,7 @@ function checkSnapshot(files, old, single, unavailable, incremental = false) {
 		exitCode: level("incomplete") ? 2 : level("error") ? 1 : 0
 	};
 }
-async function checkSkills({ root, base }) {
+async function checkSkills({ root, base, distribution = false }) {
 	try {
 		if (!root || lstatSync(root).isSymbolicLink() || !lstatSync(root).isDirectory()) return checkSnapshot(/* @__PURE__ */ new Map(), void 0, void 0, "invalid-root");
 		const dir = realpathSync(root);
@@ -16451,10 +16545,11 @@ async function checkSkills({ root, base }) {
 			}
 			single = relative(repo, dir).split(sep).join("/") || ".";
 		}
-		const current = await readWorktree(repo, single);
-		const before = await readBaseline(repo, base, single);
+		if (distribution && single) return checkSnapshot(/* @__PURE__ */ new Map(), void 0, void 0, "distribution-requires-repository");
+		const current = await readWorktree(repo, single, distribution);
+		const before = await readBaseline(repo, base, single, distribution);
 		const expected = !base && ["baseline-not-a-repository", "baseline-unborn"].includes(before.reason ?? "");
-		return checkSnapshot(current, before.files, single, expected ? void 0 : before.reason);
+		return checkSnapshot(current, before.files, single, expected ? void 0 : before.reason, false, distribution);
 	} catch {
 		return checkSnapshot(/* @__PURE__ */ new Map(), void 0, void 0, "unreadable-input");
 	}
@@ -16464,6 +16559,7 @@ async function run() {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
 		options: {
+			distribution: { type: "boolean" },
 			base: { type: "string" },
 			json: { type: "boolean" },
 			version: { type: "boolean" },
@@ -16475,13 +16571,14 @@ async function run() {
 		return 0;
 	}
 	if (values.help) {
-		console.log("skill-check <目录> [--base <commit>] [--json]");
+		console.log("skill-check <目录> [--distribution] [--base <commit>] [--json]");
 		return 0;
 	}
 	if (positionals.length !== 1 || values.base === "") throw Error();
 	const result = await checkSkills({
 		root: positionals[0],
-		base: values.base
+		base: values.base,
+		distribution: values.distribution
 	});
 	if (values.json) console.log(JSON.stringify(result));
 	else {
@@ -16509,7 +16606,7 @@ async function run() {
 run().then((code) => {
 	process.exitCode = code;
 }).catch(() => {
-	console.error("参数或执行失败。用法 skill-check <目录> [--base <commit>] [--json]");
+	console.error("参数或执行失败。用法 skill-check <目录> [--distribution] [--base <commit>] [--json]");
 	process.exitCode = 2;
 });
 

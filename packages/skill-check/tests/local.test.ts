@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { discover, readWorktree, registryPath, skillFiles, type Snapshot } from "../src/discover.ts";
 import { compare, readBaseline } from "../src/history.ts";
-import { checkSnapshot } from "../src/index.ts";
+import { checkSkills, checkSnapshot } from "../src/index.ts";
 import { validate } from "../src/validate.ts";
 
 const workspaces: string[] = [];
@@ -399,4 +399,75 @@ test("relates a unique moved skill and records last-skill removal and ambiguous 
 	});
 	const deleted = compare(new Map(), old!, [], oldRoots);
 	expect(deleted.findings).toEqual([{ code: "skill-removed", severity: "review", path: canonical }]);
+});
+
+test("正式三根在迁移前后分别取证，局部同名项不补位，空根和残留都不能通过", async () => {
+	const root = await workspace();
+	const roots = ["common-tools", "dev-skills", "low-frequency-skill"].map((plugin) => `ai-plugins/${plugin}/skills`);
+	const skills = ["sample", "other", "extra"].map((name, index) => {
+		const path = `${roots[index]}/${name}`;
+		return { name, entry: `${path}/SKILL.md` };
+	});
+	for (const { name, entry: path } of skills) {
+		const text = entry.replace("name: sample", `name: ${name}`);
+		await set(root, path, name === "sample" ? text.replace("metadata:", "metadata:\n  dependencies: provider") : text);
+	}
+	await set(root, ".agents/skills/provider/SKILL.md", entry.replace("name: sample", "name: provider"));
+	await set(root, registryPath, JSON.stringify({ schemaVersion: "1", roots, skills }));
+	git(root, "init", "-q");
+	git(root, "add", ".");
+	git(root, "-c", "user.name=unit", "-c", "user.email=unit@example.com", "commit", "-qm", "fixture");
+	await rm(join(root, registryPath));
+	const check = () => checkSkills({ root, distribution: true });
+	const strict = await check();
+	expect(strict.history).toBe("compared");
+	expect(strict.exitCode).toBe(1);
+	expect(strict.findings.map(({ code }) => code)).toContain("missing-dependency");
+	expect(strict.findings.map(({ code }) => code)).not.toContain("registry-missing");
+	expect((await checkSkills({ root })).findings.map(({ code }) => code)).toContain("registry-missing");
+	await set(root, `${roots[1]}/provider/SKILL.md`, entry.replace("name: sample", "name: provider"));
+	expect((await check()).exitCode).toBe(0);
+	expect((await checkSkills({ root, distribution: true, base: "invalid" })).exitCode).toBe(2);
+	await set(root, `${roots[2]}/provider/SKILL.md`, entry.replace("name: sample", "name: provider"));
+	expect((await check()).findings.map(({ code }) => code)).toContain("duplicate-distribution-name");
+	await rm(join(root, roots[2], "provider"), { recursive: true });
+	await set(root, `${roots[1]}/provider/scripts/file.mjs`, "export {}");
+	await rm(join(root, roots[1], "provider/SKILL.md"));
+	expect((await check()).findings.map(({ code }) => code)).toContain("missing-or-unreadable-entry");
+	await rm(join(root, roots[2]), { recursive: true });
+	expect(await check()).toMatchObject({
+		exitCode: 2,
+		findings: expect.arrayContaining([expect.objectContaining({ code: "missing-distribution-root", path: roots[2] })]),
+	});
+});
+
+test("无清单基线只有附件时，补回当前入口仍须报告历史不完整", () => {
+	const files: Snapshot = new Map();
+	for (const plugin of ["common-tools", "dev-skills", "low-frequency-skill"]) {
+		files.set(
+			`ai-plugins/${plugin}/skills/${plugin}/SKILL.md`,
+			Buffer.from(entry.replace("name: sample", `name: ${plugin}`)),
+		);
+	}
+	const path = "ai-plugins/common-tools/skills/common-tools/SKILL.md";
+	files.set(
+		path,
+		Buffer.from(
+			entry.replace("name: sample", "name: common-tools").replace("metadata:", "metadata:\n  dependencies: absent"),
+		),
+	);
+	const old = new Map(files);
+	old.delete(path);
+	old.set("ai-plugins/common-tools/skills/common-tools/scripts/file.mjs", Buffer.from("export {}"));
+	expect(checkSnapshot(files).findings).toContainEqual(expect.objectContaining({ code: "unverified-dependency" }));
+	expect(checkSnapshot(old, undefined, undefined, undefined, false, true).exitCode).toBe(1);
+	const report = checkSnapshot(files, old, undefined, undefined, true, true);
+	expect(report.exitCode).toBe(2);
+	expect(report.findings).toContainEqual(
+		expect.objectContaining({
+			code: "baseline-missing-or-unreadable-entry",
+			severity: "incomplete",
+			path,
+		}),
+	);
 });

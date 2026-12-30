@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import { isScalar, LineCounter, parseDocument } from "yaml";
-import { parseEntry, record, registryPath, safePath, skillPath, type Snapshot } from "./discover.ts";
+import { distributionRoot, parseEntry, record, registryPath, safePath, skillPath, type Snapshot } from "./discover.ts";
 import type { Finding } from "./lifecycle.ts";
 import { moduleReferences } from "./references.ts";
 import { parseQuestions } from "./validate.ts";
@@ -96,7 +96,12 @@ function declarations(bytes: Buffer, value: string): Map<string, number> {
 }
 
 /** 每个版本独立分析。历史边可用于追溯调用方，不能证明当前目标仍存在。 */
-export function analyzeDependencies(files: Snapshot, roots: readonly string[], single?: string): DependencyAnalysis {
+export function analyzeDependencies(
+	files: Snapshot,
+	roots: readonly string[],
+	single?: string,
+	scope: "open" | "distribution" | "incomplete" = "open",
+): DependencyAnalysis {
 	const result: DependencyAnalysis = { edges: [], findings: new Map(), registryFindings: [], registered: new Map() };
 	const names = new Map<string, string>();
 	const entries = new Map<string, Record<string, unknown>>();
@@ -108,6 +113,11 @@ export function analyzeDependencies(files: Snapshot, roots: readonly string[], s
 		entries.set(root, header);
 	}
 	if (!single && files.has(registryPath)) checkRegistry(files, names, result);
+	if (!single && scope === "distribution") {
+		for (const [root, name] of names) {
+			if (distributionRoot(root)) result.registered.set(root, name);
+		}
+	}
 
 	for (const root of roots) {
 		const path = skillPath(root, "SKILL.md");
@@ -125,7 +135,7 @@ export function analyzeDependencies(files: Snapshot, roots: readonly string[], s
 			});
 		}
 		const distributed = root.startsWith("ai-plugins/");
-		const closed = result.registered.has(root);
+		const closed = scope !== "incomplete" && result.registered.has(root);
 		const providers = closed ? result.registered : names;
 		for (const [target, line] of required) {
 			const matches = [...providers].filter(

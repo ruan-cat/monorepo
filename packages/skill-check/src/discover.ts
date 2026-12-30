@@ -11,6 +11,14 @@ export type Snapshot = Map<string, Buffer | null>;
 
 const lockPath = "skills-lock.json";
 export const registryPath = "ai-plugins/skill-registry.json";
+export const distributionRoots = ["common-tools", "dev-skills", "low-frequency-skill"].map(
+	(plugin) => `ai-plugins/${plugin}/skills`,
+);
+
+export function distributionRoot(path: string) {
+	return distributionRoots.find((root) => path === root || path.startsWith(`${root}/`));
+}
+
 const markers = new Set(["SKILL.md", "evals/evals.json", "evals/triggers.json"]);
 const reserved = /^(?:templates?|examples?|fixtures?|__fixtures__|node_modules)$/i;
 type TextPolicy = "text" | "auto";
@@ -165,13 +173,20 @@ function installedHash(files: Snapshot, root: string, version: number, onlyEntry
 	return hash.digest("hex");
 }
 
-export function discover(files: Snapshot, single?: string): { roots: string[]; findings: Finding[] } {
+export function discover(
+	files: Snapshot,
+	single?: string,
+	distribution = false,
+): { roots: string[]; findings: Finding[] } {
 	const candidates = new Set<string>();
 	const roots: string[] = [];
 	const findings: Finding[] = [];
 	for (const [path, bytes] of files) {
 		if (!safePath(path) || blockedPath(files, path)) continue;
+		const official = distribution && !single && path.startsWith("ai-plugins/");
+		if (official && !distributionRoot(path)) continue;
 		const root = single ?? sourceRoot(path);
+		if (official && root) candidates.add(root);
 		if (root === undefined || root.split("/").some((part) => reserved.test(part))) continue;
 		const marker = root === "." ? path : path.slice(root.length + 1);
 		if (path !== skillPath(root, marker) || !markers.has(marker)) continue;
@@ -264,7 +279,7 @@ async function readTextPolicies(root: string, files: Snapshot): Promise<void> {
 	worktreePolicies.set(files, policies);
 }
 
-export async function readWorktree(root: string, single?: string): Promise<Snapshot> {
+export async function readWorktree(root: string, single?: string, distribution = false): Promise<Snapshot> {
 	if (single !== undefined && single !== "." && !safePath(single)) throw new Error("invalid-skill-path");
 	const files: Snapshot = new Map();
 	const lock = join(root, lockPath);
@@ -273,7 +288,29 @@ export async function readWorktree(root: string, single?: string): Promise<Snaps
 	if (single === undefined) {
 		const plugins = join(root, "ai-plugins");
 		if ((await pathInfo(plugins))?.isDirectory() && !(await pathInfo(join(plugins, ".git")))) {
-			patterns.push("ai-plugins/*/skills/*");
+			if (distribution) {
+				for (const path of distributionRoots) {
+					const plugin = join(root, posix.dirname(path));
+					const directory = join(root, path);
+					if (!(await pathInfo(plugin))?.isDirectory() || (await pathInfo(join(plugin, ".git")))) continue;
+					if (!(await pathInfo(directory))?.isDirectory() || (await pathInfo(join(directory, ".git")))) continue;
+					for (const item of await readdir(directory, { withFileTypes: true })) {
+						if (!safePath(item.name)) throw new Error("invalid-distribution-path");
+						const candidate = skillPath(path, item.name);
+						if (
+							!item.isDirectory() ||
+							reserved.test(item.name) ||
+							(await pathInfo(join(directory, item.name, ".git")))
+						) {
+							files.set(candidate, null);
+							continue;
+						}
+						const before = files.size;
+						await collect(root, join(directory, item.name), candidate, files);
+						if (files.size === before) files.set(candidate, null);
+					}
+				}
+			} else patterns.push("ai-plugins/*/skills/*");
 			const registry = join(root, registryPath);
 			if (await pathInfo(registry)) files.set(registryPath, await readRegular(registry));
 		}

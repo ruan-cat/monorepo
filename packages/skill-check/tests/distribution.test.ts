@@ -183,6 +183,33 @@ describe("Creator 独立检查器", () => {
 		expect(build.cli).not.toContain('__require.resolve("picomatch")');
 	});
 
+	it("安装副本和源码均要求显式选择三根，普通仓沿用待复核", async () => {
+		const directory = join(temporary, "official");
+		for (const plugin of ["common-tools", "dev-skills", "low-frequency-skill"]) {
+			const path = join(directory, "ai-plugins", plugin, "skills", plugin);
+			mkdirSync(path, { recursive: true });
+			const entry = header(plugin, "1.0.0");
+			writeFileSync(
+				join(path, "SKILL.md"),
+				plugin === "common-tools" ? entry.replace("metadata:", "metadata:\n  dependencies: provider") : entry,
+			);
+		}
+		for (const distribution of [true, false]) {
+			const report = await checkSkills({ root: directory, distribution });
+			const expected = distribution ? 1 : 0;
+			expect(report.exitCode).toBe(expected);
+			expect(report.findings.map(({ code }) => code)).toContain(
+				distribution ? "missing-dependency" : "unverified-dependency",
+			);
+			for (const script of ["package-cli.mjs", "creator-cli.mjs"]) {
+				const args = distribution ? ["--distribution"] : [];
+				const result = runCli(join(temporary, script), temporary, [directory, "--json", ...args]);
+				expect(result.status, result.stderr).toBe(expected);
+				expect(JSON.parse(result.stdout)).toEqual(JSON.parse(JSON.stringify(report)));
+			}
+		}
+	});
+
 	it("同一业务夹具的 API、包 CLI 和离开仓库的 Creator 返回同一版本、发现和退出码", { timeout: 20_000 }, async () => {
 		const directory = join(temporary, "business");
 		const { evals } = businessFixture(directory);

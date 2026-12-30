@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { Github, GithubListError, type Repo } from "./github";
+import { Github, GithubListError, isDistribution, type Repo } from "./github";
 import {
 	baselineFor,
 	mergeCheckpoint,
@@ -57,7 +57,7 @@ export async function inspectPublic({
 	month,
 	runner,
 	policy,
-	rules = version,
+	rules: ruleBase = version,
 }: Options) {
 	const previous = parseCheckpoint(prior, source);
 	const stats = counts();
@@ -108,6 +108,8 @@ export async function inspectPublic({
 				continue;
 			}
 			const priorEntry = previous?.entries.find((e) => e.id === repo.id);
+			const distribution = isDistribution(repo);
+			const rules = distribution ? `${ruleBase}-distribution-v1` : ruleBase;
 			const { baseline, history } = await baselineFor(api, repo, head, priorEntry, rules);
 			const model = baseline ? priorEntry?.model : undefined;
 			const tree = baseline?.sha === head.sha ? baseline.tree : await api.treeKey(repo, head.sha);
@@ -131,6 +133,7 @@ export async function inspectPublic({
 				undefined,
 				undefined,
 				history !== "rules-changed" && !priorEntry?.issues.length,
+				distribution,
 			);
 			// 仅在上游历史包含当前提交时放宽格式要求。归属查询异常时仍执行严格检查。
 			const inherited =
@@ -406,7 +409,14 @@ export async function inspectPrivate(api: Api, owner: string, allow: Record<stri
 			const files = await api.snapshot(repo, head.sha);
 			const comparable = base && (await api.ancestor(repo, base, head.sha));
 			const old = comparable && base ? await api.snapshot(repo, base) : undefined;
-			const result = checkSnapshot(files, old, undefined, base && !old ? "baseline-unavailable" : undefined);
+			const result = checkSnapshot(
+				files,
+				old,
+				undefined,
+				base && !old ? "baseline-unavailable" : undefined,
+				false,
+				isDistribution(repo),
+			);
 			if (!old) stats.structureOnly++;
 			if (result.exitCode === 1) stats.errors++;
 			if (result.exitCode === 2) stats.incomplete++;

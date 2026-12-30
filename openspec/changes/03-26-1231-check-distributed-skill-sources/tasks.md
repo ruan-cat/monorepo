@@ -6,41 +6,43 @@
 
 ## 1. 试点批次
 
-- [ ] [修改] `packages/skill-check/tests/dependencies.test.ts` - 1.1 对照完整与裁剪输入，验证缺失必需技能在全集仍报错、局部仍待核。
+- [x] [修改] `packages/skill-check/tests/dependencies.test.ts` - 1.1 对照完整与裁剪输入，验证缺失必需技能在全集仍报错、局部仍待核。
 
-- [ ] [修改] `packages/skill-check/src/dependencies.ts` - 1.2 显式区分来源完整度，沿用依赖图和诊断，不依赖登记文件存在性决定严格度。
+- [x] [修改] `packages/skill-check/src/dependencies.ts` - 1.2 显式区分来源完整度，沿用依赖图和诊断，不依赖登记文件存在性决定严格度。
 
 ## 2. 主体任务
 
-- [ ] [修改] `packages/skill-check/src/discover.ts` - 2.1 对完整快照从正式根枚举直接入口，保留无入口残留和非法路径的诊断。
+- [x] [修改] `packages/skill-check/src/discover.ts` - 2.1 对完整快照从正式根枚举直接入口，保留无入口残留和非法路径的诊断。
 
-- [ ] [修改] `packages/skill-check/src/history.ts` - 2.2 分开取基线树与当前输入，保留历史清单检查和失效路径。
+- [x] [修改] `packages/skill-check/src/history.ts` - 2.2 分开取基线树与当前输入，保留历史清单检查和失效路径。
 
-- [ ] [修改] `packages/skill-check/src/github.ts` - 2.3 固定提交枚举完整正式根，保留公共文件校验、私有可见性和限流保护。
+- [x] [修改] `packages/skill-check/src/github.ts` - 2.3 固定提交枚举完整正式根，保留公共文件校验、私有可见性和限流保护。
 
-- [ ] [修改] `packages/skill-check/src/index.ts` - 2.4 调整清单移除、覆盖不完整及增量跳过判断，防止影响方漏扫。
+- [x] [修改] `packages/skill-check/src/index.ts` - 2.4 调整清单移除、覆盖不完整及增量跳过判断，防止影响方漏扫。
 
-- [ ] [修改] `packages/skill-check/tests/local.test.ts` - 2.5 覆盖空根、仅删入口留附件、基线有旧清单而当前无清单。
+- [x] [修改] `packages/skill-check/tests/local.test.ts` - 2.5 覆盖空根、仅删入口留附件、基线有旧清单而当前无清单。
 
-- [ ] [修改] `packages/skill-check/tests/central.test.ts` - 2.6 证明中央固定快照与本地输入一致、私有结果仍脱敏，覆盖同树未到抽样期的旧规则重检和新规则复用。
+- [x] [修改] `packages/skill-check/tests/central.test.ts` - 2.6 证明中央固定快照与本地输入一致、私有结果仍脱敏，覆盖同树未到抽样期的旧规则重检和新规则复用。
 
-- [ ] [修改] `packages/skill-check/tests/dependency-pilot.test.ts` - 2.7 用改名未修引用和已修复对照验证调用方影响。
+- [x] [修改] `packages/skill-check/tests/dependency-pilot.test.ts` - 2.7 用改名未修引用和已修复对照验证调用方影响。
 
-- [ ] [修改] `packages/skill-check/tests/installation-contract.test.ts` - 2.8 在隔离样本中确认交付入口与源码版本的诊断一致。
+- [x] [核对] `packages/skill-check/tests/installation-contract.test.ts` - 2.8 在隔离样本中确认交付入口与源码版本的诊断一致。
 
-- [ ] [修改] `packages/skill-check/README.md` - 2.9 写清完整度、迁移识别、旧格式支持和退出码。
+- [x] [修改] `packages/skill-check/README.md` - 2.9 写清完整度、迁移识别、旧格式支持和退出码。
 
-- [ ] [修改] `ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs` - 2.10 通过正式生成器刷新分发物，若交付形式已变先修订此任务，禁止手改生成代码。
+- [x] [修改] `ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs` - 2.10 通过正式生成器刷新分发物，若交付形式已变先修订此任务，禁止手改生成代码。
 
-- [ ] [修改] `packages/skill-check/src/central.ts` - 2.11 在公开和私有路径传入可信的范围证据，更新静态规则身份，沿用 rules-changed 强制重检。
+- [x] [修改] `packages/skill-check/src/central.ts` - 2.11 在公开和私有路径传入可信的范围证据，更新静态规则身份，沿用 rules-changed 强制重检。
 
-- [ ] [修改] `packages/skill-check/src/cli.ts` - 2.12 明确本地调用如何传递正式范围，未指定的普通业务仓不自动升级为正式全集。
+- [x] [修改] `packages/skill-check/src/cli.ts` - 2.12 明确本地调用如何传递正式范围，未指定的普通业务仓不自动升级为正式全集。
 
-- [ ] [核对] `agent-progress.md` - 2.13 记录有效规则标识、本地及中央结果和实际分发入口对照，不能只用构建成功作交付凭证。
+- [x] [核对] `agent-progress.md` - 2.13 记录有效规则标识、本地及中央结果和实际分发入口对照，不能只用构建成功作交付凭证。
 
-- [ ] [核对] `ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md` - 2.14 从已安装的 Creator 入口核对命令。若完整范围需要显式选项，同步简明用法，保留默认单款模式。
+- [x] [核对] `ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md` - 2.14 从已安装的 Creator 入口核对命令。若完整范围需要显式选项，同步简明用法，保留默认单款模式。
 
-- [ ] [核对] `ai-plugins/common-tools/skills/ruancat-skill-creator/references/evaluation.md` - 2.15 按实际命令核对检查范围和退出码，必要时同步指引。在隔离安装目录按说明实跑，正式全集缺提供方返回 1，同布局普通仓保持待复核。
+- [x] [核对] `ai-plugins/common-tools/skills/ruancat-skill-creator/references/evaluation.md` - 2.15 按实际命令核对检查范围和退出码，必要时同步指引。在隔离安装目录按说明实跑，正式全集缺提供方返回 1，同布局普通仓保持待复核。
+
+- [x] [修改] `packages/skill-check/tests/distribution.test.ts` - 2.16 核对完整与普通输入下 API、包 CLI 与已安装副本的返回值和发现。
 
 ## 检查点与分工
 

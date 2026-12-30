@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { ofetch } from "ofetch";
-import { registryPath } from "./discover";
+import { distributionRoot, registryPath } from "./discover";
+
+export function isDistribution(repo: Repo) {
+	return repo.owner.toLowerCase() === "ruan-cat" && repo.name.toLowerCase() === "monorepo";
+}
 
 const origin = "https://api.github.com";
 const ownerPattern = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
@@ -466,6 +470,11 @@ export class Github {
 					if (`${entry.path}/${plugin.path}` === registryPath) {
 						roots.set(registryPath, plugin);
 						continue;
+					}
+					if (isDistribution(repo)) {
+						const path = `ai-plugins/${plugin.path}/skills`;
+						if (!distributionRoot(path)) continue;
+						if (plugin.mode !== "040000") throw new GithubError("GITHUB_TREE_INVALID");
 					}
 					if (plugin.mode !== "040000") continue;
 					const { entries } = await tree(plugin.sha);

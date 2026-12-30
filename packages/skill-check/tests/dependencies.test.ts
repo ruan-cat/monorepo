@@ -33,6 +33,22 @@ function analyze(files: Snapshot, single?: string) {
 	return analyzeDependencies(files, discover(files, single).roots, single);
 }
 
+test("无清单时只有已确认完整的分发输入可以断言必需技能缺失", () => {
+	const files = snapshot(caller, `${dev}/peer`, "ai-plugins/low-frequency-skill/skills/other");
+	files.delete(registry);
+	skill(files, caller, "provider");
+	skill(files, ".agents/skills/provider");
+	const roots = discover(files).roots;
+	expect(analyzeDependencies(files, roots, undefined, "distribution").findings.get(caller)).toMatchObject([
+		{ code: "missing-dependency", severity: "error", target: "provider" },
+	]);
+	expect(analyze(files).findings.get(caller)).toMatchObject([{ code: "unverified-dependency", severity: "review" }]);
+	const cropped: Snapshot = new Map([[`${caller}/SKILL.md`, files.get(`${caller}/SKILL.md`)!]]);
+	expect(analyze(cropped, caller).findings.get(caller)).toMatchObject([
+		{ code: "unverified-dependency", severity: "review", target: "provider" },
+	]);
+});
+
 test("本地同名项和模板不能代替分发目标，折叠声明定位到名称所在行", () => {
 	const files = snapshot(caller);
 	skill(files, caller, ">-\n    https://example.org/doc\n    provider");

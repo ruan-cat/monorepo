@@ -45,14 +45,14 @@ console.log(report.history, report.findings);
 在 monorepo 根完成上面的构建后，先查整仓，再对照单款结果。提供方已提交改名时，将 `HEAD` 换成改名前的提交。
 
 ```sh
-node packages/skill-check/dist/cli.js . --base HEAD --json
+node packages/skill-check/dist/cli.js . --distribution --base HEAD --json
 node packages/skill-check/dist/cli.js ai-plugins/common-tools/skills/install-skills --base HEAD --json
 pnpm --filter @ruan-cat/skill-check exec vitest run tests/dependency-pilot.test.ts tests/installation-contract.test.ts
 lychee --offline --include-fragments=anchor-only ai-plugins/common-tools/skills/init-ai-md/SKILL.md ai-plugins/common-tools/skills/install-skills/SKILL.md ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md
 ```
 
 - **查调用方。** `impacts[].sources` 标明触发复查的基线或当前引用。沿两版依赖关系追到未编辑的间接调用方，再看 `findings` 里的来源路径、行号、目标和原因。只有当前引用决定断链是否仍在。例如 `init-ai-md/scripts/optional-clients.mjs` 改名后，若 `install-skills/scripts/connect-client.mjs` 仍导入旧路径，会报 `missing-module`。试点测试在内存中同时验证漏改和修正两种结果。
-- **确认范围。** `metadata.dependencies` 以空白分隔必需技能名和外部 URL，支持折叠字符串。整仓按同一快照的 `ai-plugins/skill-registry.json` 和实际入口核对分发名称。缺失或歧义可报错，项目局部同名项不能补位。清单损坏或漏登返回 2。单款不读相邻技能，缺少清单的普通仓或局部技能无法确认外部安装时也只提示复核。可选说明和 Markdown 互链不建立必需依赖。上面的 Lychee 命令只检查三个入口的本地链接和锚点，不验证外部 URL。
+- **确认范围。** `metadata.dependencies` 以空白分隔必需技能名和外部 URL，支持折叠字符串。在本仓根目录显式加 `--distribution`（API 为 `distribution: true`），从 `ai-plugins/{common-tools,dev-skills,low-frequency-skill}/skills` 枚举直接子目录。每个根须有可检查项，项目局部同名项不能补位。检查通过返回 0，明确断链、重复名称或残留附件缺入口返回 1，缺根、读取不全、基线不可用或与单款选项冲突返回 2。中央仅对核实的 `ruan-cat/monorepo` 启用，公开检查点使用 `<版本>-distribution-v1` 触发一次同树复核。工作区和历史各自读取对应的入口。任一版本仍含 `ai-plugins/skill-registry.json` 时继续核对该版本的登记，损坏或漏登返回 2。正式范围允许退出清单，普通仓的基线清单消失仍提示复核。单款不读相邻技能，缺少清单的普通仓或局部技能无法确认外部安装时也只提示复核。可选说明和 Markdown 互链不建立必需依赖。上面的 Lychee 命令只检查三个入口的本地链接和锚点，不验证外部 URL。
 - **验证接口。** 静态检查解析 `scripts/` 和 `src/` 下 JS/MJS 的相对导入、再导出和字符串字面量动态导入。动态表达式或无法解析的脚本需人工复核。路径拼接依靠声明追到调用方，例如 `install-skills` 和 `release-ai-plugins` 都会调用 `init-ai-md/scripts/sync-instructions.mjs`。安装契约测试在隔离的同级目录核对 `optionalClients` 命名导出、`--check` 与 `--sync` 参数及退出码，不执行真实安装、发布或客户端同步。静态检查通过后仍需独立验证这些接口。
 
 ## 维护旧题

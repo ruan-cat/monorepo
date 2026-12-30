@@ -98,3 +98,21 @@ test("提供方改名后，接入方未变的导入悬空，同步修复后重�
 	expect(repaired.exitCode).toBe(0);
 	expect(repaired.findings.some(({ code }) => code === "missing-module")).toBe(false);
 });
+
+test("无清单的正式目录仍沿旧边和新边复核资源改名", () => {
+	const { original, broken, fixed } = pilot();
+	for (const files of [original, broken, fixed]) {
+		files.delete("ai-plugins/skill-registry.json");
+		for (const plugin of ["dev-skills", "low-frequency-skill"]) {
+			files.set(
+				`ai-plugins/${plugin}/skills/${plugin}/SKILL.md`,
+				Buffer.from(`---\nname: ${plugin}\ndescription: demo\n---\nRead.`),
+			);
+		}
+	}
+	const report = checkSnapshot(broken, original, undefined, undefined, true, true);
+	expect(report.exitCode).toBe(1);
+	expect(report.impacts.map(({ path }) => path)).toContain(`${root}/install-skills`);
+	expect(report.findings).toContainEqual(expect.objectContaining({ code: "missing-module", path: connect }));
+	expect(checkSnapshot(fixed, original, undefined, undefined, true, true).exitCode).toBe(0);
+});

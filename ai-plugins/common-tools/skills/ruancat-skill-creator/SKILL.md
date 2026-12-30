@@ -50,8 +50,10 @@ metadata:
 从 Creator 技能根运行随附的只读检查器，将 `<目录>` 换成单款技能目录或仓库根。默认比较目标工作区与所属 Git 仓库 `HEAD`，也可指定已核实的旧提交。
 
 ```text
-node scripts/skill-check.mjs <目录> [--base <commit>] [--json]
+node scripts/skill-check.mjs <目录> [--base <commit>] [--json] [--distribution]
 ```
+
+仅在确认正式三根全集后显式传入 `--distribution` 使用分发范围；普通业务仓或单款检查不加此参数，历史显式清单仍按原约定校验。
 
 它检查入口、题集、附件和历史差异，并报告行为未测。缺少 Node.js、随附脚本或可用基线时，说明未完成的部分，继续可独立完成的检查。需要对照或遇到旧门禁冲突时，按 [评测规则](references/evaluation.md) 处理。只有获得测试与材料外发授权后才运行真实模型。只读、普通执行、安装或纯升版均不启动 Creator 自维护。
 

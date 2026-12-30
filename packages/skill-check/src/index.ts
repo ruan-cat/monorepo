@@ -4,7 +4,16 @@ import { join, relative, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { version as packageVersion } from "../package.json";
 import { analyzeDependencies } from "./dependencies";
-import { discover, readWorktree, registryPath, sameContent, type Snapshot } from "./discover";
+import {
+	discover,
+	distributionRoot,
+	distributionRoots,
+	safePath,
+	readWorktree,
+	registryPath,
+	sameContent,
+	type Snapshot,
+} from "./discover";
 import { compare, readBaseline } from "./history";
 import { dependencyImpacts } from "./impact";
 import { validate } from "./validate";
@@ -16,9 +25,31 @@ export type { Snapshot };
 export interface CheckOptions {
 	root: string;
 	base?: string;
+	distribution?: boolean;
 }
-function discoverRoots(files: Snapshot, single?: string) {
-	return discover(files, single);
+function inspectScope(files: Snapshot, single?: string, distribution = false) {
+	const { roots, findings } = discover(files, single, distribution);
+	if (!distribution || single) return { roots, findings, analysis: analyzeDependencies(files, roots, single) };
+
+	const missing = new Set(distributionRoots);
+	const candidates = new Set(roots);
+	for (const path of files.keys()) {
+		const root = distributionRoot(path);
+		if (!root) continue;
+		const candidate = path.split("/").slice(0, 4).join("/");
+		if (!safePath(path) || !candidates.has(candidate)) {
+			findings.push({ code: "invalid-distribution-path", path, severity: "incomplete" });
+		} else missing.delete(root);
+	}
+	for (const path of missing) findings.push({ code: "missing-distribution-root", path, severity: "incomplete" });
+	const scope = findings.some(({ severity }) => severity === "incomplete") ? "incomplete" : "distribution";
+	const analysis = analyzeDependencies(files, roots, single, scope);
+	const seen = new Set<string>();
+	for (const [path, name] of analysis.registered) {
+		if (seen.has(name)) findings.push({ code: "duplicate-distribution-name", path, target: name, severity: "error" });
+		seen.add(name);
+	}
+	return { roots, findings, analysis };
 }
 
 /** 静态快照只输出摘要，原始材料留在调用者提供的 Map 中。 */
@@ -28,19 +59,30 @@ export function checkSnapshot(
 	single?: string,
 	unavailable?: string,
 	incremental = false,
+	distribution = false,
 ) {
-	const { roots, findings } = discoverRoots(files, single);
-	const oldRoots = old ? discoverRoots(old, single).roots : [];
+	const { roots, findings, analysis: current } = inspectScope(files, single, distribution);
+	const baseline = old ? inspectScope(old, single, distribution) : undefined;
+	const oldRoots = baseline?.roots ?? [];
+	const before = baseline?.analysis;
+	if (distribution && !single && old) {
+		for (const root of oldRoots) {
+			if (!distributionRoot(root)) continue;
+			const path = `${root}/SKILL.md`;
+			if (!old.get(path)) findings.push({ code: "baseline-missing-or-unreadable-entry", path, severity: "incomplete" });
+		}
+	}
+	for (const finding of baseline?.findings ?? []) {
+		if (finding.severity === "incomplete") findings.push({ ...finding, code: `baseline-${finding.code}` });
+	}
 	const history = old ? compare(files, old, roots, oldRoots) : undefined;
 	if (history) findings.push(...history.findings);
 	if (unavailable) findings.push({ code: unavailable, severity: "incomplete" });
-	const current = analyzeDependencies(files, roots, single);
-	const before = old ? analyzeDependencies(old, oldRoots, single) : undefined;
 	findings.push(...current.registryFindings);
 	for (const finding of before?.registryFindings ?? []) {
 		findings.push({ ...finding, code: "baseline-invalid-registry", reason: "核对基线中的分发清单与对应技能入口。" });
 	}
-	if (!single && old?.has(registryPath) && !files.has(registryPath)) {
+	if (!distribution && !single && old?.has(registryPath) && !files.has(registryPath)) {
 		findings.push({
 			code: "registry-missing",
 			path: registryPath,
@@ -66,6 +108,7 @@ export function checkSnapshot(
 			!!history &&
 			!changes.length &&
 			!registryOnly &&
+			!(distribution && old && old.has(registryPath) !== files.has(registryPath)) &&
 			!affected.has(path) &&
 			current.registered.get(path) === before?.registered.get(path) &&
 			isDeepStrictEqual(current.findings.get(path), before?.findings.get(path));
@@ -102,7 +145,7 @@ export function checkSnapshot(
 	};
 }
 
-export async function checkSkills({ root, base }: CheckOptions) {
+export async function checkSkills({ root, base, distribution = false }: CheckOptions) {
 	try {
 		if (!root || lstatSync(root).isSymbolicLink() || !lstatSync(root).isDirectory())
 			return checkSnapshot(new Map(), undefined, undefined, "invalid-root");
@@ -126,10 +169,12 @@ export async function checkSkills({ root, base }: CheckOptions) {
 			}
 			single = relative(repo, dir).split(sep).join("/") || ".";
 		}
-		const current = await readWorktree(repo, single);
-		const before = await readBaseline(repo, base, single);
+		if (distribution && single)
+			return checkSnapshot(new Map(), undefined, undefined, "distribution-requires-repository");
+		const current = await readWorktree(repo, single, distribution);
+		const before = await readBaseline(repo, base, single, distribution);
 		const expected = !base && ["baseline-not-a-repository", "baseline-unborn"].includes(before.reason ?? "");
-		return checkSnapshot(current, before.files, single, expected ? undefined : before.reason);
+		return checkSnapshot(current, before.files, single, expected ? undefined : before.reason, false, distribution);
 	} catch {
 		return checkSnapshot(new Map(), undefined, undefined, "unreadable-input");
 	}

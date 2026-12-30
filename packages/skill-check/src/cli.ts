@@ -6,6 +6,7 @@ async function run() {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
 		options: {
+			distribution: { type: "boolean" },
 			base: { type: "string" },
 			json: { type: "boolean" },
 			version: { type: "boolean" },
@@ -17,11 +18,11 @@ async function run() {
 		return 0;
 	}
 	if (values.help) {
-		console.log("skill-check <目录> [--base <commit>] [--json]");
+		console.log("skill-check <目录> [--distribution] [--base <commit>] [--json]");
 		return 0;
 	}
 	if (positionals.length !== 1 || values.base === "") throw Error();
-	const result = await checkSkills({ root: positionals[0], base: values.base });
+	const result = await checkSkills({ root: positionals[0], base: values.base, distribution: values.distribution });
 	if (values.json) console.log(JSON.stringify(result));
 	else {
 		console.log(
@@ -67,6 +68,6 @@ run()
 		process.exitCode = code;
 	})
 	.catch(() => {
-		console.error("参数或执行失败。用法 skill-check <目录> [--base <commit>] [--json]");
+		console.error("参数或执行失败。用法 skill-check <目录> [--distribution] [--base <commit>] [--json]");
 		process.exitCode = 2;
 	});

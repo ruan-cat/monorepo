@@ -618,3 +618,80 @@ describe("中央公开检查点", () => {
 		).toThrow("CHECKPOINT_REPOSITORY_PRIVATE");
 	});
 });
+
+it("本仓同树旧规则重检，失败保留基线，成功后可跳过，私有巡检只给计数", async () => {
+	const owner = "ruan-cat";
+	const repo = { ...publicRepo, owner, name: "monorepo" };
+	const source = { repository: "ruan-cat/monorepo", workflow: "check.yml", branch: "main" };
+	const baseline = { sha: sha(1), tree: sha(11), rules: version };
+	const model = { pending: [], completed: [], month: "2026-12", cursor: digest("policy") };
+	const prior = { schemaVersion: 1, source, entries: [{ id: 1, branch: "dev", issues: [], baseline, model }] };
+	const files = new Map<string, Buffer>();
+	for (const plugin of ["common-tools", "dev-skills", "low-frequency-skill"]) {
+		const body = plugin === "common-tools" ? "metadata:\n  dependencies: provider\n" : "";
+		files.set(
+			`ai-plugins/${plugin}/skills/${plugin}/SKILL.md`,
+			Buffer.from(`---\nname: ${plugin}\ndescription: Read sample\n${body}---\nRead.`),
+		);
+	}
+	const api = {
+		list: async () => [repo],
+		repo: async () => repo,
+		head: async () => ({ branch: "dev", sha: baseline.sha }),
+		treeKey: async () => baseline.tree,
+		snapshot: vi.fn(async () => files),
+		ancestor: async () => true,
+	};
+	const options = { api, owner, source, month: model.month, policy: "policy", prior };
+	const failed = await inspectPublic(options);
+	expect(failed.stats).toMatchObject({ checked: 1, errors: 1, skipped: 0 });
+	expect(failed.checkpoint.entries[0].baseline).toEqual(baseline);
+	expect(failed.signals[0].issues).toContain("missing-dependency");
+	const privateApi = { ...api, repo: async () => ({ ...repo, private: true }) };
+	const stats = await inspectPrivate(privateApi, owner, { monorepo: baseline.sha });
+	expect(stats).toMatchObject({ errors: 1, incomplete: 0 });
+	expect(Object.values(stats).every((value) => typeof value === "number")).toBe(true);
+	files.set(
+		"ai-plugins/dev-skills/skills/provider/SKILL.md",
+		Buffer.from("---\nname: provider\ndescription: test\n---\nRead."),
+	);
+	const passed = await inspectPublic(options);
+	expect(passed.checkpoint.entries[0].baseline?.rules).toBe(`${version}-distribution-v1`);
+	api.snapshot.mockClear();
+	const again = await inspectPublic({ ...options, prior: passed.checkpoint });
+	expect(again.stats).toMatchObject({ checked: 0, skipped: 1 });
+	expect(api.snapshot).not.toHaveBeenCalled();
+});
+
+it("固定提交只读取三根，第四根不能补全官方断链", async () => {
+	const repo = { ...publicRepo, owner: "ruan-cat", name: "monorepo" };
+	const route = "/repos/ruan-cat/monorepo";
+	const plugins = ["common-tools", "dev-skills", "low-frequency-skill", "other"];
+	const local = new Map<string, Buffer>();
+	const routes: Record<string, () => Response> = {
+		[route]: () => json(row(1, "monorepo", "ruan-cat")),
+		[`${route}/git/commits/${sha(1)}`]: () => json({ sha: sha(1), tree: { sha: sha(2) } }),
+		[`${route}/git/trees/${sha(2)}`]: () => tree(2, [directory("ai-plugins", 3)]),
+		[`${route}/git/trees/${sha(3)}`]: () =>
+			tree(
+				3,
+				plugins.map((plugin, i) => directory(plugin, 10 + i)),
+			),
+	};
+	for (const [i, plugin] of plugins.slice(0, 3).entries()) {
+		const body = i ? "" : "metadata:\n  dependencies: provider\n";
+		const text = `---\nname: ${plugin}\ndescription: Sample\n${body}---\nRead.`;
+		local.set(`ai-plugins/${plugin}/skills/${plugin}/SKILL.md`, Buffer.from(text));
+		routes[`${route}/git/trees/${sha(10 + i)}`] = () => tree(10 + i, [directory("skills", 20 + i)]);
+		routes[`${route}/git/trees/${sha(20 + i)}?recursive=1`] = () =>
+			tree(20 + i, [directory(plugin, 30 + i), file(`${plugin}/SKILL.md`, 40 + i, text.length)]);
+		routes[`${route}/git/blobs/${sha(40 + i)}`] = () => blob(40 + i, text);
+	}
+	const { github } = mockApi(routes);
+	const remote = await github.snapshot(repo, sha(1));
+	expect(remote).toEqual(local);
+	const report = checkSnapshot(remote, undefined, undefined, undefined, false, true);
+	expect(report.exitCode).toBe(1);
+	expect(report.findings).toContainEqual(expect.objectContaining({ code: "missing-dependency" }));
+	expect(report).toEqual(checkSnapshot(local, undefined, undefined, undefined, false, true));
+});

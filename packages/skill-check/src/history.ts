@@ -3,6 +3,7 @@ import { posix } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
 	blockedPath,
+	distributionRoot,
 	git,
 	lockEntry,
 	parseEntry,
@@ -44,6 +45,7 @@ export async function readBaseline(
 	root: string,
 	base?: string,
 	single?: string,
+	distribution = false,
 ): Promise<{ files?: Snapshot; reason?: string }> {
 	if (base !== undefined && /^0+$/.test(base)) return { reason: "baseline-zero" };
 	if (base !== undefined && (!base || base.startsWith("-") || /[\0-\x20\x7f]/.test(base)))
@@ -92,7 +94,23 @@ export async function readBaseline(
 			const match = /^(100644|100755|120000|160000) (blob|commit) ([a-f0-9]+)$/.exec(field.slice(0, tab));
 			const path = field.slice(tab + 1);
 			if (!match || !objectId.test(match[3])) throw new Error("baseline-tree-unavailable");
-			if (!safePath(path)) continue;
+			if (!safePath(path)) {
+				if (distribution && distributionRoot(path)) throw new Error("invalid-distribution-path");
+				continue;
+			}
+			if (
+				distribution &&
+				!single &&
+				path.startsWith("ai-plugins/") &&
+				path !== registryPath &&
+				!path.startsWith(`${registryPath}/`)
+			) {
+				if (!distributionRoot(path)) continue;
+				if (!sourceRoot(path)) {
+					files.set(path, null);
+					continue;
+				}
+			}
 			if (path.startsWith(`${registryPath}/`)) {
 				if (single === undefined) files.set(registryPath, null);
 				continue;
