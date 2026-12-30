@@ -29,6 +29,7 @@
 - [2026-12-26 · UI/UX 验收漏掉首次退出查看器后的焦点丢失](./26-1226-vitepress-viewer-focus-remount.md) — VitePress 同页退栈替换画布。对照四个交互状态，区分节点替换、焦点丢失和轮廓裁切。
 - [2026-12-27 · 工具链迁移过度工程化与 Nitro 接口语义退化](./26-1227-toolchain-migration-overengineering.md) — 对照包级检查与根声明生成定位 TS2883，恢复路由推断，简化 tsdown 配置并核对压缩包内的许可文件。追溯 OpenSpec 初版要求、试点加码和复核遗漏，附人机协作预演、装包正反例与 TS2383 的取舍依据。
 - [2026-12-28 · 两个 Nitro Worker 重复参与声明生成导致 TS2883](./26-1228-nitro-tsconfig-boundaries.md) — 先核对 tsconfig 项目边界、文件覆盖和声明输出，避免补丁、额外钉版及改写框架入口。用第三个 Worker 和故意注入的错误验证退役路径项目后仍能发现问题。
+- [2026-12-30 · Vercel 贡献接口运行时缺包](./26-1230-contributions-runtime-closure.md) — Octokit 分页插件和 dotenvx 传递依赖相继失效。应用已恢复，隐藏源目录复现了默认搬运破坏相对链接的问题，公共工具待修。
 
 ## 项目例外与证据
 
