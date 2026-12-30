@@ -196,11 +196,38 @@ it("局部配置支持多个根和嵌套项目，逐份配置独立应用默认�
 	expect(Reflect.has(legacy, Symbol.for("@ruan-cat/commitlint-config/queryScopes"))).toBe(false);
 });
 
-it("分发根要求登记表路径，显式非法路径在纯本地模式也会被拒绝", () => {
-	const distributedOnly = getUserConfig({ skillScopes: { root, distributedRoots: [distributed] } });
-	for (const input of [{}, { staged: true }]) {
-		expect(() => query(input, distributedOnly)).toThrow("必须指定 Registry 路径");
+it("仅配置分发根时从直接入口发现范围，显式登记仍使用旧来源", { timeout: 15000 }, () => {
+	const source = getUserConfig({ skillScopes: { root, distributedRoots: [distributed] } });
+	for (const input of [{}, { files: ["tests/beta/check.ts"] }, { staged: true }]) {
+		const result = query(input, source);
+		expect(result.sources.alpha).toEqual(expect.arrayContaining(["package", "distributed"]));
+		expect(result.sources.beta).toEqual(["distributed"]);
+		expect(result.allowed).not.toContain("template");
+		expect(result.allowed).not.toContain("foreign");
+		expect(result.diagnostics).toEqual([]);
+		expect(query(input).sources.beta).toEqual(["registry"]);
 	}
+	write(registry, "{");
+	expect(() => query()).toThrow();
+	expect(query({}, source).sources.beta).toEqual(["distributed"]);
+	rmSync(join(root, registry));
+	expect(() => query()).toThrow();
+	expect(query({}, source).sources.beta).toEqual(["distributed"]);
+});
+
+it("不同分发根出现同名技能时指出两个入口", () => {
+	const other = "other/skills";
+	const duplicate = other + "/beta/SKILL.md";
+	write(duplicate, declaration("beta"));
+	git("add", other);
+	const source = getUserConfig({ skillScopes: { root, distributedRoots: [distributed, other] } });
+	for (const input of [{}, { staged: true }]) {
+		expect(() => query(input, source)).toThrow(beta);
+		expect(() => query(input, source)).toThrow(duplicate);
+	}
+});
+
+it("显式非法登记路径在纯本地模式也会被拒绝", () => {
 	for (const registry of ["", "../registry.json"]) {
 		const localOnly = getUserConfig({ skillScopes: { root, registry } });
 		for (const input of [{}, { staged: true }]) expect(() => query(input, localOnly)).toThrow(/路径/);

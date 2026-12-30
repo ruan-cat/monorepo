@@ -6,23 +6,23 @@
 
 ## 1. 试点批次
 
-- [ ] [修改] `configs-package/commitlint-config/src/tests/skill-scopes.test.ts` - 1.1 同一批文档构造仅指定根、显式旧登记、坏登记、模板与冲突的对照。
+- [x] [修改] `configs-package/commitlint-config/src/tests/skill-scopes.test.ts` - 1.1 同一批文档构造仅指定根、显式旧登记、坏登记、模板与冲突的对照。
 
-- [ ] [修改] `configs-package/commitlint-config/src/skill-scopes.ts` - 1.2 允许省略 registry，从受信根发现原名；显式旧模式严格失败，保留删除、改名和发布例外。
+- [x] [修改] `configs-package/commitlint-config/src/skill-scopes.ts` - 1.2 允许省略 registry，从受信根发现原名；显式旧模式严格失败，保留删除、改名和发布例外。
 
 ## 2. 主体任务
 
-- [ ] [修改] `configs-package/commitlint-config/src/get-default-scope.ts` - 2.1 对齐交互与机器来源，防止工作树草稿污染暂存判断。
+- [x] [修改] `configs-package/commitlint-config/src/get-default-scope.ts` - 2.1 对齐交互与机器来源，防止工作树草稿污染暂存判断。
 
-- [ ] [修改] `configs-package/commitlint-config/src/tests/scopes-cli.test.ts` - 2.2 验证临时索引、删除与移动、非法配置、非增强模式及旧配置兼容。
+- [x] [修改] `configs-package/commitlint-config/src/tests/scopes-cli.test.ts` - 2.2 验证临时索引、删除与移动、非法配置、非增强模式及旧配置兼容。
 
-- [ ] [修改] `tests/init-prettier-git-hooks/commit-scope-contract.test.ts` - 2.3 验证单款原名、跨技能、目录派生变更与真发布，显式配置错误仍被拒绝。断言旧模式 sources 返回保留，源码模式的来源与快照一致。
+- [x] [修改] `tests/init-prettier-git-hooks/commit-scope-contract.test.ts` - 2.3 验证单款原名、跨技能、目录派生变更与真发布，显式配置错误仍被拒绝。断言旧模式 sources 返回保留，源码模式的来源与快照一致。
 
-- [ ] [修改] `commitlint.config.cjs` - 2.4 本仓切换到根目录发现，过渡期保留关联文件归属，不借机改配置模块格式。
+- [x] [修改] `commitlint.config.cjs` - 2.4 本仓切换到根目录发现，过渡期保留关联文件归属，不借机改配置模块格式。
 
-- [ ] [修改] `configs-package/commitlint-config/README.md` - 2.5 写明两种输入方式、启用条件、升级与回退步骤。
+- [x] [修改] `configs-package/commitlint-config/README.md` - 2.5 写明两种输入方式、启用条件、升级与回退步骤。
 
-- [ ] [新增] `.changeset/26-1231-discover-skill-scopes.md` - 2.6 在实施阶段确认版本等级并按仓库规范生成变更集，日期按实际创建日调整。
+- [x] [新增] `.changeset/26-1231-discover-skill-scopes.md` - 2.6 在实施阶段确认版本等级并按仓库规范生成变更集，日期按实际创建日调整。
 
 - [ ] [修改] `agent-progress.md` - 2.7 完成并分别记录包构建、真实钩子、Changeset 发布 PR、npm 实际产物与标签、分支同步及保留例外的状态与证据，不能仅更新文档勾完。
 

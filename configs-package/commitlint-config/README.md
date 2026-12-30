@@ -215,7 +215,9 @@ TypeScript 可以直接将简写传给 `getUserConfig`，也可以用 `satisfies
 
 #### 分发技能与完整配置
 
-配置非空的 `distributedRoots` 时，必须提供 `registry`。如果显式提供了 `registry`，即使分发根为 `[]` 也会校验登记表。完整配置仍可使用，并可分别指定批量技能维护和插件发布的聚合名称。
+仅配置 `skillScopes: { distributedRoots: ["plugins/example/skills"] }` 即可从源码发现分发技能。每个分发根只识别直接子目录下的 `SKILL.md`，例如 `plugins/example/skills/alpha/SKILL.md`。声明的 `name` 必须与目录同名，使用小写字母、数字和单个短横线分段。不同分发根中的重复技能名会导致查询失败。合法范围的 `sources.alpha` 包含 `distributed`，同名包和本地技能仍可贡献其他来源。
+
+显式指定 `registry` 会启用登记表模式，已登记的来源仍为 `registry`。即使分发根为 `[]` 也会校验登记表，文件缺失、损坏或根目录不一致时直接报错。完整配置仍可使用，并可分别指定批量技能维护和插件发布的聚合名称。
 
 ```cjs
 module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
@@ -242,7 +244,9 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 }
 ```
 
-交互候选、校验与只读查询共用包名、公共范围、`userScopes`、已登记技能、本地技能和聚合值。同名只列一次。仅修改 `alpha`、其测试或一并更新登记表与关联文件时，标题须含 `alpha`，例如 `test(alpha): 补充空输入用例`。不可拆分的多技能变更可用逗号列出原名，统一维护可用 `skills`。`publish(plugins)` 需要插件发布清单或发布记录作为依据。
+交互候选、校验与只读查询共用包名、公共范围、`userScopes`、分发技能、本地技能和聚合值。同名只列一次。仅修改 `alpha`、其测试或一并更新登记表与关联文件时，标题须含 `alpha`，例如 `test(alpha): 补充空输入用例`。不可拆分的多技能变更可用逗号列出原名，统一维护可用 `skills`。`publish(plugins)` 需要插件发布清单或发布记录作为依据。
+
+升级到支持源码发现的构建后，保留 `distributedRoots`，移除配置中的 `registry`，用下方命令分别核对工作树与暂存结果。需要保留旧登记表的归属时，将其相对路径加入 `relatedFiles`。确认其他工具已迁移后再删除登记表。回退前先恢复与技能入口匹配的登记表及原配置，再切回旧构建。
 
 #### 从 5.1.0 迁移或退回旧规则
 
@@ -275,7 +279,7 @@ pnpm exec commitlint-config scopes --json --config ./commitlint.config.cjs --fil
 pnpm exec commitlint-config scopes --json --config ./commitlint.config.cjs --staged
 ```
 
-`--files-from` 与 `--staged` 互斥。文件数组只接受项目相对路径。空数组或无暂存变更时查询成功，`recommended` 为空。暂存查询从索引读取登记表和技能声明，删除时可从 HEAD 核对旧名，改名时保留新旧路径。
+`--files-from` 与 `--staged` 互斥。文件数组只接受项目相对路径。空数组或无暂存变更时查询成功，`recommended` 为空。暂存查询从索引读取技能声明及显式配置的登记表，删除时可从 HEAD 核对旧名，改名时保留新旧路径。
 
 成功时 stdout 只输出一份 `schemaVersion: 1` 的 JSON。`allowed` 是合法值，`sources` 记录每个值的来源。`recommended` 给出建议，`matchedFiles` 给出路径、匹配依据与范围。先复核 `unmatchedFiles`、`ambiguous` 和 `diagnostics`，再决定如何分组和拟定标题。例如，新增技能尚未登记时，请核对入口声明与登记表。
 

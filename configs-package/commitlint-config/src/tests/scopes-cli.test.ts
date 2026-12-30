@@ -243,6 +243,53 @@ it("true 简写无登记表时，显式查询、暂存查询、cz-git 候选和�
 	}
 }, 15000);
 
+it("源码模式按临时索引识别改名与删除，忽略工作树草稿", { timeout: 15000 }, () => {
+	write(
+		config,
+		`module.exports = require(${JSON.stringify(join(packageRoot, manifest.main))}).getUserConfig({
+			skillScopes: { distributedRoots: ["modules/[team]/skills"] },
+		});`,
+	);
+	rmSync(join(cwd, "registry.json"));
+	const git = (...args: string[]) =>
+		execFileSync("git", ["-c", "core.hooksPath=.disabled-hooks", ...args], { cwd, env });
+	git("init", "--quiet", "--template=");
+	const oldEntry = "modules/[team]/skills/alpha/SKILL.md";
+	const newEntry = "modules/[team]/skills/gamma/SKILL.md";
+	const entry = (name: string) => `---\nname: ${name}\ndescription: 保留相似内容用于验证改名\n---\n`;
+	write(oldEntry, entry("alpha"));
+	expect(scopes().sources.alpha).toEqual(["distributed"]);
+	git("--literal-pathspecs", "add", oldEntry);
+	git(
+		"-c",
+		"user.name=fixture",
+		"-c",
+		"user.email=fixture@example.invalid",
+		"-c",
+		"commit.gpgSign=false",
+		"commit",
+		"-qm",
+		"fixture",
+	);
+	env.GIT_INDEX_FILE = join(cwd, ".git", "source-index");
+	git("read-tree", "HEAD");
+	git("--literal-pathspecs", "rm", oldEntry);
+	write(newEntry, entry("gamma"));
+	git("--literal-pathspecs", "add", newEntry);
+	write(newEntry, entry("draft"));
+	write("modules/[team]/skills/untracked/SKILL.md", entry("untracked"));
+	const staged = scopes("--staged");
+	expect(staged.recommended).toEqual(["gamma"]);
+	expect(staged.sources.gamma).toEqual(["distributed"]);
+	expect(staged.sources.untracked).toBeUndefined();
+	expect(staged.matchedFiles).toEqual([{ path: newEntry, previousPath: oldEntry, source: "skill", scopes: ["gamma"] }]);
+	expect(fails(...query)).toContain(newEntry);
+	git("--literal-pathspecs", "rm", "--cached", "-f", newEntry);
+	expect(scopes("--staged")).toMatchObject({ recommended: ["alpha"], sources: { alpha: ["head"] } });
+	delete env.GIT_INDEX_FILE;
+	expect(scopes("--staged")).toMatchObject({ recommended: [], sources: { alpha: ["distributed"] } });
+});
+
 it("显式空分发根仍验证登记表，工作树与暂存快照各自读取", () => {
 	write(
 		config,

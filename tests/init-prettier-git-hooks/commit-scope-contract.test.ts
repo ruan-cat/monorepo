@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import {
 	chmodSync,
-	copyFileSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
@@ -25,9 +24,16 @@ const cli = join(installed, manifest.bin[packageName]);
 const commitlint = require.resolve("commitlint/cli.js");
 const logPlugin = require.resolve("@ruan-cat/release-toolkit/plugins/changelog-with-changelogen");
 const skills = "ai-plugins/common-tools/skills";
+const entries = ["git-commit", "use-other-model"].map((name) => ({ name, entry: `${skills}/${name}/SKILL.md` }));
 const registry = "ai-plugins/skill-registry.json";
 const testFile = "tests/git-commit/inspect.test.mjs";
 const config = "./commitlint.config.cjs";
+const legacyConfig = "./legacy.commitlint.config.cjs";
+const sourceConfig = readFileSync(join(repo, config), "utf8");
+const distributedConfig = sourceConfig;
+const explicitRegistryConfig = sourceConfig.includes(`registry: "${registry}"`)
+	? sourceConfig
+	: sourceConfig.replace("root: __dirname,", `root: __dirname,\n\t\tregistry: "${registry}",`);
 const yaml = createRequire(require.resolve(packageName))("js-yaml");
 const workflow = yaml.load(readFileSync(join(repo, ".github/workflows/cloud-pr-prettier.yml"), "utf8"));
 const steps: { id?: string; run?: string; env?: Record<string, string> }[] = workflow.jobs["format-pr"].steps;
@@ -67,21 +73,13 @@ beforeEach(() => {
 	git("config", "user.name", "Test");
 	mkdirSync(join(cwd, "node_modules/@ruan-cat"), { recursive: true });
 	symlinkSync(realpathSync(installed), join(cwd, "node_modules", packageName), "junction");
-	copyFileSync(join(repo, config), join(cwd, config));
+	write(config, distributedConfig);
+	write(legacyConfig, explicitRegistryConfig);
 	write("package.json", '{"private":true}');
 	write("pnpm-workspace.yaml", 'packages: ["packages/*"]\nverifyDepsBeforeRun: false\n');
 	write("packages/git-commit/package.json", '{"name":"@example/git-commit"}');
-	const entries = ["git-commit", "use-other-model"].map((name) => ({ name, entry: `${skills}/${name}/SKILL.md` }));
 	for (const { name, entry } of entries) write(entry, `---\nname: ${name}\n---\n`);
 	write(".agents/skills/local-sample/SKILL.md", "---\nname: local-sample\n---\n");
-	write(
-		registry,
-		JSON.stringify({
-			schemaVersion: "1",
-			roots: [skills, "ai-plugins/dev-skills/skills", "ai-plugins/low-frequency-skill/skills"],
-			skills: entries,
-		}),
-	);
 	git("add", "--", "package.json", "pnpm-workspace.yaml", "packages", "ai-plugins", ".agents");
 	git("commit", "--quiet", "-m", "chore: 初始化隔离仓");
 });
@@ -101,7 +99,7 @@ test("同一份临时索引下，交互、范围查询、委托、提交校验�
 	const result = JSON.parse(node(cli, "scopes", "--json", "--config", config, "--staged"));
 	expect(result.matchedFiles).toEqual([{ path: testFile, source: "test", scopes: ["git-commit"] }]);
 	expect(result.recommended).toEqual(["git-commit"]);
-	expect(result.sources["git-commit"]).toEqual(expect.arrayContaining(["package", "registry"]));
+	expect(result.sources["git-commit"]).toEqual(expect.arrayContaining(["package", "distributed"]));
 	expect(result.allowed.filter((name: string) => name === "git-commit")).toHaveLength(1);
 	expect(result.allowed).toEqual(
 		expect.arrayContaining(["local-sample", "docs", "format", "hooks", "skills", "ai-plugins"]),
@@ -118,6 +116,22 @@ test("同一份临时索引下，交互、范围查询、委托、提交校验�
 		),
 	);
 	expect(prompt).toEqual({ values: result.allowed, selected: "git-commit", allowed: result.allowed });
+	const legacyIndex = join(cwd, ".git", "legacy-index");
+	const primaryIndex = env.GIT_INDEX_FILE;
+	env.GIT_INDEX_FILE = legacyIndex;
+	git("read-tree", "HEAD");
+	write(
+		registry,
+		JSON.stringify({
+			schemaVersion: "1",
+			roots: [skills, "ai-plugins/dev-skills/skills", "ai-plugins/low-frequency-skill/skills"],
+			skills: entries,
+		}),
+	);
+	git("add", "--", registry);
+	const legacyResult = JSON.parse(node(cli, "scopes", "--json", "--config", legacyConfig, "--staged"));
+	expect(legacyResult.sources["git-commit"]).toEqual(expect.arrayContaining(["package", "registry"]));
+	env.GIT_INDEX_FILE = primaryIndex;
 
 	const template = readFileSync(join(repo, skills, "use-other-model/references/context-packet-template.md"), "utf8");
 	const example = template.split("## Git 提交类附加字段")[1].match(/```json\s+([\s\S]*?)```/);
@@ -203,6 +217,7 @@ test("云端格式化读取实际暂存项，单款去重、多款聚合、非�
 	write(".agents/skills/local-sample/README.md", "另一款技能");
 	git("add", "--", ".agents");
 	expect(workflowOutput("title")).toBe("subject=🌈 style(skills): 自动格式化 PR #42 改动");
+	write(config, explicitRegistryConfig);
 	write(registry, "损坏的登记");
 	git("add", "--", registry);
 	expect(workflowOutput("title", false)).toBe("");

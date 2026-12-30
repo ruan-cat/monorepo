@@ -1,6 +1,6 @@
 import { join, resolve } from "node:path";
 import * as fs from "node:fs";
-import { globSync } from "tinyglobby";
+import { escapePath, globSync } from "tinyglobby";
 import { minimatch } from "minimatch";
 import { load } from "js-yaml";
 import { type PackageJson } from "pkg-types";
@@ -341,7 +341,7 @@ export function readScopeSnapshot(options: ResolvedSkillScopeOptions, input: Sco
 			const patterns = packages.map((pattern) => relativeScopePath(pattern) + "/package.json");
 			for (const file of glob(patterns)) read(relativeScopePath(file));
 		}
-		for (const file of glob(roots.map((dir) => dir + "/*/SKILL.md"))) {
+		for (const file of glob(roots.map((dir) => escapePath(dir) + "/*/SKILL.md"))) {
 			if (isEntry(file)) read(file);
 		}
 	}
@@ -366,7 +366,9 @@ export function readScopeSnapshot(options: ResolvedSkillScopeOptions, input: Sco
 	const oldModes = new Map<string, string>();
 	if (requested.size && fs.existsSync(join(root, ".git"))) {
 		const head = readGit(root, ["rev-parse", "--revs-only", "HEAD"]).toString().trim();
-		const tree = head ? readGit(root, ["ls-tree", "-r", "-z", head, "--", ...roots]).toString() : "";
+		const tree = head
+			? readGit(root, ["--literal-pathspecs", "ls-tree", "-r", "-z", head, "--", ...roots]).toString()
+			: "";
 		const explicit = new Set(input.files ? files.map(({ path }) => path) : []);
 		for (const line of tree.split("\0")) {
 			const tab = line.indexOf("\t");

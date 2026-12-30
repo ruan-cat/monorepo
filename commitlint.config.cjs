@@ -16,7 +16,6 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 	],
 	skillScopes: {
 		root: __dirname,
-		registry: "ai-plugins/skill-registry.json",
 		distributedRoots: [
 			"ai-plugins/common-tools/skills",
 			"ai-plugins/dev-skills/skills",
@@ -24,7 +23,7 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 		],
 		localRoots: [".agents/skills"],
 		testRoots: ["tests"],
-		relatedFiles: ["ai-plugins/docs/skills-catalog.md"],
+		relatedFiles: ["ai-plugins/skill-registry.json", "ai-plugins/docs/skills-catalog.md"],
 		aggregates: { skills: "skills", plugins: "ai-plugins" },
 	},
 });

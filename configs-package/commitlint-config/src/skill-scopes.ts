@@ -8,7 +8,7 @@ import { mergeScopeChoices, readWorkspaceScopes, type ScopesTypeItem } from "./u
 
 export interface SkillScopeOptions {
 	root?: string;
-	registry: string;
+	registry?: string;
 	distributedRoots: string[];
 	localRoots: string[];
 	testRoots: string[];
@@ -17,7 +17,7 @@ export interface SkillScopeOptions {
 	aggregates: { skills: string; plugins: string };
 }
 
-export type ResolvedSkillScopeOptions = Omit<SkillScopeOptions, "registry"> & { registry?: string };
+export type ResolvedSkillScopeOptions = SkillScopeOptions;
 
 export interface ScopeQueryInput {
 	files?: string[];
@@ -148,9 +148,7 @@ export function analyzeSkillScopes(
 		testRoots: options.testRoots.map(relativeScopePath),
 	};
 	const { registry, distributedRoots } = options;
-	if (registry === undefined && distributedRoots.length) {
-		throw new Error("配置 distributedRoots 时必须指定 Registry 路径（registry）");
-	}
+	const discover = registry === undefined && distributedRoots.length > 0;
 	const { skills, plugins } = options.aggregates;
 	if (!skills || !plugins || skills === plugins) throw new Error("技能与插件聚合范围必须分别配置");
 	const snapshot = readScopeSnapshot(options, input);
@@ -165,7 +163,9 @@ export function analyzeSkillScopes(
 	const packages = readWorkspaceScopes(documents);
 	const diagnostics: string[] = [];
 	const directories = new Map<string, string>();
+	const distributedEntries = new Map<string, string>();
 	const groups = {
+		distributed: [] as ScopesTypeItem[],
 		registry: [] as ScopesTypeItem[],
 		local: [] as ScopesTypeItem[],
 		unregistered: [] as ScopesTypeItem[],
@@ -177,7 +177,8 @@ export function analyzeSkillScopes(
 		const directory = posix.basename(dir);
 		const local = options.localRoots.includes(posix.dirname(dir));
 		const registeredName = registered.get(entry);
-		if (!local && !registeredName && !input.staged) {
+		const distributed = discover && distributedRoots.includes(posix.dirname(dir));
+		if (!distributed && !local && !registeredName && !input.staged) {
 			const owners = [dir, ...options.testRoots.map((root) => root + "/" + directory)];
 			if (!files.some((file) => owners.some((owner) => file.path.startsWith(owner + "/")))) continue;
 		}
@@ -186,10 +187,19 @@ export function analyzeSkillScopes(
 		if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || name !== directory) {
 			throw new Error(`${entry} 的 name 必须由小写字母、数字及单个短横线分段组成，并与目录 ${directory} 一致`);
 		}
-		if (!local && registeredName !== name) {
+		if (distributed) {
+			const existing = distributedEntries.get(name);
+			if (existing) throw new Error(`重复的分发技能 ${name}：${existing}、${entry}`);
+			distributedEntries.set(name, entry);
+			groups.distributed.push(asChoice(name));
+		} else if (local) {
+			groups.local.push(asChoice(name));
+		} else if (registeredName === name) {
+			groups.registry.push(asChoice(name));
+		} else {
 			diagnostics.push(`Registry 尚未登记 ${name}：${entry}`);
+			groups.unregistered.push(asChoice(name));
 		}
-		groups[local ? "local" : registeredName === name ? "registry" : "unregistered"].push(asChoice(name));
 		directories.set(dir, name);
 	}
 	for (const [entry, name] of registered) {
