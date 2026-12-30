@@ -1,6 +1,19 @@
 name: skill-router-mcp checks
 
 on:
+  push:
+    branches: [dev]
+    paths: &router-paths
+      - "packages/skill-router-mcp/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - "turbo.json"
+      - ".github/actions/setup-monorepo/**"
+      - ".github/workflows/ci.yaml"
+      - ".github/workflows/skill-router-mcp.yml"
+  pull_request:
+    paths: *router-paths
   workflow_call:
     inputs:
       node-version:
@@ -25,8 +38,8 @@ jobs:
       - name: 初始化 monorepo 环境
         uses: ./.github/actions/setup-monorepo
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version: ${{ inputs.node-version || '24.24.0' }}
           with-vercel: "false"
           install-flags: "--frozen-lockfile --ignore-scripts"
-      - run: pnpm --dir ${{ inputs.package-dir }} run typecheck
-      - run: pnpm --dir ${{ inputs.package-dir }} run test:all
+      - run: pnpm --dir ${{ inputs.package-dir || 'packages/skill-router-mcp' }} run typecheck
+      - run: pnpm --dir ${{ inputs.package-dir || 'packages/skill-router-mcp' }} run test:all

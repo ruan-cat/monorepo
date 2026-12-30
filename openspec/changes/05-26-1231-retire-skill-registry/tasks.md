@@ -60,7 +60,7 @@
 
 - [ ] [修改] `docs/agent-maintenance.md` - 2.23 更新检查、交付、独立补目录与旧版本恢复入口，保留 npm 八步。
 
-- [ ] [核对] `ai-plugins/docs/use-vercel-skills-install.md` - 2.24 确认原地址仍能直达目录并保留安装示例，链接未失效则不改文件。
+- [x] [核对] `ai-plugins/docs/use-vercel-skills-install.md` - 2.24 确认原地址仍能直达目录并保留安装示例，链接未失效则不改文件。
 
 - [ ] [修改] `ai-plugins/low-frequency-skill/README.md` - 2.25 校准低频技能发现说明，不改变按需安装。
 

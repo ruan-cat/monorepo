@@ -5,36 +5,48 @@ on:
     branches:
       - dev
   pull_request:
-    branches:
-      - dev
     paths:
-      - "packages/skill-router-mcp/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/ci.yaml"
-      - ".github/workflows/skill-router-mcp.yml"
-      - ".github/workflows/cloud-pr-prettier.yml"
+      - ".agents/plugins/README.md"
+      - ".agents/skills/**"
+      - ".claude-plugin/README.md"
+      - ".cursor-plugin/README.md"
       - ".github/actions/setup-monorepo/**"
-      - "configs-package/commitlint-config/**"
-      - "packages/utils/**"
-      - "packages/release-toolkit/**"
+      - ".github/workflows/ci.yaml"
+      - ".github/workflows/cloud-pr-prettier.yml"
+      - "README.md"
+      - "ai-plugins/*/README.md"
+      - "ai-plugins/*/skills/**"
+      - "ai-plugins/docs/README.md"
+      - "ai-plugins/docs/ai-instructions.md"
+      - "ai-plugins/docs/skills-catalog.md"
+      - "ai-plugins/docs/skills-development.md"
+      - "ai-plugins/docs/use-vercel-skills-install.md"
       - "commitlint.config.cjs"
-      - "simple-git-hooks.mjs"
+      - "configs-package/commitlint-config/**"
+      - "docs/agent-maintenance.md"
+      - "docs/global-ai-instructions.md"
       - "lint-staged.config.js"
       - "package.json"
-      - "vitest.config.ts"
-      - "tests/vitest.config.ts"
+      - "packages/release-toolkit/**"
+      - "packages/skill-check/**"
+      - "packages/utils/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "scripts/check-links.mjs"
+      - "scripts/check-staged-skills.mjs"
+      - "simple-git-hooks.mjs"
+      - "skills-lock.json"
       - "tests/fixtures/skill-commit-headers.json"
       - "tests/git-commit/**"
+      - "tests/init-ai-md/**"
       - "tests/init-prettier-git-hooks/**"
-      - "tests/release-ai-plugins/use-other-model-package.test.ts"
-      - "ai-plugins/common-tools/skills/git-commit/**"
-      - "ai-plugins/common-tools/skills/init-prettier-git-hooks/**"
-      - "ai-plugins/common-tools/skills/use-other-model/**"
-      - "ai-plugins/skill-registry.json"
-      - "ai-plugins/docs/skills-catalog.md"
-      - "ai-plugins/*/skills/*/SKILL.md"
-      - ".agents/skills/*/SKILL.md"
+      - "tests/release-ai-plugins/**"
+      - "tests/ruancat-skill-creator/**"
+      - "tests/vitest.config.ts"
+      - "vitest.config.ts"
+
+permissions:
+  contents: read
 
 jobs:
   tester:
@@ -71,8 +83,10 @@ jobs:
       - name: turbo link 链接远程项目
         run: turbo link --token=${{env.TURBO_TOKEN}} --scope=${{env.TURBO_TEAM}} --yes
 
-      - name: turbo并发打包全部子项目
-        run: pnpm run ci
+      - name: 构建项目与文档，Router 由独立工作流验证
+        run: |
+          pnpm exec turbo build --filter='!@ruan-cat/skill-router-mcp'
+          pnpm exec turbo build:docs --filter='!@ruan-cat/skill-router-mcp'
 
       - name: 运行显式 vitest projects 测试
         # 必须显式指定 reporter：根配置默认只生成 HTML 报告，失败详情不会出现在 Actions 日志里。
@@ -95,14 +109,13 @@ jobs:
     permissions:
       contents: read
     outputs:
-      router: ${{ steps.paths.outputs.router }}
       scopes: ${{ steps.paths.outputs.scopes }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: 按 PR 改动分别选择路由和提交范围检查
+      - name: 按 PR 改动选择提交范围检查
         id: paths
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -111,23 +124,20 @@ jobs:
         run: |
           set -euo pipefail
           git diff --no-renames --name-only -z "$BASE...$HEAD_SHA" > "$RUNNER_TEMP/pr-files"
-          router=false
           scopes=false
           while IFS= read -r -d '' path; do
             case "$path" in
-              pnpm-lock.yaml|pnpm-workspace.yaml|.github/workflows/ci.yaml) router=true; scopes=true ;;
-              packages/skill-router-mcp/*|.github/workflows/skill-router-mcp.yml) router=true ;;
+              pnpm-lock.yaml|pnpm-workspace.yaml|.github/workflows/ci.yaml) scopes=true ;;
               .github/workflows/cloud-pr-prettier.yml|.github/actions/setup-monorepo/*|\
               configs-package/commitlint-config/*|packages/utils/*|packages/release-toolkit/*|\
               commitlint.config.cjs|simple-git-hooks.mjs|lint-staged.config.js|package.json|vitest.config.ts|\
               tests/vitest.config.ts|tests/fixtures/skill-commit-headers.json|tests/git-commit/*|\
               tests/init-prettier-git-hooks/*|tests/release-ai-plugins/use-other-model-package.test.ts|\
               ai-plugins/common-tools/skills/git-commit/*|ai-plugins/common-tools/skills/init-prettier-git-hooks/*|\
-              ai-plugins/common-tools/skills/use-other-model/*|ai-plugins/skill-registry.json|\
+              ai-plugins/common-tools/skills/use-other-model/*|\
               ai-plugins/docs/skills-catalog.md|ai-plugins/*/skills/*/SKILL.md|.agents/skills/*/SKILL.md) scopes=true ;;
             esac
           done < "$RUNNER_TEMP/pr-files"
-          echo "router=$router" >> "$GITHUB_OUTPUT"
           echo "scopes=$scopes" >> "$GITHUB_OUTPUT"
 
   skill-commit-scopes:
@@ -155,12 +165,102 @@ jobs:
           pnpm exec vitest run --config tests/vitest.config.ts --reporter=default --reporter=github-actions tests/init-prettier-git-hooks tests/release-ai-plugins/use-other-model-package.test.ts
       - *commit-history-tests
 
-  skill-router-mcp:
-    needs: pr-paths
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.pr-paths.outputs.router == 'true') }}
-    uses: ./.github/workflows/skill-router-mcp.yml
-    permissions:
-      contents: read
-    with:
-      node-version: "24.24.0"
-      package-dir: "packages/skill-router-mcp"
+  creator-review:
+    name: Creator regression and review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 检查本次技能变更的维护信号
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -B tests/ruancat-skill-creator/review_changes.py --base "$BASE_SHA"
+      - name: 回归 Creator 和分发题集
+        run: python3 -B -m unittest discover -s tests/ruancat-skill-creator -p 'test_*.py'
+
+  transition-powershell:
+    name: transition (Windows PowerShell 5.1)
+    runs-on: windows-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: 初始化 monorepo 环境
+        uses: ./.github/actions/setup-monorepo
+        with:
+          node-version: "24.24.0"
+          with-vercel: "false"
+          install-flags: "--frozen-lockfile --ignore-scripts"
+
+      - name: 校验正式分发入口
+        run: node --input-type=module -e "import { readSkillSources } from './ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs'; readSkillSources(process.cwd())"
+      - name: 运行 transition 集成测试
+        shell: powershell
+        env:
+          USE_MEMORIX_PS_EXE: powershell.exe
+          USE_MEMORIX_ALLOW_PWSH: "1"
+        run: |
+          pnpm exec vitest run `
+            --config tests/vitest.config.ts `
+            --reporter=default `
+            tests/release-ai-plugins
+
+  transition-pwsh:
+    name: transition (PowerShell 7)
+    runs-on: windows-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 初始化 monorepo 环境
+        uses: ./.github/actions/setup-monorepo
+        with:
+          node-version: "24.24.0"
+          with-vercel: "false"
+          install-flags: "--frozen-lockfile --ignore-scripts"
+
+      - name: 运行 transition 集成测试
+        shell: pwsh
+        env:
+          USE_MEMORIX_PS_EXE: pwsh.exe
+          USE_MEMORIX_ALLOW_PWSH: "1"
+        run: |
+          pnpm exec vitest run `
+            --config tests/vitest.config.ts `
+            --reporter=default `
+            tests/release-ai-plugins
+
+      - name: 构建本仓技能检查器并核对类型
+        shell: pwsh
+        run: pnpm --filter @ruan-cat/skill-check run build && pnpm --filter @ruan-cat/skill-check run typecheck
+
+      - name: 验证跨技能依赖、快照与隔离安装契约
+        shell: pwsh
+        run: |
+          pnpm --filter @ruan-cat/skill-check exec vitest run `
+            tests/dependency-pilot.test.ts tests/installation-contract.test.ts `
+            tests/dependencies.test.ts tests/impact.test.ts tests/distribution.test.ts `
+            tests/local.test.ts tests/central.test.ts tests/orchestration.test.ts
+
+      - name: 回归指令同步接口
+        shell: pwsh
+        run: pnpm exec vitest run --config tests/vitest.config.ts tests/init-ai-md
+
+      - name: 离线检查本仓技能依赖和受影响的调用方
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if (!$env:BASE_SHA -or $env:BASE_SHA -match '^0+$') {
+            Write-Host "首次推送没有前序提交，按当前 HEAD 全量检查。"
+            node packages/skill-check/dist/cli.js . --distribution
+          } else {
+            node packages/skill-check/dist/cli.js . --distribution --base "$env:BASE_SHA"
+          }

@@ -54,7 +54,7 @@
 
 - [x] [修改] `packages/skill-router-mcp/tests/mcp-server.test.ts` - 2.20 覆盖工具和 URI 的非法 ID 零上游请求，验证诊断与错误不暴露文件或认证信息。
 
-- [ ] [核对] `agent-progress.md` - 2.21 记录真实部署版本、无 JSON 的读取证据及来源 SHA。没有部署条件时标明本地已验和线上待证，保留此项。
+- [x] [核对] `agent-progress.md` - 2.21 记录真实部署版本、无 JSON 的读取证据及来源 SHA。没有部署条件时标明本地已验和线上待证，保留此项。
 
 - [x] [修改] `packages/skill-router-mcp/nitro.config.ts` - 2.22 R3 解决 YAML 在 Worker 产物中的 node:process 加载错误，用相同生产构建验证初始化和查询。
 

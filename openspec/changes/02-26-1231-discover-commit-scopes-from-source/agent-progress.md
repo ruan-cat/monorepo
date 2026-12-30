@@ -1,7 +1,6 @@
 # 从 Git 快照发现提交范围 · 进度
 
-- 进度 8/9。保留任务树与分支。
-- C1、C2 本地通过，C3 完成 minor Changeset。子代理已交回，主代理接管。
-- 包内构建和 116 项通过，临时索引的根契约 3 项通过，新模式 distributed 和旧 registry 均已核对。
-- 2.7 待实际发布。先查 `gh pr list --head changeset-release/main` 和对应 Release，不重复创建或发包。
+- 进度 9/9。保留任务树与分支。
+- C1～C3 通过。116 项包测试与 3 项根契约通过，显式 registry 和 distributed 都已核对。
+- [PR #183](https://github.com/ruan-cat/monorepo/pull/183) 头 710711f7，保护与检查均为空，人工审核 5 个文件后 rebase 到 47ae9b285d19c52aae2b934fc0b8b7347afe8a88。[Release](https://github.com/ruan-cat/monorepo/actions/runs/52860931054) 对应 npm 来源证明、精确版本、dist.integrity、tarball、latest 及 Git 标签解引用全部核对。commitlint-config 5.3.0，自动联动 release-toolkit 0.3.10。四个引用同步，临时发包分支已回收。
 - [任务清单](tasks.md) · [风险](agent-findings.md) · [系列交接](../01-26-1231-query-skills-from-github/handoff.md)
