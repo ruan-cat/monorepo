@@ -24,7 +24,7 @@ export function checkReleaseCatalog(sha, cwd = process.cwd()) {
 		if (
 			skill?.[3] !== "SKILL.md" &&
 			!["pnpm-workspace.yaml", "ai-plugins/skill-registry.json", "ai-plugins/docs/skills-catalog.md"].includes(path) &&
-			!["generate-skill-registry", "generate-skill-catalog", "render-skill-catalog"].some(
+			!["read-skill-sources", "generate-skill-registry", "generate-skill-catalog", "render-skill-catalog"].some(
 				(name) => path === scripts + "/" + name + ".mjs",
 			)
 		)
@@ -50,11 +50,13 @@ export function checkReleaseCatalog(sha, cwd = process.cwd()) {
 			writeFileSync(target, data.subarray(end + 1, next), { flag: "wx" });
 			offset = next + 1;
 		}
-		execFileSync(process.execPath, [join(root, scripts, "generate-skill-catalog.mjs"), "--check"], {
-			...options,
-			cwd: root,
-			stdio: "inherit",
-		});
+		for (const generator of ["generate-skill-registry.mjs", "generate-skill-catalog.mjs"]) {
+			execFileSync(process.execPath, [join(root, scripts, generator), "--check"], {
+				...options,
+				cwd: root,
+				stdio: "inherit",
+			});
+		}
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

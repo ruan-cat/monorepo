@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, relative, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ const fullText = "docs/global-ai-instructions.md";
 const maintenance = "docs/agent-maintenance.md";
 const preferences = "ai-plugins/common-tools/skills/install-skills/references/personal-install-preferences.md";
 const markets = [".claude-plugin/README.md", ".cursor-plugin/README.md", ".agents/plugins/README.md"];
-const registry: { skills: { entry: string }[]; roots: string[] } = JSON.parse(read("ai-plugins/skill-registry.json"));
+const roots = ["common-tools", "dev-skills", "low-frequency-skill"].map((plugin) => `ai-plugins/${plugin}/skills`);
 
 // 只跟踪 Markdown 实际渲染的本地链接。标题锚点另由 Lychee 核对。
 const markdown = createRequire(import.meta.url)("markdown-it")();
@@ -39,7 +39,7 @@ describe("技能文档导航", () => {
 		const links = localLinks(file);
 		expect(links).toEqual(expect.arrayContaining([catalog, fullText, instructions, development, install, ...markets]));
 		expect(links).toContain(file === home ? overview : maintenance);
-		for (const path of registry.roots) expect(links).toContain(`${dirname(path)}/README.md`);
+		for (const path of roots) expect(links).toContain(`${dirname(path)}/README.md`);
 	});
 
 	it("保留发布脚本校验的正式路径及旧安装页的双向导航", () => {
@@ -79,7 +79,7 @@ describe("技能文档导航", () => {
 			preferences,
 		]);
 		expect(page).not.toContain("/tree/dev/ai-plugins/");
-		const sources = registry.roots.map((path) => `https://github.com/ruan-cat/monorepo/tree/main/${path}`);
+		const sources = roots.map((path) => `https://github.com/ruan-cat/monorepo/tree/main/${path}`);
 		const commands = [...page.matchAll(/^(?:npx )?skills add (\S+).*$/gm)];
 		expect(new Set(commands.map((match) => match[1]))).toEqual(new Set(sources));
 		for (const url of sources) {
@@ -92,7 +92,13 @@ describe("技能文档导航", () => {
 
 	it("每个正式条目都有且仅有一个真实源码链接，包括低频技能", () => {
 		const entries = localLinks(catalog).filter((path) => path.endsWith("/SKILL.md"));
-		expect(entries.sort()).toEqual(registry.skills.map((skill) => skill.entry).sort());
+		const expected = roots.flatMap((path) =>
+			readdirSync(resolve(root, path), { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.map((entry) => `${path}/${entry.name}/SKILL.md`),
+		);
+		expect(new Set(entries).size).toBe(entries.length);
+		expect(entries.sort()).toEqual(expected.sort());
 	});
 
 	it("能发现旧入口的失效链接，代码块里的同名链接不能冒充导航", () => {

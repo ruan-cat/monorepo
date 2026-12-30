@@ -96,6 +96,14 @@ function fixture(failRegistry = "") {
 			`appendFileSync(${JSON.stringify(join(root, "calls.log"))}, process.argv[2] + "\\n");`,
 			`if (process.argv[2] === ${JSON.stringify(failRegistry)}) process.exit(42);`,
 			readFileSync(generator, "utf8"),
+			...(failRegistry === "catalog"
+				? [
+						`if (process.argv[2] === "--check") {`,
+						`  const source = ${JSON.stringify(join(root, "ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md"))};`,
+						`  writeFileSync(source, readFileSync(source, "utf8").replace("metadata:", "metadata:\\n  dependencies: [invalid]"));`,
+						`}`,
+					]
+				: []),
 		].join("\n"),
 	);
 	text(join(root, "ai-plugins/docs/skills-catalog.md"), "previous catalog\n");
@@ -285,10 +293,7 @@ describe("release skill transitions", () => {
 			}
 			const source = join(root, "ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md");
 			const changed = readFileSync(source, "utf8").replace("description: fixture", "description: changed");
-			text(
-				source,
-				fault === "catalog" ? changed.replace("metadata:", "metadata:\n  dependencies: [invalid]") : changed,
-			);
+			text(source, changed);
 			const diff = run("git", ["diff", "HEAD", "--name-only", "--", "ai-plugins/common-tools/skills"], root);
 			expect(diff.status, diff.stderr).toBe(0);
 			expect(diff.stdout).toContain("ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md");

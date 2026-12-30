@@ -6,29 +6,31 @@
 
 ## 1. 试点批次
 
-- [ ] [修改] `tests/release-ai-plugins/skill-catalog.test.ts` - 1.1 构造无 JSON、改名、危险描述、目录过期和无效来源样本，预期从手工小清单核对。
+- [x] [修改] `tests/release-ai-plugins/skill-catalog.test.ts` - 1.1 构造无 JSON、改名、危险描述、目录过期和无效来源样本，预期从手工小清单核对。
 
-- [ ] [新增] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs` - 1.2 提取只读入口发现和解析，保留唯一性、字段、普通文件、路径及依赖检查，返回内存数据。
+- [x] [新增] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs` - 1.2 提取只读入口发现和解析，保留唯一性、字段、普通文件、路径及依赖检查，返回内存数据。
 
 ## 2. 主体任务
 
-- [ ] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs` - 2.1 过渡期复用读取器，对比旧输出无漂移，05 退役该入口。
+- [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs` - 2.1 过渡期复用读取器，对比旧输出无漂移，05 退役该入口。
 
-- [ ] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs` - 2.2 保持原排序、描述和转义，页头改为正式来源与维护入口。
+- [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs` - 2.2 保持原排序、描述和转义，页头改为正式来源与维护入口。
 
-- [ ] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs` - 2.3 分离只读检查、显式生成和回读，移除生成目录时对 JSON 的依赖。
+- [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs` - 2.3 分离只读检查、显式生成和回读，移除生成目录时对 JSON 的依赖。
 
-- [ ] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/check-release-catalog.mjs` - 2.4 将读取器纳入固定 SHA 取样，区分来源失败与目录待刷新，保留过渡期必需检查。
+- [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/check-release-catalog.mjs` - 2.4 将读取器纳入固定 SHA 取样，区分来源失败与目录待刷新，保留过渡期必需检查。
 
-- [ ] [修改] `scripts/check-staged-skills.mjs` - 2.5 过渡期一并提取读取器，保持索引隔离及 05 之前的清单核验。
+- [x] [修改] `scripts/check-staged-skills.mjs` - 2.5 过渡期一并提取读取器，保持索引隔离及 05 之前的清单核验。
 
-- [ ] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1` - 2.6 过渡期识别新读取器与目录 CLI，保持旧清单独立检查，避免更换目录入口时误放行。
+- [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/release-ai-plugins.ps1` - 2.6 过渡期识别新读取器与目录 CLI，保持旧清单独立检查，避免更换目录入口时误放行。
 
-- [ ] [修改] `tests/release-ai-plugins/skill-navigation.test.ts` - 2.7 按独立源码集合核对导航、唯一性和链接，保留旧安装文档入口。
+- [x] [修改] `tests/release-ai-plugins/skill-navigation.test.ts` - 2.7 按独立源码集合核对导航、唯一性和链接，保留旧安装文档入口。
 
-- [ ] [修改] `ai-plugins/docs/skills-catalog.md` - 2.8 用正式入口重新生成并回读，禁止手工补项。
+- [x] [修改] `ai-plugins/docs/skills-catalog.md` - 2.8 用正式入口重新生成并回读，禁止手工补项。
 
-- [ ] [修改] `ai-plugins/docs/README.md` - 2.9 标明独立刷新方式、旧页识别和读者入口。
+- [x] [修改] `ai-plugins/docs/README.md` - 2.9 标明独立刷新方式、旧页识别和读者入口。
+
+- [x] [修改] `tests/release-ai-plugins/skill-transitions.test.ts` - 2.10 在目录生成开始前注入故障，独立检查部分写入恢复。
 
 ## 检查点与分工
 

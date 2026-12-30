@@ -5,11 +5,13 @@ import { dirname, join } from "node:path";
 
 const scripts = "ai-plugins/common-tools/skills/release-ai-plugins/scripts";
 const catalog = scripts + "/generate-skill-catalog.mjs";
+const registry = scripts + "/generate-skill-registry.mjs";
 const inputs = new Set([
 	"ai-plugins/skill-registry.json",
 	"ai-plugins/docs/skills-catalog.md",
 	catalog,
-	scripts + "/generate-skill-registry.mjs",
+	registry,
+	scripts + "/read-skill-sources.mjs",
 	scripts + "/render-skill-catalog.mjs",
 ]);
 const skill = /^(ai-plugins\/(?:common-tools|dev-skills|low-frequency-skill)\/skills\/([^/]+))\/(.+)$/s;
@@ -64,9 +66,11 @@ function check() {
 	const root = mkdtempSync(join(tmpdir(), "staged-skills-"));
 	try {
 		snapshot(root);
-		const result = spawnSync(process.execPath, [catalog, "--check"], { cwd: root, stdio: "inherit" });
-		if (result.error) throw result.error;
-		if (result.status !== 0) throw Error("请按 docs/agent-maintenance.md 核对并暂存对应的注册表、技能目录和源码。");
+		for (const generator of [registry, catalog]) {
+			const result = spawnSync(process.execPath, [generator, "--check"], { cwd: root, stdio: "inherit" });
+			if (result.error) throw result.error;
+			if (result.status !== 0) throw Error("请按 docs/agent-maintenance.md 核对并暂存对应的注册表、技能目录和源码。");
+		}
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

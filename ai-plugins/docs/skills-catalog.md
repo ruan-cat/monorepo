@@ -1,7 +1,7 @@
 ---
 title: 正式分发技能目录
 owner: release-ai-plugins
-source: ai-plugins/skill-registry.json
+source: ai-plugins/{common-tools,dev-skills,low-frequency-skill}/skills/*/SKILL.md
 dependencies: SKILL.md metadata.dependencies
 generate: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --apply
 check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
@@ -9,7 +9,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 # 正式分发技能目录
 
-本页由 `release-ai-plugins` 根据 [Registry](../skill-registry.json) 和各技能入口的必要依赖生成，请勿手改。
+本页由 `release-ai-plugins` 根据三个正式插件组的技能入口 `SKILL.md` 及其必要依赖生成，请勿手改。
 
 ## common-tools
 

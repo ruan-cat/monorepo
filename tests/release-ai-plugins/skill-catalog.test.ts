@@ -21,6 +21,8 @@ import {
 	renderSkillCatalog,
 } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs";
 
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
+
 const roots = [
 	"ai-plugins/common-tools/skills",
 	"ai-plugins/dev-skills/skills",
@@ -74,7 +76,8 @@ describe("技能目录纯渲染", () => {
 		expect(catalog).toMatch(/^---\n/);
 		expect(catalog).not.toMatch(/\r|<script>|\[跳转\]\(evil.md\)|\n\n$/);
 		expect(catalog.endsWith("\n")).toBe(true);
-		expect(catalog).toContain("ai-plugins/skill-registry.json");
+		expect(catalog).toContain("skills/*/SKILL.md");
+		expect(catalog).not.toContain("skill-registry.json");
 		expect(catalog).toContain("release-ai-plugins/scripts/generate-skill-catalog.mjs --apply");
 		expect(catalog).toContain("release-ai-plugins/scripts/generate-skill-catalog.mjs --check");
 		expect(catalog).toContain(longText);
@@ -130,7 +133,7 @@ describe("技能目录纯渲染", () => {
 		const catalog = renderSkillCatalog(registry(renamed, moved), sources);
 		expect(catalog).toContain("../dev-skills/skills/common/SKILL.md");
 		expect(catalog).toContain("../dev-skills/skills/renamed/SKILL.md");
-		expect(catalog).not.toMatch(/sample-dev|low-frequency-skill|common-tools\/skills\/common\/|local\/SKILL/);
+		expect(catalog).not.toMatch(/sample-dev|low-frequency-skill\/skills\/common-tools\/skills\/common\/|local\/SKILL/);
 	});
 
 	it.each([
@@ -184,7 +187,12 @@ function workspace() {
 	mkdirSync(dirname(catalog), { recursive: true });
 	mkdirSync(join(root, scripts), { recursive: true });
 	writeFileSync(join(root, "pnpm-workspace.yaml"), "packages: []\n");
-	for (const file of [cli, registryScript, `${scripts}/render-skill-catalog.mjs`]) {
+	for (const file of [
+		cli,
+		registryScript,
+		scripts + "/read-skill-sources.mjs",
+		`${scripts}/render-skill-catalog.mjs`,
+	]) {
 		copyFileSync(resolve(import.meta.dirname, "../..", file), join(root, file));
 	}
 	for (const item of [...samples.skills, skill("common-tools", "release-ai-plugins")]) {
@@ -213,6 +221,44 @@ function workspace() {
 		syncRegistry: () => run(registryScript, "--apply"),
 	};
 }
+
+describe("正式源码读取", () => {
+	it("无 JSON 时也能按手工清单读取三个根，排除嵌套模板及局部技能", () => {
+		const { root, manifest, catalog } = workspace();
+		rmSync(manifest);
+		for (const relative of [".agents/skills/local", dirname(low.entry) + "/templates/example"]) {
+			mkdirSync(join(root, relative), { recursive: true });
+			writeFileSync(join(root, relative, "SKILL.md"), "忽略");
+		}
+		const { skills, sources } = readSkillSources(root);
+		expect(skills.map(({ id, plugin, version }) => [id, plugin, version])).toEqual([
+			["alpha", "common-tools", "1.2.3"],
+			["clean-vercel-deployment-storage", "low-frequency-skill", "1.2.3"],
+			["common", "common-tools", "1.2.3"],
+			["release-ai-plugins", "common-tools", "1.2.3"],
+			["sample-dev", "dev-skills", "1.2.3"],
+		]);
+		expect(sources.get(dev.entry)).toContain("https://example.com/docs");
+		expect(existsSync(catalog)).toBe(false);
+		expect(existsSync(manifest)).toBe(false);
+	});
+
+	it("拒绝跨插件重复 ID、缺失入口、无效版本和非法依赖", () => {
+		const { root } = workspace();
+		const duplicate = join(root, roots[1], "common");
+		mkdirSync(duplicate);
+		expect(() => readSkillSources(root)).toThrow(/common.*common-tools.*dev-skills/);
+		rmSync(duplicate, { recursive: true });
+		const entry = join(root, common.entry);
+		const original = readFileSync(entry, "utf8");
+		rmSync(entry);
+		expect(() => readSkillSources(root)).toThrow(common.entry);
+		writeFileSync(entry, original.replace("1.2.3", "invalid"));
+		expect(() => readSkillSources(root)).toThrow("metadata.version");
+		writeFileSync(entry, original.replace('"alpha"', '["alpha"]'));
+		expect(() => readSkillSources(root)).toThrow("metadata.dependencies");
+	});
+});
 
 describe("独立目录 CLI", () => {
 	it("暂存检查跟随本次提交索引，拒绝漏暂存并保留工作区", () => {
@@ -275,7 +321,7 @@ describe("独立目录 CLI", () => {
 		expect(git("commit", "-qm", "missing entry").status).toBe(1);
 	}, 20000);
 
-	it("单款技能只升版本时依次检出旧注册表和旧目录，正文独立修改可通过", () => {
+	it("单款技能只升版本时独立检出旧目录，正文独立修改可通过", () => {
 		const { root, run, syncRegistry } = workspace();
 		const entry = join(root, common.entry);
 		expect(run("--apply").status).toBe(0);
@@ -283,7 +329,7 @@ describe("独立目录 CLI", () => {
 		writeFileSync(entry, updated);
 		expect(run("--check").status).toBe(0);
 		writeFileSync(entry, updated.replace(common.version, "1.2.4"));
-		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining("skill-registry.json") });
+		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
 		expect(syncRegistry().status).toBe(0);
 		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
 		expect(run("--apply").status).toBe(0);
@@ -297,7 +343,7 @@ describe("独立目录 CLI", () => {
 		expect(existsSync(catalog)).toBe(false);
 		const applied = run("--apply");
 		expect(applied.status, applied.output).toBe(0);
-		expect(applied.output.match(/skill-registry\.json is current/g)).toHaveLength(1);
+		expect(applied.output).not.toContain("skill-registry.json");
 		const expected = readFileSync(catalog);
 		expect(expected.toString()).toContain(low.id);
 		const mtime = statSync(catalog).mtimeMs;
@@ -313,8 +359,8 @@ describe("独立目录 CLI", () => {
 		expect(readdirSync(dirname(catalog))).toEqual(["skills-catalog.md"]);
 	});
 
-	it("参数冲突、Registry 过期、依赖非法和未登记来源都保留现有目录", () => {
-		const { run, root, manifest, catalog } = workspace();
+	it("参数冲突和依赖非法都保留现有目录", () => {
+		const { run, root, catalog } = workspace();
 		writeFileSync(catalog, "保留原页");
 		for (const args of [
 			["--check", "--apply"],
@@ -323,14 +369,6 @@ describe("独立目录 CLI", () => {
 		]) {
 			expect(run(...args).status).toBe(1);
 		}
-		const before = readFileSync(manifest, "utf8");
-		const stale = before.replace("1.2.3", "1.2.4");
-		writeFileSync(manifest, stale);
-		expect(run("--apply")).toMatchObject({ status: 1, output: expect.stringContaining("skill-registry.json") });
-		expect(readFileSync(manifest, "utf8")).toBe(stale);
-		writeFileSync(manifest, before.replace(common.entry, "../outside/SKILL.md"));
-		expect(run("--apply")).toMatchObject({ status: 1, output: expect.stringContaining("../outside/SKILL.md") });
-		writeFileSync(manifest, before);
 		const entry = join(root, common.entry);
 		writeFileSync(entry, readFileSync(entry, "utf8").replace('"alpha"', '["alpha"]'));
 		expect(run("--apply")).toMatchObject({ status: 1, output: expect.stringContaining("metadata.dependencies") });
@@ -378,14 +416,24 @@ describe("独立目录 CLI", () => {
 		expect(page).toContain("必要依赖 `common`、`https://example.com/docs?a=1&b=2`");
 	});
 
-	it("清单 JSON 损坏时两种模式均定位清单路径并保留原页", () => {
-		const { run, manifest, catalog } = workspace();
-		writeFileSync(catalog, "原页");
-		writeFileSync(manifest, "{");
-		for (const arg of ["--check", "--apply"]) {
-			expect(run(arg)).toMatchObject({ status: 1, output: expect.stringContaining("ai-plugins/skill-registry.json") });
-			expect(readFileSync(catalog, "utf8")).toBe("原页");
-		}
+	it.each([undefined, "{", "../outside/SKILL.md"])("缺失、损坏或过期 JSON 均不影响独立生成 %s", (json) => {
+		const { run, root, manifest, catalog } = workspace();
+		if (json === undefined) rmSync(manifest);
+		else writeFileSync(manifest, json);
+		expect(run("--apply").status).toBe(0);
+		const before = readFileSync(catalog, "utf8");
+		expect(before).toContain(low.entry.replace("ai-plugins/", "../"));
+		const next = join(root, roots[2], "new-id");
+		renameSync(join(root, dirname(low.entry)), next);
+		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
+		expect(readFileSync(catalog, "utf8")).toBe(before);
+		expect(run("--apply").status).toBe(0);
+		expect(run("--check").status).toBe(0);
+		const page = readFileSync(catalog, "utf8");
+		expect(page).toContain("../low-frequency-skill/skills/new-id/SKILL.md");
+		expect(page).not.toContain(low.entry.replace("ai-plugins/", "../"));
+		if (json === undefined) expect(existsSync(manifest)).toBe(false);
+		else expect(readFileSync(manifest, "utf8")).toBe(json);
 	});
 
 	it.each(["ai-plugins/docs", dirname(low.entry)])("拒绝目录链接逃逸 %s，读写两种模式均不更改链接目标", (relative) => {

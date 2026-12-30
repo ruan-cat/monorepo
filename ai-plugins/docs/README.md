@@ -8,6 +8,18 @@
 - **看公共规则**。直接阅读 [全局指令全文](../../docs/global-ai-instructions.md)，或了解 [全局、项目与局部指令的分工](./ai-instructions.md) 以及如何核验客户端。
 - **改技能**。按 [技能开发与维护](./skills-development.md) 找到创建、整改、检查和发布入口。仓库的分发要求见 [维护细则](../../docs/agent-maintenance.md#技能分发与市场)。
 
+## 独立刷新技能目录
+
+目录页头的 `source` 标明三个插件组的正式来源。目录可能晚于源码更新，遇到改名后的旧链接、缺页或版本差异，可从下方插件组直接查看对应的 `skills/<技能名>/SKILL.md`。
+
+维护者在仓库根运行以下命令。先用 `--check` 只读检查，修复报错的源码后再用 `--apply` 刷新，最后复查。刷新只更新目录页，无需升版、重装或发版。
+
+```sh
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --apply
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
+```
+
 ## 可安装插件
 
 - [common-tools](../common-tools/README.md) 提供常用的通用工具。
