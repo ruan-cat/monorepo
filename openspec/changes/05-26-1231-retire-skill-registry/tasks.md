@@ -40,9 +40,9 @@
 
 - [x] [修改] `tests/cleanup-agent-resources/worktree-cleanup.test.ts` - 2.13 按实际正式入口检验唯一分发来源。
 
-- [ ] [修改] `tests/use-memorix/release-surface.test.ts` - 2.14 在源码集合中核实旧 ID 退出、新 ID 存在。
+- [x] [修改] `tests/use-memorix/release-surface.test.ts` - 2.14 在源码集合中核实旧 ID 退出、新 ID 存在。
 
-- [ ] [修改] `tests/use-memorix/cutover-scope.mjs` - 2.15 更新现行范围路径，保留历史验证语义。
+- [x] [修改] `tests/use-memorix/cutover-scope.mjs` - 2.15 更新现行范围路径，保留历史验证语义。
 
 - [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md` - 2.16 修订触发、快速入口、恢复步骤和发布检查表，保留原个人默认动作。
 
@@ -88,7 +88,7 @@
 
 - [x] [修改] `ai-plugins/common-tools/skills/use-other-model/SKILL.md` - 3.5 有登记表的项目仍双向核对，无表项目改用同一 Git 树与实际入口独立对照，不削弱指令分发验收。
 
-- [ ] [核对] `tests/use-memorix/commands/task-11.txt` - 3.6 若仍作为可执行命令输入则替换废弃命令并验证调用者，纯历史记录保持不变。
+- [x] [核对] `tests/use-memorix/commands/task-11.txt` - 3.6 若仍作为可执行命令输入则替换废弃命令并验证调用者，纯历史记录保持不变。
 
 - [ ] [核对] `agent-progress.md` - 3.7 分开记录替代检查的实际结论、保护设置、切换候选、分机回执和最终发布状态，业务未验不可勾。
 

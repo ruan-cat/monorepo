@@ -88,6 +88,30 @@ jobs:
           pnpm exec turbo build --filter='!@ruan-cat/skill-router-mcp'
           pnpm exec turbo build:docs --filter='!@ruan-cat/skill-router-mcp'
 
+      - &install-lychee
+        name: 安装离线链接检查工具 Lychee
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          if ($IsWindows) {
+            $asset = 'lychee-x86_64-pc-windows-msvc.zip'
+            $sha = '32975d1493ee1a975d6bb41e4fb56fe419cb442ded628bb772ba2e614acfacad'
+          } else {
+            $asset = 'lychee-x86_64-unknown-linux-musl.tar.gz'
+            $sha = '73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5'
+          }
+          curl -fsSL --retry 3 -o $asset "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/$asset"
+          if ($LASTEXITCODE -or (Get-FileHash $asset -Algorithm SHA256).Hash -ne $sha) { throw 'Lychee checksum mismatch' }
+          if ($IsWindows) {
+            Expand-Archive $asset -DestinationPath lychee-bin
+            $exe = Get-ChildItem lychee-bin -Recurse -File -Filter lychee.exe | Select-Object -First 1
+          } else {
+            tar -xzf $asset lychee-x86_64-unknown-linux-musl/lychee
+            $exe = Get-Item lychee-x86_64-unknown-linux-musl/lychee
+          }
+          & $exe.FullName --version
+          $exe.DirectoryName >> $env:GITHUB_PATH
+
       - name: 运行显式 vitest projects 测试
         # 必须显式指定 reporter：根配置默认只生成 HTML 报告，失败详情不会出现在 Actions 日志里。
         run: pnpm exec vitest run --reporter=default --reporter=github-actions
@@ -198,6 +222,7 @@ jobs:
 
       - name: 校验正式分发入口
         run: node --input-type=module -e "import { readSkillSources } from './ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs'; readSkillSources(process.cwd())"
+      - *install-lychee
       - name: 运行 transition 集成测试
         shell: powershell
         env:
@@ -226,6 +251,7 @@ jobs:
           with-vercel: "false"
           install-flags: "--frozen-lockfile --ignore-scripts"
 
+      - *install-lychee
       - name: 运行 transition 集成测试
         shell: pwsh
         env:
