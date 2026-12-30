@@ -1,4 +1,6 @@
 import { ResourceTemplate, type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { assertSkillId } from "../repositories/github-skills-query.ts";
+import { REQUIRED_REGISTRY_ROOTS } from "../services/skill-registry.ts";
 import { SkillRouterError } from "../runtime/errors.ts";
 import type { SkillRouter } from "../services/skill-router.ts";
 
@@ -16,6 +18,9 @@ export function registerSkillResourceTemplate(server: McpServer, router: SkillRo
 			const plugin = resourceVariable(variables, "plugin");
 			const sourceCommitSha = resourceVariable(variables, "sourceCommitSha");
 			const skillId = resourceVariable(variables, "skillId");
+			assertSkillId(skillId);
+			if (!REQUIRED_REGISTRY_ROOTS.some((root) => root.split("/")[1] === plugin))
+				throw new SkillRouterError("RESOURCE_NOT_FOUND", "Invalid Skill plugin.");
 			const path = resourceVariable(variables, "path");
 			const loaded = await router.loadSkillResource({
 				skillId,

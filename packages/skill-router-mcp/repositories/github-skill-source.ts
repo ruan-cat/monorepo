@@ -1,3 +1,5 @@
+import { graphql, GraphqlResponseError } from "@octokit/graphql";
+import { querySkills } from "./github-skills-query.ts";
 import { SkillRouterError } from "../runtime/errors.ts";
 
 export interface GitHubRequest {
@@ -80,6 +82,73 @@ export class GitHubSkillSource {
 			throw new SkillRouterError("SOURCE_COMMIT_INVALID", "sourceCommitSha must be an exact commit identifier.");
 		}
 		return value;
+	}
+
+	async querySkills(ref: string, skillId?: string, pin?: string) {
+		return querySkills(
+			async (query, variables) => {
+				if (!this.token && this.transport === DEFAULT_GITHUB_TRANSPORT)
+					throw new SkillRouterError("GITHUB_AUTH_FAILED", "GitHub GraphQL requires a server credential.", 401);
+				try {
+					return await graphql(query, {
+						...variables,
+						owner: this.owner,
+						repo: this.repository,
+						baseUrl: this.apiBaseUrl,
+						headers: {
+							"user-agent": "skill-router-mcp",
+							...(this.token ? { authorization: "Bearer " + this.token } : {}),
+						},
+						request: {
+							fetch: async (input: string, init: RequestInit) => {
+								const response = await this.transport({ url: input, init: { ...init, redirect: "manual" } });
+								const remaining = response.headers.get("x-ratelimit-remaining");
+								if (remaining === "0" || response.status === 429)
+									console.warn("github_quota", {
+										remaining,
+										reset: response.headers.get("x-ratelimit-reset"),
+										retryAfter: response.headers.get("retry-after"),
+									});
+
+								return response;
+							},
+						},
+					});
+				} catch (err) {
+					if (err instanceof GraphqlResponseError) {
+						const issues = err.errors ?? [];
+						const path = pin ? "repository/object/" : "repository/ref/target/";
+						if (
+							skillId &&
+							issues.length &&
+							issues.every((e) => e.type === "NOT_FOUND" && [0, 1, 2].some((i) => e.path?.join("/") === path + "d" + i))
+						)
+							return err.data;
+						if (
+							issues.some((e) => e.type === "RATE_LIMITED") ||
+							err.headers["x-ratelimit-remaining"] === "0" ||
+							err.headers["retry-after"]
+						)
+							throw new SkillRouterError("GITHUB_RATE_LIMITED", "GitHub rate limit reached. Retry later.", 429);
+						if (issues.some((e) => e.type === "FORBIDDEN" || e.type === "UNAUTHORIZED"))
+							throw new SkillRouterError("GITHUB_AUTH_FAILED", "GitHub denied access.", 403);
+					}
+					const status = err instanceof Error && "status" in err ? err.status : undefined;
+					if (status === 401) throw new SkillRouterError("GITHUB_AUTH_FAILED", "GitHub authentication failed.", 401);
+					if (status === 403 || status === 429) {
+						const headers = (err as { response?: { headers?: Record<string, string> } }).response?.headers;
+						if (status === 403 && !headers?.["retry-after"] && headers?.["x-ratelimit-remaining"] !== "0")
+							throw new SkillRouterError("GITHUB_AUTH_FAILED", "GitHub denied access.", 403);
+						throw new SkillRouterError("GITHUB_RATE_LIMITED", "GitHub rejected the request. Retry later.", status);
+					}
+					if (status === 404) throw new SkillRouterError("GITHUB_NOT_FOUND", "GitHub source not found.", 404);
+					throw new SkillRouterError("GITHUB_UPSTREAM_FAILED", "GitHub Skill query failed.");
+				}
+			},
+			ref,
+			skillId,
+			pin,
+		);
 	}
 
 	async resolveRef(ref: string): Promise<string> {

@@ -118,7 +118,9 @@ skill://common-tools/<exact-sha>/git-commit/references/commit-types.ts
 
 ## Skill Resource 边界
 
-- Registry v1 仍只负责 Skill discovery，不枚举 deep files。
+- `@octokit/graphql` 直接从配置分支的同一个 Commit 查询正式入口。服务端须具备 GitHub GraphQL 读取权限，部署前检查已有 GITHUB_TOKEN。旧 JSON 无需随服务发布，get_server_info 中的 registrySchemaVersion 仅表示兼容的摘要格式。
+- 常规列表、搜索和单技能读取各发一次查询；引用附件继续按返回的 SHA 读 Tree 和 Blob。候选缺失可单独处理，遇限流、认证失败或截断时不返回残缺目录，请按上游等待提示稍后再试。
+- 本地运行 `pnpm run typecheck` 与 `pnpm run test:all`。上线核对服务版本、最新 dev 的入口集合及指定 SHA 的资源读回，不能把本地模拟当作线上验收。
 - Resource inventory 通过 exact commit 下的选中 Skill Git subtree 获取，不扫描任意仓库路径。
 - `load_skill_resource` 只读取该 Skill inventory 中存在的 regular blob。
 - symlink / submodule 可以被枚举，但不会被 Router 跟随或读取。

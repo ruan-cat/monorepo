@@ -1,32 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { GitHubSkillSource, type GitTreeEntry } from "../repositories/github-skill-source.ts";
 import { encodeResourceCursor } from "../services/resource-resolver.ts";
-import { REGISTRY_PATH, SkillRouter } from "../services/skill-router.ts";
+import { SkillRouter } from "../services/skill-router.ts";
 
 const SHA_A = "a".repeat(40);
 const SHA_B = "b".repeat(40);
 
-const registry = JSON.stringify({
-	schemaVersion: "1",
-	roots: ["ai-plugins/common-tools/skills", "ai-plugins/dev-skills/skills", "ai-plugins/low-frequency-skill/skills"],
-	skills: [
-		{
-			id: "demo",
-			plugin: "common-tools",
-			name: "Demo",
-			description: "Demo resource pagination fixture",
-			version: "1.0.0",
-			entry: "ai-plugins/common-tools/skills/demo/SKILL.md",
-		},
-		{
-			id: "other",
-			plugin: "common-tools",
-			name: "Other",
-			description: "Cursor mismatch fixture",
-			version: "1.0.0",
-			entry: "ai-plugins/common-tools/skills/other/SKILL.md",
-		},
-	],
+const skillFile = (id: string) => ({
+	id,
+	plugin: "common-tools",
+	entry: `ai-plugins/common-tools/skills/${id}/SKILL.md`,
+	content: `---\nname: ${id}\ndescription: resource pagination fixture\nmetadata:\n  version: 1.0.0\n---\n# ${id}`,
 });
 
 function file(path: string, sha: string): GitTreeEntry {
@@ -47,10 +31,10 @@ function routerFixture() {
 		resolves += 1;
 		return head;
 	};
-	source.readFile = async (path: string) => {
-		if (path === REGISTRY_PATH) return registry;
-		throw new Error(`unexpected readFile path: ${path}`);
-	};
+	source.querySkills = async (ref, id, pin) => ({
+		sourceCommitSha: pin ?? (await source.resolveRef(ref)),
+		files: [skillFile(id ?? "demo")],
+	});
 	source.listTree = async (_path: string, commitSha: string) => {
 		treeCalls.push(commitSha);
 		return commitSha === SHA_A

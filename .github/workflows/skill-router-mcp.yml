@@ -30,4 +30,3 @@ jobs:
           install-flags: "--frozen-lockfile --ignore-scripts"
       - run: pnpm --dir ${{ inputs.package-dir }} run typecheck
       - run: pnpm --dir ${{ inputs.package-dir }} run test:all
-      - run: pnpm --dir ${{ inputs.package-dir }} run build

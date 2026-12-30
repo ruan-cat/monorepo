@@ -9,12 +9,12 @@ export interface SearchSkillsContext {
 	router: SkillRouter;
 }
 
-/** Search registry metadata using a single request-local source snapshot. */
+/** Search metadata at one source commit. */
 export async function searchSkills(
 	input: SearchSkillsInput,
 	context: SearchSkillsContext,
 ): Promise<SkillSearchResultWithSource[]> {
-	return context.router.searchSkills(input.query, await context.router.snapshot(input.sourceCommitSha));
+	return context.router.searchSkills(input.query, input.sourceCommitSha);
 }
 
 export const handleSearchSkills = searchSkills;

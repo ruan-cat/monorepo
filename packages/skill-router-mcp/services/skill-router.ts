@@ -11,10 +11,8 @@ import {
 	type LoadSkillResourceInput,
 } from "./resource-resolver.ts";
 import { createSourceSnapshot, type SourceSnapshot } from "./source-snapshot.ts";
-import { SkillRegistry, type SkillRegistryEntry } from "./skill-registry.ts";
+import { parseSkillMetadata, type SkillRegistryEntry } from "./skill-registry.ts";
 import { searchSkills, type SkillSearchResult } from "./skill-search.ts";
-
-export const REGISTRY_PATH = "ai-plugins/skill-registry.json";
 
 export interface SkillRouterOptions {
 	source: GitHubSkillSource;
@@ -47,28 +45,31 @@ export class SkillRouter {
 		return createSourceSnapshot({ source: this.source, ref: this.ref, sourceCommitSha });
 	}
 
-	async listSkills(snapshot?: SourceSnapshot): Promise<SkillSummary[]> {
-		const current = snapshot ?? (await this.snapshot());
-		const registry = await this.readRegistry(current);
-		return registry.list().map((skill) => ({ ...skill, sourceCommitSha: current.sourceCommitSha }));
+	async listSkills(snapshot?: SourceSnapshot | string): Promise<SkillSummary[]> {
+		const { files, sourceCommitSha } = await this.source.querySkills(
+			this.ref,
+			undefined,
+			typeof snapshot === "string" ? snapshot : snapshot?.sourceCommitSha,
+		);
+		return files.map((file) => ({ ...parseSkillMetadata(file), sourceCommitSha }));
 	}
 
-	async searchSkills(query: string, snapshot?: SourceSnapshot): Promise<SkillSearchResultWithSource[]> {
-		const current = snapshot ?? (await this.snapshot());
-		const registry = await this.readRegistry(current);
-		return searchSkills(registry.list(), query).map((skill) => ({
-			...skill,
-			sourceCommitSha: current.sourceCommitSha,
-		}));
+	async searchSkills(query: string, snapshot?: SourceSnapshot | string): Promise<SkillSearchResultWithSource[]> {
+		if (!query.trim()) throw new SkillRouterError("INVALID_QUERY", "Search query must not be empty.");
+		const skills = await this.listSkills(snapshot);
+		return searchSkills(skills, query).map((result) => ({ ...result, sourceCommitSha: skills[0].sourceCommitSha }));
 	}
 
 	async loadSkill(skillId: string, sourceCommitSha?: string, snapshot?: SourceSnapshot): Promise<LoadedSkill> {
-		const current = snapshot ?? (await this.snapshot(sourceCommitSha));
-		if (sourceCommitSha && current.sourceCommitSha !== sourceCommitSha)
+		if (sourceCommitSha && snapshot && snapshot.sourceCommitSha !== sourceCommitSha)
 			throw new SkillRouterError("SOURCE_COMMIT_INVALID", "Pinned source commit could not be honoured.");
-		const skill = (await this.readRegistry(current)).get(skillId);
-		const content = await this.source.readFile(skill.entry, current.sourceCommitSha);
-		return { ...skill, content, sourceCommitSha: current.sourceCommitSha };
+		const { files, sourceCommitSha: sha } = await this.source.querySkills(
+			this.ref,
+			skillId,
+			sourceCommitSha ?? snapshot?.sourceCommitSha,
+		);
+		const file = files[0];
+		return { ...parseSkillMetadata(file), content: file.content, sourceCommitSha: sha };
 	}
 
 	async listSkillResources(input: ListSkillResourcesInput): Promise<ListSkillResourcesOutput> {
@@ -101,8 +102,8 @@ export class SkillRouter {
 			offset = cursor.offset;
 		}
 
-		const current = await this.snapshot(sourceCommitSha);
-		const skill = (await this.readRegistry(current)).get(input.skillId);
+		const skill = await this.loadSkill(input.skillId, sourceCommitSha);
+		const current = await this.snapshot(skill.sourceCommitSha);
 		return this.resourceResolver.listResources(skill, current, {
 			prefix,
 			offset,
@@ -111,8 +112,8 @@ export class SkillRouter {
 	}
 
 	async loadSkillResource(input: LoadSkillResourceInput): Promise<LoadedSkillResource> {
-		const current = await this.snapshot(input.sourceCommitSha);
-		const skill = (await this.readRegistry(current)).get(input.skillId);
+		const skill = await this.loadSkill(input.skillId, input.sourceCommitSha);
+		const current = await this.snapshot(skill.sourceCommitSha);
 		return this.resourceResolver.loadResource(skill, current, {
 			path: input.path,
 			startLine: input.startLine,
@@ -124,7 +125,7 @@ export class SkillRouter {
 
 	/** Compatibility helper retained for existing internal callers. New public resource tools use ResourceResolver. */
 	async readRelatedFile(skillId: string, relativePath: string, snapshot: SourceSnapshot): Promise<string> {
-		const skill = (await this.readRegistry(snapshot)).get(skillId);
+		const skill = await this.loadSkill(skillId, undefined, snapshot);
 		const directory = skill.entry.slice(0, skill.entry.lastIndexOf("/"));
 		const normalizedRelative = relativePath.replace(/\\/g, "/");
 		if (normalizedRelative.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
@@ -134,30 +135,6 @@ export class SkillRouter {
 		if (!isWithinDirectory(path, directory))
 			throw new SkillRouterError("INVALID_PATH", "Related file is outside the selected Skill directory.");
 		return this.source.readFile(path, snapshot.sourceCommitSha);
-	}
-
-	private async readRegistry(snapshot: SourceSnapshot): Promise<SkillRegistry> {
-		let raw: string;
-		try {
-			raw = await this.source.readFile(REGISTRY_PATH, snapshot.sourceCommitSha);
-		} catch (error) {
-			if (
-				error instanceof SkillRouterError &&
-				(error.code === "GITHUB_NOT_FOUND" || error.code === "SOURCE_READ_FAILED")
-			) {
-				throw new SkillRouterError(
-					"REGISTRY_NOT_FOUND",
-					"Skill registry is not available at the requested source commit.",
-				);
-			}
-			throw error;
-		}
-		try {
-			return new SkillRegistry(JSON.parse(raw) as unknown);
-		} catch (error) {
-			if (error instanceof SkillRouterError) throw error;
-			throw new SkillRouterError("REGISTRY_ENTRY_INVALID", "Skill registry JSON is invalid.");
-		}
 	}
 }
 

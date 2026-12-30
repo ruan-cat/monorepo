@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { GitHubSkillSource, type GitTreeEntry } from "../repositories/github-skill-source.ts";
 import { ResourceResolver } from "../services/resource-resolver.ts";
-import { SkillRegistry, type SkillRegistryEntry } from "../services/skill-registry.ts";
+import type { SkillRegistryEntry } from "../services/skill-registry.ts";
 import type { SourceSnapshot } from "../services/source-snapshot.ts";
 
 const REPO_ROOT = resolve(process.cwd(), "../..");
@@ -17,12 +17,18 @@ const snapshot: SourceSnapshot = {
 	pinned: true,
 };
 
-async function registry(): Promise<SkillRegistry> {
-	const raw = await readFile(resolve(REPO_ROOT, "ai-plugins/skill-registry.json"), "utf8");
-	return new SkillRegistry(JSON.parse(raw) as unknown);
+function commonToolsSkill(id: string): SkillRegistryEntry {
+	return {
+		id,
+		plugin: "common-tools",
+		name: id,
+		description: `${id} resource contract fixture`,
+		version: "1.0.0",
+		entry: `ai-plugins/common-tools/skills/${id}/SKILL.md`,
+	};
 }
 
-function localSource() {
+function localSource(extraFiles: Array<{ path: string; content: string }> = [], includeRepositoryFiles = true) {
 	const blobs = new Map<string, Uint8Array>();
 	const source = new GitHubSkillSource({
 		owner: "ruan-cat",
@@ -48,7 +54,17 @@ function localSource() {
 		return entries;
 	};
 
-	source.listTree = async (skillRoot: string) => walk(resolve(REPO_ROOT, skillRoot));
+	const extraEntries: GitTreeEntry[] = extraFiles.map(({ path, content }) => {
+		const bytes = new TextEncoder().encode(content);
+		const sha = createHash("sha1").update(path).digest("hex");
+		blobs.set(sha, bytes);
+		return { path, mode: "100644", type: "blob", sha, size: bytes.byteLength };
+	});
+
+	source.listTree = async (skillRoot: string) => [
+		...(includeRepositoryFiles ? await walk(resolve(REPO_ROOT, skillRoot)) : []),
+		...extraEntries,
+	];
 	source.readBlob = async (sha: string) => blobs.get(sha) ?? new Uint8Array();
 	return source;
 }
@@ -72,42 +88,49 @@ async function assertReference(skill: SkillRegistryEntry, referencePath: string)
 
 describe("real Skill resource contracts", () => {
 	test("loads git-commit commit-types reference from the checked-out repository", async () => {
-		const skill = (await registry()).get("git-commit");
+		const skill = commonToolsSkill("git-commit");
 		await assertReference(skill, "references/commit-types.ts");
 	});
 
 	test("loads every pr-ruancat-repo reference independently", async () => {
-		const skill = (await registry()).get("pr-ruancat-repo");
-		for (const referencePath of [
-			"references/batch-pr-script.ts",
-			"references/data-contracts.md",
-			"references/design-spec-template.md",
-			"references/pr-body.md",
-			"references/target-repos.md",
-			"references/workflow-and-template.md",
-		]) {
+		const skill = commonToolsSkill("pr-ruancat-repo");
+		const referencesDirectory = resolve(REPO_ROOT, skill.entry.slice(0, skill.entry.lastIndexOf("/")), "references");
+		const referencePaths = (await readdir(referencesDirectory, { withFileTypes: true }))
+			.filter((entry) => entry.isFile())
+			.map((entry) => `references/${entry.name}`)
+			.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+		const listed = await new ResourceResolver(localSource()).listResources(skill, snapshot, { prefix: "references/" });
+		expect(listed.resources.map((resource) => resource.path)).toEqual(referencePaths);
+		for (const referencePath of referencePaths) {
 			await assertReference(skill, referencePath);
 		}
 	});
 
-	test("enumerates the expected pr-ruancat-repo reference set", async () => {
-		const skill = (await registry()).get("pr-ruancat-repo");
-		const listed = await new ResourceResolver(localSource()).listResources(skill, snapshot, { prefix: "references/" });
-		expect(listed.resources.map((resource) => resource.path)).toEqual([
-			"references/batch-pr-script.ts",
-			"references/data-contracts.md",
-			"references/design-spec-template.md",
-			"references/pr-body.md",
-			"references/target-repos.md",
-			"references/workflow-and-template.md",
-		]);
+	test("enumerates an in-memory reference and rejects a path outside the Skill root", async () => {
+		const skill = commonToolsSkill("pr-ruancat-repo");
+		const extraPath = "references/pr-body.md";
+		const extraContent = "# Added only in memory\n";
+		const resolver = new ResourceResolver(localSource([{ path: extraPath, content: extraContent }], false));
+		const listed = await resolver.listResources(skill, snapshot, { prefix: "references/" });
+		expect(listed.resources.map((resource) => resource.path)).toContain(extraPath);
+
+		const loaded = await resolver.loadResource(skill, snapshot, { path: extraPath });
+		expect(loaded.contentType).toBe("text");
+		if (loaded.contentType !== "text") throw new Error("expected text resource");
+		expect(loaded.content).toBe(extraContent);
+
+		await expect(resolver.loadResource(skill, snapshot, { path: "../SKILL.md" })).rejects.toThrow(
+			"Resource path must be a raw Skill-root relative POSIX path.",
+		);
 	});
 
 	test("loads the use-memorix golden-set reference and rejects the removed legacy id", async () => {
-		const instance = await registry();
-		const skill = instance.get("use-memorix");
+		const skill = commonToolsSkill("use-memorix");
 		expect(skill.plugin).toBe("common-tools");
 		await assertReference(skill, "references/retrieval-and-golden-set.md");
-		expect(() => instance.get("init-simple-memorix")).toThrow("The requested Skill was not found.");
+		const formalSkillDirectories = await readdir(resolve(REPO_ROOT, "ai-plugins/common-tools/skills"), {
+			withFileTypes: true,
+		});
+		expect(formalSkillDirectories.some((entry) => entry.name === "init-simple-memorix")).toBe(false);
 	});
 });

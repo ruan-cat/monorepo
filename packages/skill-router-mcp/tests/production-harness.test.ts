@@ -15,7 +15,14 @@ const RULES_BLOB = "7".repeat(40);
 const REFERENCES_TREE = "8".repeat(40);
 const ICON_BLOB = "9".repeat(40);
 const ASSETS_TREE = "a".repeat(40);
-const SKILL_CONTENT = "# Fixture Skill\n";
+const SKILL_CONTENT = `---
+name: fixture-skill
+description: A mocked GitHub fixture
+metadata:
+  version: "1.0.0"
+---
+# Fixture Skill
+`;
 const RULES_CONTENT = "first\nsecond\nthird\n";
 const ICON_CONTENT = Uint8Array.from([0, 1, 2, 3]);
 const registry = {
@@ -25,7 +32,7 @@ const registry = {
 		{
 			id: "fixture-skill",
 			plugin: "common-tools",
-			name: "Fixture Skill",
+			name: "fixture-skill",
 			description: "A mocked GitHub fixture",
 			version: "1.0.0",
 			entry: "ai-plugins/common-tools/skills/fixture-skill/SKILL.md",
@@ -35,6 +42,7 @@ const registry = {
 
 let harness: TestHarness;
 let upstream: Server;
+let listingGraphqlCalls = 0;
 
 function encoded(value: string): string {
 	return Buffer.from(value, "utf8").toString("base64");
@@ -77,8 +85,50 @@ beforeAll(async () => {
 		const path = url.pathname;
 		response.setHeader("content-type", "application/json");
 
-		if (path.endsWith("/commits/dev")) {
-			response.end(JSON.stringify({ sha: SOURCE_SHA }));
+		if (path.endsWith("/graphql") && request.method === "POST") {
+			const chunks: Buffer[] = [];
+			request.on("data", (chunk: Buffer) => chunks.push(chunk));
+			request.on("end", () => {
+				const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
+					variables?: Record<string, string>;
+				};
+				const variables = body.variables ?? {};
+				const pinned = variables.ref === SOURCE_SHA;
+				const skillEntry = {
+					name: "fixture-skill",
+					type: "tree",
+					object: {
+						entries: [
+							{
+								name: "SKILL.md",
+								mode: 33188,
+								type: "blob",
+								object: { text: SKILL_CONTENT, isBinary: false, isTruncated: false },
+							},
+						],
+					},
+				};
+				const commit: Record<string, unknown> = { oid: SOURCE_SHA };
+				if (variables.path0 !== undefined) {
+					commit.d0 = {
+						mode: 33188,
+						type: "blob",
+						object: { text: SKILL_CONTENT, isBinary: false, isTruncated: false },
+					};
+					commit.d1 = null;
+					commit.d2 = null;
+					commit.r0 = { type: "tree" };
+					commit.r1 = { type: "tree" };
+					commit.r2 = { type: "tree" };
+				} else {
+					listingGraphqlCalls += 1;
+					commit.d0 = { object: { entries: [skillEntry] } };
+					commit.d1 = { object: { entries: [] } };
+					commit.d2 = { object: { entries: [] } };
+				}
+				const repository = pinned ? { object: commit } : { ref: { target: commit } };
+				response.end(JSON.stringify({ data: { repository } }));
+			});
 			return;
 		}
 		if (path.endsWith(`/git/commits/${SOURCE_SHA}`)) {
@@ -128,14 +178,6 @@ beforeAll(async () => {
 			);
 			return;
 		}
-		if (path.endsWith("/contents/ai-plugins/skill-registry.json")) {
-			response.end(JSON.stringify({ content: encoded(JSON.stringify(registry)), encoding: "base64" }));
-			return;
-		}
-		if (path.endsWith("/contents/ai-plugins/common-tools/skills/fixture-skill/SKILL.md")) {
-			response.end(JSON.stringify({ content: encoded(SKILL_CONTENT), encoding: "base64" }));
-			return;
-		}
 		response.statusCode = 404;
 		response.end(JSON.stringify({ message: "missing" }));
 	});
@@ -144,7 +186,12 @@ beforeAll(async () => {
 	if (!address || typeof address === "string") throw new Error("mock GitHub server did not bind");
 	const apiBaseUrl = `http://127.0.0.1:${address.port}`;
 	harness = createTestHarness({
-		workers: [{ configPath: "./.output/server/wrangler.json", vars: { GITHUB_API_BASE_URL: apiBaseUrl } }],
+		workers: [
+			{
+				configPath: "./.output/server/wrangler.json",
+				vars: { GITHUB_API_BASE_URL: apiBaseUrl, GITHUB_TOKEN: "test-token" },
+			},
+		],
 	});
 	await harness.listen();
 });
@@ -176,6 +223,7 @@ describe("production Worker harness", () => {
 			await mcp("tools/call", { name: "list_skills", arguments: {} }),
 		);
 		expect(listed).toEqual([{ ...registry.skills[0], sourceCommitSha: SOURCE_SHA }]);
+		expect(listingGraphqlCalls).toBe(1);
 
 		const latest = unpack<{ content?: string; sourceCommitSha?: string }>(
 			await mcp("tools/call", { name: "load_skill", arguments: { skillId: "fixture-skill" } }),

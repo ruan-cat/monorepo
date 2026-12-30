@@ -1,8 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { defineNitroConfig } from "nitro/config";
 import pkg from "./package.json" with { type: "json" };
 
 export default defineNitroConfig({
 	preset: "cloudflare_module",
+	// YAML 的 Node 入口在 Worker 中会尝试 require("node:process")。
+	alias: { yaml: fileURLToPath(new URL("./browser/index.js", import.meta.resolve("yaml/package.json"))) },
 	compatibilityDate: {
 		// https://v3.nitro.build/deploy/providers/cloudflare
 		cloudflare: "2024-09-19",

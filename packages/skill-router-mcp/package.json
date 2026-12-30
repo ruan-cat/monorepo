@@ -12,10 +12,11 @@
 		"prepare:types": "node scripts/generate-build-info.mjs",
 		"pretypecheck": "node scripts/generate-build-info.mjs",
 		"test": "vitest run --config vitest.unit.config.ts",
+		"pretest:unit": "node scripts/generate-build-info.mjs",
 		"test:unit": "vitest run --config vitest.unit.config.ts",
 		"test:worker": "pnpm run build && vitest run --config vitest.worker.config.ts",
 		"test:integration": "pnpm run build && vitest run --config vitest.integration.config.ts",
-		"test:all": "pnpm run test:unit && pnpm run test:worker && pnpm run test:integration",
+		"test:all": "pnpm run test:unit && pnpm run build && vitest run --config vitest.worker.config.ts && vitest run --config vitest.integration.config.ts",
 		"build": "node scripts/generate-build-info.mjs && nitro build",
 		"smoke": "node --experimental-strip-types scripts/smoke-mcp.ts",
 		"verify:remote": "node --experimental-strip-types scripts/verify-stage2-remote.ts",
@@ -25,7 +26,9 @@
 	},
 	"dependencies": {
 		"@modelcontextprotocol/sdk": "1.30.0",
+		"@octokit/graphql": "8.2.2",
 		"nitro": "3.0.260610-beta",
+		"yaml": "^2.9.1",
 		"zod": "4.4.3"
 	},
 	"devDependencies": {

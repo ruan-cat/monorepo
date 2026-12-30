@@ -72,7 +72,7 @@ export const toolDefinitions: readonly ToolDefinition[] = [
 	{
 		name: "list_skills",
 		title: "List skills",
-		description: "List registry Skill summaries from one exact source commit.",
+		description: "List Skill summaries from one exact source commit.",
 		inputSchema: z.object({ sourceCommitSha: sourceCommitShaSchema }),
 		annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
 		handler: async (input, context) =>
@@ -81,7 +81,7 @@ export const toolDefinitions: readonly ToolDefinition[] = [
 	{
 		name: "search_skills",
 		title: "Search skills",
-		description: "Search Skill registry metadata deterministically.",
+		description: "Search Skill metadata deterministically.",
 		inputSchema: z.object({ query: z.string().min(1), sourceCommitSha: sourceCommitShaSchema }),
 		annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
 		handler: async (input, context) =>
@@ -93,7 +93,13 @@ export const toolDefinitions: readonly ToolDefinition[] = [
 		name: "load_skill",
 		title: "Load skill",
 		description: "Load one Skill SKILL.md at latest or an exact source commit.",
-		inputSchema: z.object({ skillId: z.string().min(1).max(128), sourceCommitSha: sourceCommitShaSchema }),
+		inputSchema: z.object({
+			skillId: z
+				.string()
+				.max(128)
+				.regex(/^[a-z0-9][a-z0-9-]*$/),
+			sourceCommitSha: sourceCommitShaSchema,
+		}),
 		annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
 		handler: async (input, context) =>
 			toolResult(
@@ -105,7 +111,10 @@ export const toolDefinitions: readonly ToolDefinition[] = [
 		title: "List Skill resources",
 		description: "List files belonging to one registered Skill at one exact source snapshot.",
 		inputSchema: z.object({
-			skillId: z.string().min(1).max(128),
+			skillId: z
+				.string()
+				.max(128)
+				.regex(/^[a-z0-9][a-z0-9-]*$/),
 			sourceCommitSha: sourceCommitShaSchema,
 			prefix: z.string().max(512).optional(),
 			cursor: z.string().min(1).max(2048).optional(),
@@ -131,7 +140,10 @@ export const toolDefinitions: readonly ToolDefinition[] = [
 		title: "Load Skill resource",
 		description: "Load one file belonging to a registered Skill at an exact source snapshot.",
 		inputSchema: z.object({
-			skillId: z.string().min(1).max(128),
+			skillId: z
+				.string()
+				.max(128)
+				.regex(/^[a-z0-9][a-z0-9-]*$/),
 			path: z.string().min(1).max(1024),
 			sourceCommitSha: sourceCommitShaSchema,
 			startLine: z.number().int().positive().optional(),

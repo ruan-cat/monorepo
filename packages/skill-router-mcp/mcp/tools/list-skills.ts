@@ -8,9 +8,9 @@ export interface SkillToolContext {
 	router: SkillRouter;
 }
 
-/** Resolve one request-local snapshot and list only registry summaries. */
+/** List summaries at one source commit. */
 export async function listSkills(input: ListSkillsInput = {}, context: SkillToolContext): Promise<SkillSummary[]> {
-	return context.router.listSkills(await context.router.snapshot(input.sourceCommitSha));
+	return context.router.listSkills(input.sourceCommitSha);
 }
 
 export const handleListSkills = listSkills;
