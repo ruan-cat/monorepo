@@ -69,7 +69,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 当用户要求在 bug 已经定位并修复后，记录排错经验、事故结论、AI 记忆更新、 复盘摘要或本地 MCP 记忆时使用。这个技能只负责沉淀 \"发生了什么、为什么会发生、如何修好、以后要记住什么\"， 不要把它用于实际修复 bug。 也用于只读查询项目历史事故、预览或按授权迁移旧事故记录。仅安装技能或提炼规则时不触发。
 
-- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `5.2.0` · 必要依赖 `git-commit`、`git-worktree`、`rebase2main`、`init-ai-md`
+- [`release-ai-plugins`](../common-tools/skills/release-ai-plugins/SKILL.md) · 版本 `6.0.0` · 必要依赖 `git-commit`、`git-worktree`、`rebase2main`、`init-ai-md`
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or checking Skill source and generated human-readable skill catalog consistency. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 技能源码检查、技能目录检查或目录过期校验时使用。 完整技能迭代发布涵盖校验、提交、推送、CI、双机更新、同步 main，成功后主动核查仍使用旧规则的活动线程并定向提醒重读。
 
@@ -101,7 +101,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 在聊天里按问题选 Mermaid 图种，把结构、顺序、调用、状态或时间画清楚。用户说看不懂、理清结构、流程图、时序图、状态图、mermaid， 或回答里出现多步顺序、分支、调用链、状态变化、多个模块的职责时，先判断该用哪种图，再输出一张可读的图，然后写细节。 Use when an explanation has ordered steps, branches, a call sequence, state changes, a schema, or a timeline, and when the user cannot follow the prose. 一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。
 
-- [`use-other-model`](../common-tools/skills/use-other-model/SKILL.md) · 版本 `4.1.1` · 必要依赖 无
+- [`use-other-model`](../common-tools/skills/use-other-model/SKILL.md) · 版本 `4.1.2` · 必要依赖 无
 
   用途 Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Claude Code session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。 从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。 用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。 用户点名 Pi SDK 纯文本快速委托、DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。 单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。 方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。 On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker. 仅要求拟定只读执行任务包、暂不启动代理时也用本技能，只交付任务包，不启动执行。
 
