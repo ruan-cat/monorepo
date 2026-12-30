@@ -175,7 +175,6 @@ describe("技能目录纯渲染", () => {
 
 const scripts = "ai-plugins/common-tools/skills/release-ai-plugins/scripts";
 const cli = `${scripts}/generate-skill-catalog.mjs`;
-const registryScript = `${scripts}/generate-skill-registry.mjs`;
 const catalogFile = "ai-plugins/docs/skills-catalog.md";
 
 function workspace() {
@@ -187,12 +186,7 @@ function workspace() {
 	mkdirSync(dirname(catalog), { recursive: true });
 	mkdirSync(join(root, scripts), { recursive: true });
 	writeFileSync(join(root, "pnpm-workspace.yaml"), "packages: []\n");
-	for (const file of [
-		cli,
-		registryScript,
-		scripts + "/read-skill-sources.mjs",
-		`${scripts}/render-skill-catalog.mjs`,
-	]) {
+	for (const file of [cli, scripts + "/read-skill-sources.mjs", scripts + "/render-skill-catalog.mjs"]) {
 		copyFileSync(resolve(import.meta.dirname, "../..", file), join(root, file));
 	}
 	for (const item of [...samples.skills, skill("common-tools", "release-ai-plugins")]) {
@@ -200,6 +194,11 @@ function workspace() {
 		mkdirSync(dirname(target), { recursive: true });
 		const content = texts.get(item.entry) ?? source();
 		writeFileSync(target, content.replace("---", `---\nname: ${item.name}`));
+		if (item.entry === common.entry) {
+			const attachment = join(dirname(target), "references", "fixture.md");
+			mkdirSync(dirname(attachment), { recursive: true });
+			writeFileSync(attachment, "保留的技能附件\n");
+		}
 	}
 	const run = (script: string, ...args: string[]) => {
 		const { status, stdout, stderr, error } = spawnSync(process.execPath, [script, ...args], {
@@ -210,22 +209,18 @@ function workspace() {
 		if (error) throw error;
 		return { status, output: stdout + stderr };
 	};
-	const setup = run(registryScript, "--apply");
-	expect(setup.status, setup.output).toBe(0);
 	return {
 		root,
 		parent,
 		manifest,
 		catalog,
 		run: (...args: string[]) => run(cli, ...args),
-		syncRegistry: () => run(registryScript, "--apply"),
 	};
 }
 
 describe("正式源码读取", () => {
 	it("无 JSON 时也能按手工清单读取三个根，排除嵌套模板及局部技能", () => {
 		const { root, manifest, catalog } = workspace();
-		rmSync(manifest);
 		for (const relative of [".agents/skills/local", dirname(low.entry) + "/templates/example"]) {
 			mkdirSync(join(root, relative), { recursive: true });
 			writeFileSync(join(root, relative, "SKILL.md"), "忽略");
@@ -261,8 +256,8 @@ describe("正式源码读取", () => {
 });
 
 describe("独立目录 CLI", () => {
-	it("暂存检查跟随本次提交索引，拒绝漏暂存并保留工作区", () => {
-		const { root, run, syncRegistry, catalog, manifest } = workspace();
+	it("暂存检查跟随本次提交索引，允许目录滞后并保留工作区", () => {
+		const { root, run, catalog } = workspace();
 		const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
 		const git = (...args: string[]) => {
 			const result = spawnSync("git", ["-c", "core.autocrlf=false", "-c", "core.hooksPath=.git/hooks", ...args], {
@@ -292,37 +287,70 @@ describe("独立目录 CLI", () => {
 		const updated = readFileSync(entry, "utf8").replace(common.version, "1.2.4");
 		writeFileSync(entry, updated);
 		ok("add", common.entry);
-		expect(syncRegistry().status).toBe(0);
 		expect(run("--apply").status).toBe(0);
 		const before = git("write-tree").output;
 		const reviewed = git("rev-parse", "HEAD").output.trim();
-		checkReleaseCatalog(reviewed, root);
+		expect(checkReleaseCatalog(reviewed, root)).toBe(true);
 		expect(git("write-tree").output).toBe(before);
 		const stale = git("commit-tree", before.trim(), "-m", "stale release").output.trim();
-		expect(() => checkReleaseCatalog(stale, root)).toThrow(/Command failed/);
-		expect(git("commit", "-qm", "missing registry")).toMatchObject({
-			status: 1,
-			output: expect.stringContaining("skill-registry.json"),
-		});
+
+		expect(checkReleaseCatalog(stale, root)).toBe(false);
 		expect(git("write-tree").output).toBe(before);
 		writeFileSync(join(root, "note.txt"), "after");
 		ok("commit", "--only", "-qm", "unrelated", "--", "note.txt");
-		ok("add", manifest);
-		expect(git("commit", "-qm", "missing catalog")).toMatchObject({
-			status: 1,
-			output: expect.stringContaining(catalogFile),
-		});
-		ok("add", catalog);
 		writeFileSync(entry, "unstaged edit");
-		ok("commit", "-qm", "consistent index");
+		ok("commit", "-qm", "source only");
 		expect(readFileSync(entry, "utf8")).toBe("unstaged edit");
 		expect(git("show", "HEAD:" + common.entry).output).toBe(updated);
+		ok("add", catalog);
+		ok("commit", "-qm", "refresh catalog");
+		expect(checkReleaseCatalog(git("rev-parse", "HEAD").output.trim(), root)).toBe(true);
+		ok("add", common.entry);
+		writeFileSync(entry, updated);
+		const invalid = git("commit-tree", git("write-tree").output.trim(), "-m", "invalid source").output.trim();
+		expect(() => checkReleaseCatalog(invalid, root)).toThrow();
+		expect(git("commit", "-qm", "invalid source").status).toBe(1);
+		const attachment = "ai-plugins/common-tools/skills/common/references/fixture.md";
+		ok("restore", "--staged", common.entry);
 		ok("rm", "--cached", common.entry);
-		expect(git("commit", "-qm", "missing entry").status).toBe(1);
+		expect(git("ls-files", "--error-unmatch", attachment).status).toBe(0);
+		expect(git("ls-files", "--error-unmatch", common.entry).status).toBe(1);
+		expect(git("commit", "-qm", "missing entry")).toMatchObject({
+			status: 1,
+			output: expect.stringContaining("请核对暂存的技能入口及其分发目录。"),
+		});
 	}, 20000);
 
+	it("提交快照缺少目录生成脚本时拒绝发布检查", () => {
+		const { root } = workspace();
+		const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+		const git = (...args: string[]) => {
+			const result = spawnSync("git", ["-c", "core.autocrlf=false", ...args], {
+				cwd: root,
+				env,
+				encoding: "utf8",
+			});
+			if (result.error) throw result.error;
+			return { status: result.status, output: result.stdout + result.stderr };
+		};
+		const ok = (...args: string[]) => {
+			const result = git(...args);
+			expect(result.status, result.output).toBe(0);
+			return result.output.trim();
+		};
+		ok("init", "-q", "--template=");
+		ok("config", "user.name", "Fixture");
+		ok("config", "user.email", "fixture@example.invalid");
+		ok("add", "ai-plugins", "pnpm-workspace.yaml");
+		ok("commit", "-qm", "baseline");
+		ok("rm", "--cached", cli);
+		const snapshot = ok("write-tree");
+		const commit = ok("commit-tree", snapshot, "-m", "missing catalog generator");
+		expect(() => checkReleaseCatalog(commit, root)).toThrow();
+	});
+
 	it("单款技能只升版本时独立检出旧目录，正文独立修改可通过", () => {
-		const { root, run, syncRegistry } = workspace();
+		const { root, run } = workspace();
 		const entry = join(root, common.entry);
 		expect(run("--apply").status).toBe(0);
 		const updated = readFileSync(entry, "utf8") + "\n只改正文\n";
@@ -330,15 +358,12 @@ describe("独立目录 CLI", () => {
 		expect(run("--check").status).toBe(0);
 		writeFileSync(entry, updated.replace(common.version, "1.2.4"));
 		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
-		expect(syncRegistry().status).toBe(0);
-		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
 		expect(run("--apply").status).toBe(0);
 		expect(run("--check").status).toBe(0);
 	});
 
 	it("默认只读，缺页和陈旧页可定位，显式生成后复查且连续两次字节相同", () => {
 		const { run, catalog, manifest } = workspace();
-		const registryBefore = readFileSync(manifest);
 		expect(run()).toMatchObject({ status: 1, output: expect.stringContaining(catalogFile) });
 		expect(existsSync(catalog)).toBe(false);
 		const applied = run("--apply");
@@ -355,7 +380,7 @@ describe("独立目录 CLI", () => {
 		writeFileSync(catalog, stale);
 		expect(run("--check")).toMatchObject({ status: 1, output: expect.stringMatching(/skills-catalog\.md.*第 \d+ 行/) });
 		expect(readFileSync(catalog, "utf8")).toBe(stale);
-		expect(readFileSync(manifest)).toEqual(registryBefore);
+		expect(existsSync(manifest)).toBe(false);
 		expect(readdirSync(dirname(catalog))).toEqual(["skills-catalog.md"]);
 	});
 
@@ -418,8 +443,7 @@ describe("独立目录 CLI", () => {
 
 	it.each([undefined, "{", "../outside/SKILL.md"])("缺失、损坏或过期 JSON 均不影响独立生成 %s", (json) => {
 		const { run, root, manifest, catalog } = workspace();
-		if (json === undefined) rmSync(manifest);
-		else writeFileSync(manifest, json);
+		if (json !== undefined) writeFileSync(manifest, json);
 		expect(run("--apply").status).toBe(0);
 		const before = readFileSync(catalog, "utf8");
 		expect(before).toContain(low.entry.replace("ai-plugins/", "../"));

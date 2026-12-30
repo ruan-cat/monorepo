@@ -10,7 +10,6 @@
 	"ignorePatterns": [
 		"**/snippets/**",
 		"ai-plugins/**/templates/extensions.json",
-		"ai-plugins/skill-registry.json",
 		"docs/global-ai-instructions.md",
 		"ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/skill-check.mjs",
 		"pnpm-lock.yaml",

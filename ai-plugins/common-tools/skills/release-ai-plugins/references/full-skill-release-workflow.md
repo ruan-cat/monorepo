@@ -12,9 +12,9 @@
 
 **升版前做累计复核。** 从任务记录定位基线，用 git-commit 的 `scripts/compatibility.mjs --target "<项目>" --base <基线SHA> --tip <已审阅SHA>`（以 Node 调用）列出逐笔标记和净变化线索。对照上次发布的实际行为、旧调用和测试，单独核实本次未提交的版本差异。缺少脚本时用 Git 逐笔 show 并检查整个范围。漏标或误标列出原 SHA 和影响，在获授权的版本说明中补正。禁止强推、改写共享历史或用无关发布提交补感叹号。版本和迁移路径与实际兼容性冲突时，先解决该处再发布。最终提交后对实际交付范围复验。
 
-1. **准备**。在 Windows 的 `ruan-cat/monorepo` 按 [任务 Worktree](../../git-worktree/references/task-worktree.md) 并行开发和测试。已有本轮修改原地继续。需要安装时使用 `use-pnpm` 的任务进程入口，主检出不切换布局。升版前分别核对本地和远端 dev，记下完整 SHA。在任务目录按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 明确传入本轮技能，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、Registry 和技能目录。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
+1. **准备**。在 Windows 的 `ruan-cat/monorepo` 按 [任务 Worktree](../../git-worktree/references/task-worktree.md) 并行开发和测试。已有本轮修改原地继续。需要安装时使用 `use-pnpm` 的任务进程入口，主检出不切换布局。升版前分别核对本地和远端 dev，记下完整 SHA。在任务目录按 [本地版本准备入口](../SKILL.md#本地版本准备入口) 明确传入本轮技能，先预演再按授权 Apply。核对测试、清单、版本、CHANGELOG、源码检查和技能目录。若写入中断，按 [中断恢复](../SKILL.md#技能目录与中断恢复) 核对已有内容，禁止重复升版。
 2. **审阅提交**。按 `git-commit` 只提交本次已验证的发布文件。记录这笔提交的完整 SHA，核对 `git show --stat $sha`、实际 diff 和 `git log --oneline main..$sha`。默认目标是远端 dev 的直接普通子提交，main 可快进。允许本地 dev 在其后继续提交。目标之前还有未推提交、分叉或部分已发布时按后文逐项核实，不要压缩历史或重复发布。
-3. **运行**。在同一仓库根用 Node 24.24.0 执行以下预检，确认 SHA 和同步范围。脚本在读取远端分支前运行 `generate-skill-catalog.mjs --check`，先检查 Registry 再核对目录。任一失败就停止，不自动修复、不推送、不安装。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～7 步，不再手动重复。
+3. **运行**。在同一仓库根用 Node 24.24.0 执行以下预检，确认 SHA 和同步范围。脚本在读取远端分支前运行 `read-skill-sources.mjs --check`，再检查该提交的目录。导航由提交钩子和 CI 单独检查。源码脚本缺失、源码检查失败或导航引用检查失败就停止，不自动修复、不推送、不安装。目录缺页、陈旧或单独渲染失败时记录待补，不重复升版。完整授权且预检通过才加 `--apply`。脚本自动执行后文第 2 步的推送及第 3～7 步，不再手动重复。
 
 ```powershell
 # 从主检出 dev 执行，先确认任务目录的脚本与审阅提交一致。
@@ -32,7 +32,7 @@ node $entry $sha --integrate $base --apply
 
 ## 发布后回收
 
-完整发布不跑普通 integrate 或 deliver。先核对同一发布 SHA 的 CI、Registry Check、Windows 两组安装、主力机摘要、Magpie、main 的 Release 和 `CODEX_PLUGIN_CHECK`。仅接受流程规定的有效跳过。安装拦截、主力机超时、插件待审或其他未通过项即使已同步 main 也保留现场，按原阶段恢复。预检或仅准备不进回收。
+完整发布不跑普通 integrate 或 deliver。先核对同一发布 SHA 的必需 CI 检查、源码检查、Windows 两组安装、主力机摘要、Magpie、main 的 Release 和 `CODEX_PLUGIN_CHECK`。仅接受流程规定的有效跳过。安装拦截、主力机超时、插件待审或其他未通过项即使已同步 main 也保留现场，按原阶段恢复。预检或仅准备不进回收。
 
 脚本在插件验收后输出 `RELEASE_TARGET_CHECK`，证明查询时远端 dev 和 main 均包含发布 SHA。收尾前和收尾后从主检出分别回读本地及远端 dev、main，核对从各自基线起新增 merge 数为 0。用 `git ls-remote --heads origin refs/heads/dev refs/heads/main` 取得两个精确引用，对各自实时 SHA 执行 `git merge-base --is-ancestor <发布SHA> <远端SHA>`，均须退出 0。缺对象、引用漂移未核实或任一不包含就停。后续线性快进须重新证明包含。
 
@@ -75,8 +75,8 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
 `powershell -NoProfile -ExecutionPolicy Bypass -File D:\code\ruan-cat\common\.agents\skills\use-vps\scripts\update-main-skills.ps1`
 
 1. **定位仓库**：核对本机 `ruan-cat/monorepo` 的主检出、任务检出和 origin。修改在任务检出，整合与推送在主检出 dev，找不到对应仓库时停止。
-2. **发布**。只改本次要维护的技能。版本、CHANGELOG、Registry 和技能目录按 `release-ai-plugins` 验收。手工核对时在仓库根运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check`，失败则停止。提交按 `git-commit`，经上述预检后再 push 到 `dev`。与本次技能发布无关的脏文件不纳入。
-3. **看绿灯**：用 gh 看这次 push 的 `CI` 和 `AI Plugins Skill Registry Check`。两条都绿，才安装，才同步 main。有一条是红的，就停下，把失败原文交回。
+2. **发布**。只改本次要维护的技能。版本、CHANGELOG、源码检查和技能目录按 `release-ai-plugins` 验收。手工核对时在仓库根运行 `node ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs --check`；源码脚本缺失或检查失败则停止。导航引用另行检查，失败则停止。目录缺页、陈旧或单独渲染失败单独报告为待补。提交按 `git-commit`，经上述预检后再 push 到 `dev`。与本次技能发布无关的脏文件不纳入。
+3. **看绿灯**。用 gh 核对本次推送完整 SHA 对应的同一 workflow run 与 attempt。`tester`、Creator regression and review、transition (Windows PowerShell 5.1)、transition (PowerShell 7) 四个必需 job 全部成功才继续。不能用旧 attempt、跳过、取消、丢失的 job 或其他 SHA 放行。Skill Router 独立检查单独报告，不等待它来放行发布。有必需 job 红灯就停下并保留失败原文。
 4. **装回本机，并更新主力机**：两条都绿之后，同一轮并行做下面两件事，然后一起等。
    - 本机按顺序原样执行下面两条。参数保持原样。不要两条一起跑，它们写同一套全局目录。`skills update` 不是这两条命令的替代。出现 `safe-delete` 或 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 时，也保持原命令，把拦截原文交回。拦截不取消后面的 rebase2main。
      `skills add https://github.com/ruan-cat/monorepo/tree/dev/ai-plugins/dev-skills/skills --skill '*' -g -y -a claude-code -a codex`
@@ -92,7 +92,7 @@ skills.sh 只作信息提示。单次请求最多 3 秒，超时、空结果、�
    - 对已启用的 `common-tools`，只允许原来已信任、来源和命令不变、声明和自包含脚本都符合已审阅摘要的同一个 `UserPromptSubmit` 续审。用宿主提供的当前标识和版本逐项写入并回读。首次未信任、处理器变更、用户禁用、重复注册或来源不明时不代为批准，不使用跳过信任的开关。
    - 在临时只读会话检查两条真实 `hook/completed` 事件。固定的多项核对需一次调度上下文，单条查询需零次。会话仅配置无监听的本地测试地址，禁止回退，收到事件就中断。结果证明钩子实际运行，不等同于模型已派单。若改了调度行为，再用获准的低成本模型核对实际创建、任务重叠、回执和复算。
 
-回报写清两个工作流的结论、本机两条安装命令的退出码、主力机脚本的退出码、Windows Magpie 结果（一致、已同步并复核、跳过原因或失败步骤）、rebase2main 与 `Release` 的结论、skills.sh 索引是否已跟上，以及 `CODEX_PLUGIN_CHECK` 的版本、来源、信任、正反例或跳过原因。主力机失败时附上脚本输出的最后一段原文。
+回报写清必需 CI jobs 的 run、attempt、完整 SHA 和结论，Skill Router 独立结论，本机两条安装命令的退出码、主力机脚本的退出码、Windows Magpie 结果（一致、已同步并复核、跳过原因或失败步骤）、rebase2main 与 `Release` 的结论、skills.sh 索引是否已跟上，以及 `CODEX_PLUGIN_CHECK` 的版本、来源、信任、正反例或跳过原因。主力机失败时附上脚本输出的最后一段原文。
 
 本机安装拦截时记录原文，不换命令、不重试，仍按顺序执行另一条原命令。主力机失败或超时不重试、不登录排错、不改脚本。上述例外均不取消同步 main。超时无退出码时记录超时，禁止伪造退出码。其他失败停止后续操作。核对工作流时绑定本次推送的提交，回报附提交和工作流链接。
 
@@ -117,7 +117,7 @@ node $entry $sha --apply
 
 ### 先确定本次范围
 
-完整发布成功后，主代理取脚本输出的 `SKILL_RELOAD_CHECK`。其中 `base` 是推送前的远端 dev，`sha` 是本次发布提交，`skills` 是这段提交实际涉及的技能名。用 `git show <sha>:ai-plugins/skill-registry.json` 核对目标技能和版本，再核实目标环境已安装。若本次差异只显示版本变化，先对照该技能上次实际分发，防止漏掉提前提交的规则。单纯升号、只改日志或题集、已移除、未安装及与当前行为无关的技能跳过。不要把双机全量安装清单当作变更范围。
+完整发布成功后，主代理取脚本输出的 `SKILL_RELOAD_CHECK`。其中 `base` 是推送前的远端 dev，`sha` 是本次发布提交，`skills` 是这段提交实际涉及的技能名。从该提交读取目标技能名称和版本，再核实目标环境已安装。若本次差异只显示版本变化，先对照该技能上次实际分发，防止漏掉提前提交的规则。单纯升号、只改日志或题集、已移除、未安装及与当前行为无关的技能跳过。不要把双机全量安装清单当作变更范围。
 
 预演、局部检查、单独安装、失败或中断时不启动复查。即使 main 已同步，只要双机安装、分发或 Release 未通过，就不能通知新版已生效。索引延迟不影响复查。旧版脚本缺少清单时，只在能从成功回执可靠还原同一提交区间和安装结果时补查，不重跑发布。
 

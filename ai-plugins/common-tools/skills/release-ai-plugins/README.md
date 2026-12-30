@@ -1,8 +1,6 @@
 # release-ai-plugins
 
-该技能把插件发布的固定文件修改收敛到一个 PowerShell 入口；`skill-registry.json` 的文本解析、
-JSON 生成与 canonical 校验则收敛到独立的 Node `.mjs` generator。发布脚本默认只预演，必须显式
-`-Apply` 才写文件。Registry 和 [技能目录](../../../docs/skills-catalog.md) 都由脚本生成，禁止手改。
+该技能将插件发布的固定文件修改收敛到一个 PowerShell 入口。发布脚本默认只预演，必须显式 `-Apply` 才写文件。分发源码用 Node 检查器校验，人读技能目录由目录 CLI 生成。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/release-ai-plugins.ps1 `
@@ -33,54 +31,32 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/release-ai-plugins
 | `-RepositoryRoot` | 显式注入仓库根；测试与受控脚本使用          |
 
 `from` 来自 HEAD skill tree，`to` 来自 working tree；plugin 同时变化时规范化为 `rename-move`。
-冲突、重复 id、非法 plugin/semver、rename 后旧目录残留都会在写盘前失败。DryRun 零写入；
-Apply 先落盘目录结构，再写发布文件，最后通过兼容入口调用一次 Registry `-Apply`。
-随后目录 CLI `--apply` 先执行一次 Registry `--check`，再生成并回读技能目录。主脚本不再单独调用 `-Check`。
+冲突、重复 id、非法 plugin/semver、rename 后旧目录残留都会在写盘前失败。DryRun 零写入。
 
-`scripts/skill-transitions.ps1` 承担索引与解析，主脚本只消费标准化对象；两者必须同版本、同
-commit 发布。`Write-Atomic` 在目标存在时用 `File.Replace` 原子替换，目标不存在时才 `Move-Item`。
+## 源码和目录检查
 
-## 生成物检查与恢复
-
-以下命令从源码仓的本技能目录运行。目录 CLI 默认只读，也可显式指定 `--check`。它先检查 Registry，再根据其中的条目及各入口的 `metadata.dependencies` 校验目录。完整发布的预检使用同一命令，失败时不推送、不安装。
+从仓库根运行源码检查。它只读检查分发入口和 metadata，缺失脚本或检查失败必须阻断后续发布。导航引用使用对应检查单独验证。
 
 ```bash
-node ./scripts/generate-skill-catalog.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs --check
 ```
 
-只需检查 Registry 时可独立运行下列命令。
+人读目录由目录 CLI 单独检查。目录过期或缺失时，报告待补项并可单独生成。正常发布流程仍会自动生成目录。
 
 ```bash
-node ./scripts/generate-skill-registry.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --apply
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
 ```
 
-已写入版本后若任一步失败，先核对实际版本与 diff，禁止重跑升版。确认有本地写入授权后，仅在 Registry 缺失或过期时修正来源并重建清单。
+Apply 已写入版本后若任一步失败，先核对实际版本和 diff，禁止重跑升版。先修复源码检查指出的问题，再运行检查。目录过期时，只生成目录并复核，不重复升级版本。
 
-```bash
-node ./scripts/generate-skill-registry.mjs --apply
-```
+旧 `generate-skill-registry.mjs`、`generate-skill-registry.ps1` 和 `ai-plugins/skill-registry.json` 已退役。旧命令报文件不存在时，将源码校验迁移到 `read-skill-sources.mjs --check`。程序消费者改用 Skill Router MCP 或直接读取插件内 `SKILL.md`；人读导航使用 `skills-catalog.md`。旧 Registry workflow 名称不再作为发布门禁。
 
-Registry 有效后单独生成目录并复核。
+迁移完成前先确认四项必需 CI 已在目标分支保护中生效。若缺少替代检查，暂停最终切换并保留兼容状态。若切换后需要回退，使用新提交恢复同一版本的旧脚本、workflow 和消费者契约，再按匹配源码重建相应清单，不只恢复其中一个文件。
 
-```bash
-node ./scripts/generate-skill-catalog.mjs --apply
-node ./scripts/generate-skill-catalog.mjs --check
-```
+## 完整发布
 
-PowerShell 兼容入口 `generate-skill-registry.ps1` 只转发参数给 Node。发布主脚本使用 `-Apply`，独立 CI 检查使用 `-Check`。旧调用方仍可使用两种参数。
+完整技能迭代发布使用 [完整流程](references/full-skill-release-workflow.md)。发布放行只看本次提交完整 SHA 对应的本次 attempt。必需检查包括 `tester`、Creator regression and review、Windows PowerShell 5.1 transition、PowerShell 7 transition。四项全部成功才继续安装和同步 main。Router 是独立检查，单独报告，不并入发布等待链。
 
-Node generator 只使用内置模块，无需安装额外依赖。它先把输入行尾统一为 LF，再读取既有
-frontmatter 子集；最终 canonical 定义固定为 `JSON.stringify(registry, null, 2) + "\n"`，以 UTF-8
-写入。这样 JSON 字符串转义、两空格缩进和末尾 LF 都由同一个运行时负责，而不是针对不同
-PowerShell serializer 继续维护补丁。
-
-v1 只保存 discovery/search/entry 字段，不枚举 `references/`、`templates/`、`examples/`，也不包含
-timestamp 或 commit SHA。
-
-CI 维护入口是 `.github/workflows/ai-plugins-skill-registry-check.yml`。普通 Skill 内容或版本变更会由
-path filter 自动触发。仅改目录或导航文档也会触发。Ubuntu 与 Windows 上的 Registry 和目录检查都使用仓库最低支持的 Node 版本，
-不安装项目依赖。导航测试沿用已安装依赖的两项 Windows 作业。只有 generator 路径、CLI、扫描 roots、schema、权限或触发范围变化时，才需要同步
-修改该 workflow。release 主脚本仍会校验 workflow 保持只读 `-Check` 契约。
-
-主发布脚本仍固定处理九个 `plugin.json`、三个 marketplace、三个插件 `CHANGELOG.md`，集中生成并校验
-`skill-registry.json` 和 `skills-catalog.md`，并验证版本一致性、JSON 可解析性、skill metadata、README 和 `git diff --check`。
+源码脚本缺失或源码检查失败会阻断发布，导航引用检查失败也会阻断。目录缺页、陈旧或单独渲染失败记录为待补，不触发重复升版或重复发布。中断后先核对远端与已有回执，只续做确定未完成的阶段。

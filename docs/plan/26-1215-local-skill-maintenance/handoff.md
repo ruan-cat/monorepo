@@ -47,7 +47,7 @@ successor: "../../../packages/skill-check/README.md"
 ### monorepo
 
 - [根指令](../../../AGENTS.md) 路由至仓内 [Creator](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md)。查看 [自维护判断](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md#何时维护-creator-自身)、[评测规程](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/references/evaluation.md) 和 [检查器](../../../ai-plugins/common-tools/skills/ruancat-skill-creator/scripts/inspect_skill.py) 即可，不必加载整套题库。
-- [变更检查](../../../tests/ruancat-skill-creator/review_changes.py) 识别多技能、题集、运行资产和 Creator 本身的变化，过滤纯升版。[Python 回归](../../../tests/ruancat-skill-creator/test_inspect.py) 将显式名单与已有题集目录对照。[工作流](../../../.github/workflows/ai-plugins-skill-registry-check.yml) 还负责跨平台 Registry 和 PowerShell 发布迁移测试。这些插件发行任务不应直接复制到普通项目。
+- [变更检查](../../../tests/ruancat-skill-creator/review_changes.py) 识别多技能、题集、运行资产和 Creator 本身的变化，过滤纯升版。[Python 回归](../../../tests/ruancat-skill-creator/test_inspect.py) 将显式名单与已有题集目录对照。[CI](../../../.github/workflows/ci.yaml) 还负责正式分发入口校验和双 PowerShell 发布迁移测试。这些插件发行任务不应直接复制到普通项目。
 - 检查器能接收独立基线，但 CI 尚未逐款比较全部历史题。显式名单与题集目录相等，也不能发现一款从未登记且没有题集的新技能。
 - 另有三款仓内局部技能未计入 35 款分发技能，分别是 [package-linter](../../../.agents/skills/package-linter/SKILL.md)、[record-bug-fix-memory](https://github.com/ruan-cat/monorepo/blob/66d760fbe368fb94fdaf79535cb4ec89078cc95b/.agents/skills/record-bug-fix-memory/SKILL.md)、[skill-hardening-from-incidents](../../../.agents/skills/skill-hardening-from-incidents/SKILL.md)。最后一款已有事故提炼与知识保护规程。是否作为试点、如何与 Creator 分工，留待讨论。
 

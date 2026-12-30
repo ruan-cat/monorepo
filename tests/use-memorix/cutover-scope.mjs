@@ -101,10 +101,9 @@ export const CUTOVER_PATHS = [
 	...["common-tools", "dev-skills", "low-frequency-skill"].flatMap((plugin) =>
 		["claude", "cursor", "codex"].map((host) => `ai-plugins/${plugin}/.${host}-plugin/plugin.json`),
 	),
-	"ai-plugins/skill-registry.json",
 	"ai-plugins/docs/skills-catalog.md",
 	"packages/skill-router-mcp/tests/real-skill-resources.test.ts",
-	".github/workflows/ai-plugins-skill-registry-check.yml",
+	".github/workflows/ci.yaml",
 	"AGENTS.md",
 	"docs/prompts/release-ai-plugins/26-1116-remake-memorix-skills/spec.md",
 	"docs/prompts/release-ai-plugins/26-1116-remake-memorix-skills/plan.md",

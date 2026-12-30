@@ -96,8 +96,6 @@ function fixture() {
 		"README.md",
 	])
 		text(join(root, file), "ai-plugins/common-tools\n");
-	const workflow = ".github/workflows/ai-plugins-skill-registry-check.yml";
-	text(join(root, workflow), readFileSync(join(repoRoot, workflow), "utf8"));
 	cpSync(resolve(script, "../.."), join(root, "ai-plugins/common-tools/skills/release-ai-plugins"), {
 		recursive: true,
 	});

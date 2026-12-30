@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -23,8 +23,8 @@ export function checkReleaseCatalog(sha, cwd = process.cwd()) {
 		}
 		if (
 			skill?.[3] !== "SKILL.md" &&
-			!["pnpm-workspace.yaml", "ai-plugins/skill-registry.json", "ai-plugins/docs/skills-catalog.md"].includes(path) &&
-			!["read-skill-sources", "generate-skill-registry", "generate-skill-catalog", "render-skill-catalog"].some(
+			!["pnpm-workspace.yaml", "ai-plugins/docs/skills-catalog.md"].includes(path) &&
+			!["read-skill-sources", "generate-skill-catalog", "render-skill-catalog"].some(
 				(name) => path === scripts + "/" + name + ".mjs",
 			)
 		)
@@ -33,6 +33,9 @@ export function checkReleaseCatalog(sha, cwd = process.cwd()) {
 		files.set(path, oid);
 	}
 	for (const dir of dirs) if (!files.has(dir + "/SKILL.md")) throw Error("缺少技能入口 " + dir);
+	for (const cli of ["read-skill-sources", "generate-skill-catalog", "render-skill-catalog"]) {
+		if (!files.has(scripts + "/" + cli + ".mjs")) throw Error("发布提交缺少脚本 " + cli + ".mjs");
+	}
 	const data = execFileSync("git", ["cat-file", "--batch"], {
 		...options,
 		input: [...files.values()].join("\n") + "\n",
@@ -50,13 +53,20 @@ export function checkReleaseCatalog(sha, cwd = process.cwd()) {
 			writeFileSync(target, data.subarray(end + 1, next), { flag: "wx" });
 			offset = next + 1;
 		}
-		for (const generator of ["generate-skill-registry.mjs", "generate-skill-catalog.mjs"]) {
-			execFileSync(process.execPath, [join(root, scripts, generator), "--check"], {
-				...options,
-				cwd: root,
-				stdio: "inherit",
-			});
-		}
+		execFileSync(process.execPath, [join(root, scripts, "read-skill-sources.mjs"), "--check"], {
+			...options,
+			cwd: root,
+			stdio: "inherit",
+		});
+		const catalog = spawnSync(process.execPath, [join(root, scripts, "generate-skill-catalog.mjs"), "--check"], {
+			...options,
+			cwd: root,
+			stdio: "inherit",
+		});
+		if (catalog.error) throw catalog.error;
+		if (catalog.status !== 0)
+			console.warn("技能目录待刷新，请单独运行 node " + scripts + "/generate-skill-catalog.mjs --apply");
+		return catalog.status === 0;
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

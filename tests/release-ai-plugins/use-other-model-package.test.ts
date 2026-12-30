@@ -1,3 +1,4 @@
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
@@ -19,14 +20,9 @@ const repo = resolve(import.meta.dirname, "../..");
 const skillPath = "ai-plugins/common-tools/skills/use-other-model";
 const registryPath = "ai-plugins/skill-registry.json";
 const marketplacePath = ".agents/plugins/marketplace.json";
-const generatorPath = "ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs";
 const grokReference = "references/grok-build-cli.md";
 
-interface RegistryEntry {
-	id: string;
-	version: string;
-	entry: string;
-}
+type SourceEntry = ReturnType<typeof readSkillSources>["skills"][number];
 
 function readJson<T>(file: string) {
 	return JSON.parse(readFileSync(file, "utf8")) as T;
@@ -167,12 +163,14 @@ describe("实际委托封包与 git-commit 的只读核对", () => {
 describe("use-other-model 隔离发布包", () => {
 	let fixture: string;
 	let snapshot: string;
-	let baselineRegistry: RegistryEntry[];
+	let sha: string;
+	let baselineSources: SourceEntry[];
 
 	beforeAll(() => {
 		fixture = realpathSync(mkdtempSync(join(tmpdir(), "use-other-model-package-")));
 		snapshot = join(fixture, "snapshot");
 		mkdirSync(snapshot);
+		sha = execute("git", ["rev-parse", "HEAD"], repo).trim();
 		const archive = join(fixture, "baseline.tar");
 		execute(
 			"git",
@@ -181,26 +179,22 @@ describe("use-other-model 隔离发布包", () => {
 				"--format=tar",
 				"--output",
 				archive,
-				"HEAD",
+				sha,
 				"pnpm-workspace.yaml",
 				marketplacePath,
 				"ai-plugins/common-tools",
 				"ai-plugins/dev-skills",
 				"ai-plugins/low-frequency-skill",
-				registryPath,
 			],
 			repo,
 		);
 		execute("tar", ["-xf", archive, "-C", snapshot], repo);
-		// 两份清单都用归档中的生成器构建，避免把 HEAD 清单既有的漂移算作候选技能的改动。
-		execute(process.execPath, [join(snapshot, generatorPath), "--apply"], snapshot);
-		baselineRegistry = readJson<{ skills: RegistryEntry[] }>(join(snapshot, registryPath)).skills;
+		baselineSources = readSkillSources(snapshot).skills;
 
 		const targetSkill = join(snapshot, skillPath);
 		if (realpathSync(targetSkill) !== targetSkill) throw new Error("Unexpected target path in archived skill tree");
 		rmSync(targetSkill, { recursive: true, force: true });
 		cpSync(join(repo, skillPath), targetSkill, { recursive: true });
-		execute(process.execPath, [join(snapshot, generatorPath), "--apply"], snapshot);
 	}, 40_000);
 
 	afterAll(() => {
@@ -253,38 +247,59 @@ describe("use-other-model 隔离发布包", () => {
 		expect(first).toMatch(/派完两项.*不要直接等待.*每项.*实测值.*再等待.*依赖新产物/);
 		expect(first).toMatch(/独立复核.*回执.*自己的实测值.*转述.*待核验/);
 		expect(first).toMatch(/实际入口.*原始字节.*提交号.*文件名.*不能证明/);
-		expect(first).toMatch(/技能目录.*注册表.*指令分发.*正文路径.*目标客户端.*技能数不能证明/);
+		expect(first).toMatch(
+			/技能目录.*有登记表.*双向核对.*无登记表.*同一 Git 树.*独立枚举.*实际分发集合.*指令分发.*正文路径.*目标客户端.*技能数不能证明/,
+		);
 		expect(first).toMatch(/自查为 0.*非零.*ls-tree -r --full-tree.*不一致.*未核验/);
 		expect(first).toMatch(/affordable.*Fast.*实际型号.*停止扩展/);
 		expect(batch).toContain("git show <SHA>:<路径>");
 	});
 
-	test("从子目录核验提交时能看到根目录的注册表与所有技能入口", () => {
+	test("从子目录核验同一提交时独立枚举所有正式技能入口", () => {
 		const nested = join(repo, skillPath);
-		const sha = execute("git", ["log", "-1", "--format=%H", "--end-of-options", "HEAD", "--"], nested).trim();
-		expect(sha).toBe(execute("git", ["rev-parse", "HEAD"], repo).trim());
+		expect(execute("git", ["log", "-1", "--format=%H", "--end-of-options", sha, "--"], nested).trim()).toBe(sha);
 		const paths = new Set(
 			execute("git", ["ls-tree", "-r", "--full-tree", "--name-only", sha, "--", "ai-plugins"], nested)
 				.trim()
 				.split(/\r?\n/),
 		);
-		expect(paths.has(registryPath)).toBe(true);
-		expect(baselineRegistry.length).toBeGreaterThan(0);
-		expect(baselineRegistry.filter(({ entry }) => !paths.has(entry))).toEqual([]);
+		const entries = [...paths].filter((file) =>
+			/^ai-plugins\/(common-tools|dev-skills|low-frequency-skill)\/skills\/[^/]+\/SKILL\.md$/.test(file),
+		);
+		expect(entries.sort()).toEqual(baselineSources.map(({ entry }) => entry).sort());
+		expect(baselineSources.length).toBeGreaterThan(0);
+		expect(existsSync(join(snapshot, registryPath))).toBe(false);
+	});
+
+	test("有登记表时双向比对能识别漏项和多余项", () => {
+		const actual = readSkillSources(snapshot)
+			.skills.map(({ entry }) => entry)
+			.sort();
+		const compare = (skills: SourceEntry[]) => {
+			writeFileSync(join(snapshot, registryPath), JSON.stringify({ skills }));
+			const registered = readJson<{ skills: SourceEntry[] }>(join(snapshot, registryPath));
+			return registered.skills.map(({ entry }) => entry).sort();
+		};
+		try {
+			expect(compare(baselineSources)).toEqual(actual);
+			expect(compare(baselineSources.slice(1))).not.toEqual(actual);
+			expect(compare([...baselineSources, { ...baselineSources[0], entry: "ghost/SKILL.md" }])).not.toEqual(actual);
+		} finally {
+			rmSync(join(snapshot, registryPath), { force: true });
+		}
 	});
 
 	test("候选快照只带入目标技能，隔离其他技能的工作区改动", () => {
-		execute(process.execPath, [join(snapshot, generatorPath), "--check"], snapshot);
-		const registry = readJson<{ skills: RegistryEntry[] }>(join(snapshot, registryPath));
-		const entry = registry.skills.find(({ id }) => id === "use-other-model");
+		const { skills } = readSkillSources(snapshot);
+		const entry = skills.find(({ id }) => id === "use-other-model");
 		expect(entry?.entry).toBe(`${skillPath}/SKILL.md`);
 		expect(entry?.version).toBeDefined();
 		const skill = readFileSync(join(snapshot, skillPath, "SKILL.md"), "utf8");
 		expect(skill).toContain(`version: "${entry?.version}"`);
 		expect(skill).toContain(grokReference);
 		expect(existsSync(join(snapshot, skillPath, grokReference))).toBe(true);
-		expect(registry.skills.filter(({ id }) => id !== "use-other-model")).toEqual(
-			baselineRegistry.filter(({ id }) => id !== "use-other-model"),
+		expect(skills.filter(({ id }) => id !== "use-other-model")).toEqual(
+			baselineSources.filter(({ id }) => id !== "use-other-model"),
 		);
 	});
 

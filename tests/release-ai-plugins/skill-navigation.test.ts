@@ -1,3 +1,8 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
+import { renderSkillCatalog } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, relative, resolve, sep } from "node:path";
@@ -19,16 +24,17 @@ const roots = ["common-tools", "dev-skills", "low-frequency-skill"].map((plugin)
 
 // 只跟踪 Markdown 实际渲染的本地链接。标题锚点另由 Lychee 核对。
 const markdown = createRequire(import.meta.url)("markdown-it")();
-function localLinks(file: string, source = read(file)) {
+function localLinks(file: string, source = read(file), base = root) {
 	const links: string[] = [];
 	for (const block of markdown.parse(source, {})) {
 		for (const token of block.children ?? []) {
 			if (token.type !== "link_open") continue;
 			const href: string = token.attrGet("href");
 			if (/^(?:[a-z]+:|#)/i.test(href)) continue;
-			const target = resolve(root, dirname(file), decodeURIComponent(href.split("#")[0]));
-			if (!existsSync(target)) throw new Error(`${file} -> ${href}`);
-			links.push(relative(root, target).split(sep).join("/"));
+			const target = resolve(base, dirname(file), decodeURIComponent(href.split("#")[0]));
+			const path = relative(base, target).split(sep).join("/");
+			if (path !== catalog && !existsSync(target)) throw new Error(`${file} -> ${href}`);
+			links.push(path);
 		}
 	}
 	return links;
@@ -91,7 +97,9 @@ describe("技能文档导航", () => {
 	});
 
 	it("每个正式条目都有且仅有一个真实源码链接，包括低频技能", () => {
-		const entries = localLinks(catalog).filter((path) => path.endsWith("/SKILL.md"));
+		const { skills, sources, roots: groups } = readSkillSources(root);
+		const candidate = renderSkillCatalog({ schemaVersion: "1", roots: groups, skills }, sources);
+		const entries = localLinks(catalog, candidate).filter((path) => path.endsWith("/SKILL.md"));
 		const expected = roots.flatMap((path) =>
 			readdirSync(resolve(root, path), { withFileTypes: true })
 				.filter((entry) => entry.isDirectory())
@@ -108,3 +116,66 @@ describe("技能文档导航", () => {
 		expect(localLinks(overview, "```md\n[安装](./use-vercel-skills-install.md)\n```")).toEqual([]);
 	});
 });
+
+it("真实链接钩子允许缺页和改名前的已提交目录，普通断链仍失败", ({ onTestFinished }) => {
+	const cwd = mkdtempSync(resolve(tmpdir(), "catalog-navigation-"));
+	onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+	const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+	const git = (...args: string[]) =>
+		execFileSync(
+			"git",
+			["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", ...args],
+			{ cwd, env },
+		);
+	const check = () => {
+		const result = spawnSync(process.execPath, [resolve(root, "scripts/check-links.mjs")], {
+			cwd,
+			env,
+			encoding: "utf8",
+		});
+		if (result.error) throw result.error;
+		return { status: result.status, output: result.stdout + result.stderr };
+	};
+	git("init", "--template=", "-q");
+	copyFileSync(resolve(root, "lychee.toml"), resolve(cwd, "lychee.toml"));
+	mkdirSync(resolve(cwd, dirname(catalog)), { recursive: true });
+	for (const group of roots) {
+		const id = "sample-" + dirname(group).split("/").pop();
+		mkdirSync(resolve(cwd, group, id), { recursive: true });
+		writeFileSync(
+			resolve(cwd, group, id, "SKILL.md"),
+			"---\nname: " + id + "\ndescription: example\nmetadata:\n  version: 1.0.0\n---\n",
+		);
+	}
+	const nav = "[目录](" + catalog + ")";
+	writeFileSync(resolve(cwd, home), nav);
+	expect(localLinks(home, nav, cwd)).toEqual([catalog]);
+	expect(check()).toMatchObject({
+		status: 0,
+		output: expect.stringContaining(catalog),
+	});
+	expect(existsSync(resolve(cwd, catalog))).toBe(false);
+	const { skills, sources, roots: groups } = readSkillSources(cwd);
+	const old = renderSkillCatalog({ schemaVersion: "1", roots: groups, skills }, sources);
+	writeFileSync(resolve(cwd, catalog), old);
+	git("add", ".");
+	git("commit", "-qm", "baseline");
+	rmSync(resolve(cwd, catalog));
+	expect(check()).toMatchObject({
+		status: 0,
+		output: expect.stringContaining(catalog),
+	});
+	writeFileSync(resolve(cwd, catalog), old);
+	git("mv", roots[0] + "/sample-common-tools", roots[0] + "/renamed");
+	expect(() => localLinks(catalog, old, cwd)).toThrow("sample-common-tools");
+	expect(check()).toMatchObject({
+		status: 0,
+		output: expect.stringContaining(catalog),
+	});
+	expect(readFileSync(resolve(cwd, catalog), "utf8")).toBe(old);
+	writeFileSync(resolve(cwd, home), nav + "\n[错误](missing.md)");
+	expect(check()).toMatchObject({
+		status: 2,
+		output: expect.stringContaining("missing.md"),
+	});
+}, 20000);

@@ -1,3 +1,4 @@
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
 	copyFileSync,
@@ -25,11 +26,6 @@ const referencesRoot = resolve(skillRoot, "references");
 const prettierTemplate = readFileSync(resolve(templateRoot, "prettier.config.mjs"), "utf8");
 const lintStagedTemplate = readFileSync(resolve(templateRoot, "lint-staged.config.mjs"), "utf8");
 const simpleGitHooksTemplate = readFileSync(resolve(templateRoot, "simple-git-hooks.mjs"), "utf8");
-
-const registry = JSON.parse(readFileSync(resolve(root, "ai-plugins/skill-registry.json"), "utf8")) as {
-	skills: Array<{ id: string; version: string }>;
-};
-const registeredVersion = registry.skills.find((entry) => entry.id === "init-prettier-git-hooks")?.version;
 
 const templateSources = () =>
 	readdirSync(templateRoot).map((name) => readFileSync(resolve(templateRoot, name), "utf8"));
@@ -498,8 +494,11 @@ require("node:module").syncBuiltinESMExports();
 	});
 
 	test("锁定 1.0.1 并使用顶层字符串插件", () => {
-		expect(registeredVersion, "skill-registry.json 必须登记 init-prettier-git-hooks").toBeDefined();
-		expect(skill).toContain(`version: "${registeredVersion}"`);
+		const entries = readSkillSources(root).skills.filter(({ id }) => id === "init-prettier-git-hooks");
+		expect(entries).toHaveLength(1);
+		expect(entries[0].entry).toBe("ai-plugins/common-tools/skills/init-prettier-git-hooks/SKILL.md");
+		expect(entries[0].version).toMatch(/^\d+\.\d+\.\d+$/);
+		expect(skill.split(/^---\s*$/m)[1]).toContain(`version: "${entries[0].version}"`);
 		expect(skill).toContain("prettier-plugin-lint-md@1.0.1");
 		expect(skill).toMatch(/package\.json[\s\S]*lockfile[\s\S]*运行时解析/);
 		expect(skill).toContain('plugins: ["prettier-plugin-lint-md"]');

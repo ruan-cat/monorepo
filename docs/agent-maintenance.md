@@ -2,22 +2,21 @@
 
 ## 技能分发与市场
 
-查阅 [全局指令全文](./global-ai-instructions.md)、[指令维护说明](../ai-plugins/docs/ai-instructions.md) 和 [技能开发指南](../ai-plugins/docs/skills-development.md)。更新分发清单时，先生成并校验 [Registry](../ai-plugins/skill-registry.json)，再生成并校验 [技能目录](../ai-plugins/docs/skills-catalog.md)，最后检查文档链接。
+查阅 [全局指令全文](./global-ai-instructions.md)、[指令维护说明](../ai-plugins/docs/ai-instructions.md) 和 [技能开发指南](../ai-plugins/docs/skills-development.md)。分发技能改动先检查正式源码，坏源码会阻断；随后生成并校验 [技能目录](../ai-plugins/docs/skills-catalog.md)。目录过期可补生成并报告，不阻断发布，也不因此重复升版。
 
-单款技能也可能影响两份清单。先执行下方最后一条只读检查。通过就保留原文件。发现过期时先检查其他会话的源码和清单改动，确认可独立生成后从过期环节开始执行，每步成功再继续。注册表和目录分别是 `ai-plugins/skill-registry.json` 与 `ai-plugins/docs/skills-catalog.md`，不要手改或混入无关条目。
+单款技能改动后先执行源码检查，再执行目录生成与检查。目录检查发现过期时可补生成并报告。生成目录不要求与源码同步提交。
 
 ```sh
-node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs --apply
-node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs --check
 node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --apply
 node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
 ```
 
-上述命令读取工作区。获准提交后用 `git diff --cached` 核实源码及对应生成差异都已纳入，再用 `node scripts/check-staged-skills.mjs` 复验当前索引。遇到同条目冲突先保留现场。同步生成物不要求发版或安装。
+上述命令读取工作区。源码检查失败时先修复源码。目录检查失败时可重新生成并复查，过期目录本身不阻断发布，也不要求把生成物与源码放在同一提交。遇到冲突先保留现场。
 
 - `.agents/skills/` 面向本仓任务，`ai-plugins/{common-tools,dev-skills,low-frequency-skill}/skills/` 面向分发。安装后的目录是 `~/.agents/skills/<name>/`。脚本、资源、兜底实现都留在技能自己的目录，命令示例从该目录使用相对路径。分发文档不引用 monorepo 内的 CI、测试、开发期报告或本机绝对路径，设计文档随实现同步。
 - MCP 和技能的配置目标分别查 [install-mcp](../ai-plugins/common-tools/skills/install-mcp/SKILL.md) 和 [install-skills](../ai-plugins/common-tools/skills/install-skills/SKILL.md)。未经验证的安装目标只列作候选，分享边界与实装由对应专项技能负责。
-- 按 [release-ai-plugins](../ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md) 同步受影响插件版本、registry 与平台清单、安装更新卸载文档及 CHANGELOG。Claude、Cursor、Codex 各自使用其 schema 和安装入口，市场入口分别为 [.claude-plugin](../.claude-plugin/marketplace.json)、[.cursor-plugin](../.cursor-plugin/marketplace.json)、[.agents/plugins](../.agents/plugins/marketplace.json)。用户安装入口见 [AI Plugins 使用总览](../ai-plugins/docs/README.md)。
+- 按 [release-ai-plugins](../ai-plugins/common-tools/skills/release-ai-plugins/SKILL.md) 同步受影响插件版本、平台清单、安装更新卸载文档及 CHANGELOG。Claude、Cursor、Codex 各自使用其 schema 和安装入口，市场入口分别为 [.claude-plugin](../.claude-plugin/marketplace.json)、[.cursor-plugin](../.cursor-plugin/marketplace.json)、[.agents/plugins](../.agents/plugins/marketplace.json)。用户安装入口见 [AI Plugins 使用总览](../ai-plugins/docs/README.md)。
 - 修改市场清单时，取得执行授权后用对应平台的实际 CLI 或官方路径验证，做本地安装冒烟并清理临时市场和插件。没有实装证据时标明未验证。该要求只适用于本 monorepo 的市场维护。
 
 ## SKILL.md 的 YAML

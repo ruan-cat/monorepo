@@ -17,13 +17,13 @@
 			"should_trigger": true
 		},
 		{
-			"id": "registry-stale",
-			"query": "CI 报 skill-registry.json stale，帮我核对。",
+			"id": "source-check",
+			"query": "帮我检查分发技能源码和导航引用有没有不一致。",
 			"should_trigger": true
 		},
 		{
-			"id": "mcp-discovery",
-			"query": "Check the generated discovery manifest for Skill Router MCP.",
+			"id": "retired-registry-migration",
+			"query": "旧 generate-skill-registry 命令已经不存在了，怎么迁移 CI 和程序消费者？",
 			"should_trigger": true
 		},
 		{

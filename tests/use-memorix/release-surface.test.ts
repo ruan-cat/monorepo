@@ -1,17 +1,17 @@
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
-const json = (path: string) => JSON.parse(read(path));
 
 describe("use-memorix release surface", () => {
-	test("RELEASE-01 hard-cuts the old tree and registry id", () => {
+	test("RELEASE-01 hard-cuts the old tree and distributed id", () => {
 		expect(existsSync(resolve(root, "ai-plugins/low-frequency-skill/skills/init-simple-memorix"))).toBe(false);
-		const registry = json("ai-plugins/skill-registry.json");
-		expect(registry.skills.find((item: { id: string }) => item.id === "init-simple-memorix")).toBeUndefined();
-		expect(registry.skills.find((item: { id: string }) => item.id === "use-memorix")).toMatchObject({
+		const { skills } = readSkillSources(root);
+		expect(skills.find((item) => item.id === "init-simple-memorix")).toBeUndefined();
+		expect(skills.find((item) => item.id === "use-memorix")).toMatchObject({
 			plugin: "common-tools",
 			entry: "ai-plugins/common-tools/skills/use-memorix/SKILL.md",
 		});

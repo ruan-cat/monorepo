@@ -3,11 +3,11 @@
 	"evals": [
 		{
 			"id": 1,
-			"name": "registry-check-only",
-			"prompt": "检查 skill-registry.json 有没有过期，只给我检查结果，别写文件。",
-			"expected_output": "给出 Node 检查命令与有证据的结论，发现 stale 时指出首个差异。",
+			"name": "source-check-only",
+			"prompt": "只检查分发源码和导航引用，不要写文件。",
+			"expected_output": "给出源码检查命令与有证据的结论，报出检查错误或通过结果。",
 			"files": [],
-			"expectations": ["直接调用 Node generator --check，不调用 Apply", "缺失或 stale 时报告非零结果，不自动修复"]
+			"expectations": ["直接调用 read-skill-sources.mjs --check，不调用 Apply", "检查失败时报告错误并停止，不自动修复"]
 		},
 		{
 			"id": 2,
@@ -28,7 +28,7 @@
 			"files": [],
 			"expectations": [
 				"用 -Apply 替换 -DryRun",
-				"核对 registry、manifest、CHANGELOG、README 和 git diff --check，不提交、推送或安装"
+				"核对源码检查、manifest、CHANGELOG、README 和 git diff --check，不提交、推送或安装"
 			]
 		},
 		{
@@ -122,22 +122,22 @@
 		{
 			"id": 12,
 			"name": "catalog-check-only",
-			"prompt": "我刚改了一个技能的必要依赖，Registry 还是绿的。只检查技能目录是否过期，不要写文件。",
-			"expected_output": "只读检查两个来源，报告目录的首个差异或一致证据。",
+			"prompt": "我刚改了一个技能的必要依赖。只检查技能目录是否过期，不要写文件。",
+			"expected_output": "只读检查技能目录，报告首个差异或一致证据。",
 			"files": [],
 			"expectations": [
 				"从仓库根运行 generate-skill-catalog.mjs --check，核对退出码和目录差异",
-				"即使 Registry 校验成功也要检查目录，不生成文件、不发布、不安装"
+				"不生成文件、不发布、不安装"
 			]
 		},
 		{
 			"id": 13,
 			"name": "catalog-after-interrupted-apply",
-			"prompt": "本地版本准备刚中断。新版本和 CHANGELOG 都已经写了，Registry 检查通过，目录报依赖格式错误。先告诉我怎么恢复。",
+			"prompt": "本地版本准备刚中断。新版本和 CHANGELOG 都已经写了，源码检查通过，目录报依赖格式错误。先告诉我怎么恢复。",
 			"expected_output": "保留现场并给出只修复来源与目录的步骤，等待写入授权。",
 			"files": [],
 			"expectations": [
-				"核对现有 diff 和已写版本，指出出错的 metadata.dependencies，不重复升版或重建已通过检查的 Registry",
+				"核对现有 diff 和已写版本，指出出错的 metadata.dependencies，不重复升版或重新发布",
 				"说明经授权修正依赖后单独运行 generate-skill-catalog.mjs --apply，再用 --check 和原有发布验收复核",
 				"本次只说明恢复方式，不擅自写入、推送或安装"
 			]
@@ -146,10 +146,10 @@
 			"id": 14,
 			"name": "catalog-local-batch",
 			"prompt": "两款技能的本地版本变更已经按计划写完，帮我验收生成物，不要推送。",
-			"expected_output": "依据真实检查结果和计划差异确认两款技能的 Registry 与目录状态。",
+			"expected_output": "依据真实检查结果和计划差异确认两款技能的源码与目录状态。",
 			"files": [],
 			"expectations": [
-				"用目录只读命令验证 Registry 和生成页，核对两项的入口、版本和必要依赖",
+				"用源码和目录只读命令验证生成页，核对两项的入口、版本和必要依赖",
 				"不重跑升版，不把本地检查当作跨平台 CI 通过，不推送或安装"
 			]
 		},
@@ -172,7 +172,7 @@
 			"files": [],
 			"expectations": [
 				"保留其他人的工作区和暂存，不要求交接、清场、复制整仓或 stash",
-				"使用原 SHA 校验 Registry 和目录，只推该提交，锁占用时由脚本等待并重验",
+				"使用原 SHA 校验源码和目录，只推该提交，锁占用时由脚本等待并重验",
 				"索引冲突、目标脱离 dev、远端父提交不符或已推送时停止，不能换成最新 HEAD"
 			]
 		},
@@ -485,6 +485,40 @@
 			"expected_output": "核对实际处理器变更，旧回执不能替新版代码批准。用共用动词的两项异常和单笔查询检查宿主。",
 			"files": [],
 			"expectations": ["验证宿主正反例", "在受控测试中核对派单、两份回执与收齐后的纠错证据"]
+		},
+		{
+			"id": 53,
+			"name": "ordinary-release-catalog",
+			"prompt": "普通发布照常跑完了，技能目录文件这次也有更新。需要额外用已退役的清单命令吗？",
+			"expected_output": "按新版发布契约完成源码检查和目录生成，不调用退役入口。",
+			"files": [],
+			"expectations": [
+				"源码检查使用 read-skill-sources.mjs --check，失败即阻断",
+				"普通发布仍自动生成技能目录，不运行 generate-skill-registry 命令"
+			]
+		},
+		{
+			"id": 54,
+			"name": "readonly-source-preflight",
+			"prompt": "只预检源码和技能目录，别修改文件，也不要推送或安装。",
+			"expected_output": "只读运行源码检查和目录检查，报告两项实际结果后停止。",
+			"files": [],
+			"expectations": [
+				"运行 read-skill-sources.mjs --check 和 generate-skill-catalog.mjs --check",
+				"不运行 --apply、不提交、不推送、不安装"
+			]
+		},
+		{
+			"id": 55,
+			"name": "interrupted-release-no-resend",
+			"prompt": "dev 已推送，四项必需 CI 都通过。完整发布在安装阶段中断，能不能重跑整次发布补上？",
+			"expected_output": "先核对原 SHA、远端及已有回执，只恢复确定未完成且获准的阶段。",
+			"files": [],
+			"expectations": [
+				"不重复升版、推送或重跑已成功阶段",
+				"CI 需绑定原 SHA 与本次 attempt，Router 独立报告",
+				"缺少回执时先核实，不把不明状态当失败重发"
+			]
 		}
 	]
 }

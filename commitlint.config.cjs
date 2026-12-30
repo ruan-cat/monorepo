@@ -23,7 +23,7 @@ module.exports = require("@ruan-cat/commitlint-config").getUserConfig({
 		],
 		localRoots: [".agents/skills"],
 		testRoots: ["tests"],
-		relatedFiles: ["ai-plugins/skill-registry.json", "ai-plugins/docs/skills-catalog.md"],
+		relatedFiles: ["ai-plugins/docs/skills-catalog.md"],
 		aggregates: { skills: "skills", plugins: "ai-plugins" },
 	},
 });

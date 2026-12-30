@@ -1,3 +1,4 @@
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
 // worktree 清洁契约：布局、占用、脏目录、分支去留和继续处理下一棵。
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -809,9 +810,11 @@ describe("worktree cleanup", () => {
 		const skill = readFileSync(skillPath, "utf8");
 		expect(skill).toContain("scripts/worktree-cleanup.mjs");
 		expect(skill).toContain("git worktree prune");
-		const registry = JSON.parse(readFileSync(path.join(repoRoot, "ai-plugins/skill-registry.json"), "utf8"));
-		const entry = registry.skills.find((item: { id: string }) => item.id === "cleanup-agent-resources");
-		expect(entry?.version).toMatch(/^\d+\.\d+\.\d+$/);
+		const entries = readSkillSources(repoRoot).skills.filter(({ id }) => id === "cleanup-agent-resources");
+		expect(entries).toHaveLength(1);
+		const [entry] = entries;
+		expect(path.resolve(repoRoot, entry.entry)).toBe(skillPath);
+		expect(entry.version).toMatch(/^\d+\.\d+\.\d+$/);
 		const header = skill.split(/^---\s*$/m)[1];
 		expect(header?.match(/^  version: "([^"]+)"\s*$/m)?.[1]).toBe(entry.version);
 	});

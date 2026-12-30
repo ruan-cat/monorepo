@@ -105,7 +105,7 @@ TypeScript 7 已改变编译器的 JavaScript 接口。旧版 Vue 工具、TypeD
 - [`dev-skills`](./ai-plugins/dev-skills/README.md)：工程化开发技能
 - [`low-frequency-skill`](./ai-plugins/low-frequency-skill/README.md)：不常用、也不常改的技能
 
-在 [技能目录](./ai-plugins/docs/skills-catalog.md) 查看用途、版本和必要依赖。程序可读取 [`ai-plugins/skill-registry.json`](./ai-plugins/skill-registry.json)。
+在 [技能目录](./ai-plugins/docs/skills-catalog.md) 查看用途、版本和必要依赖。程序使用者可直接检查技能源码、使用目录 CLI，或通过只读 Skill Router MCP 获取技能信息。
 
 - [全局指令全文](./docs/global-ai-instructions.md)
 - [全局、项目与局部指令怎么维护](./ai-plugins/docs/ai-instructions.md)

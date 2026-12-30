@@ -30,7 +30,12 @@ function snapshot(root: string) {
 		.sort()
 		.map((file) => [file, readFileSync(file)]);
 }
-function fixture(failRegistry = "") {
+const releaseCalls = [
+	"read-skill-sources.mjs --check",
+	"generate-skill-catalog.mjs --apply",
+	"generate-skill-catalog.mjs --check",
+];
+function fixture(fault = "") {
 	const root = mkdtempSync(join(tmpdir(), "release-transition-"));
 	dirs.push(root);
 	run("git", ["init"], root);
@@ -83,29 +88,25 @@ function fixture(failRegistry = "") {
 		"README.md",
 	])
 		text(join(root, file), "ai-plugins/common-tools\n");
-	const workflow = ".github/workflows/ai-plugins-skill-registry-check.yml";
-	text(join(root, workflow), readFileSync(join(repoRoot, workflow), "utf8"));
-	// 只在临时副本的真实 Registry CLI 记录实际调用，覆盖 PowerShell 转发与目录 CLI 的嵌套校验。
+	// 在临时副本记录 CLI 入口调用，模块导入不计入发布调用次数。
 	const skill = join(root, "ai-plugins/common-tools/skills/release-ai-plugins");
 	cpSync(resolve(script, "../.."), skill, { recursive: true });
-	const generator = join(skill, "scripts/generate-skill-registry.mjs");
-	text(
-		generator,
-		[
-			'import { appendFileSync } from "node:fs";',
-			`appendFileSync(${JSON.stringify(join(root, "calls.log"))}, process.argv[2] + "\\n");`,
-			`if (process.argv[2] === ${JSON.stringify(failRegistry)}) process.exit(42);`,
-			readFileSync(generator, "utf8"),
-			...(failRegistry === "catalog"
-				? [
-						`if (process.argv[2] === "--check") {`,
-						`  const source = ${JSON.stringify(join(root, "ai-plugins/common-tools/skills/fixture-common-tools/SKILL.md"))};`,
-						`  writeFileSync(source, readFileSync(source, "utf8").replace("metadata:", "metadata:\\n  dependencies: [invalid]"));`,
-						`}`,
-					]
-				: []),
-		].join("\n"),
-	);
+	for (const cli of ["read-skill-sources.mjs", "generate-skill-catalog.mjs"]) {
+		const generator = join(skill, "scripts", cli);
+		text(
+			generator,
+			[
+				'import { appendFileSync } from "node:fs";',
+				'import { pathToFileURL as fixtureUrl } from "node:url";',
+				"if (import.meta.url === fixtureUrl(process.argv[1]).href) {",
+				'  const call = "' + cli + ' " + process.argv[2];',
+				"  appendFileSync(" + JSON.stringify(join(root, "calls.log")) + ', call + "\\n");',
+				"  if (call === " + JSON.stringify(fault) + ") process.exit(42);",
+				"}",
+				readFileSync(generator, "utf8"),
+			].join("\n"),
+		);
+	}
 	text(join(root, "ai-plugins/docs/skills-catalog.md"), "previous catalog\n");
 	run("git", ["add", "."], root);
 	run("git", ["commit", "-m", "fixture"], root);
@@ -179,7 +180,7 @@ describe("release skill transitions", () => {
 		expect(residueResult.status, residueResult.stdout + residueResult.stderr).not.toBe(0);
 	});
 
-	powershellTest("TRANSITION-03 Apply calls registry Apply and Check exactly once", () => {
+	powershellTest("TRANSITION-03 Apply calls source Check and catalog Apply and Check exactly once", () => {
 		const root = fixture();
 		const result = run(
 			psExe,
@@ -202,7 +203,7 @@ describe("release skill transitions", () => {
 			root,
 		);
 		expect(result.status, result.stdout + result.stderr).toBe(0);
-		expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(["--apply", "--check"]);
+		expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(releaseCalls);
 		const catalog = readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8");
 		expect(catalog).toContain("../common-tools/skills/use-memorix/SKILL.md");
 		expect(catalog).not.toContain("init-simple-memorix");
@@ -280,8 +281,8 @@ describe("release skill transitions", () => {
 			expect(existsSync(join(root, `ai-plugins/${plugin}/skills/fixture-dev-skills`))).toBe(false);
 	});
 
-	powershellTest.each(["--apply", "--check", "catalog"])(
-		"TRANSITION-06 stops after %s fails without a second bump",
+	powershellTest.each(releaseCalls)(
+		"TRANSITION-06 blocks only source errors when %s fails without a second bump",
 		(fault) => {
 			const root = fixture(fault);
 			for (const [key, value] of [
@@ -319,14 +320,19 @@ describe("release skill transitions", () => {
 				root,
 			);
 			const output = result.stdout + result.stderr;
-			expect(result.status, output).not.toBe(0);
+			const sourceFailure = fault === releaseCalls[0];
+			expect(result.status, output).toBe(sourceFailure ? 1 : 0);
 			expect(readFileSync(source, "utf8"), output).toContain('version: "1.0.1"');
 			expect(readFileSync(join(root, "calls.log"), "utf8").trim().split(/\r?\n/)).toEqual(
-				fault === "--apply" ? ["--apply"] : ["--apply", "--check"],
+				releaseCalls.slice(0, releaseCalls.indexOf(fault) + 1),
 			);
-			expect(readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8")).toBe("previous catalog\n");
-			expect(output).toContain("generate-skill-registry.mjs --check");
-			expect(output).toContain("generate-skill-catalog.mjs --apply");
+			const catalog = readFileSync(join(root, "ai-plugins/docs/skills-catalog.md"), "utf8");
+			if (fault === releaseCalls[2]) expect(catalog).toContain("../common-tools/skills/fixture-common-tools/SKILL.md");
+			else expect(catalog).toBe("previous catalog\n");
+			if (!sourceFailure) {
+				expect(output).toContain("generate-skill-catalog.mjs --apply");
+				expect(output).toContain("generate-skill-catalog.mjs --check");
+			}
 			expect(output).not.toContain("release-ai-plugins.ps1 -Apply");
 		},
 	);

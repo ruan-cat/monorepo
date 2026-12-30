@@ -17,6 +17,63 @@ import { expect, test } from "vitest";
 const root = resolve(import.meta.dirname, "../..");
 const formattingFiles = ["lint-staged.config.js", ".rumdl.toml", ".oxfmtrc.json"];
 
+test("三根技能按独立暂存索引检查，允许目录滞后和普通附件", () => {
+	const cwd = mkdtempSync(join(tmpdir(), "staged skills fixture "));
+	const env = { ...isolatedEnv(cwd), GIT_INDEX_FILE: join(cwd, ".git/alternate index") };
+	const git = (...args: string[]) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+	const write = (path: string, value: string) => {
+		mkdirSync(dirname(join(cwd, path)), { recursive: true });
+		writeFileSync(join(cwd, path), value);
+	};
+	const entry = (name: string) => `---\nname: ${name}\ndescription: 测试\nmetadata:\n  version: "1.0.0"\n---\n`;
+	const check = (label: string, status: number) => {
+		const result = spawnSync(process.execPath, ["scripts/check-staged-skills.mjs"], { cwd, env, encoding: "utf8" });
+		expect.soft(result.status, label + result.stderr).toBe(status);
+	};
+	try {
+		git("init", "-q", "--template=");
+		const common = "ai-plugins/common-tools/skills";
+		const dev = "ai-plugins/dev-skills/skills";
+		const low = "ai-plugins/low-frequency-skill/skills";
+		const reader = common + "/release-ai-plugins/scripts/read-skill-sources.mjs";
+		for (const path of [reader, "scripts/check-staged-skills.mjs"]) write(path, readFileSync(join(root, path), "utf8"));
+		write(common + "/release-ai-plugins/SKILL.md", entry("release-ai-plugins"));
+		write(dev + "/alpha/SKILL.md", entry("alpha"));
+		write(low + "/beta/SKILL.md", entry("beta"));
+		write("ai-plugins/docs/skills-catalog.md", "旧目录");
+		git("add", "--", "scripts", "ai-plugins");
+		git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "-qm", "base");
+		write(dev + "/alpha/references/x", "附件");
+		git("add", "--", dev);
+		check("合法附件", 0);
+		write(common + "/ghost/references/x", "附件");
+		git("add", "--", common);
+		write(common + "/ghost/SKILL.md", entry("ghost"));
+		check("仅工作区补入口", 1);
+		git("add", "--", common);
+		check("已暂存入口且目录滞后", 0);
+		write(low + "/beta/SKILL.md", "broken");
+		git("add", "--", low);
+		write(low + "/beta/SKILL.md", entry("beta"));
+		check("坏入口仅在索引", 1);
+		git("add", "--", low);
+		write(low + "/alpha/SKILL.md", entry("alpha"));
+		git("add", "--", low);
+		check("跨根重名", 1);
+		git("restore", "--staged", "--", low);
+		const oid = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+			cwd,
+			env,
+			input: "../../../../outside",
+			encoding: "utf8",
+		}).trim();
+		git("update-index", "--add", "--cacheinfo", "120000," + oid + "," + dev + "/alpha/SKILL.md");
+		check("拒绝链接入口", 1);
+	} finally {
+		rmSync(cwd, { recursive: true, force: true });
+	}
+}, 30000);
+
 test("轻量 Worktree 提交 SQL、文档和提示词，不调用包管理器或改变主检出", async () => {
 	const hooks = (await import("../../simple-git-hooks.mjs")).default;
 	const sandbox = mkdtempSync(join(tmpdir(), "hook without install "));
@@ -32,22 +89,8 @@ test("轻量 Worktree 提交 SQL、文档和提示词，不调用包管理器或
 		git(main, "config", "user.name", "Hook Fixture");
 		git(main, "config", "user.email", "fixture@example.invalid");
 		writeFileSync(join(main, "package.json"), '{"name":"fixture","private":true,"type":"module"}');
-		mkdirSync(join(main, "ai-plugins"));
-		const roots = ["common-tools", "dev-skills", "low-frequency-skill"].map((name) => `ai-plugins/${name}/skills`);
-		writeFileSync(
-			join(main, "ai-plugins/skill-registry.json"),
-			JSON.stringify({ schemaVersion: "1", roots, skills: [] }),
-		);
 		for (const file of [...formattingFiles, "commitlint.config.cjs"]) copyFileSync(join(root, file), join(main, file));
-		git(
-			main,
-			"add",
-			"--",
-			"package.json",
-			"ai-plugins/skill-registry.json",
-			...formattingFiles,
-			"commitlint.config.cjs",
-		);
+		git(main, "add", "--", "package.json", ...formattingFiles, "commitlint.config.cjs");
 		git(main, "commit", "-qm", "base");
 		const index = git(main, "write-tree");
 		mkdirSync(join(main, "node_modules/@ruan-cat"), { recursive: true });
@@ -176,10 +219,9 @@ test("安装后的 commit-msg 按实际索引校验带空格的消息文件，li
 		write("package.json", '{"name":"hook-fixture","private":true,"type":"module"}');
 		write("pnpm-workspace.yaml", "packages: ['packages/*']\nverifyDepsBeforeRun: false\n");
 		const distributed = "ai-plugins/common-tools/skills";
-		const roots = [distributed, "ai-plugins/dev-skills/skills", "ai-plugins/low-frequency-skill/skills"];
 		const skills = ["alpha", "beta"].map((name) => ({ name, entry: `${distributed}/${name}/SKILL.md` }));
-		for (const { name, entry } of skills) write(entry, `---\nname: ${name}\ndescription: 范围测试\n---\n`);
-		write("ai-plugins/skill-registry.json", JSON.stringify({ schemaVersion: "1", roots, skills }));
+		for (const { name, entry } of skills)
+			write(entry, `---\nname: ${name}\ndescription: 范围测试\nmetadata:\n  version: "1.0.0"\n---\n`);
 		git("add", "--", "ai-plugins", "package.json", "pnpm-workspace.yaml");
 		git("commit", "-qm", "fixture");
 

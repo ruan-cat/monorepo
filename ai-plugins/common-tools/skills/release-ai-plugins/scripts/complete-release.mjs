@@ -111,7 +111,7 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 	}
 	await local(!!integrateBase);
 	await git("diff", "--check", sha + "^", sha);
-	await io.checkReleaseCatalog(sha);
+	if ((await io.checkReleaseCatalog(sha)) === false) log("技能目录待刷新，单独补生成并复核，无需重复升版");
 	const dev = await remote("dev");
 	// A reviewed task chain may start directly at remote dev. Otherwise include every local dev commit through the baseline.
 	if (integrateBase && dev !== integrateBase) {
@@ -190,11 +190,13 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 					"--limit",
 					"50",
 					"--json",
-					"workflowName,headSha,headBranch,status,conclusion,url",
+					"workflowName,headSha,headBranch,status,conclusion,url,event,databaseId,attempt",
 				),
 			);
 			for (const name of names) {
-				const row = rows.find((r) => r.workflowName === name && r.headSha === sha && r.headBranch === branch);
+				const row = rows.find(
+					(r) => r.event === "push" && r.workflowName === name && r.headSha === sha && r.headBranch === branch,
+				);
 				if (!row || row.status !== "completed") {
 					done.delete(name);
 					continue;
@@ -202,6 +204,34 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 				if (done.has(name) && row.conclusion === "success") continue;
 				log(name, row.conclusion, row.url);
 				check(row.conclusion === "success", name + " 未通过");
+				if (branch === "dev") {
+					const { databaseId, attempt } = row;
+					check(
+						Number.isSafeInteger(databaseId) && databaseId > 0 && Number.isSafeInteger(attempt) && attempt > 0,
+						"CI 运行编号或轮次无效",
+					);
+					const { jobs } = JSON.parse(
+						await cmd("gh", "api", `repos/${repo}/actions/runs/${databaseId}/attempts/${attempt}/jobs?per_page=100`),
+					);
+					for (const required of [
+						"tester",
+						"Creator regression and review",
+						"transition (Windows PowerShell 5.1)",
+						"transition (PowerShell 7)",
+					]) {
+						const matches = jobs.filter((job) => job.name === required);
+						const job = matches[0];
+						check(
+							matches.length === 1 &&
+								job.run_id === databaseId &&
+								job.run_attempt === attempt &&
+								job.head_sha === sha &&
+								job.status === "completed" &&
+								job.conclusion === "success",
+							`CI ${databaseId} 第 ${attempt} 次未通过必要检查 ${required}`,
+						);
+					}
+				}
 				done.add(name);
 			}
 			if (done.size === names.length) return;
@@ -222,7 +252,7 @@ async function runRelease(sha, apply, io, integrateBase, included) {
 	}
 	log("推送 dev", sha);
 	await git("push", "origin", sha + ":refs/heads/dev");
-	await workflows("dev", ["CI", "AI Plugins Skill Registry Check"]);
+	await workflows("dev", ["CI"]);
 	check((await remote("dev")) === sha, "dev 已变化，停止安装");
 	await local();
 	const ps = (...args) => io.run("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", ...args], 600000);

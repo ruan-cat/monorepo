@@ -3,7 +3,7 @@
 <#
 .SYNOPSIS
     ai-plugins 多插件发布脚本：统一升级插件版本、技能 metadata.version、CHANGELOG
-    并依次生成和校验 skill-registry.json 与 skills-catalog.md。
+    校验分发源码并刷新 skills-catalog.md。
 
 .DESCRIPTION
     默认 DryRun 只输出计划，不写任何文件；只有显式 -Apply 才写文件。
@@ -13,7 +13,6 @@
       - 1 份 Codex marketplace.json（.agents/plugins，无版本字段，仅校验）
       - 3 份 CHANGELOG.md（common-tools / dev-skills / low-frequency-skill）
       - 3 份插件 README.md（新增技能时的阻断校验，只读）
-      - ai-plugins/skill-registry.json（仅由独立 generator 生成）
       - ai-plugins/docs/skills-catalog.md（直接读取正式源码生成并回读）
       - -Skill / -NewSkill 显式指定的 SKILL.md
     仓库根目录自动定位（向上查找 pnpm-workspace.yaml 或 .git）。
@@ -48,7 +47,7 @@
     默认模式：只打印计划与校验结果，不写文件。
 
 .PARAMETER Apply
-    显式写文件。与 -DryRun 互斥。Registry 生成一次，随后独立校验 Registry 一次并生成目录。
+    显式写文件。与 -DryRun 互斥。源码校验失败时停止，目录可单独补生成。
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File .\release-ai-plugins.ps1 `
@@ -153,61 +152,24 @@ $SkillTrees = @(
     "ai-plugins/dev-skills/skills",
     "ai-plugins/low-frequency-skill/skills"
 )
-$SkillRegistry = "ai-plugins/skill-registry.json"
 $SkillCatalog = "ai-plugins/docs/skills-catalog.md"
 if ($DoWrite -and (Test-Path -LiteralPath (Join-Path $Root ".git"))) {
     $planBase = & git -C $Root rev-parse HEAD
     if ($LASTEXITCODE -ne 0) { Fail "无法核对发布计划基线" }
 }
-$SkillRegistryWorkflow = ".github/workflows/ai-plugins-skill-registry-check.yml"
 $ReleaseScripts = "ai-plugins/common-tools/skills/release-ai-plugins/scripts"
-$SkillRegistryGenerator = Join-Path $Root "$ReleaseScripts/generate-skill-registry.ps1"
+$SourceReader = Join-Path $Root "$ReleaseScripts/read-skill-sources.mjs"
 $SkillCatalogGenerator = Join-Path $Root "$ReleaseScripts/generate-skill-catalog.mjs"
-foreach ($file in @("read-skill-sources.mjs", "generate-skill-registry.ps1", "generate-skill-registry.mjs", "generate-skill-catalog.mjs", "render-skill-catalog.mjs")) {
-    if (-not (Test-Path -LiteralPath (Join-Path $Root "$ReleaseScripts/$file") -PathType Leaf)) {
-        Fail ("发布生成器缺失: $ReleaseScripts/$file")
-    }
+foreach ($file in @($SourceReader, $SkillCatalogGenerator, (Join-Path $Root "$ReleaseScripts/render-skill-catalog.mjs"))) {
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { Fail "发布脚本缺失: $file" }
 }
-if ($DoWrite -and -not (Get-Command node -CommandType Application -ErrorAction SilentlyContinue)) { Fail "生成 Registry 和技能目录需要 Node.js" }
-$SkillRegistryWorkflowPath = Join-Path $Root $SkillRegistryWorkflow
-if (-not (Test-Path -LiteralPath $SkillRegistryWorkflowPath -PathType Leaf)) {
-    Fail ("Skill registry CI workflow 缺失: " + $SkillRegistryWorkflow)
-}
-
+if ($DoWrite -and -not (Get-Command node -CommandType Application -ErrorAction SilentlyContinue)) { Fail "校验源码和刷新技能目录需要 Node.js" }
 function Get-RepoPath {
     param([string]$Rel)
     return (Join-Path $Root $Rel)
 }
 
-function Assert-SkillRegistryWorkflow {
-    $content = [System.IO.File]::ReadAllText($SkillRegistryWorkflowPath)
-    $required = @(
-        "ai-plugins/common-tools/skills/**",
-        "ai-plugins/dev-skills/skills/**",
-        "ai-plugins/low-frequency-skill/skills/**",
-        "ai-plugins/skill-registry.json",
-        "ai-plugins/docs/skills-catalog.md",
-        "generate-skill-catalog.mjs --check",
-        "generate-skill-registry.ps1",
-        "skill-transitions.ps1",
-        "tests/release-ai-plugins",
-        "-Check",
-        "contents: read"
-    )
-    foreach ($needle in $required) {
-        if (-not $content.Contains($needle)) {
-            Fail ("Skill registry CI workflow 契约缺失: " + $SkillRegistryWorkflow + " 未包含 " + $needle)
-        }
-    }
-    foreach ($forbidden in @("-Apply", "--apply", "git commit", "git push")) {
-        if ($content.Contains($forbidden)) {
-            Fail ("Skill registry CI workflow 不得包含写回动作 " + $forbidden + ": " + $SkillRegistryWorkflow)
-        }
-    }
-    Ok ("Skill registry CI workflow 契约校验通过: " + $SkillRegistryWorkflow)
-}
 
-Assert-SkillRegistryWorkflow
 foreach ($f in ($PluginJson + $MarketplaceJson + $PluginReadmes + $ReleaseDocs)) {
     if (-not (Test-Path -LiteralPath (Get-RepoPath $f))) { Fail ("白名单文件缺失: " + $f) }
 }
@@ -590,7 +552,7 @@ $TransitionLines = @{
 foreach ($t in $Transitions) {
     if ($t.Kind -eq "rename" -or $t.Kind -eq "rename-move") {
         $TransitionLines[$t.To.Plugin] += ('- **' + $t.To.Id + '**：由 `' + $t.From.Id + '`（`' + $t.From.Plugin + '`）重命名迁入，`metadata.version` 固定 `' + $(if ($versionMap.ContainsKey($t.To.Id)) { $versionMap[$t.To.Id] } else { $t.To.Version }) + '`。')
-        $TransitionLines[$t.From.Plugin] += ('- **' + $t.From.Id + '**：硬切迁出并停止发布，目录与 registry id 一并删除，不保留兼容壳。')
+        $TransitionLines[$t.From.Plugin] += ('- **' + $t.From.Id + '**：硬切迁出并停止发布，目录与技能入口一并删除，不保留兼容壳。')
     } elseif ($t.Kind -eq "move") {
         $TransitionLines[$t.To.Plugin] += ('- **' + $t.To.Id + '**：从 `' + $t.From.Plugin + '` 迁入，技能 id 不变。')
         $TransitionLines[$t.From.Plugin] += ('- **' + $t.From.Id + '**：迁出至 `' + $t.To.Plugin + '`。')
@@ -754,7 +716,7 @@ foreach ($sc in $SkillChanges) {
 }
 foreach ($plan in $ChangelogPlans) { Info ("修改: " + $plan.Rel + "（" + $plan.Action + "）") }
 foreach ($plan in $ReadmePlans) { Info ("修改 README: " + $plan.Rel + "（" + $plan.Action + "）") }
-Info ("依次生成并校验: $SkillRegistry -> $SkillCatalog")
+Info ("校验分发源码并刷新: $SkillCatalog")
 foreach ($t in $Transitions) {
     $target = if ($t.To) { ($t.To.Plugin + "/" + $t.To.Id) } else { "removed" }
     Info ("transition 落盘: " + $t.Kind + " " + $t.From.Plugin + "/" + $t.From.Id + " -> " + $target)
@@ -816,7 +778,7 @@ if ($DoWrite) {
         try {
             $writeLock = [IO.FileStream]::new($lockPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None, 1, [IO.FileOptions]::DeleteOnClose)
         } catch { Fail "无法取得发布写入锁，保留现场，请在上一轮写入结束后重新预演: $lockPath" }
-        & git -C $Root diff --quiet $planBase HEAD -- @PluginJson @MarketplaceJson @Changelogs $SkillRegistry $SkillCatalog
+        & git -C $Root diff --quiet $planBase HEAD -- @PluginJson @MarketplaceJson @Changelogs $SkillCatalog
         if ($LASTEXITCODE -ne 0) { Fail "生成计划期间共享发布基线已变化，请重新预演" }
         if ($Version) {
             $shared = @($JsonPlans | ForEach-Object { $_.Rel }) + @($ChangelogPlans | ForEach-Object { $_.Rel })
@@ -852,26 +814,21 @@ if ($DoWrite) {
     foreach ($sc in $SkillChanges) { Write-Atomic ($sc.Path.Substring($Root.Length + 1)) $sc.NewText }
     foreach ($plan in $ChangelogPlans) { Write-Atomic $plan.Rel $plan.Content }
     foreach ($plan in $ReadmePlans) { Write-Atomic $plan.Rel $plan.Content }
-    Ok "发布计划中的版本、清单和文档已写入，开始生成 Registry 和技能目录"
-    # 切换期独立检查 Registry，目录 CLI 直接读取源码并回读生成页。
+    Ok "版本、清单和文档已写入，开始检查技能源码"
+    & node $SourceReader --check
+    if ($LASTEXITCODE -ne 0) { Fail "技能源码检查失败。保留已写版本，修复后单独检查，禁止重跑升版。" }
     try {
-        & $SkillRegistryGenerator -Apply
-        if ($LASTEXITCODE -ne 0) { throw "skill-registry generator -Apply 失败" }
-        & $SkillRegistryGenerator -Check
-        if ($LASTEXITCODE -ne 0) { throw "skill-registry generator -Check 失败" }
         & node $SkillCatalogGenerator --apply
-        if ($LASTEXITCODE -ne 0) { throw "技能目录生成、回读失败" }
+        if ($LASTEXITCODE -ne 0) { throw "目录生成失败" }
+        & node $SkillCatalogGenerator --check
+        if ($LASTEXITCODE -ne 0) { throw "目录回读失败" }
     } catch {
-        Warn "已按上方计划写入发布文件。保留现场，核对版本和 git diff，禁止重跑升版。"
-        Warn "在仓库根先检查清单: node $ReleaseScripts/generate-skill-registry.mjs --check"
-        Warn "仅在清单缺失或过期且修复来源后重建: node $ReleaseScripts/generate-skill-registry.mjs --apply"
-        Warn "核实来源后单独生成目录: node $ReleaseScripts/generate-skill-catalog.mjs --apply"
+        Warn "技能目录待刷新，保留已写版本，禁止重跑升版。"
+        Warn "单独生成目录: node $ReleaseScripts/generate-skill-catalog.mjs --apply"
         Warn "只读复核目录: node $ReleaseScripts/generate-skill-catalog.mjs --check"
-        Fail ("发布已阻断: " + $_.Exception.Message)
     }
-    Ok ("生成并校验通过: $SkillRegistry -> $SkillCatalog")
 } else {
-    Warn "DryRun 模式：未写入任何文件。Apply 时将在所有 Skill 更新后集中生成 Registry 和技能目录"
+    Warn "DryRun 模式：未写入任何文件。Apply 时将校验源码并刷新技能目录"
 }
 
 # ============ 写后校验 ============
@@ -907,7 +864,7 @@ try {
     if ($isGit -ne "true") {
         Warn "未检测到 git 仓库，跳过 git diff --check"
     } else {
-        $paths = @($SkillRegistry, $SkillCatalog)
+        $paths = @($SkillCatalog)
         foreach ($plans in @($JsonPlans, $ChangelogPlans, $ReadmePlans)) {
             foreach ($plan in $plans) { $paths += $plan.Rel }
         }

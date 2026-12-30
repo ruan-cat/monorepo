@@ -1,6 +1,41 @@
 // Run from the repository root. Git selects sources, Lychee resolves links in the worktree.
 import { execFileSync, spawnSync } from "node:child_process";
-import { lstatSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { readSkillSources } from "../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
+import { renderSkillCatalog } from "../ai-plugins/common-tools/skills/release-ai-plugins/scripts/render-skill-catalog.mjs";
+
+const catalog = "ai-plugins/docs/skills-catalog.md";
+function onlyStaleCatalog(report) {
+	const errors = Object.entries(report.error_map).flatMap(([file, issues]) =>
+		issues.map(({ url }) => ({
+			file: file.replaceAll("\\", "/").replace(/^\.\//, ""),
+			url,
+		})),
+	);
+	if (!errors.length || errors.length !== report.errors || report.timeouts || report.unknown || report.unsupported)
+		return false;
+	const { roots, skills, sources } = readSkillSources(process.cwd());
+	const candidate = renderSkillCatalog({ schemaVersion: "1", roots, skills }, sources);
+	if (!existsSync(catalog)) return errors.every(({ url }) => url === pathToFileURL(catalog).href);
+
+	// Only obsolete generated rows in an unchanged committed page can lag behind a rename.
+	const page = readFileSync(catalog, "utf8");
+	if (candidate === page) return false;
+	const committed = execFileSync("git", ["show", "HEAD:" + catalog], {
+		encoding: "utf8",
+	});
+	if (committed.replaceAll("\r\n", "\n") !== page.replaceAll("\r\n", "\n")) return false;
+	const obsolete = new Set();
+	for (const [, href] of page.matchAll(
+		/^- \[\x60[\w-]+\x60\]\((\.\.\/(?:common-tools|dev-skills|low-frequency-skill)\/skills\/[\w-]+\/SKILL\.md)\) · 版本 /gm,
+	)) {
+		if (!existsSync(resolve("ai-plugins/docs", href)) && !candidate.includes("(" + href + ")"))
+			obsolete.add(pathToFileURL(resolve("ai-plugins/docs", href)).href);
+	}
+	return errors.every(({ file, url }) => file === catalog && obsolete.has(url));
+}
 
 const mode = process.argv[2];
 if (process.argv.length > 3 || (mode && !["--list", "--dump-inputs"].includes(mode))) {
@@ -20,6 +55,7 @@ const raw = execFileSync(
 const paths = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(raw).split("\0");
 paths.pop(); // Git terminates every entry with NUL.
 const inputs = paths
+	.filter((path) => path !== catalog || existsSync(path))
 	.map((path) => {
 		// --files-from is line based and treats a leading # as a comment.
 		if (/[\r\n]/.test(path) || !lstatSync(path).isFile()) {
@@ -36,7 +72,23 @@ if (mode === "--list") {
 	const args = ["--config", "lychee.toml", "--no-progress", "--files-from", "-"];
 	if (mode === "--dump-inputs") args.push(mode);
 	if (!inputs) console.error("No Markdown inputs");
-	const result = spawnSync("lychee", args, { input: inputs, stdio: ["pipe", "inherit", "inherit"] });
+	if (!mode) args.push("--format", "json");
+	const result = spawnSync("lychee", args, {
+		input: inputs,
+		stdio: ["pipe", mode ? "inherit" : "pipe", "inherit"],
+		maxBuffer: 16 * 1024 * 1024,
+	});
 	if (result.error) throw result.error;
 	process.exitCode = result.status ?? 1;
+	if (!mode && result.status === 2 && onlyStaleCatalog(JSON.parse(result.stdout))) {
+		console.warn(catalog + " 待刷新，请运行 generate-skill-catalog.mjs --apply");
+		process.exitCode = 0;
+	} else if (!mode) {
+		if (result.status === 0) {
+			const report = JSON.parse(result.stdout);
+			console.log(report.total + " links checked, " + report.successful + " successful");
+		} else {
+			process.stdout.write(result.stdout);
+		}
+	}
 }

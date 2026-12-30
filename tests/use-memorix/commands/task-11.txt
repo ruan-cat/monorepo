@@ -5,7 +5,8 @@ pnpm exec vitest run --config tests/vitest.config.ts --reporter=default tests/re
 pnpm exec vitest run --config tests/vitest.config.ts --reporter=default tests/sync-local-global-agents-skills
 pnpm exec tsc --noEmit -p ai-plugins/tsconfig.use-memorix.json
 pnpm run typecheck:ai-plugins
-node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-registry.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs --check
+node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check
 pnpm --dir packages/skill-router-mcp run test:unit
 node tests/use-memorix/cutover-scope.mjs verify
 node tests/use-memorix/cutover-scope.mjs pathspec

@@ -1,3 +1,4 @@
+import { readSkillSources } from "../../ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -10,8 +11,6 @@ const pluginNames = ["common-tools", "dev-skills", "low-frequency-skill"];
 const manifests = pluginNames.flatMap((plugin) =>
 	["claude", "cursor", "codex"].map((host) => `ai-plugins/${plugin}/.${host}-plugin/plugin.json`),
 );
-
-type RegistrySkill = { id: string; version: string; entry: string };
 
 function frontmatterVersion(markdown: string): string | undefined {
 	const fence = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -46,8 +45,18 @@ describe("ai-plugins release version coherence", () => {
 		}
 	});
 
-	test("registry skill versions match SKILL.md frontmatter", () => {
-		const skills = json("ai-plugins/skill-registry.json").skills as RegistrySkill[];
+	test("distributed skills have valid source versions and plugin declarations", () => {
+		const { skills } = readSkillSources(root);
+		for (const plugin of pluginNames) {
+			expect(
+				skills.some((skill) => skill.plugin === plugin),
+				plugin,
+			).toBe(true);
+			for (const host of ["cursor", "codex"]) {
+				const manifest = json(`ai-plugins/${plugin}/.${host}-plugin/plugin.json`);
+				expect(manifest.skills).toBe("./skills");
+			}
+		}
 		expect(skills.length).toBeGreaterThan(0);
 		for (const skill of skills) {
 			expect(skill.version, skill.id).toMatch(semver);

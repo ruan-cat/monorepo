@@ -31,7 +31,8 @@ function fixture(fault = "") {
 		checkReleaseCatalog: (target: string) => {
 			expect(target).toBe(sha);
 			calls.push(process.execPath + " " + catalog + " --check");
-			if (["catalog missing", "catalog stale", "registry stale"].includes(fault)) throw Error(fault);
+			if (fault === "invalid source") throw Error(fault);
+			return !["catalog missing", "catalog stale"].includes(fault);
 		},
 		syncMain: (target: string, base: string, apply: boolean, source?: string, remote?: boolean, options?: unknown) => {
 			expect([source, remote, options]).toEqual(["dev", apply, { release: true }]);
@@ -135,8 +136,11 @@ function fixture(fault = "") {
 			if (line.startsWith("run list")) {
 				const target = args[args.indexOf("--branch") + 1];
 				out = JSON.stringify(
-					["CI", "AI Plugins Skill Registry Check", "Release"].map((workflowName) => ({
+					[target === "dev" ? "CI" : "Release"].map((workflowName) => ({
 						workflowName,
+						databaseId: 42,
+						attempt: 2,
+						event: fault === "wrongEvent" ? "pull_request" : "push",
 						headSha: fault === "wrong" ? old : sha,
 						headBranch: target,
 						status: "completed",
@@ -145,6 +149,28 @@ function fixture(fault = "") {
 					})),
 				);
 				if (fault === "drift") dev = old;
+			}
+			if (line === "api repos/ruan-cat/monorepo/actions/runs/42/attempts/2/jobs?per_page=100") {
+				const jobs = [
+					"tester",
+					"Creator regression and review",
+					"transition (Windows PowerShell 5.1)",
+					"transition (PowerShell 7)",
+				].map((name) => ({
+					name,
+					status: "completed",
+					conclusion: "success",
+					head_sha: sha,
+					run_id: 42,
+					run_attempt: 2,
+				}));
+				if (fault === "missingJob") jobs.pop();
+				if (fault === "wrongAttempt") jobs[1].run_attempt = 1;
+				if (fault === "wrongRun") jobs[1].run_id = 41;
+				if (fault === "wrongJobSha") jobs[1].head_sha = old;
+				if (fault === "failedJob") jobs[0].conclusion = "failure";
+				if (fault === "skippedJob") jobs[2].conclusion = "skipped";
+				out = JSON.stringify({ jobs });
 			}
 			if (line.includes("update-main-skills") && fault !== "missing") {
 				out = "SUMMARY dev-skills=0 common-tools=0\nSSH_RC=0";
@@ -292,19 +318,22 @@ describe("完整技能发布", () => {
 		expect(f.calls.filter((c) => c.includes("generate-skill-"))).toEqual([`${process.execPath} ${catalog} --check`]);
 		expect(f.calls.join("\n")).not.toMatch(/git push|skills add|update-main-skills|git checkout|sync-instructions/);
 	});
-	test.each(["catalog missing", "catalog stale", "registry stale"])(
-		"%s 在读取远端分支前阻断预检与执行",
-		async (fault) => {
-			for (const apply of [false, true]) {
-				const f = fixture(fault);
-				await expect(f.start(apply)).rejects.toThrow(fault);
-				expect(f.calls.at(-1)).toBe(`${process.execPath} ${catalog} --check`);
-				expect(f.calls.join("\n")).not.toMatch(
-					/--apply|git ls-remote|git push|skills add|update-main-skills|sync main/,
-				);
-			}
-		},
-	);
+	test.each(["catalog missing", "catalog stale"])("%s 允许预检和发布，独立回补目录", async (fault) => {
+		for (const apply of [false, true]) {
+			const f = fixture(fault);
+			await f.start(apply);
+			expect(f.calls.includes("sync main")).toBe(apply);
+			expect(f.calls.some((line) => line.includes("generate-skill-") && !line.endsWith("--check"))).toBe(false);
+		}
+	});
+	test.each(["invalid source"])("%s 在读取远端分支前阻断预检与执行", async (fault) => {
+		for (const apply of [false, true]) {
+			const f = fixture(fault);
+			await expect(f.start(apply)).rejects.toThrow(fault);
+			expect(f.calls.at(-1)).toBe(`${process.execPath} ${catalog} --check`);
+			expect(f.calls.join("\n")).not.toMatch(/--apply|git ls-remote|git push|skills add|update-main-skills|sync main/);
+		}
+	});
 	test("即使本次只改其他技能，也在安装后检查差异、按需同步并复核", async () => {
 		const f = fixture("changed");
 		await f.start();
@@ -338,6 +367,10 @@ describe("完整技能发布", () => {
 		const check = f.calls.indexOf(`${process.execPath} ${catalog} --check`);
 		expect(check).toBeGreaterThan(-1);
 		expect(check).toBeLessThan(f.calls.findIndex((c) => c.startsWith("git ls-remote")));
+		const runs = f.calls.filter((line) => line.startsWith("gh run list"));
+		expect(runs).toHaveLength(2);
+		for (const field of ["databaseId", "attempt", "event"]) expect(runs[0]).toContain(field);
+		expect(f.calls).toContain("gh api repos/ruan-cat/monorepo/actions/runs/42/attempts/2/jobs?per_page=100");
 		const installs = f.calls.filter((l) => l.includes("skills add"));
 		expect(installs).toHaveLength(2);
 		expect(installs[0]).toContain("dev-skills");
@@ -346,10 +379,25 @@ describe("完整技能发布", () => {
 		expect(f.calls.join("\n")).not.toMatch(/git checkout|git stash (push|pop)|git rebase/);
 		expect(f.logs.join(" ")).toContain("发布流程通过");
 	});
-	test.each(["CI", "AI Plugins Skill Registry Check", "wrong", "drift"])("%s 阻止安装", async (fault) => {
+	test.each([
+		"CI",
+		"wrong",
+		"drift",
+		"wrongEvent",
+		"missingJob",
+		"wrongAttempt",
+		"wrongRun",
+		"wrongJobSha",
+		"failedJob",
+		"skippedJob",
+	])("%s 阻止安装", async (fault) => {
 		const f = fixture(fault);
 		await expect(f.start()).rejects.toThrow();
 		expect(f.reloadChecks()).toEqual([]);
+		expect(f.calls.some((line) => line.startsWith("gh run list"))).toBe(true);
+		if (fault.endsWith("Job") || fault.startsWith("wrongJob") || ["wrongRun", "wrongAttempt"].includes(fault)) {
+			expect(f.calls.some((line) => line.startsWith("gh api "))).toBe(true);
+		}
 		expect(f.calls.join("\n")).not.toMatch(/skills add|update-main-skills|sync main/);
 	});
 	test.each(["block", "server", "missing"])("%s 不取消同步也不报全绿", async (fault) => {

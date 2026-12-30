@@ -4,19 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const scripts = "ai-plugins/common-tools/skills/release-ai-plugins/scripts";
-const catalog = scripts + "/generate-skill-catalog.mjs";
-const registry = scripts + "/generate-skill-registry.mjs";
-const inputs = new Set([
-	"ai-plugins/skill-registry.json",
-	"ai-plugins/docs/skills-catalog.md",
-	catalog,
-	registry,
-	scripts + "/read-skill-sources.mjs",
-	scripts + "/render-skill-catalog.mjs",
-]);
+const reader = scripts + "/read-skill-sources.mjs";
 const skill = /^(ai-plugins\/(?:common-tools|dev-skills|low-frequency-skill)\/skills\/([^/]+))\/(.+)$/s;
 function relevant(path) {
-	return inputs.has(path) || skill.exec(path)?.[3] === "SKILL.md";
+	return path === reader || skill.test(path);
 }
 
 // 继承 Git 给本次 commit 的 GIT_INDEX_FILE，包括 --only 的临时索引。
@@ -37,7 +28,7 @@ function snapshot(root) {
 			// 只删 SKILL.md、仍留附件的目录也应交给生成器检查。
 			mkdirSync(join(root, match[1]), { recursive: true });
 		}
-		if (!relevant(path)) continue;
+		if (path !== reader && match?.[3] !== "SKILL.md") continue;
 		if (stage !== "0" || !["100644", "100755"].includes(mode)) throw Error("暂存项不是普通文件 " + path);
 		files.push({ path, oid });
 	}
@@ -66,11 +57,9 @@ function check() {
 	const root = mkdtempSync(join(tmpdir(), "staged-skills-"));
 	try {
 		snapshot(root);
-		for (const generator of [registry, catalog]) {
-			const result = spawnSync(process.execPath, [generator, "--check"], { cwd: root, stdio: "inherit" });
-			if (result.error) throw result.error;
-			if (result.status !== 0) throw Error("请按 docs/agent-maintenance.md 核对并暂存对应的注册表、技能目录和源码。");
-		}
+		const result = spawnSync(process.execPath, [reader, "--check"], { cwd: root, stdio: "inherit" });
+		if (result.error) throw result.error;
+		if (result.status !== 0) throw Error("请核对暂存的技能入口及其分发目录。");
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

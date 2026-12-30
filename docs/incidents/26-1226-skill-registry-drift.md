@@ -20,7 +20,7 @@ registry skill versions match SKILL.md frontmatter
 ai-plugins/common-tools/skills/use-memorix/SKILL.md: expected '4.4.0' to be '4.3.0'
 ```
 
-回看 `7930caa8`，技能入口已是 4.4.0，[注册表](../../ai-plugins/skill-registry.json) 和 [技能目录](../../ai-plugins/docs/skills-catalog.md) 中该条仍为 4.3.0。断言直接证明注册表漂移，目录遗漏由文件比对确认。
+回看 `7930caa8`，技能入口已是 4.4.0，[注册表](https://github.com/ruan-cat/monorepo/blob/7930caa8f0c4a1d50ad5f85b24554a5e79789198/ai-plugins/skill-registry.json) 和 [技能目录](../../ai-plugins/docs/skills-catalog.md) 中该条仍为 4.3.0。断言直接证明注册表漂移，目录遗漏由文件比对确认。
 
 ## 根因
 
@@ -45,11 +45,11 @@ node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-ca
 
 ## 后续约束
 
-| 防护层                                                                            | 责任与边界                                                                                                                                                                                                     |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. [Creator](../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md) | 单款维护先识别目录外的派生产物。正文变化且清单一致时无需重写。                                                                                                                                                 |
-| 2. [仓库指令](../../AGENTS.md)                                                    | 单款维护、纯升版和暂不发版都要检查分发一致性。失败时停止交付。                                                                                                                                                 |
-| 3. 自动化测试与远端 CI                                                            | [版本测试](../../tests/release-ai-plugins/version-coherence.test.ts) 和 [分发工作流](../../.github/workflows/ai-plugins-skill-registry-check.yml) 核对版本、生成结果和回归，覆盖本地钩子未安装或被跳过的情况。 |
-| 4. [本地提交门禁](../../scripts/check-staged-skills.mjs)                          | 格式化后从当前 Git 索引提取实际待提交内容。分发入口、清单或相关生成器变更才触发，失败拒绝提交，不替用户写回或暂存。                                                                                            |
+| 防护层                                                                            | 责任与边界                                                                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. [Creator](../../ai-plugins/common-tools/skills/ruancat-skill-creator/SKILL.md) | 单款维护先识别目录外的派生产物。正文变化且清单一致时无需重写。                                                                                                                                                                                                                              |
+| 2. [仓库指令](../../AGENTS.md)                                                    | 单款维护、纯升版和暂不发版都要检查分发一致性。失败时停止交付。                                                                                                                                                                                                                              |
+| 3. 自动化测试与远端 CI                                                            | [版本测试](../../tests/release-ai-plugins/version-coherence.test.ts) 和 [分发工作流](https://github.com/ruan-cat/monorepo/blob/7930caa8f0c4a1d50ad5f85b24554a5e79789198/.github/workflows/ai-plugins-skill-registry-check.yml) 核对版本、生成结果和回归，覆盖本地钩子未安装或被跳过的情况。 |
+| 4. [本地提交门禁](../../scripts/check-staged-skills.mjs)                          | 格式化后从当前 Git 索引提取实际待提交内容。分发入口、清单或相关生成器变更才触发，失败拒绝提交，不替用户写回或暂存。                                                                                                                                                                         |
 
 新环境先按 [钩子安装与核验说明](../agent-maintenance.md#构建边界与-git-钩子) 确认本地钩子已生效。共享工作区只处理本次差异，遇到同一条目并发修改时保留现场。

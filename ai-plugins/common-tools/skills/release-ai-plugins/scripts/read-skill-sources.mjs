@@ -1,5 +1,5 @@
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const roots = [
 	{ plugin: "common-tools", relative: "ai-plugins/common-tools/skills" },
@@ -249,4 +249,15 @@ export function dependencies(text, entry) {
 		}
 	}
 	return result ?? [];
+}
+
+if (import.meta.main) {
+	try {
+		if (process.argv.length !== 3 || process.argv[2] !== "--check") fail("仅支持 --check");
+		const { skills } = readSkillSources(resolve(import.meta.dirname, "../../../../.."));
+		console.log(`[OK] 已核验 ${skills.length} 个技能入口`);
+	} catch (error) {
+		console.error("[ERROR] " + error.message);
+		process.exitCode = 1;
+	}
 }
