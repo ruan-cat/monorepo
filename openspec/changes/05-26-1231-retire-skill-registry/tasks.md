@@ -24,7 +24,7 @@
 
 - [ ] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/check-release-catalog.mjs` - 2.5 从审阅提交验证真实入口，区分待刷新和阻断，去除旧文件提取。
 
-- [ ] [修改] `scripts/check-staged-skills.mjs` - 2.6 直接检查索引来源，取消登记表和目录新鲜度的提交前置要求。
+- [ ] [修改] `scripts/check-staged-skills.mjs` - 2.6 检查暂存内容，包含仅新增附件形成的无入口目录；取消登记表和目录新鲜度的提交前置要求。
 
 - [ ] [修改] `commitlint.config.cjs` - 2.7 清除过渡期派生 JSON 路径，保留旧提交可解释性及目录归属。
 
@@ -34,7 +34,7 @@
 
 - [ ] [修改] `tests/release-ai-plugins/changelog-same-version.test.ts` - 2.10 去掉对旧生成器和旧工作流的夹具依赖，保留相同版本处理。
 
-- [ ] [修改] `tests/release-ai-plugins/use-other-model-package.test.ts` - 2.11 用来源快照核验指定包范围及无关项未变。
+- [ ] [修改] `tests/release-ai-plugins/use-other-model-package.test.ts` - 2.11 用来源快照核验指定包范围及无关项未变，覆盖 3.5 有表与无表两种项目。
 
 - [ ] [修改] `tests/init-prettier-git-hooks/skill-behavior.test.ts` - 2.12 从有效入口核实技能版本，保留模板隔离。
 
@@ -74,8 +74,31 @@
 
 - [ ] [删除] `ai-plugins/skill-registry.json` - 2.30 确认现行读取方全部切换，与门禁改动同批撤除。
 
+## 3. 切换前补齐的调用方与验收
+
+- [ ] [修改] `README.md` - 3.1 移除首页对退役 JSON 的公开承诺，保留人读导航并说明程序使用者的迁移入口。
+
+- [ ] [修改] `tests/release-ai-plugins/skill-catalog.test.ts` - 3.2 在 04 基础上切换暂存与发布断言，保留独立检查失败、坏源码阻断及候选页完整性。
+
+- [ ] [修改] `tests/release-ai-plugins/skill-navigation.test.ts` - 3.3 分开验证实际导航、候选页与已提交旧页。覆盖缺页和改名前老链接，普通断链必须继续失败。
+
+- [ ] [修改] `scripts/check-links.mjs` - 3.4 在真实钩子中区分已证实的派生目录滞后与普通断链；只有复现拦截才调整，保留 Git 输入边界、其他链接判定与独立目录错误。
+
+- [ ] [修改] `ai-plugins/common-tools/skills/use-other-model/SKILL.md` - 3.5 有登记表的项目仍双向核对，无表项目改用同一 Git 树与实际入口独立对照，不削弱指令分发验收。
+
+- [ ] [核对] `tests/use-memorix/commands/task-11.txt` - 3.6 若仍作为可执行命令输入则替换废弃命令并验证调用者，纯历史记录保持不变。
+
+- [ ] [核对] `agent-progress.md` - 3.7 分开记录替代检查的实际结论、保护设置、切换候选、分机回执和最终发布状态，业务未验不可勾。
+
+## 检查点与分工
+
+- **L1 · 1.1～1.3**。先核对四组交付依据。主代理冻结必要结论和故障预期。发布回执、索引、迁移夹具分轮派给中档。尚未切换而预期失败的测试先记录，不能提前勾选。
+- **L2 · 2.26 前置，2.1～2.25 及 3.1～3.6 准备**。核查调用和保护配置后先让替代检查与旧检查并存。中档可按文件分两批处理 2.9～2.15 的夹具与 3.2～3.3 的目录对照。文档在契约冻结后处理。主代理独占运行与发布脚本、钩子和 CI，独立复核回执及实测触发范围。
+- **L3 · 2.27～2.30 及前述入口最终切换**。四组和新检查齐备后，主代理在同一受审候选切换强制引用、测试及删除。前置准备未生效的任务至此才可勾选。独立复核候选与回滚路径，不能先推送半套删除。
+- **L4 · 3.7**。获准才执行真实交付，分行保留 dev、必要检查、Windows、莱卡云、Magpie、main Release、Codex、线程及保留结果。先查状态再补缺口。按本次要求保留工作树和分支，不执行自动回收。
+
 ## 验证与停止
 
-先用 git grep 核查活动路径，区分历史证据、旧配置兼容夹具与仍在读取的消费者。按现行规则预演切换，验证旧版与候选版各自能从对应完整提交恢复。根目录运行 pnpm exec vitest run --config tests/vitest.config.ts tests/release-ai-plugins tests/init-prettier-git-hooks，补跑实际受影响的资源清理和 Memorix 用例及 Creator 两项检查。对照新 CI 必需项和故障注入，未测项单列。Creator 从根运行 `python -X utf8 -B tests/ruancat-skill-creator/review_changes.py` 与 `python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator`。真实发布只在实施阶段按届时授权验证；一次真实回执可复用，不反复发布测速。
+先用 git grep 核查活动路径，区分历史证据、旧配置兼容夹具与仍在读取的消费者。按现行规则预演切换，验证旧版与候选版各自能从对应完整提交恢复。根目录运行 pnpm exec vitest run --config tests/vitest.config.ts tests/release-ai-plugins tests/init-prettier-git-hooks，补跑 tests/cleanup-agent-resources/vitest.config.ts 下的 worktree-cleanup、根 tests/vitest.config.ts 下的 use-memorix 及 node scripts/check-links.mjs。对照新 CI 必需项和故障注入，未测项单列。Creator 从根运行 `python -X utf8 -B tests/ruancat-skill-creator/review_changes.py` 与 `python -X utf8 -B -m unittest discover -s tests/ruancat-skill-creator`。真实发布只在实施阶段按届时授权验证；一次真实回执可复用，不反复发布测速。
 
 达标即停。遇到失败先记录实际输入和反例，仅对有新证据的差距复测。范围内缺项先更新本组工件并严格校验。无新证据或需改变承诺时保留未完成项，不用增加重试次数换取通过。

@@ -16,7 +16,7 @@
 
 - [ ] [修改] `configs-package/commitlint-config/src/tests/scopes-cli.test.ts` - 2.2 验证临时索引、删除与移动、非法配置、非增强模式及旧配置兼容。
 
-- [ ] [修改] `tests/init-prettier-git-hooks/commit-scope-contract.test.ts` - 2.3 验证单款原名、跨技能、目录派生变更与真发布，显式配置错误仍被拒绝。
+- [ ] [修改] `tests/init-prettier-git-hooks/commit-scope-contract.test.ts` - 2.3 验证单款原名、跨技能、目录派生变更与真发布，显式配置错误仍被拒绝。断言旧模式 sources 返回保留，源码模式的来源与快照一致。
 
 - [ ] [修改] `commitlint.config.cjs` - 2.4 本仓切换到根目录发现，过渡期保留关联文件归属，不借机改配置模块格式。
 
@@ -24,7 +24,13 @@
 
 - [ ] [新增] `.changeset/26-1231-discover-skill-scopes.md` - 2.6 在实施阶段确认版本等级并按仓库规范生成变更集，日期按实际创建日调整。
 
-- [ ] [修改] `agent-progress.md` - 2.7 记录源码测试、包内实际产物与 npm 发布验收各自的状态、版本和证据。
+- [ ] [修改] `agent-progress.md` - 2.7 完成并分别记录包构建、真实钩子、Changeset 发布 PR、npm 实际产物与标签、分支同步及保留例外的状态与证据，不能仅更新文档勾完。
+
+## 检查点与分工
+
+- **C1 · 1.1～1.2**。主代理确定来源语义，中档按固定期望写对照。包内 `pnpm run test -- src/tests/skill-scopes.test.ts` 核对好根、重复 ID、坏旧清单。
+- **C2 · 2.1～2.5**。主代理负责索引和配置，接口冻结后分别委托 2.2 CLI 和 2.3 钩子夹具。先构建待测包，再验真实索引与旧配置，不借主检出旧产物证明新能力。
+- **C3 · 2.6～2.7**。主代理独占版本和发布。分别核对 PR、已审 SHA、npm 版本与标签、同步结果。恢复先查原回执，未获交付条件只保留对应待办。
 
 ## 验证与停止
 

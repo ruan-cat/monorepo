@@ -30,6 +30,12 @@
 
 - [ ] [修改] `ai-plugins/docs/README.md` - 2.9 标明独立刷新方式、旧页识别和读者入口。
 
+## 检查点与分工
+
+- **D1 · 1.1～1.2**。独立小样本先冻结期望。根目录运行 `pnpm exec vitest run --config tests/vitest.config.ts tests/release-ai-plugins/skill-catalog.test.ts`。只对已就绪的读取器判定，完整 CLI 暂未接通的失败保持未勾。
+- **D2 · 2.1～2.7**。中档可负责渲染器与导航夹具。主代理串行整合来源、预检和钩子，04 仍须保留过渡期的强制校验，05 再切换同一批测试。
+- **D3 · 2.8～2.9**。一个写者重生成，低价代理可在固定输入上核对入口路径。对照目录页与真实入口，记录无 JSON 的独立生成命令、结果及旧门禁仍生效的范围。不得据此宣称已完成 05。
+
 ## 验证与停止
 
 从根目录运行 node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-skill-catalog.mjs --check。仅在隔离夹具里用 --apply 连跑两次，核对原文件字节、链接和失败时不覆盖。用根 Vitest 配置验证目录、导航及发布抽取测试。若切换前破坏了旧门禁，把相关写入和 05 协调交付，不能绕过钩子。

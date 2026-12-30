@@ -46,6 +46,22 @@
 
 - [ ] [修改] `packages/skill-router-mcp/README.md` - 2.16 说明最新、pin、限流与异常语义，记录凭据迁移及部署核验入口。
 
+- [ ] [修改] `packages/skill-router-mcp/mcp/tool-definitions.ts` - 2.17 修订工具说明，校验单段 ID，复用底层校验以覆盖非工具入口。
+
+- [ ] [修改] `packages/skill-router-mcp/mcp/skill-resource-template.ts` - 2.18 校验 URI 解码后的 ID、插件与提交，拒绝编码越界，复用同一来源约束。
+
+- [ ] [修改] `packages/skill-router-mcp/tests/resource-pagination-race.test.ts` - 2.19 移除 REGISTRY_PATH 模拟，验证 A 翻页、B 最新、冲突拒绝以及候选正文与提交不符。
+
+- [ ] [修改] `packages/skill-router-mcp/tests/mcp-server.test.ts` - 2.20 覆盖工具和 URI 的非法 ID 零上游请求，验证诊断与错误不暴露文件或认证信息。
+
+- [ ] [核对] `agent-progress.md` - 2.21 记录真实部署版本、无 JSON 的读取证据及来源 SHA。没有部署条件时标明本地已验和线上待证，保留此项。
+
+## 检查点与分工
+
+- **R1 · 1.1～1.3**。主代理冻结提交一致性与独立预期，中档分别负责离线响应和资源夹具，1.2 先用注入查询函数。包内运行 `pnpm run test:unit -- tests/github-skills-query.test.ts tests/real-skill-resources.test.ts`。新增附件可读，越界被拒。完整适配前仅记录预期失败。
+- **R2 · 2.1～2.9、2.17～2.18**。主代理独占依赖与锁、认证、快照和安全边界。接口冻结后可分派 2.7～2.8 的工具接入。确认工具层未预取 ref，三条普通调用各一次，失败不得部分放行。
+- **R3 · 2.10～2.16、2.19～2.21**。中档可并行准备分页与生产夹具，低价执行者按固定 SHA 枚举入口，主代理核对结果、串行构建。实装验证与本地验证分开，未取得真实服务证据不得撤表。
+
 ## 验证与停止
 
 在包目录用 pnpm run test:unit 先跑试点，再以 pnpm run typecheck 和 pnpm run test:all 验证集成。比较同一 SHA 下独立枚举的 ID、元数据、搜索顺序和新增附件，保留失败样本。只在具备条件时做一次真实查询冒烟，记录请求数、体积、耗时和 cost。无生产权限时本地验收可收口，线上切换仍待证，不能放行 05 删除。
