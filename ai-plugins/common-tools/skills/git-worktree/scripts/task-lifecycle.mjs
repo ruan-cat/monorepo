@@ -180,8 +180,20 @@ export function lifecycle(root, common, tasks, { remote, thread }) {
 							? "LOCAL_AHEAD"
 							: "CHECK";
 		if (item.state === "CLEANUP_PENDING") item.next = "finish";
-		else if (item.state === "REPLAY_PENDING") item.next = "review-replay";
-		else if (item.sourceContained) item.next = "review-wrap";
+		else if (item.state === "REPLAY_PENDING") {
+			const candidate = item.integration?.review?.tip;
+			const released = item.integration?.currentTip;
+			// A hint only: never treat ancestry or a local ref as release acceptance.
+			item.next =
+				candidate &&
+				released &&
+				candidate !== released &&
+				contains(root, candidate, released) &&
+				contains(root, released, target) &&
+				(!live || heads.get(item.target) === target)
+					? "review-released"
+					: "review-replay";
+		} else if (item.sourceContained) item.next = "review-wrap";
 		else if (item.publication === "PUBLISHED") item.next = "inspect-retained";
 		if (["LOCAL_ONLY", "LOCAL_AHEAD"].includes(item.publication) && !item.sourceContained && !item.replay) {
 			const ready =

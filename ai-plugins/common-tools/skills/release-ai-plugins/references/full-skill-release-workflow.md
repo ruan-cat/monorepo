@@ -40,7 +40,7 @@ node $entry $sha --integrate $base --apply
 
 1. 无任务远端时，直发用 `finish --task <编号> --tip <原任务SHA>`。已登记 temporary 且删除授权仍有效时用同一命令，交给脚本按登记回收。用户后来要求保留远端时，禁止裸跑 finish。已获准本地回收且当前 git-worktree 支持保留 temporary 时，追加 `--keep-reason "<实际原因>"`，否则保留现场。
 2. 普通 publish 且本线程持续独占的 work，已获准删除时必须用 `finish --task <编号> --tip <原任务SHA> --cleanup-remote`。明确保留或无删除授权时，仅在允许本地收尾且安全时用 `finish --task <编号> --tip <原任务SHA> --keep-reason "<实际原因>"`。共享、接力、长期或他人任务不套用独占删除。
-3. 仅有 [prepare-release 重放记录](../../git-worktree/references/task-worktree.md#完整技能发布的分叉收尾) 时，按相同授权选择参数，另加 `--released <发布SHA>`，`--tip` 仍用原任务 SHA。核对两处检出及本地分支。直发不加 `--released`。
+3. 有 [重放记录](../../git-worktree/references/task-worktree.md#完整技能发布的分叉收尾) 时，按相同授权另加 `--released <发布SHA>`，`--tip` 仍用原任务 SHA。人工解决冲突须在追加发布提交前完成 review-replay，收尾再加 `--candidate <已审阅SHA>`、逐项 `--accept` 和 `--validation`。核对两处检出及两端引用。直发不加 `--released`。
 
 回读同一 status、closed、实际目录、Git 检出登记、`git show-ref --verify --quiet refs/heads/<任务分支>` 和 `git ls-remote --exit-code --heads origin refs/heads/<任务分支>`。本地退出 1、远端退出 2 才分别表示不存在。已删不重复删，不声称本轮删除。逐任务报告编号、路径、分支、原 SHA、发布 SHA、两目标 SHA、三类资源结果、例外原因和后续负责人。脚本的 COMPLETED 可能仍有 retainedRemote，按以下优先级汇总。
 

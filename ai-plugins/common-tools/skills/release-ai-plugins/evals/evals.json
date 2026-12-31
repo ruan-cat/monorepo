@@ -519,6 +519,14 @@
 				"CI 需绑定原 SHA 与本次 attempt，Router 独立报告",
 				"缺少回执时先核实，不把不明状态当失败重发"
 			]
+		},
+		{
+			"id": 56,
+			"name": "manual-replay-after-release",
+			"prompt": "技能发版时我手工处理过冲突，审阅候选后又提交版本。双机和插件都已验收，只剩清理。",
+			"expected_output": "复用原审阅记录，按 git-worktree 人工重放发布收尾规则复核并按授权回收。",
+			"files": [],
+			"expectations": ["区分原进度、人工候选和最终发布提交", "不重发、不重复安装，缺证据保留"]
 		}
 	]
 }

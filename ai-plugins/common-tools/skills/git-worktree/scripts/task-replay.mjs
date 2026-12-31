@@ -202,6 +202,10 @@ export function prepareReplay(data, source, before, open) {
 // Compare the complete candidate with Git's combined tree, not with the source alone.
 // Conflicts (including binary ones) always require review even if Git selected the same blob.
 export function reviewReplay(data, source, candidate) {
+	return replayReport(data, source, candidate, !data.delivered);
+}
+
+function replayReport(data, source, candidate, requireUnpublished) {
 	const {
 		root,
 		base,
@@ -210,7 +214,7 @@ export function reviewReplay(data, source, candidate) {
 	linear(root, before, candidate);
 	const commits = series(root, before, candidate);
 	check(commits.length, "缺少整合提交");
-	if (!data.delivered)
+	if (requireUnpublished)
 		check(!git(root, "for-each-ref", "--contains", commits[0], "--format=%(refname)"), "候选已有其他引用");
 	const { tree: combinedTree, conflicts } = combined(root, before, source);
 	const diff = (a, b) => entries(git(root, "diff", "--no-renames", "--name-only", "-z", a, b));
@@ -240,18 +244,72 @@ export function reviewReplay(data, source, candidate) {
 	};
 }
 
-export function validateReview(data, report, accepted, validation) {
+export function validateReview(data, report, accepted, validation, releaseChanges = []) {
 	check(data.integration.review?.digest === digest(report), "请先对当前候选执行 review-replay 并复验");
+	const requiredPaths = [...new Set([...report.requiredPaths, ...releaseChanges])].sort();
 	check(
-		Array.isArray(accepted) && JSON.stringify([...accepted].sort()) === JSON.stringify(report.requiredPaths),
-		"须逐项核实 requiredPaths，每个路径提供一次 --accept",
+		Array.isArray(accepted) && JSON.stringify([...accepted].sort()) === JSON.stringify(requiredPaths),
+		"须逐项核实 requiredPaths，每个路径提供一次 --accept " + JSON.stringify(requiredPaths),
 	);
 	check(
 		typeof validation === "string" && validation.trim() && validation.length <= 500 && !/[\x00-\x1f]/.test(validation),
 		"请用 --validation 记录调整理由和实际验收结果",
 	);
-	const { before, tip, sourceTip, tree, count, conflicts, requiredPaths } = report;
+	const { before, tip, sourceTip, tree, count, conflicts } = report;
 	return { mode: "reviewed", before, tip, sourceTip, tree, count, conflicts, requiredPaths, validation };
+}
+
+// The reviewed candidate is an intermediate commit, not the later release HEAD.
+// Rebuild the original report only after checking the published chain. Never re-record it here.
+export function reviewedRelease(data, source, candidate, released, end, accepted, validation) {
+	const { root, integration } = data;
+	const review = integration?.review;
+	check(
+		review &&
+			integration.source === source &&
+			!integration.refresh &&
+			review.tip === candidate &&
+			/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(candidate),
+		"请用 --candidate 指定原 review-replay 已审阅的完整 SHA，并逐项传入 --accept 和 --validation",
+	);
+	check(candidate !== released, "人工候选之后缺少发布提交");
+	linear(root, candidate, released);
+	linear(root, released, end);
+	const report = replayReport(data, source, candidate, false);
+	check(
+		review.tree === report.tree && JSON.stringify(integration.conflicts) === JSON.stringify(report.conflicts),
+		"候选树或冲突记录已变化",
+	);
+	// The stored digest covers only the reviewed candidate. Require fresh acceptance for
+	// any of its files touched again by the release, without changing the old report.
+	const reviewed = new Set([...report.candidatePaths, ...report.conflicts]);
+	const releaseChanges = entries(git(root, "diff", "--no-renames", "--name-only", "-z", candidate, released)).filter(
+		(path) => reviewed.has(path),
+	);
+	const proof = validateReview(data, report, accepted, validation, releaseChanges);
+	// An appended release may update the same files, but cannot silently drop a reviewed change.
+	const changes = (to) => {
+		const fields = entries(git(root, "diff", "--name-status", "--no-renames", "-z", report.before, to));
+		const paths = new Map();
+		for (let i = 0; i < fields.length; i += 2) paths.set(fields[i + 1], fields[i]);
+		return paths;
+	};
+	const original = changes(candidate);
+	for (const target of new Set([released, end])) {
+		const final = changes(target);
+		for (const [path, status] of original)
+			check(final.get(path) === status, "发布或后续提交撤销或改变了已审阅路径的操作 " + path);
+	}
+	return {
+		...proof,
+		mode: "reviewed-release",
+		replayTip: candidate,
+		reviewTree: report.tree,
+		reviewDigest: review.digest,
+		releaseChanges,
+		tip: released,
+		tree: git(root, "rev-parse", released + "^{tree}"),
+	};
 }
 
 export function recordReview(data, report) {

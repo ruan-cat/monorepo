@@ -12,6 +12,7 @@ import {
 	refreshReplay,
 	removeReplay,
 	validateReview,
+	reviewedRelease,
 } from "./task-replay.mjs";
 import { randomBytes } from "node:crypto";
 import {
@@ -231,6 +232,7 @@ async function main() {
 				"deliver --direct --target <branch> --task <task> --tip <sourceSHA> --candidate <detachedSHA> [--accept <path> ...] --validation <summary> [--defer-cleanup|--cleanup-remote]",
 				"integrate --task <task> --tip <reviewedSHA>",
 				"finish --task <task> --tip <sourceSHA> [--released <releaseSHA>] [--cleanup-remote]",
+				"finish --task <task> --tip <sourceSHA> --released <releaseSHA> --candidate <reviewedSHA> [--accept <path> ...] --validation <summary> [--cleanup-remote]",
 			],
 		};
 	const { values } = parseArgs({
@@ -322,13 +324,14 @@ async function main() {
 			"仅交付或重放可用 --include-local <远端完整SHA>..<本地目标完整SHA>",
 		);
 	const manual = delivering && values.direct && "candidate" in values;
+	const manualRelease = !!released && "candidate" in values;
 	check(
-		reviewing || refresh || manual || (artifacts && "candidate" in values)
+		reviewing || refresh || manual || manualRelease || (artifacts && "candidate" in values)
 			? /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.candidate)
 			: !("candidate" in values),
-		"仅审阅、刷新或直接交付时指定完整候选 SHA",
+		"仅审阅、刷新、直接交付或发布复验时指定完整候选 SHA",
 	);
-	check(manual || (!("accept" in values) && !("validation" in values)), "仅人工整合交付指定验收证据");
+	check(manual || manualRelease || (!("accept" in values) && !("validation" in values)), "仅人工整合交付指定验收证据");
 	const cleanupRemote = values["cleanup-remote"];
 	const defer = values["defer-cleanup"];
 	check(!(values.direct || defer) || delivering, "仅 deliver 可指定直接交付或延后清理");
@@ -1011,21 +1014,28 @@ async function main() {
 		} else if (!released && (cleanupRemote || (values.direct && data.remote))) ownCheckpoint();
 		// A locked release appends its own commits to the exact replay. Bind both endpoints,
 		// and never accept a detached checkout or an equivalent patch as proof of publication.
-		if (released && data.delivered)
-			check(replay?.mode === "release" && replay.tip === released, "已验收的发布提交变化");
+		if (released && data.delivered) {
+			check(["release", "reviewed-release"].includes(replay?.mode) && replay.tip === released, "已验收的发布提交变化");
+			check(!manualRelease || replay.mode === "reviewed-release", "自动重放不接受人工验收参数");
+		}
 		if (released && !data.delivered) {
 			const session = data.integration;
-			check(!replay && !session.review && !session.refresh && !session.removed, "整合现场不适用发布收尾");
+			check(!replay && !session.refresh && !session.removed, "整合现场不适用发布收尾");
+			check(!manualRelease || session.review, "缺少原候选的审阅记录");
 			ownCheckpoint();
 			verifyReplay(data, tip, released, !data.artifacts?.replay);
-			linear(root, session.before, released);
-			linear(root, released, before);
 			requireTarget(root, target, before);
 			const count = sourceSeries(root, data, tip, session.before).length;
-			const copies = git(root, "rev-list", "--reverse", session.before + ".." + released).split("\n");
-			check(copies.length > count, "缺少逐笔重放后的发布提交");
-			const proof = replaySeries(root, data, tip, session.before, copies[count - 1]);
-			replay = { ...proof, mode: "release", replayTip: proof.tip, tip: released };
+			if (session.review) {
+				replay = reviewedRelease(data, tip, values.candidate, released, before, values.accept ?? [], values.validation);
+			} else {
+				linear(root, session.before, released);
+				linear(root, released, before);
+				const copies = git(root, "rev-list", "--reverse", session.before + ".." + released).split("\n");
+				check(copies.length > count, "缺少逐笔重放后的发布提交");
+				const proof = replaySeries(root, data, tip, session.before, copies[count - 1]);
+				replay = { ...proof, mode: "release", replayTip: proof.tip, tip: released };
+			}
 			Object.assign(data, { delivered: tip, replay, requirePush: true });
 			persist();
 		} else if (data.replay) {
@@ -1038,7 +1048,20 @@ async function main() {
 				"已重放，使用原任务 SHA 执行 finish",
 			);
 			ownCheckpoint();
-			if (replay.mode === "reviewed") {
+			if (replay.mode === "reviewed-release") {
+				check(data.integration?.before === replay.before, "人工发布基线变化");
+				sourceSeries(root, data, tip, replay.before);
+				const proof = reviewedRelease(
+					data,
+					tip,
+					manualRelease ? values.candidate : replay.replayTip,
+					replay.tip,
+					before,
+					manualRelease ? (values.accept ?? []) : replay.requiredPaths,
+					manualRelease ? values.validation : replay.validation,
+				);
+				check(JSON.stringify(proof) === JSON.stringify(replay), "人工发布验收回执不匹配");
+			} else if (replay.mode === "reviewed") {
 				check(data.integration?.before === replay.before && data.integration.source === tip, "验收基线变化");
 				sourceSeries(root, data, tip, replay.before);
 				const report = reviewReplay(data, tip, replay.tip);
@@ -1118,7 +1141,7 @@ async function main() {
 			if (replay) {
 				ownCheckpoint();
 				requireTarget(root, target, end);
-				if (replay.mode === "reviewed" || replay.mode === "release") {
+				if (["reviewed", "release", "reviewed-release"].includes(replay.mode)) {
 					receipt = join(common, "worktree-replay-" + task + ".json");
 					save(receipt, { task, branch, target, base: data.base, owner, replay });
 				}

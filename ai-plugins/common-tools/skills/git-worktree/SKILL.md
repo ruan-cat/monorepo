@@ -45,7 +45,7 @@ metadata:
 
 ## 同一任务遇到交付冲突
 
-完整技能发布有独立的带锁入口。进度分支已推送且与 dev 分叉时，按 [完整发布的重放与回收](references/task-worktree.md#完整技能发布的分叉收尾) 用 `prepare-release` 生成候选。发布验收后用原任务 SHA 和 `finish --released <发布完整SHA>` 核验两处检出。不要先推送 dev。
+完整技能发布有独立的带锁入口。进度分支已推送且与 dev 分叉时，按 [完整发布的重放与回收](references/task-worktree.md#完整技能发布的分叉收尾) 用 `prepare-release` 生成候选。自动重放用原任务 SHA 和 `finish --released <发布完整SHA>` 收尾。冲突转人工时先审阅候选，再追加发布提交。验收后按同节给 finish 加 `--candidate`、逐项认可和验收说明。已发布只补回收，不重发、不先推送 dev。
 
 「进度已推，和 dev 的任务表冲突了，整理成有意义的线性提交再交付。」一个业务任务沿用一个编号和一条进度分支。先查 `status`，已有 `REPLAY_PENDING` 就复用其 `integration.path`，不要再次 start 或给临时目录建分支、publish。只问为什么有两个目录时，只读核对 `parentTask` 和实际检出。
 

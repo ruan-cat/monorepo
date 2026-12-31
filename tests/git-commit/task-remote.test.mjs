@@ -1329,3 +1329,151 @@ test("刷新再冲突可撤销重试，也可在同一目录继续并重新审�
 	run("COMPLETED", "deliver", ...deliver, ...next, ...approvals);
 	assert.equal(readFileSync(join(a, "tasks.md"), "utf8").replaceAll("\r", ""), "target\nparallel\ntasks.md\n");
 });
+
+test("已审阅重放追加发布提交后外部交付，按原候选补收尾回执", (t) => {
+	const { a, w, origin, run, dir, before, tip, resolveGroups, approvals } = conflictLab(t);
+	const candidate = resolveGroups();
+	const pin = ["--candidate", candidate];
+	const review = run("REPLAY_REVIEW", "review-replay", ...pin);
+	assert.deepEqual(review.requiredPaths, ["findings.md", "index.md", "tasks.md"]);
+	const released = edit(dir, "release-notes.md");
+	const finish = ["--candidate", candidate, "--released", released, ...approvals, "--cleanup-remote"];
+	run("BLOCKED", "finish", ...finish);
+	git(a, "merge", "--ff-only", released);
+	run("BLOCKED", "finish", ...finish);
+	git(a, "push", "origin", "dev");
+	const later = edit(a, "later");
+	git(a, "push", "origin", "dev");
+	run("BLOCKED", "finish", "--candidate", candidate, "--released", released, "--cleanup-remote");
+	run("BLOCKED", "finish", ...pin, "--released", released, ...approvals.slice(0, -2), "--cleanup-remote");
+	run("BLOCKED", "finish", "--candidate", before, "--released", released, ...approvals, "--cleanup-remote");
+	run("BLOCKED", "finish", ...finish, "--accept", "unexpected");
+	const note = join(w.gitDir, "commit-message.txt");
+	writeFileSync(note, "preserve until reviewed");
+	assert.match(run("BLOCKED", "finish", ...finish).reason, /提交说明/);
+	assert.equal(readFileSync(note, "utf8"), "preserve until reviewed");
+	assert.equal(call(a, "STATUS", "status").tasks.find((item) => item.task === w.task).state, "CLEANUP_PENDING");
+	rmSync(note);
+	run("BLOCKED", "finish", "--candidate", before, "--released", released, ...approvals, "--cleanup-remote");
+	run("BLOCKED", "finish", ...finish, "--accept", "unexpected");
+	writeFileSync(join(dir, "private-local"), "preserve");
+	run("BLOCKED", "finish", ...finish);
+	assert.ok(existsSync(w.path) && existsSync(dir));
+	rmSync(join(dir, "private-local"));
+	writeFileSync(join(a, "draft"), "preserve");
+	const done = run("COMPLETED", "finish", ...finish);
+	assert.equal(git(origin, "rev-parse", "dev"), later);
+	assert.equal(git(a, "rev-list", "--merges", before + "..dev"), "");
+	assert.equal(git(origin, "branch", "--list", w.branch), "");
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.ok(!existsSync(dir) && !existsSync(w.path));
+	assert.equal(call(a, "STATUS", "status").tasks.length, 0);
+	assert.equal(readFileSync(join(a, "draft"), "utf8"), "preserve");
+	const receipt = JSON.parse(readFileSync(done.receipt, "utf8"));
+	assert.equal(receipt.replay.mode, "reviewed-release");
+	assert.equal(receipt.replay.replayTip, candidate);
+	assert.equal(receipt.replay.tip, released);
+	assert.equal(done.sourceTip, tip);
+});
+
+test("追加发布后远端任务引用漂移时保留原检出与新成果", (t) => {
+	const { a, b, origin, w, run, dir, resolveGroups, approvals } = conflictLab(t);
+	const candidate = resolveGroups();
+	run("REPLAY_REVIEW", "review-replay", "--candidate", candidate);
+	const released = edit(dir, "release-notes.md");
+	git(a, "merge", "--ff-only", released);
+	git(a, "push", "origin", "dev");
+	git(b, "fetch", "origin");
+	git(b, "switch", w.branch);
+	const peer = edit(b, "peer");
+	git(b, "push", "origin", w.branch);
+	run("BLOCKED", "finish", "--candidate", candidate, "--released", released, ...approvals, "--cleanup-remote");
+	assert.equal(git(origin, "rev-parse", w.branch), peer);
+	assert.equal(git(a, "rev-parse", w.branch), git(w.path, "rev-parse", "HEAD"));
+	assert.ok(existsSync(dir) && existsSync(w.path));
+});
+
+test("发布前目标删除文件，复核后在同一文件追加版本，只回收本地", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "group", "--owner", owner);
+	writeFileSync(join(w.path, "seed"), "update\n");
+	git(w.path, "add", "seed");
+	const tip = edit(w.path, "guide");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	git(a, "rm", "seed");
+	git(a, "commit", "-m", "drop obsolete input");
+	git(a, "push", "origin", "dev");
+	const prep = call(a, "REPLAY_READY", "prepare-replay", ...args, "--target", "dev");
+	const dir = prep.replayPath;
+	assert.deepEqual(prep.conflicts, ["seed"]);
+	git(dir, "rm", "seed");
+	git(dir, "commit", "-m", "keep removal");
+	const candidate = git(dir, "rev-parse", "HEAD");
+	const pin = ["--candidate", candidate];
+	const report = call(a, "REPLAY_REVIEW", "review-replay", ...args, ...pin);
+	assert.deepEqual(report.requiredPaths, ["seed"]);
+	writeFileSync(join(dir, "guide"), "guide\nversion 2\n");
+	git(dir, "commit", "-am", "version");
+	const released = edit(dir, "notes");
+	git(a, "merge", "--ff-only", released);
+	git(a, "push", "origin", "dev");
+	const item = call(a, "STATUS", "status", "--remote").tasks.find((row) => row.task === w.task);
+	assert.equal(item.next, "review-released");
+	assert.equal(item.integration.review.tip, candidate);
+	assert.equal(item.integration.currentTip, released);
+	const finish = ["finish", ...args, "--released", released];
+	assert.match(call(a, "BLOCKED", ...finish).reason, /candidate/);
+	const recordPath = join(a, ".git", "task-worktree-" + w.task + ".json");
+	const record = JSON.parse(readFileSync(recordPath, "utf8"));
+	const partial = [...pin, "--accept", "seed", "--validation", "保留目标删除，检查指南和版本"];
+	assert.match(call(a, "BLOCKED", ...finish, ...partial).reason, /guide/);
+	const accept = [...partial, "--accept", "guide"];
+	for (const review of [
+		null,
+		{ ...record.integration.review, digest: "changed" },
+		{ ...record.integration.review, tree: tip },
+	]) {
+		writeFileSync(recordPath, JSON.stringify({ ...record, integration: { ...record.integration, review } }));
+		call(a, "BLOCKED", ...finish, ...accept);
+		assert.ok(existsSync(dir) && existsSync(w.path));
+	}
+	writeFileSync(recordPath, JSON.stringify(record));
+	const done = call(a, "COMPLETED", ...finish, ...accept);
+	assert.equal(done.remoteBranchRemoved, false);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.ok(!existsSync(dir) && !existsSync(w.path) && !existsSync(recordPath));
+	assert.ok(!existsSync(join(a, "seed")));
+	assert.deepEqual(done.replay.releaseChanges, ["guide"]);
+	assert.equal(done.replay.reviewTree, report.tree);
+	assert.equal(done.replay.reviewDigest, record.integration.review.digest);
+});
+
+test("候选的实际成果被发布提交撤销时仍保留原任务", (t) => {
+	const { a, w, origin, run, dir, tip, resolveGroups, approvals } = conflictLab(t);
+	const candidate = resolveGroups();
+	const pin = ["--candidate", candidate];
+	run("REPLAY_REVIEW", "review-replay", ...pin);
+	git(dir, "rm", "implementation");
+	const released = edit(dir, "version");
+	git(a, "merge", "--ff-only", released);
+	git(a, "push", "origin", "dev");
+	assert.match(
+		run(
+			"BLOCKED",
+			"finish",
+			...pin,
+			"--released",
+			released,
+			...approvals,
+			"--accept",
+			"implementation",
+			"--cleanup-remote",
+		).reason,
+		/撤销/,
+	);
+	assert.ok(existsSync(w.path) && existsSync(dir));
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+});
