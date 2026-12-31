@@ -56,6 +56,12 @@ ai-plugins/low-frequency-skill/skills
 
 ### CI 契约
 
+变更发布脚本读取的工作流字段时，同步更新发布回归与 skill-check 的隔离安装回执。在删除旧文件后的实际工作树中运行以下两项，验证跨技能依赖和 Magpie 调用顺序。不要让模拟回执访问外部服务。
+
+```bash
+pnpm --filter @ruan-cat/skill-check exec vitest run tests/dependency-pilot.test.ts tests/installation-contract.test.ts
+```
+
 发布等待链绑定本次推送完整 SHA、实际 workflow run 与本次 attempt。以下必需 job 必须全部成功，跳过、取消、旧 attempt 或另一 SHA 的绿灯均不能放行：
 
 - `tester`

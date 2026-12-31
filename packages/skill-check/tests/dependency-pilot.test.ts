@@ -14,9 +14,12 @@ const read = (path: string) => readFileSync(resolve(import.meta.dirname, "../../
 
 function pilot() {
 	const registry = "ai-plugins/skill-registry.json";
-	const catalog = JSON.parse(read(registry));
 	const names = ["init-ai-md", "install-skills", "release-ai-plugins"];
-	catalog.skills = catalog.skills.filter(({ name }: { name: string }) => names.includes(name));
+	const catalog = {
+		schemaVersion: "1",
+		roots: [root],
+		skills: names.map((name) => ({ name, entry: `${root}/${name}/SKILL.md` })),
+	};
 	const original: Snapshot = new Map([[registry, Buffer.from(JSON.stringify(catalog))]]);
 	for (const name of names) {
 		const entry = `${root}/${name}/SKILL.md`;

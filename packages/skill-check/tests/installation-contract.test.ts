@@ -216,12 +216,37 @@ async function isolated() {
 					if (line.includes("Get-Process -Name magpie")) out = "stopped";
 					if (line.includes("skills add")) out = "Installed 3 skills";
 					if (line.includes("update-main-skills")) out = "SUMMARY dev-skills=0 common-tools=0\nSSH_RC=0";
-					if (line.startsWith("run list")) {
+					if (bin === "gh" && line === "api repos/ruan-cat/monorepo/actions/runs/42/attempts/2/jobs?per_page=100") {
+						const jobs = [
+							"tester",
+							"Creator regression and review",
+							"transition (Windows PowerShell 5.1)",
+							"transition (PowerShell 7)",
+						].map((name) => ({
+							name,
+							status: "completed",
+							conclusion: "success",
+							head_sha: sha,
+							run_id: 42,
+							run_attempt: 2,
+						}));
+						out = JSON.stringify({ jobs });
+					} else if (bin === "gh" && line !== "auth status --hostname github.com") {
+						const branch = argv[argv.indexOf("--branch") + 1];
+						if (
+							(branch !== "dev" && branch !== "main") ||
+							line !==
+								`run list --repo ruan-cat/monorepo --branch ${branch} --commit ${sha} --event push --limit 50 --json workflowName,headSha,headBranch,status,conclusion,url,event,databaseId,attempt`
+						)
+							throw Error("禁止外部操作");
 						out = JSON.stringify(
-							["CI", "AI Plugins Skill Registry Check", "Release"].map((workflowName) => ({
+							[branch === "dev" ? "CI" : "Release"].map((workflowName) => ({
 								workflowName,
 								headSha: sha,
-								headBranch: argv[argv.indexOf("--branch") + 1],
+								headBranch: branch,
+								databaseId: branch === "dev" ? 42 : 43,
+								attempt: 2,
+								event: "push",
 								status: "completed",
 								conclusion: "success",
 							})),

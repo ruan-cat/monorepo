@@ -76,6 +76,10 @@
 
 - [x] [修改] `ai-plugins/common-tools/skills/release-ai-plugins/scripts/read-skill-sources.mjs` - 2.31 将 04 读取器暴露为只读 --check 命令，复用相同根目录与异常诊断。
 
+- [x] [修改] `packages/skill-check/tests/dependency-pilot.test.ts` - 2.32 旧格式样本在测试内显式构造，无清单样本不得读取已删除文件。
+
+- [x] [修改] `packages/skill-check/tests/installation-contract.test.ts` - 2.33 隔离发布脚本使用与生产一致的工作流、提交和任务回执，保留外部操作拦截。
+
 ## 3. 切换前补齐的调用方与验收
 
 - [x] [修改] `README.md` - 3.1 移除首页对退役 JSON 的公开承诺，保留人读导航并说明程序使用者的迁移入口。
