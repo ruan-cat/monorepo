@@ -2,7 +2,7 @@
 
 [交接入口](handoff.md) · [设计与执行约定](design.md) · [目标行为](specs/vercel-output-portability/spec.md)
 
-本文件是唯一执行清单。当前等待审阅，所有实验和实现项保持未完成。路径以公共仓根为准。`evidence/` 的条目是本变更目录下的判定摘要，创建时用实际日期替换 `YY-MMDD`，先在本清单锁定具体文件名。完整证据在实验仓按 [设计第 6 节](design.md) 编写 Markdown 并提交，公共摘要回链到固定 SHA。实验仓操作单独核对其工作树和范围。
+本文件是唯一执行清单。当前批次见 [执行快照](agent-progress.md)。路径以公共仓根为准。`evidence/` 的条目是本变更目录下的判定摘要，创建时用实际日期替换 `YY-MMDD`，先在本清单锁定具体文件名。完整证据在实验仓按 [设计第 6 节](design.md) 编写 Markdown 并提交，公共摘要回链到固定 SHA。实验仓操作单独核对其工作树和范围。
 
 每批先读 [设计第 4 节](design.md)。启动后由 Dot 内部 Astra 承担重活，喜鹊等获准低成本模型分担检索和表格核对。仅收到回执不勾选。核实证据、分母、反例、可复跑命令及停止条件后更新状态。受阻或未测的必需场景保持未勾选。确认没有触发条件可结束对应调查，但不得据此宣布修复通过。
 
@@ -20,7 +20,7 @@
 
 ## 1. 试点批次 B0–B2
 
-- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-pilot.md` - P1 在明确启动后先核实 Dot、内部 Astra、喜鹊等模型、云机预算、Git 和浏览器能力。按设计 3.3 逐夹具列出观测位置，先证明错误版本和越界可被检出，再做规模扩展。
+- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-pilot.md` - P1 在明确启动后先核实 Dot、内部 Astra、喜鹊等模型、云机预算、Git 和浏览器能力。按设计 3.3 逐夹具列出观测位置，先证明错误版本和越界可被检出，再做规模扩展。
 - [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-notes.md` - P2 用故障版和恢复版各自冻结的原件重放 A0–A3。按设计 2.1 核实旧版两条边和新版实际可达性，按 3.1 将自然加载与独立合规分列。固定一个探测运行时，两份输入共 48 个观察位置，另列不适用和复用数。
 - [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-eams-nov.md` - P3 从 eams `c5529ec` 的最后一轮 Popper 入手。保留既有九项内联和 `^build`，核实逻辑请求、别名身份与命名导出。按设计 2.2 截取原件，旧版 A2 不适用。原件先失败时记录证伪证据，不将结论外推给 ufo 或 hookable。
 

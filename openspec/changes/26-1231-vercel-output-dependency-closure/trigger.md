@@ -18,7 +18,7 @@ OpenSpec 变更为 26-1231-vercel-output-dependency-closure。
 核对当前仓库、工作树、分支、HEAD 和 OpenSpec 状态。找不到时，只读查询原任务分支
 task-vercel-closure-plan-b7552312 和 OpenSpec 归档。不要切换分支、接管工作树或重复建任务。
 
-先读 handoff.md，按其中的安全检查和顺序阅读 proposal.md、design.md、
+先读 handoff.md 第 0 节，核对直接对话的主代理职责与实际模型，按其中的安全检查和顺序阅读 proposal.md、design.md、
 specs/vercel-output-portability/spec.md、tasks.md、agent-progress.md 和 agent-findings.md。
 以 tasks.md 为唯一任务清单。核对进度快照、已勾选项和原始证据，指出不一致或过期的记录。
 再按 handoff.md 的固定提交，查阅 ruan-cat/shadcn-docs-nuxt-production-repro 仓库
