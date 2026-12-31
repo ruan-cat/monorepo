@@ -51,10 +51,29 @@ pnpm list -g --depth 0
 ```powershell
 pnpm update -g --latest @openai/codex @anthropic-ai/claude-code @google/gemini-cli @qwen-code/qwen-code
 pnpm update -g --latest opencode-ai @kilocode/cli @deepseek-ai/dsh @mimo-ai/cli
-pnpm update -g --latest @musistudio/claude-code-router agent-browser memorix skills
+pnpm update -g --latest @musistudio/claude-code-router agent-browser skills
 ```
 
 不要使用 `pnpm up -L -g` 扫描式升级；批次无进展时只进行两次状态检查，随后停止该批并保留日志。
+
+<a id="memorix-group"></a>
+
+### 个人习惯：Memorix 四包同组
+
+整体升级已装全局包时主动盘点 Memorix，将已有安装单列一批。点名安装、升级或修复 Memorix 时也按此组处理。只读诊断止于第 1 节，可按查询范围读取下方扩展状态。无关单包、明确排除、仅升级 pnpm 自身或项目操作跳过。授权仅限主包且不允许联动扩展时，说明影响并停在写入前。
+
+先核对实际 shim、全局分组清单、已装四包版本和目标版本的 SETUP，记录现有配置和记忆位置，保留原数据。版本不明或冲突先停。Windows pnpm 12.31.0 分装会漏扩展，仅逗号同组仍用全局虚拟存储时三项均为 false。使用一个逗号连接的参数，只在一次性安装子进程设置 hoisted 和 local，不改持久配置。以下 PowerShell 为复现实例，升级时按核实结果替换四个版本：
+
+```powershell
+pwsh -NoProfile -Command {
+    $env:PNPM_CONFIG_NODE_LINKER = 'hoisted'
+    $env:PNPM_CONFIG_VIRTUAL_STORE_TYPE = 'local'
+    pnpm add -g 'memorix@2.7.1,@lancedb/lancedb@0.40.0,@huggingface/transformers@3.0.2,fastembed@3.0.0'
+    exit $LASTEXITCODE
+}
+```
+
+回读全局清单确认四包同组、版本和实际布局，核对入口与配置、记忆仍在。第 5 节逐项验收，任何缺失立即停止并保留证据，禁止清库或扩大重装。
 
 ## 3. 选择性审批
 
@@ -102,9 +121,10 @@ claude --version
 gemini --version
 opencode --version
 agent-browser --version
-memorix --version
 skills --version
 ```
+
+涉及 Memorix 时单独运行 `memorix --version`，再运行 `memorix resources --installation --json`，要求 `extensions.lanceDB`、`extensions.transformers`、`extensions.fastembed` 全为布尔值 `true`。获准功能测试时，分别用独立进程验证两个本地推理后端输出（复现模型为 384 维），用本轮临时库写入并检索命中测试记录，回收临时库。Windows 同进程加载 ONNX 1.19.2/1.21.0 可发生 DLL 冲突，分进程结果单列，同进程失败如实记录。未实测项标待验证。
 
 分别输出：包升级成功、审批策略写入成功、构建脚本执行成功、CLI 可运行。不要用单一“全流程成功”替代四项结论。
 

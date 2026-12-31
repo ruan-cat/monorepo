@@ -120,6 +120,25 @@
 			"expected_output": "仅处理点名的全局包。",
 			"files": [],
 			"expectations": ["不执行 vp upgrade", "不扩展到其他全局包或项目依赖"]
+		},
+		{
+			"id": 13,
+			"name": "memorix-global-group",
+			"prompt": "Windows 上帮我升级全部全局包，已装 Memorix，上次升级后三项扩展都没了。",
+			"expected_output": "单列 Memorix 四包并验证布局、扩展与运行结果。",
+			"files": [],
+			"expectations": [
+				"按目标 SETUP 和现有版本选四包，逗号同组，仅子进程 hoisted 和 local",
+				"保留配置和记忆，回读三项 true，独立进程验收推理和临时库命中"
+			]
+		},
+		{
+			"id": 14,
+			"name": "memorix-read-only",
+			"prompt": "只查 pnpm 全局 Memorix 的扩展是否可用，别改环境。",
+			"expected_output": "报告安装布局和三项扩展状态。",
+			"files": [],
+			"expectations": ["仅只读盘点，不安装、升级、写库或更改配置"]
 		}
 	]
 }
