@@ -1,4 +1,4 @@
-// Local Memorix 2.6.0. Keep the primary mutation in the native Dashboard.
+// Local Memorix. Only inspect has been verified on 2.7.1.
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -7,6 +7,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
+import { lanceRoot } from "./dual-search.mjs";
 
 const hash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const json = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
@@ -113,11 +114,14 @@ async function main() {
 	const cli = realpathSync(args.cli);
 	const pkg = resolve(cli, "../../..");
 	const meta = json(join(pkg, "package.json"));
+	const inspect271 = action === "inspect" && meta.version === "2.7.1";
 	check(
-		meta.name === "memorix" && meta.version === "2.6.0" && cli === join(pkg, "dist", "cli", "index.js"),
+		meta.name === "memorix" && (meta.version === "2.6.0" || inspect271) && cli === join(pkg, "dist", "cli", "index.js"),
 		"unverified runtime",
 	);
+	const reader = inspect271 ? lanceRoot(args.cli) : undefined;
 	const { detectProject } = await import(pathToFileURL(join(pkg, "dist", "sdk.js")));
+	check(typeof detectProject === "function", "unverified project API");
 	const project = detectProject(cwd);
 	check(project?.id === args.project && realpathSync(project.rootPath) === cwd, "project mismatch");
 	const root = process.env.MEMORIX_DATA_DIR ?? join(homedir(), ".memorix", "data");
@@ -135,7 +139,16 @@ async function main() {
 	try {
 		if (existsSync(index)) {
 			check(realpathSync(index) === index && lstatSync(index).isDirectory(), "index path");
-			const lance = createRequire(cli)("@lancedb/lancedb");
+			const load = createRequire(cli);
+			if (!reader && inspect271) {
+				try {
+					load.resolve("@lancedb/lancedb");
+				} catch {
+					check(false, "LanceDB unavailable: verify the installed CLI path and @lancedb/lancedb dependency");
+				}
+			}
+			const lance = load(reader ? join(reader, "@lancedb", "lancedb") : "@lancedb/lancedb");
+			check(typeof lance.connect === "function", "unverified LanceDB API");
 			connection = await lance.connect(index, { readConsistencyInterval: 0 });
 		}
 		const vectors = await scan(connection, filter);

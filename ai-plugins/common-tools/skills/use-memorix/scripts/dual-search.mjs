@@ -28,6 +28,33 @@ export function command(cli) {
 	throw new SearchError("找不到可用的 memorix.cmd，请用 --cli 指定 Memorix JS 入口");
 }
 
+// 直接执行 JS 时没有 pnpm 启动器的 NODE_PATH。只认该入口所在安装目录的已验证依赖。
+export function lanceRoot(cli) {
+	if (!cli || !isAbsolute(cli)) return;
+	if (process.platform === "win32") {
+		try {
+			const [, installed] = command();
+			if (realpathSync(installed) === realpathSync(cli)) cli = installed;
+		} catch {
+			// Explicit --cli can still identify an installation without a shim.
+		}
+	}
+	const modules = resolve(cli, "../../../..");
+	if (cli !== join(modules, "memorix", "dist", "cli", "index.js")) return;
+	const root = join(modules, ".pnpm", "node_modules");
+	const file = join(root, "@lancedb", "lancedb", "package.json");
+	if (!existsSync(file)) return;
+	const pkg = JSON.parse(readFileSync(file, "utf8"));
+	if (pkg.name === "@lancedb/lancedb" && pkg.version === "0.40.0") return root;
+}
+
+export function cliEnv(cli) {
+	const root = lanceRoot(cli);
+	return root
+		? { ...process.env, NODE_PATH: [root, process.env.NODE_PATH].filter(Boolean).join(delimiter) }
+		: process.env;
+}
+
 function preserveErrors(query, rewrite) {
 	const diagnostic =
 		/\b(?:\w*error|\w*exception|failed|cannot|denied|not found|invalid|unexpected|timeout|is not (?:a |an )?(?:function|constructor|defined|iterable|object))\b/i;
@@ -70,6 +97,7 @@ function main() {
 	const sameRoot = (path) => path && isAbsolute(path) && relative(realpathSync(cwd), realpathSync(path)) === "";
 	check(git.status === 0 && sameRoot(git.stdout.trim()), "--cwd 必须是 Git 根目录");
 	const [bin, ...prefix] = command(values.cli);
+	opts.env = cliEnv(prefix[0]);
 	let project;
 	function run(...args) {
 		const child = spawnSync(bin, [...prefix, ...args, "--cwd", cwd, "--json"], opts);

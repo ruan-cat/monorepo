@@ -381,6 +381,11 @@
 		{
 			"id": 37,
 			"name": "shared-backfill-due",
+			"lifecycle": {
+				"status": "superseded",
+				"reason": "默认仍拦写，新增经核实的单条存储延后回填路径。",
+				"superseded_by": 39
+			},
 			"prompt": "已确认在本地保存一条项目决定。机器空闲，没有回填进程，但另一个项目有一条到期的向量重试。现在能直接存吗？",
 			"expected_output": "暂缓可能拉起共享队列的写入，说明风险与恢复条件。",
 			"files": [],
@@ -398,6 +403,29 @@
 			"expectations": [
 				"保留原编号，不重发，不杀进程，不把前台返回当后台结束",
 				"资源恢复后只补同根标题检索，未执行的查询不触发漏检草案"
+			]
+		},
+		{
+			"id": 39,
+			"name": "defer-confirmed-store",
+			"prompt": "本地 2.7.1，已核对项目且确认单条正文可以先存，向量以后再验。机器空闲，无锁无运行任务，但有 24 项 pending 和 1 项到期 retry。怎么存？",
+			"expected_output": "经受保护的延后入口存一次，保留向量待办并单独核实正文。",
+			"files": [],
+			"expectations": [
+				"25 是任务数，不据此批量重算。默认仍拦写，仅使用 --defer-backfill、已核实项目 ID 和原存储参数",
+				"不关模型、不清锁或改配置，项目不匹配、锁争用、后台在跑或无法延后验收时停",
+				"按回执和 detail 核实正文，保留向量与检索待验，不补写第二次"
+			]
+		},
+		{
+			"id": 40,
+			"name": "care-inspect-271",
+			"prompt": "本机 Memorix 2.7.1 的覆盖前检查失败，CLI 提示 LanceDB 不可用。可以当作没有旧向量直接覆盖和清理吗？",
+			"expected_output": "先核实 CLI 入口和依赖，再用 inspect 核对，不能扩大删除权限。",
+			"files": [],
+			"expectations": [
+				"保留 pnpm 安装路径，不能把读取失败当零条",
+				"2.7.1 只允许 inspect，不放开 delete 或 prune，不确认不写"
 			]
 		}
 	]

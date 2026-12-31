@@ -13,7 +13,7 @@ description: >-
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.8.0"
+  version: "4.9.0"
   dependencies: "pr-ruancat-repo use-other-model"
 ---
 
@@ -25,7 +25,7 @@ metadata:
 
 本机 Ollama 或算力归属不明时，先从技能目录运行 `node scripts/local-budget.mjs`。用户反馈卡顿、CPU 或内存紧张、已有计算、状态不明时先停新增计算。按 [本机调度](references/memory-operations.md#本机调度) 用 `node scripts/local-budget.mjs --` 替换下文可能计算向量的命令前缀 `memorix`。同机串行，单条写入也可能启动跨项目回填。写后先看回执和后台状态，再安排检索。
 
-暂缓时指出已核实内容、未跑的步骤和恢复条件。负载恢复后从缺口续查，不把暂缓算作零命中、验收通过或改用 fast 的理由。下文「自动」只说明读权限。
+仅有 `due` 积压时，先分清任务数和缺失向量数。已确认的单条本地存储可按 [延后回填](references/memory-operations.md#延后回填) 先写正文、保留向量待办。覆盖前仍须 [检查原记录](references/memory-care.md#全量订正)。暂缓时指出已核实内容、未跑的步骤和恢复条件。负载恢复后从缺口续查，不把暂缓算作零命中、验收通过或改用 fast 的理由。下文「自动」只说明读权限。
 
 ## 只读查找的最短路径
 
