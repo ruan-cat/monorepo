@@ -16,7 +16,7 @@
 
 ## 1. 当前边界
 
-2026-12-31 评审决定由 `monorepo` 维护公共工具，由 `shadcn-docs-nuxt-production-repro` 保存实验证据。八仓范围、Dot 分工、低成本调研和分环境验收已写入本变更。现已进入 P1 研究，实际进度看 [agent-progress.md](agent-progress.md)。本阶段不发版，旧会话的操作权限不能沿用为后续发布依据。
+2026-12-31 评审决定由 `monorepo` 维护公共工具，由 `shadcn-docs-nuxt-production-repro` 保存实验证据。八仓范围、Dot 分工、低成本调研和分环境验收已写入本变更。当前批次与实际进度看 [agent-progress.md](agent-progress.md)。本阶段不发版，旧会话的操作权限不能沿用为后续发布依据。
 
 ## 2. 第一次安全检查
 
