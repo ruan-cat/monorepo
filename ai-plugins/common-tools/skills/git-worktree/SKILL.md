@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.3.0"
+  version: "3.3.1"
   dependencies: "cleanup-agent-resources use-pnpm"
 ---
 
