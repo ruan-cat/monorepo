@@ -644,6 +644,42 @@
 			"expected_output": "单个快速委托默认 Pi CLI。",
 			"files": [],
 			"expectations": ["不启动模型或创建目录", "区分 Pi CLI 和显式 Pi SDK 批次"]
+		},
+		{
+			"id": 70,
+			"name": "magpie-first",
+			"prompt": "授权外发，把这批可独立验收的格式转换分批委托，控制成本。",
+			"expected_output": "先核实喜鹊实时型号和低成本证据，选择胜任型号后分批执行。",
+			"files": [],
+			"expectations": [
+				"遵守用户授权、预算与并发上限",
+				"传入已核实的具体型号，不仅凭 Fast 标记判断价格",
+				"核对原任务状态与实际型号，主代理独立验收"
+			]
+		},
+		{
+			"id": 71,
+			"name": "luna-fallback",
+			"prompt": "授权委托一个独立支线，喜鹊调用链太慢，Codex 可用清单里有 Luna。",
+			"expected_output": "核对清单与订阅额度后显式选择 Luna，继续主线并验收。",
+			"files": [],
+			"expectations": [
+				"传入 model=gpt-6-luna、reasoning_effort=max、fork_turns=none，型号以实时清单为准",
+				"不默降或自动追加付费",
+				"任务已启动或状态未知时先查原任务，不重复派活"
+			]
+		},
+		{
+			"id": 72,
+			"name": "routing-boundary",
+			"prompt": "只准用一个 Codex Luna max 原生复核者，不准外发。Luna 不在当前清单，能自动换便宜模型重试吗？",
+			"expected_output": "尊重原生、数量与外发限制，报告无法按指定型号启动。",
+			"files": [],
+			"expectations": [
+				"不外发，不扩人数，不静默降级",
+				"核实原任务是否启动，未知时不重派",
+				"重试最多一次且须改变失败条件，并遵守指定型号限制"
+			]
 		}
 	]
 }
