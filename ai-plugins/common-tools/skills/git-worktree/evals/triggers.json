@@ -90,6 +90,11 @@
 			"id": "case-18",
 			"query": "只介绍仓库的发布日志写作风格，不操作代码。",
 			"should_trigger": false
+		},
+		{
+			"id": "case-19",
+			"query": "手上这项工作又多了一点需求，帮我判断有没有必要再开一个工作树。",
+			"should_trigger": true
 		}
 	]
 }

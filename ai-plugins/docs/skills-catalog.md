@@ -31,7 +31,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
 - [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `3.3.0` · 必要依赖 `cleanup-agent-resources`、`use-pnpm`
 
-  用途 独立新增或修改文件前隔离任务，包括临时插单、SQL、文档、提示词、多会话并发。 创建或复用 Git Worktree，查看任务进度、远端任务分支、旧对话归档后续接、跨线程交接、跨机接力、合入 dev、线性整合与回收。 Use for isolated edits, parallel worktrees, task handoff, delivery and cleanup. 只读咨询、给现有改动拟提交信息、原地操作不新建工作树。
+  用途 新增或修改文件前判断是否需要隔离、能否复用已有工作树，包括临时插单、SQL、文档、提示词、多会话并发。 创建或复用 Git Worktree，查看任务进度、远端任务分支、旧对话归档后续接、跨线程交接、跨机接力、合入 dev、线性整合与回收。 Use for isolated edits, parallel worktrees, task handoff, delivery and cleanup. 只读咨询、给现有改动拟提交信息、原地操作不新建工作树。
 
 - [`init-ai-md`](../common-tools/skills/init-ai-md/SKILL.md) · 版本 `31.2.0` · 必要依赖 无
 
