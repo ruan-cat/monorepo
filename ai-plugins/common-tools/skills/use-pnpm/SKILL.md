@@ -5,7 +5,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # use-pnpm
@@ -218,6 +218,8 @@ pnpm config get virtual-store-dir
 - 升级、审批、构建和运行验证分别记录；某一阶段失败时停止扩大范围，不用后续成功掩盖前一阶段失败。
 
 具体的包分组、审批候选、备份、验收和单包 rebuild 命令见 [`references/global-upgrade-checklist.md`](references/global-upgrade-checklist.md)。
+
+个人习惯：仅对已约定顺带升级 Vite+ 的用户生效。用户说「帮我升级全局包」等整体升级请求时，pnpm 验收通过后默认按 [清单第 5 节](references/global-upgrade-checklist.md#5-最小运行验证) 单独执行 `vp upgrade`，顺带维护官方独立安装的 Vite+，另报结果。指定包、只读检查、项目操作、pnpm 自身升级或明确排除时均跳过。
 
 ## Native Module Stop-Loss
 

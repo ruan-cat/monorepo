@@ -101,6 +101,25 @@
 			"expected_output": "使用任务入口为安装和测试按进程启用全局虚拟存储。",
 			"files": [],
 			"expectations": ["确认版本、生命周期和布局", "不写持久配置、不整体链接 node_modules、不清理共享存储"]
+		},
+		{
+			"id": 11,
+			"name": "global-upgrade-with-vp",
+			"prompt": "帮我把这台电脑的全局包整体升级一下。",
+			"expected_output": "按清单分组升级并验收，随后按个人习惯单独维护官方全局 Vite+。",
+			"files": [],
+			"expectations": [
+				"核实独立入口后只运行一次 vp upgrade，回读版本并单列结果",
+				"入口不明不补装，主流程中断不继续，附带升级失败不重跑 pnpm"
+			]
+		},
+		{
+			"id": 12,
+			"name": "targeted-global-upgrade",
+			"prompt": "帮我升级全局安装的 agent-browser。",
+			"expected_output": "仅处理点名的全局包。",
+			"files": [],
+			"expectations": ["不执行 vp upgrade", "不扩展到其他全局包或项目依赖"]
 		}
 	]
 }
