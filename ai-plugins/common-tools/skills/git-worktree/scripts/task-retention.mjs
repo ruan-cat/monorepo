@@ -1,5 +1,6 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { check, git, linear, ancestor } from "./task-git.mjs";
+import { remainingBase } from "./task-replay.mjs";
 import { verifyDelivery } from "./task-delivery.mjs";
 
 // Keep paths, modes and full blob IDs. Patch IDs alone ignore whitespace and cannot detect a later revert.
@@ -67,7 +68,20 @@ export function inspectRetention(data, tip, targetTip, reviewFile) {
 			review: { ...refs, mode: "pr", validation: proof.validation, delivery, commits },
 		};
 	}
-	check(git(root, "merge-base", targetTip, tip) === base, "仅核对原提交未合入、未部分合入的任务");
+	const fork = remainingBase(root, base, tip, targetTip);
+	check(fork !== tip, "目标已包含原提交，先核实既有交付");
+	if (fork !== base) {
+		check(!reviewFile, "已有部分交付，不能按整项归档，先核实剩余提交");
+		return {
+			...refs,
+			base,
+			fork,
+			assessment: "PARTIAL",
+			evidenceVerified: false,
+			sourceContained: false,
+			remaining: git(root, "rev-list", "--reverse", fork + ".." + tip).split("\n"),
+		};
+	}
 	const patches = new Map(
 		git(root, "cherry", targetTip, tip, base)
 			.split("\n")

@@ -40,10 +40,19 @@ export function releaseBase(root, data, source, before) {
 	throw Error(reason);
 }
 
+// Only exact ancestry can retire a prefix. Keep the creation base intact for retries.
+export function remainingBase(root, base, source, before) {
+	linear(root, base, source);
+	const fork = git(root, "merge-base", "--all", before, source);
+	check(fork && !fork.includes("\n"), "无法确定唯一的已交付前缀");
+	ancestor(root, base, fork);
+	if (fork !== base) linear(root, fork, before);
+	return fork;
+}
+
 function originalsOf(root, data, source, before) {
-	linear(root, data.base, source);
-	check(git(root, "merge-base", before, source) === data.base, "目标已部分包含任务，需核实范围");
-	const originals = series(root, data.base, source);
+	const fork = remainingBase(root, data.base, source, before);
+	const originals = series(root, fork, source);
 	check(originals.length > 0, "没有任务提交");
 	return originals;
 }
@@ -218,7 +227,7 @@ function replayReport(data, source, candidate, requireUnpublished) {
 		check(!git(root, "for-each-ref", "--contains", commits[0], "--format=%(refname)"), "候选已有其他引用");
 	const { tree: combinedTree, conflicts } = combined(root, before, source);
 	const diff = (a, b) => entries(git(root, "diff", "--no-renames", "--name-only", "-z", a, b));
-	const sourcePaths = diff(base, source);
+	const sourcePaths = diff(remainingBase(root, base, source, before), source);
 	const candidatePaths = diff(before, candidate);
 	check(candidatePaths.length, "整合没有有效差异");
 	const changed = new Set(candidatePaths);

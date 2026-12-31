@@ -922,6 +922,19 @@ async function main() {
 		}
 		let replay = data.replay;
 		const ownCheckpoint = (proof) => {
+			const direct = delivering || (prepare && !release) || reviewing || refresh || cancel;
+			const continuing = action === "finish" && data.delivered === tip && data.requirePush && data.directBefore;
+			if (continuing) {
+				check(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(data.directBefore), "缺少原直接交付基线");
+				if (replay) check(replay.before === data.directBefore, "直接交付重放基线变化");
+				else linear(root, data.directBefore, tip);
+			}
+			check(
+				data.kind === "work" ||
+					(proof?.mode === "pr" && ["pr", "long"].includes(data.kind)) ||
+					(data.kind === "long" && !proof && !released && (direct || continuing || temporaryCleanup)),
+				"任务类型或交付记录不适用，长期任务需独占直接交付或核实 PR 证据",
+			);
 			check(
 				data.createdAt &&
 					owner &&
@@ -929,7 +942,6 @@ async function main() {
 					data.owner === owner &&
 					!data.history?.length &&
 					!data.reviewers?.length &&
-					(data.kind === "work" || (proof?.mode === "pr" && ["pr", "long"].includes(data.kind))) &&
 					data.remote?.name === branch &&
 					data.remote.originId &&
 					verifyBranch(root, branch, tip, data.remote) &&
@@ -941,12 +953,14 @@ async function main() {
 		};
 		const persist = () => save(file, data);
 		// A later finish retry must not restore automatic deletion after an explicit retention request.
-		if (keepReason && data.remote.temporary && data.keepRemoteReason !== keepReason) {
+		if (keepReason && (data.remote.temporary || data.kind === "long") && data.keepRemoteReason !== keepReason) {
 			data.keepRemoteReason = keepReason;
 			persist();
 		}
+		check(!(data.kind === "long" && cleanupRemote && data.keepRemoteReason), "长期任务已有明确保留记录");
 		const retainedReason = cleanupRemote ? undefined : (keepReason ?? data.keepRemoteReason);
 		const removeRemote = cleanupRemote || (data.remote?.temporary && !retainedReason);
+		const temporaryCleanup = removeRemote && !cleanupRemote && (wrap || action === "finish");
 		let review;
 		if (reviewInput) {
 			check(
@@ -1011,7 +1025,13 @@ async function main() {
 			replay = validateReview(data, report, values.accept ?? [], values.validation);
 			context.sourceTip = tip;
 			context.replay = replay;
-		} else if (!released && (cleanupRemote || (values.direct && data.remote))) ownCheckpoint();
+		} else if (
+			!released &&
+			(cleanupRemote ||
+				(values.direct && data.remote) ||
+				(data.kind === "long" && data.remote && (delivering || temporaryCleanup)))
+		)
+			ownCheckpoint();
 		// A locked release appends its own commits to the exact replay. Bind both endpoints,
 		// and never accept a detached checkout or an equivalent patch as proof of publication.
 		if (released && data.delivered) {
@@ -1303,6 +1323,7 @@ async function main() {
 		);
 		const fork = git(root, "merge-base", before, tip);
 		const rebased = fork !== before;
+		if (!rebased && data.kind === "long" && data.remote && delivering) sourceSeries(root, data, tip, before);
 		if (rebased && data.remote && values.direct) {
 			if (!manual) {
 				replay = replaySeries(root, data, tip, before, undefined, open, context);
@@ -1386,6 +1407,7 @@ async function main() {
 			"合后目标或原有差异变化，请核实，勿重试",
 		);
 		linear(root, remoteBefore, accepted);
+		if (data.kind === "long" && data.remote && delivering) data.directBefore = before;
 		Object.assign(data, { delivered: tip, replay, requirePush: delivering });
 		persist();
 		if (delivering) {

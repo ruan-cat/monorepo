@@ -1105,6 +1105,72 @@ test("进度分支冲突或有其他引用时不改目标，不重写远端，�
 	assert.equal(git(origin, "rev-parse", w.branch), tip);
 	assert.equal(git(a, "worktree", "list", "--porcelain").split("worktree ").length, 3);
 });
+
+test("独占长期任务直接交付只重放已交付前缀之后的两笔提交", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "partial", "--kind", "long", "--owner", owner);
+	const prefix = edit(w.path, "prefix");
+	git(a, "merge", "--ff-only", prefix);
+	const base = edit(a, "advance");
+	git(a, "push", "origin", "dev");
+	const first = edit(w.path, "first");
+	const tip = edit(w.path, "second");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const report = call(a, "REVIEW", "inspect-retained", ...at(w, tip));
+	assert.equal(report.assessment, "PARTIAL");
+	assert.equal(report.fork, prefix);
+	assert.deepEqual(report.remaining, [first, tip]);
+	assert.equal(report.evidenceVerified, false);
+	git(a, "branch", "shared", first);
+	const deliver = ["deliver", "--direct", "--target", "dev", ...args];
+	assert.match(call(a, "BLOCKED", ...deliver).reason, /其他引用/);
+	assert.equal(git(origin, "rev-parse", "dev"), base);
+	git(a, "branch", "--set-upstream-to=origin/" + w.branch, "shared");
+	git(a, "branch", "-d", "shared");
+	const pushed = call(a, "PUSHED", ...deliver, "--defer-cleanup");
+	assert.equal(pushed.replay.count, 2);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.ok(existsSync(w.path));
+	const done = call(a, "COMPLETED", "finish", "--cleanup-remote", ...args);
+	assert.equal(git(origin, "rev-parse", "dev"), done.tip);
+	assert.equal(git(origin, "log", "--reverse", "--format=%s", base + "..dev"), "first\nsecond");
+	assert.equal(existsSync(w.path), false);
+	assert.equal(git(a, "branch", "--list", w.branch), "");
+	assert.equal(git(a, "ls-remote", "--heads", "origin", "refs/heads/" + w.branch), "");
+});
+
+test("长期任务有其他评审者时即使可以快进也不得当作独占交付", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "joint", "--kind", "long", "--owner", owner);
+	const tip = edit(w.path, "shared");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", "--temporary", ...args);
+	call(a, "UPDATED", "update", ...args, "--reviewer", "other-reviewer");
+	assert.match(call(a, "BLOCKED", "deliver", "--target", "dev", ...args).reason, /独占/);
+	const blocked = call(a, "BLOCKED", "deliver", "--direct", "--target", "dev", "--cleanup-remote", ...args);
+	assert.match(blocked.reason, /独占/);
+	assert.equal(git(origin, "rev-parse", "dev"), w.base);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.ok(existsSync(w.path));
+});
+
+test("独占长期任务未分叉时快进，未授权删除则保留普通远端", (t) => {
+	const { a, origin } = lab(t);
+	const owner = process.env.CODEX_THREAD_ID || "worker";
+	const w = call(a, "STARTED", "start", "--label", "ongoing", "--kind", "long", "--owner", owner);
+	const tip = edit(w.path, "next");
+	const args = [...at(w, tip), "--owner", owner];
+	call(a, "PUBLISHED", "publish", ...args);
+	const result = call(a, "COMPLETED", "deliver", "--target", "dev", ...args);
+	assert.equal(result.remoteBranchRemoved, false);
+	assert.equal(git(origin, "rev-parse", "dev"), tip);
+	assert.equal(git(origin, "rev-parse", w.branch), tip);
+	assert.equal(existsSync(w.path), false);
+});
+
 test("未授权删远端时直接交付只回收本地，远端追加时拒绝重放", (t) => {
 	const { a, b, origin } = lab(t);
 	const owner = process.env.CODEX_THREAD_ID || "worker";

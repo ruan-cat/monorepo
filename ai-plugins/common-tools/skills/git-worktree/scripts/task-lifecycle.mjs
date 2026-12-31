@@ -65,7 +65,7 @@ export function verifyFinishedDelivery(data, owner, tip, cleanupRemote) {
 			data.createdBy === owner &&
 			!data.history?.length &&
 			!data.reviewers?.length &&
-			data.kind === "work" &&
+			(data.kind === "work" || (data.kind === "long" && sha.test(data.directBefore) && !data.keepRemoteReason)) &&
 			data.phase === "active" &&
 			!data.integration &&
 			!data.publishPending &&
@@ -86,6 +86,10 @@ export function verifyFinishedDelivery(data, owner, tip, cleanupRemote) {
 	check(current(root) === target, "主检出目标变化");
 	const end = head(root);
 	ancestor(root, replay?.tip ?? tip, end);
+	if (data.kind === "long") {
+		if (replay) check(data.directBefore === replay.before, "直接交付重放基线变化");
+		else linear(root, data.directBefore, tip);
+	}
 	if (replay) verifyRemovedReplay(data, tip);
 	else linear(root, data.base, tip);
 	const live = remoteSnapshot(root);
