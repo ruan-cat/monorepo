@@ -1,6 +1,6 @@
 # 从源码独立刷新 GitHub 技能目录
 
-[系列交接与实施顺序](../01-26-1231-query-skills-from-github/handoff.md) · 本轮仅提案
+[系列交接与实施顺序](../26-1231-01-26-1231-query-skills-from-github/handoff.md) · 本轮仅提案
 
 ## Why
 

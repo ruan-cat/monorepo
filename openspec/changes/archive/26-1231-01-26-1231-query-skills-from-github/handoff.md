@@ -1,6 +1,6 @@
 # 技能发布与 Router 解耦 · 系列交接
 
-**五组已完成并验收，发布提交 90d4e033，最终回执见 [切换进度](../05-26-1231-retire-skill-registry/agent-progress.md)。** 实施状态以每组进度及任务勾选为准。用户在本次讨论中选定 `@octokit/graphql` 直读最新 dev，并要求尽量减少 HTTP 调用、保留个人发布习惯，避免把实验数字写成苛刻门槛。接手时先核对远端与既有回执，不重复升版或发布。本文不授予推送目标分支、发布、部署或清理权限。
+**五组已完成并验收，发布提交 90d4e033，最终回执见 [切换进度](../26-1231-05-26-1231-retire-skill-registry/agent-progress.md)。** 实施状态以每组进度及任务勾选为准。用户在本次讨论中选定 `@octokit/graphql` 直读最新 dev，并要求尽量减少 HTTP 调用、保留个人发布习惯，避免把实验数字写成苛刻门槛。接手时先核对远端与既有回执，不重复升版或发布。本文不授予推送目标分支、发布、部署或清理权限。
 
 ## 从哪里开始
 
@@ -14,25 +14,25 @@
 
 ### 02 从 Git 快照发现提交范围
 
-[提案](../02-26-1231-discover-commit-scopes-from-source/proposal.md) · [规格](../02-26-1231-discover-commit-scopes-from-source/specs/skill-commit-scopes/spec.md) · [设计](../02-26-1231-discover-commit-scopes-from-source/design.md) · [任务](../02-26-1231-discover-commit-scopes-from-source/tasks.md) · [进度](../02-26-1231-discover-commit-scopes-from-source/agent-progress.md) · [风险](../02-26-1231-discover-commit-scopes-from-source/agent-findings.md)
+[提案](../26-1231-02-26-1231-discover-commit-scopes-from-source/proposal.md) · [规格](../26-1231-02-26-1231-discover-commit-scopes-from-source/specs/skill-commit-scopes/spec.md) · [设计](../26-1231-02-26-1231-discover-commit-scopes-from-source/design.md) · [任务](../26-1231-02-26-1231-discover-commit-scopes-from-source/tasks.md) · [进度](../26-1231-02-26-1231-discover-commit-scopes-from-source/agent-progress.md) · [风险](../26-1231-02-26-1231-discover-commit-scopes-from-source/agent-findings.md)
 
 与 01 可并行。先验证根目录发现模式和旧配置兼容，再接入仓库。单独走公共包的 Changeset、发布及产物验证，勿把插件发版当成 npm 发版。
 
 ### 03 从正式入口验证分发依赖
 
-[提案](../03-26-1231-check-distributed-skill-sources/proposal.md) · [规格](../03-26-1231-check-distributed-skill-sources/specs/skill-dependency-integrity/spec.md) · [设计](../03-26-1231-check-distributed-skill-sources/design.md) · [任务](../03-26-1231-check-distributed-skill-sources/tasks.md) · [进度](../03-26-1231-check-distributed-skill-sources/agent-progress.md) · [风险](../03-26-1231-check-distributed-skill-sources/agent-findings.md)
+[提案](../26-1231-03-26-1231-check-distributed-skill-sources/proposal.md) · [规格](../26-1231-03-26-1231-check-distributed-skill-sources/specs/skill-dependency-integrity/spec.md) · [设计](../26-1231-03-26-1231-check-distributed-skill-sources/design.md) · [任务](../26-1231-03-26-1231-check-distributed-skill-sources/tasks.md) · [进度](../26-1231-03-26-1231-check-distributed-skill-sources/agent-progress.md) · [风险](../26-1231-03-26-1231-check-distributed-skill-sources/agent-findings.md)
 
 可独立试点。用漏依赖和不完整输入确认严格度；切换前核对本地、中央巡检及实际 Creator 交付物。
 
 ### 04 从源码独立刷新 GitHub 技能目录
 
-[提案](../04-26-1231-refresh-skill-catalog-from-source/proposal.md) · [规格](../04-26-1231-refresh-skill-catalog-from-source/specs/skill-catalog/spec.md) · [设计](../04-26-1231-refresh-skill-catalog-from-source/design.md) · [任务](../04-26-1231-refresh-skill-catalog-from-source/tasks.md) · [进度](../04-26-1231-refresh-skill-catalog-from-source/agent-progress.md) · [风险](../04-26-1231-refresh-skill-catalog-from-source/agent-findings.md)
+[提案](../26-1231-04-26-1231-refresh-skill-catalog-from-source/proposal.md) · [规格](../26-1231-04-26-1231-refresh-skill-catalog-from-source/specs/skill-catalog/spec.md) · [设计](../26-1231-04-26-1231-refresh-skill-catalog-from-source/design.md) · [任务](../26-1231-04-26-1231-refresh-skill-catalog-from-source/tasks.md) · [进度](../26-1231-04-26-1231-refresh-skill-catalog-from-source/agent-progress.md) · [风险](../26-1231-04-26-1231-refresh-skill-catalog-from-source/agent-findings.md)
 
 可独立开发读取器。保留 GitHub 目录和独立补生成路径。04 与 05 共用的脚本先做兼容准备，再切换门禁。
 
 ### 05 退役 Registry 并保留一键发布
 
-[提案](../05-26-1231-retire-skill-registry/proposal.md) · [规格](../05-26-1231-retire-skill-registry/specs/skill-release-delivery/spec.md) · [安装来源](../05-26-1231-retire-skill-registry/specs/agent-resources/spec.md) · [设计](../05-26-1231-retire-skill-registry/design.md) · [任务](../05-26-1231-retire-skill-registry/tasks.md) · [进度](../05-26-1231-retire-skill-registry/agent-progress.md) · [风险](../05-26-1231-retire-skill-registry/agent-findings.md)
+[提案](../26-1231-05-26-1231-retire-skill-registry/proposal.md) · [规格](../26-1231-05-26-1231-retire-skill-registry/specs/skill-release-delivery/spec.md) · [安装来源](../26-1231-05-26-1231-retire-skill-registry/specs/agent-resources/spec.md) · [设计](../26-1231-05-26-1231-retire-skill-registry/design.md) · [任务](../26-1231-05-26-1231-retire-skill-registry/tasks.md) · [进度](../26-1231-05-26-1231-retire-skill-registry/agent-progress.md) · [风险](../26-1231-05-26-1231-retire-skill-registry/agent-findings.md)
 
 最后落地。01 的实际服务、02 的包与根配置、03 的检查入口、04 的无 JSON 生成能力都具备证据后，再同步切换脚本、钩子、CI、指令和文件。先核查外部调用与必需检查。
 

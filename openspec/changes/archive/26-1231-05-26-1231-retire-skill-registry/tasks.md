@@ -1,6 +1,6 @@
 # 退役 Registry 并保留一键发布的任务
 
-[系列交接与实施顺序](../01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
+[系列交接与实施顺序](../26-1231-01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
 
 依赖 01～04，先核对交接页中四项切换证据。先在隔离环境准备替代方案，迁移缺口只阻止最终撤除。
 

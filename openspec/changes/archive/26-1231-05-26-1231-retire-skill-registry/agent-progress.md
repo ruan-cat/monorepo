@@ -10,4 +10,4 @@
 - main · [Release](https://github.com/ruan-cat/monorepo/actions/runs/52868603421) 成功，本地及远端 dev/main 均已回读发布提交，基线 76e01f1b 以来零新增合并提交。
 - Codex · common-tools@22.0.0 信任已续期，正反例命中 1/0。共享锁已释放。第三方索引未证实版本，以安装件及生产 MCP 核验为准。
 - 后续线程 · 已核对四条等待事项，先放行 git-worktree，其余逐条核对上一个发布与锁释放。协调回执单独跟踪，不重新触发本次发布。保留本任务检出与分支，不归档。
-- [任务清单](tasks.md) · [风险](agent-findings.md) · [系列交接](../01-26-1231-query-skills-from-github/handoff.md)
+- [任务清单](tasks.md) · [风险](agent-findings.md) · [系列交接](../26-1231-01-26-1231-query-skills-from-github/handoff.md)

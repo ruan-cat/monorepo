@@ -1,6 +1,6 @@
 # 从正式入口验证分发依赖的任务
 
-[系列交接与实施顺序](../01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
+[系列交接与实施顺序](../26-1231-01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
 
 与 01、02、04 独立。以正式三根、局部技能及旧版清单各一份快照作为对照，先确认当前 Creator 交付方式。
 

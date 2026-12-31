@@ -1,6 +1,6 @@
 # 从 Git 快照发现提交范围的任务
 
-[系列交接与实施顺序](../01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
+[系列交接与实施顺序](../26-1231-01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
 
 与 01、03、04 独立。先看现行包导出及根配置文件，另一个 ESM 变更若已落地，先定位对应路径。
 

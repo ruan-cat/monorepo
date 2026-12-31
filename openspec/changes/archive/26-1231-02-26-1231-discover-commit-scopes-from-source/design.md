@@ -20,4 +20,4 @@
 
 ## Risks / Trade-offs
 
-不承诺当前的版本号。新增兼容模式可建议 minor，若原有公开用法实际失效则按 major 说明迁移，按 [npm 流程](../../../docs/agent-maintenance.md#npm-包发版) 明确等级。先核对发布产物和已用包，再撤下旧数据。仓内 workspace 测试不能证明公开包可用。回退时先恢复 JSON 再还原旧配置，绝不把漏扫当成成功。
+不承诺当前的版本号。新增兼容模式可建议 minor，若原有公开用法实际失效则按 major 说明迁移，按 [npm 流程](../../../../docs/agent-maintenance.md#npm-包发版) 明确等级。先核对发布产物和已用包，再撤下旧数据。仓内 workspace 测试不能证明公开包可用。回退时先恢复 JSON 再还原旧配置，绝不把漏扫当成成功。

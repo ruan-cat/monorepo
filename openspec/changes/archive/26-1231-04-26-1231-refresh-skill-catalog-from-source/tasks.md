@@ -1,6 +1,6 @@
 # 从源码独立刷新 GitHub 技能目录的任务
 
-[系列交接与实施顺序](../01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
+[系列交接与实施顺序](../26-1231-01-26-1231-query-skills-from-github/handoff.md) · [本组设计](design.md)
 
 可并行开发。04 交付可独立运行的生成能力，旧发布仍按现行规则检查，待 05 一次切换全部强制入口。
 

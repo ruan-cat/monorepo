@@ -1,6 +1,6 @@
 # 退役 Registry 并保留一键发布 · 风险
 
-后续按 [任务清单](tasks.md) 记录验证结果，见 [系列交接与实施顺序](../01-26-1231-query-skills-from-github/handoff.md)。
+后续按 [任务清单](tasks.md) 记录验证结果，见 [系列交接与实施顺序](../26-1231-01-26-1231-query-skills-from-github/handoff.md)。
 
 兼容基线 a1868a37 的 CI 52859642622、旧检查 52859642674、Release 52860378726 成功。Windows 7+24，莱卡云两组和 SSH 均 0，Magpie 8 直连及 7 目标一致，Codex 21.19.0 信任续期、命中 1/0。npm 验收见 02。GitHub dev/main protected=false、有效规则空。可见跨仓搜索排除本仓后 14 处命中，历史资料保留，common 的现行通用提示词已在 0f6fb19f 迁往目录与 MCP。已安装旧发布入口须用切换候选执行。不可见私有脚本未知。
 
