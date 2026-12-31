@@ -122,24 +122,9 @@ git log --oneline -4
 - [ ] 所有提交信息符合规范
 ````
 
-## 主会话生成的启动脚本 (`execute-git-commit.sh`)
+## 启动
 
-```bash
-#!/bin/bash
-
-unset CLAUDECODE
-
-export ANTHROPIC_AUTH_TOKEN="sk-ant-xxxxx"
-export ANTHROPIC_BASE_URL="https://api.minimaxi.com/anthropic"
-export ANTHROPIC_MODEL="MiniMax-M2.5-highspeed"
-
-claude -p \
-  --permission-mode bypassPermissions \
-  --tools default \
-  --output-format json \
-  --append-system-prompt "你是 unattended coding agent。不要反问。先读 git-commit-plan.md，再执行，再验证，完成后退出。" \
-  "按 git-commit-plan.md 完成 4 个 git 提交，并把执行摘要写入 execution-log.md。"
-```
+按 [Pi CLI](method-b-independent-session.md) 交付已授权的执行计划，共享索引只允许一个写者。
 
 ## 执行结果
 
@@ -162,6 +147,6 @@ b07ec868 🐳 chore(admin): 更新文档和日志中间件
 
 1. **详细的执行计划**：每个提交都有明确的文件列表、提交信息和验证步骤
 2. **文件方式提交仍然有价值**：使用 `git commit -F commit-msg-x.txt` 依然能避免中文提交信息在终端拼接时出现乱码或转义问题
-3. **子会话必须是执行代理**：启动命令显式使用 `-p`、`--permission-mode bypassPermissions`、`--tools default`
+3. 子会话仅获得任务必需的工具和权限。
 4. **逐步验证**：每个提交后验证工作树状态
 5. **显著的 token 节省**：通过委托给更便宜的模型，节省了 65% 的 token

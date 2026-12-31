@@ -1,6 +1,8 @@
 # OpenCode 裸启动参考
 
-本文件是方案 D 的直接启动参考。它使用 OpenCode 自己的默认模型选择链，不配置 Anthropic provider，也不把 OpenCode 包装成 Claude Code。
+候选和示例不代表授权。Claude 系列只在用户明确点名模型时可用，自动选择或失败回退须确认实际型号并排除该系列。
+
+本文件是方案 D 的直接启动参考。它使用 OpenCode 自己的默认模型选择链，不配置 Anthropic provider，先核实默认模型符合选型要求。
 
 ## 先选 shell
 

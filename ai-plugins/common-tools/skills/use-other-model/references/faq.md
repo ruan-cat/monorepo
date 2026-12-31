@@ -31,27 +31,19 @@
 
 一旦子会话开始反问、泛泛总结、只给建议不执行，方案 B 的 token 优势和执行价值就会大幅下降。
 
-## Q4: 为什么默认改用 `--permission-mode bypassPermissions`?
+## Q4: 如何启动和续接 Pi？
 
-因为方案 B 的目标就是让子会话一次性进入可编辑、可执行、可验证状态。
+见 [Pi 独立会话](method-b-independent-session.md)。
 
-如果仍把权限放在“临场试错”层面，主代理每次都要花时间调参，反而破坏了这项技能的价值。
+## Q5: 模型无法确认时能自动改道吗？
 
-## Q5: 什么时候还可以退回 `--dangerously-skip-permissions`?
-
-只有在以下条件同时满足时：
-
-1. 先用 `claude --help` 确认当前环境不支持 `--permission-mode`
-2. 任务环境本身是受控沙箱
-3. 主代理在执行日志中记录了为什么退回兼容模式
-
-它应该是兼容回退，不是新的默认值。
+不能。先确认实际型号和授权范围。
 
 ## Q6: 如果用户没有配置 API 密钥怎么办？
 
 1. 如果选择方案 C，向用户索要必要的 provider、endpoint 和模型配置
 2. 如果选择方案 D，先使用 OpenCode 自身默认模型，不把 API key 当成必需前置条件
-3. 如果显式 provider 仍不可用，回退到直接执行或方案 B，记录失败层级
+3. 如果显式 provider 仍不可用，仅在用户未限定渠道且授权覆盖时改由主代理或方案 B 执行，记录失败层级
 4. 不要强推其他模型，也不要把方案 C 自动改写成方案 D
 
 ## Q7: 前端任务为什么不能只看 `build/test`?
@@ -96,7 +88,7 @@
 
 按 `failure-routing.md` 分流：
 
-1. 启动失败 → 检查 `claude --help` 或 `opencode --help`、参数、环境变量
+1. 启动失败 → 按所选工具检查 `pi --help` 或 `opencode --help`。
 2. 方案 C provider 层失败 → 区分配置未注入、认证拒绝、endpoint 或模型名不可用、宿主安全策略拒绝注入
 3. 方案 D 默认模型层失败 → 读取原始 JSONL，区分默认模型选择、变体不可用或 OpenCode 配置问题
 4. 执行失败 → 看 JSON 结果、execution log、stdout/stderr

@@ -2,7 +2,7 @@
 
 ## 定位
 
-`use-other-model` 是一个可独立分发的多模型委托路由 skill。它帮助主代理在 OpenCode、Claude Code、MCP 与其他模型/provider 之间选择合适路径，并通过 preflight、任务合同、弱模型降维执行和独立验证保留可复核证据。
+`use-other-model` 是一个可独立分发的多模型委托路由 skill。它帮助主代理在 OpenCode、Pi CLI、MCP 与其他模型/provider 之间选择合适路径，并通过 preflight、任务合同、弱模型降维执行和独立验证保留可复核证据。
 
 **执行真值以 `SKILL.md` 和当前 `references/` 为准。** 本 README 只提供安装后导航，不维护第二套流程。
 
@@ -65,7 +65,7 @@ use-other-model/
 - 可以冻结读写范围、验证命令和完成条件的执行任务；
 - OpenCode provider/model、variant、默认/headless 链路检查；
 - 独立验证、蓝军复核或安全审计；
-- 需要在 MCP、Claude Code 独立会话、OpenCode provider 与默认内部模型之间选路。
+- 需要在 MCP、Pi CLI 独立会话、OpenCode provider 与默认内部模型之间选路。
 
 不适合：
 
@@ -79,7 +79,7 @@ use-other-model/
 | 路径                      | 用途                                            |
 | ------------------------- | ----------------------------------------------- |
 | A：MCP                    | 简单任务、单次工具调用                          |
-| B：独立 Claude Code 会话  | 多步骤编码、批量操作、独立读写与验证            |
+| B：独立 Pi CLI 会话       | 多步骤编码、批量操作、独立读写与验证            |
 | C：OpenCode provider      | 显式 provider/API key/baseURL/`provider/model`  |
 | D：OpenCode 默认/headless | 默认模型链路、未指定 `--model` 的 headless 调用 |
 | E：宿主原生子代理         | 宿主原生 Task/Agent 工具且支持指定模型          |
@@ -169,7 +169,6 @@ use-other-model/
 │   ├── failure-routing.md
 │   ├── method-a-mcp-tools.md
 │   ├── method-b-independent-session.md
-│   ├── claude-code-launch-templates.md
 │   ├── opencode-provider-launch-templates.md
 │   ├── opencode-headless-launch-templates.md
 │   ├── frontend-browser-verification-template.md
@@ -183,7 +182,6 @@ use-other-model/
 └── scripts/
     ├── smoke-opencode-provider.ps1
     ├── smoke-opencode.ps1
-    ├── smoke-claude-no-window.ps1
     └── launch-opencode-headless.ps1
 ```
 

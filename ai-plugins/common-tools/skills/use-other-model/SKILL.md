@@ -2,23 +2,22 @@
 name: use-other-model
 description: >-
   Use when the user or agent asks to delegate work to another model/provider
-  such as OpenCode, Claude Code, MiniMax, Gemini, or an independent reviewer;
+  such as OpenCode, Pi CLI, MiniMax, Gemini, or an independent reviewer;
   when the goal is token savings, batch or multi-file work, a task expected to
   run longer than 5 minutes, independent verification or security audit,
   model-tier routing, provider/model identity checks, OpenCode default/headless
   model checks, or choosing between MCP tools, a host-native subagent, an
-  independent Claude Code session, OpenCode provider mode, and OpenCode
+  independent Pi CLI session, OpenCode provider mode, and OpenCode
   default/internal-model mode.
   当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、
   独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查，
-  或需要在 MCP、宿主原生子代理、独立 Claude Code、OpenCode provider 模式与默认内部模型之间选择时使用。
+  或需要在 MCP、宿主原生子代理、独立 Pi CLI、OpenCode provider 模式与默认内部模型之间选择时使用。
   Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。
   从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。
   用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。
   用户点名 Pi SDK 纯文本快速委托、DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。
-  单个独立支线或后台委托先走固定委托流程。分批并行或喜鹊模型快速选型读独立支线规则。其他未指定路径的任务仍走方案 B。点名 dsh 或 pi 时按已验证的喜鹊地址拼法启动，密钥只来自当次环境。
-  方案 B 下，至少两路结果必须互相质疑且窗口可见时，主代理主动开可见的交互式 Claude Code 队伍，走喜鹊旗舰。单独的 claude -p 仍是工人。
-  On route B, when two or more results must challenge each other and a person can see the window, the main agent opens an interactive Claude Code team on a Magpie flagship model. A standalone claude -p stays a worker.
+  单个独立支线或后台委托先走固定委托流程，获准外部执行时默认 Pi CLI。分批并行或喜鹊模型快速选型读独立支线规则。
+  交叉质疑、双向互评、Pi 与 Pi 交叉验证、independent peer review and rebuttal across Pi sessions.
   仅要求拟定只读执行任务包、暂不启动代理时也用本技能，只交付任务包，不启动执行。
 user-invocable: true
 metadata:
@@ -29,6 +28,8 @@ metadata:
 # Use Other Model
 
 ## 先判断是否需要调度
+
+**所有路径先过滤模型。** Claude 系列仅用户当次明确点名模型时可经其他获准工具和渠道使用。自动选型、榜单、继承、默认组、失败回退均排除它。无法确认实际模型或组内范围时先核实，无法排除则不用该候选。兼容协议不等于模型身份。工具停用规则优先于指定命令和旧模板。
 
 **先分派，再查表或文件。** 不等用户说「独立」「并行」。先排除下文限制。按用户要的结果分组，包含「还有」「顺便看下」的事。两组各要匹配或计算再判断，去掉一组另一组仍能做，就满足两项多步核验。能用一个脚本做完、只读、要求省钱都不取消分工。
 
@@ -107,14 +108,14 @@ metadata:
 | 用户信号                                    | 进入                                                                   |
 | :------------------------------------------ | :--------------------------------------------------------------------- |
 | 单次 MCP 调用                               | A：`references/method-a-mcp-tools.md`                                  |
-| 独立 Claude Code 会话、`claude -p`          | B：`references/method-b-independent-session.md`                        |
+| 单个快速委托、独立会话、后台任务            | B：[Pi CLI](references/method-b-independent-session.md)                |
 | 指定了 OpenCode provider / model            | C：`references/opencode-provider-launch-templates.md`                  |
 | OpenCode 默认模型、headless、没写 `--model` | D：`references/opencode-headless-launch-templates.md`                  |
 | Cursor Task 子代理、要指定模型              | E：`references/cursor-host-subagents.md`                               |
 | 从外部委托 Cursor / Grok Build              | Grok Build CLI：`references/grok-build-cli.md`                         |
 | 点名 Pi SDK 快速委托或批量处理纯文本        | [Pi SDK](references/pi-batch.md)                                       |
 | 点名 dsh、deepseek-harness、`pi -p`         | `references/dsh-pi-magpie-gate.md`                                     |
-| 方案 B 下，两路结果需互相质疑且窗口可见     | 「交互式 Claude 队伍」                                                 |
+| 两路结果需交叉质疑、互评                    | [双向互评](#双向互评)                                                  |
 | 弱模型执行已经压平的清单                    | `references/weak-executor-contract.md`                                 |
 | 失败、重试、验收                            | `references/failure-routing.md`、`references/evidence-verification.md` |
 
@@ -122,7 +123,7 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 
 从任意宿主把 Cursor / Grok Build 当作执行代理时，先运行 `grok usage` 或 `grok usage --json`，确认仍有可用额度后，再在后台启动 `grok`，固定传入 `--model 'grok-4.7[fast=true]'` 和 `--effort xhigh`。额度用尽或无法确认时不启动，并说明原因；不自动开启付费。单次任务走无头模式，需要在同一会话双向通信时走 `grok agent stdio`。按 [Grok Build CLI](references/grok-build-cli.md) 冻结工具范围和轮次预算，核对原始进程的终态后再独立验收产物。只有用户明确要求可见桌面操作时才走桌面，优先复用已打开的窗口。
 
-默认方案 B：已获外发授权且没有命中其他路由时，走方案 B（Claude Code 走喜鹊）。单独的 `claude -p` 默认模型是 `group/super`。「交互式 Claude 队伍」三条同时成立时，主代理改开可见的交互式 lead，默认模型改为喜鹊旗舰档。用户当次点名执行载体或路径时按路由表执行。
+未指定路径的外部委托默认 B。Pi 与 DeepSeek Harness 同样适用时优先 Pi。保留用户指定的受支持工具和渠道。永久停用 Claude Code（包括 `claude -p`、交互队伍及失败回退），点名该工具时说明停用，不运行、不自动改写旧任务。
 
 ## 子代理数量与模型层级
 
@@ -134,7 +135,7 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 
 已有明确的独立采证任务时按上方步骤直接派单，不要求用户选择模型。只有业务意图确实无法区分「多个廉价执行」和「一个强模型排查」，且会改变费用或授权时，先问清这一项再启动。
 
-方案 B 的 Windows 和 Bash 启动模板必须带 `--append-system-prompt`。系统提示写给子会话：读完任务包后立刻执行其中的命令，做完就退出，不要停下来等下一步。用户提示的第一句写要做的事，例如「执行任务包中的命令」。第一句不要写成「不要读某某文件」，否则子会话会拒绝读文件。细节见 `references/claude-code-launch-templates.md`。
+子会话提示首句写明具体动作，要求执行完按合同回复并退出。不得再委托。
 
 ## 核心原则
 
@@ -172,7 +173,7 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 - 可并行的独立子任务。
 - 独立验证、蓝军复核或安全审计。
 - OpenCode provider/model、默认模型、variant、headless 链路检查。
-- 需要在 MCP、Claude Code 独立会话与 OpenCode 路径之间做选择。
+- 需要在 MCP、Pi CLI 独立会话与 OpenCode 路径之间做选择。
 
 ### 不适合
 
@@ -181,42 +182,18 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 - 无法列出读写范围、验收命令或完成条件的任务。
 - 把复杂根因、安全判断、架构取舍或最终合并决定下放给弱执行模型。
 
-用户已经给出完整 `opencode run` / `claude -p` / `skills add` 命令时，默认尊重原命令，不为了“更稳”自动扩张成 wrapper、agent team、发布流程或同步 fallback。
+用户给出完整的受支持命令时尊重原命令，不扩展为包装器、队伍、发布或同步回退。
 
-## 交互式 Claude 队伍
+## 双向互评
 
-本节适用于选中方案 B 的任务。
-
-本节由人正在用的这场会话里的主代理执行。技能文件不会自己启动进程。主代理不绑定某一种桌面或云端 harness。用户没写出功能名，也没写出「开队伍」，都不是跳过本节的理由。
-
-三条同时成立才开可见的交互式 lead：
-
-1. 至少两路可以并行的工作。
-2. 一路的结果必须被另一路质疑或对照之后，才能进入最终答案。各写各的文件、互不引用，不算这一条。
-3. 人看得到即将打开的窗口。没有可见终端时，这一条不成立。
-
-缺任何一条就走 `claude -p`，或当前 harness 自己的子任务。不要为了凑队伍把独立改文件升成 lead。三条已经成立时直接开，不要再用「先问再派」把这场队伍停住。先按下面的目录对上旗舰 id，再用一句话说为什么这次要开，并带上这个 id。不再问第二次。
-
-启动的是可见的交互式 `claude`，参数里没有 `-p` / `--print`。只在这个进程上设置 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`，不写进 `~/.claude/settings.json`。窗口必须可见。后台模板的 `-WindowStyle Hidden` 和 stdout 重定向只用于 `claude -p`。Windows 上没有 tmux 时队友留在这个可见终端的进程内，不要改成分屏。
-
-`-p` 不能升成 lead。2026-12-11 的探测：`-p` 加上这个环境变量后，模型文本可以声称队友已回复，但 `~/.claude/teams/` 没有新目录。模型自述不是队伍证据。证据是这场 lead 新建的 team 目录，或它留下的任务列表。
-
-渠道仍是方案 B。`--setting-sources local`。源站只写 `https://magpie.ruan-cat.com`。按方案 B 的本机或云端规则取得密钥，只向本次执行注入。这次执行结束前留在那里，供这场 lead 和后续 `-p` 继承。不写入 `~/.claude/settings.json`，不写入启动脚本，不写进仓库。`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 只设在 lead 那个进程上。这场执行里的 lead 和 `-p` 都结束后，清理本次临时注入，不删除用户原有环境变量。四个模型变量写同一个 id：`ANTHROPIC_MODEL`、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`。
-
-lead 默认是喜鹊旗舰档：kimi、deepseek pro、minimax M4、glm 5.4。启动前在本机请求 `GET https://magpie.ruan-cat.com/v1/models`，请求头 `x-api-key` 用当次密钥。这是目录地址，可以带 `/v1/models`。`ANTHROPIC_BASE_URL` 仍然只写源站。不要把响应或密钥写入仓库，也不要为了查目录改走 dsh 或 pi。用户没点名时按上面四档的顺序对 id：某一档只接受对得上该档、且 id 不含 `flash` 的项。该档对上多条时，用这一档里字典序第一条，并在那一句原因里写出选中的 id。四档都对不上就停，写出相近 id。不要改填 `group/super`，也不要改填 flash。用户点名时四个变量一起换成那个 id。
-
-同一场交互式进程里的队友用这套旗舰变量。单独的 `claude -p` 仍是：用户没点名就用 `group/super`。便宜工人在队伍外面另开 `-p`。
-
-首条消息写进任务目录的文本文件，内容包含要开的队友、各自负责的范围、交回候选结论。队友不要改同一个文件。Windows 上再写一个不含密钥的启动脚本，用变量把整段消息交给 `claude --setting-sources local`。然后开一扇可见的 `powershell` 执行该脚本，并保持窗口。不要用 `Start-Process -ArgumentList` 直接传带空格的消息：PowerShell 5.1 会拆开，对方只能看到第一个词。脚本路径含空格时，把引号写进对应参数本身。Linux 上在人正在看的终端里执行同一条 `claude`，没有 `-p`。
-
-lead 交回的是候选。最终验收仍由这场主会话的主代理做。主代理收不到队伍内部的实时消息，只在 lead 结束后收结果。
+需要互相质疑时保留两条独立上下文。多路核验优先符合要求的宿主原生子代理，外部互评默认两个 Pi CLI 会话。同一工具、同一型号均可。按 [双向转交与验收](references/method-b-independent-session.md) 并行独答、交换原始意见、回应质疑，由主代理独立裁决。即使初答一致也要互评。普通并行核验不自动增加轮次。无需可见窗口。
 
 ## A-E 路由
 
 | 路径                          | 适用场景                                         | 最低证据                                                       |
 | ----------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
 | **A：MCP 工具**               | 简单任务、单次调用                               | connector/tool、实际参数、真实结果                             |
-| **B：独立 Claude Code 会话**  | 多步骤编码、批量操作、需要独立读写与验证         | 实际命令、工作目录、permission/tools、原始输出、退出码         |
+| **B：独立 Pi CLI 会话**       | 多步骤编码、批量操作、需要独立读写与验证         | 实际命令、工作目录、permission/tools、原始输出、退出码         |
 | **C：OpenCode provider 模式** | 显式 provider、API key/baseURL、`provider/model` | provider/model/variant/session、认证链路、结构化事件、退出原因 |
 | **D：OpenCode 默认内部模型**  | 默认模型 smoke check、headless、未指定 `--model` | 默认选择链、variant/session、可观察到的实际模型身份、原始事件  |
 | **E：宿主原生子代理**         | 宿主原生 Task/Agent 工具且支持指定模型           | 子代理类型、实际模型身份、任务封包、原始返回与退出状态         |
@@ -229,7 +206,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - E 的返回仍然是 `AGENT_PROPOSED_*` 候选状态；异步（后台运行 + 完成通知）委托不减少主代理的验收义务，主代理收到完成通知后必须立即执行验收。
 - “模型可发现”不等于“本次 session 已选中”。同名模型需要区分 `provider/model`。
 - A-E 是调用路径，不代表模型强度。复杂诊断、安全审计和最终判断仍交给强模型/主代理。
-- 点名 dsh 或 pi 不是新的默认字母路径。Pi SDK 快速委托见 [纯文本路径](references/pi-batch.md)。原 CLI 路径只读 `references/dsh-pi-magpie-gate.md`，并使用那里已经验收的地址拼法。不要自行在源站后面加 `/v1`，也不要换一套网关。
+- Pi SDK 纯文本批次见 [纯文本路径](references/pi-batch.md)。喜鹊 CLI 配置见 [Pi 和 dsh](references/dsh-pi-magpie-gate.md)。
 - 方案 B、C、D 和 dsh/pi 都按当前 shell 选整套写法：赋值、找命令、临时目录、传参、停进程、读 JSON。不要只改第一行赋值，后面仍抄另一种 shell。PowerShell 不跑 bash 的 `export` 和 `/tmp`。bash 不跑 `$env:` 和 `pwsh -File`，除非这次环境里真有 `pwsh`。
 
 详细能力合同、角色边界和身份等级见 [`references/delegation-contract.md`](references/delegation-contract.md)。
@@ -333,14 +310,14 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 方案 B 是 unattended coding agent，不是普通问答会话：
 
 - 先写 context packet，再启动子会话。
-- 子会话要能读文件、改文件、运行冻结的验证命令、写 execution log，然后退出。
+- 仅已授权的编码任务需要子会话能读文件、改文件、运行冻结的验证命令、写 execution log，然后退出。
 - 弱模型使用方案 B 时，仍然只拿主代理生成的 Weak Executor Packet，不把完整 SKILL / references 交给它自行解释。
 - 默认启动模板、浏览器验收模板和详细执行契约按需读取：
   - [`references/method-b-independent-session.md`](references/method-b-independent-session.md)
-  - [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md)
+  - [`references/dsh-pi-magpie-gate.md`](references/dsh-pi-magpie-gate.md)
   - [`references/frontend-browser-verification-template.md`](references/frontend-browser-verification-template.md)
 
-本机执行已授权的喜鹊任务时优先读取 `MAGPIE_KEY`，Windows 当前进程未继承时再查当前用户的同名环境变量，缺失时用平台提问框询问配置位置。云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停）。确认凭据可用后才启动第一个进程。三条同时成立时，第一个进程是「交互式 Claude 队伍」里的可见 `claude`，无 `-p`、无 `-WindowStyle Hidden`，模型用喜鹊旗舰档。任一条件不成立时，第一个进程才是 `claude -p`。同次执行复用，云端下一次执行重新问。只向当次调用进程传递凭据，不回显、不写入项目。方案 B 用 `--setting-sources local` 避开用户设置对 base URL 的覆盖，地址只写源站 `https://magpie.ruan-cat.com`。进程树清理只结束本次 PID 树（Windows 记 PID 后 `taskkill /PID /T`，Linux 只对独立进程组发信号），不按进程名扫全机。Windows 上 `claude -p` 的 `Start-Process` 必须带 `-WindowStyle Hidden`。无控制台宿主里少了它，每个后台 `claude.exe` 都会弹出一扇空黑窗。交互式 lead 不用这套后台模板，见「交互式 Claude 队伍」。批量瘦启动套（带 `--bare`）只在任务包写明「批量小任务」或「瘦启动」时用，不是默认。细节见 [`references/claude-code-launch-templates.md`](references/claude-code-launch-templates.md) 与 [`references/environment-variables.md`](references/environment-variables.md)。
+本机执行已授权的喜鹊任务时优先读取 `MAGPIE_KEY`，Windows 当前进程未继承时再查当前用户的同名环境变量，缺失时用平台提问框询问配置位置。云上 `dshsvc` 走 QQ 私聊交互（出站 `dsh-admin-dm` + 入站 `dsh-admin-key-read`，有限轮询超时即停）。确认凭据可用后才启动第一个进程。同次执行复用，云端下一次执行重新问。只向当次调用进程传递凭据，不回显、不写入项目。清理仅限本次已核实 PID 树或独立进程组。Windows 后台启动用 `-WindowStyle Hidden`。见 [环境变量](references/environment-variables.md)。
 
 ### Launcher 复杂度红线
 
@@ -350,7 +327,6 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 - 无直接命令失败证据就引入 `ProcessStartInfo`、异步管道、手工引号协议或自定义状态机。
 - launcher 自己伪造 `result.json` 的 success/blocked/partial 状态。
 - 把脱敏、批量 kill、cleanup、长期状态写入 launcher。
-- 把 `ANTHROPIC_MODEL` 当成所有 Claude Code 任务的通用硬门禁。
 
 只有“标准模板已真实失败 + 原始 stdout/stderr/退出码可复现 + 新代码与失败证据一一对应”时，才允许突破红线。
 
@@ -412,7 +388,7 @@ lead 交回的是候选。最终验收仍由这场主会话的主代理做。主
 
 - **弱执行模型编译** → `references/weak-executor-contract.md`
 - **A：MCP** → `references/method-a-mcp-tools.md`
-- **B：Claude Code 独立会话** → `references/method-b-independent-session.md` + `references/claude-code-launch-templates.md`
+- **B：Pi CLI 独立会话与互评** → [执行步骤](references/method-b-independent-session.md)
 - **C：OpenCode provider** → `references/opencode-provider-launch-templates.md`
 - **D：OpenCode 默认/headless** → `references/opencode-headless-launch-templates.md`
 - **E：Cursor 宿主 Task** → `references/cursor-host-subagents.md`

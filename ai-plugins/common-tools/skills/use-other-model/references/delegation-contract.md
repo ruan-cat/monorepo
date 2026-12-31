@@ -103,7 +103,7 @@ retry_limit: 1
 | 路径                 | 必须记录                                                                                 | 能证明                                     | 不能证明                                                 |
 | -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
 | A：MCP               | connector/tool、实际参数、结果                                                           | 指定 MCP 工具真实返回结果                  | 外部 CLI/provider/model 可用                             |
-| B：Claude Code       | 实际 `claude` 命令、工作目录、permission/tools、显式模型（若有）、原始输出、退出码       | 会话真实启动并执行了记录中的动作           | 子会话自报成功等于任务通过                               |
+| B：Pi CLI            | 实际命令、目录、provider/model、工具权限、独立会话标识                                   |
 | C：OpenCode provider | provider/model、variant、session、工作目录、认证链路存在性、实际命令、原始事件、退出原因 | 指定 provider/model 链路按记录身份运行     | 同名模型的其他 provider 也可用；退出码 0 等于任务成功    |
 | D：OpenCode 默认模型 | 默认模型选择链、variant/session、工作目录、结构化事件暴露出的实际 provider/model（若有） | 默认链路真实启动；事件明确时可记录实际身份 | 省略 `--model` 时凭昵称猜 provider；模型可发现等于已选中 |
 | E：宿主原生子代理    | 子代理类型、实际模型身份（不可选模型时如实记录）、任务封包、原始返回与退出状态           | 原生子代理真实运行并返回了记录中的结果     | 不可选模型时伪造模型层级；返回即任务通过（仍是候选状态） |
@@ -225,7 +225,7 @@ dsh 与 pi 不在上表里。用户点名它们时，执行真值只有 `dsh-pi-
 
 原则：先运行官方、最小、可观察的命令，再谈包装。
 
-- 方案 B：按 `claude-code-launch-templates.md` 的最小 `claude -p` smoke check。
+- 方案 B：按 `dsh-pi-magpie-gate.md` 做获准的最小冒烟，核对终态和输出。
 - 方案 C：按 `opencode-provider-launch-templates.md` 显式指定 `provider/model`。
 - 方案 D：按 `opencode-headless-launch-templates.md` 使用默认模型链路。
 

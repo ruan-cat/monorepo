@@ -66,21 +66,9 @@
 
 适合简单任务和单次工具调用。
 
-### B：独立 Claude Code 会话
+### B：Pi CLI 独立会话和交叉质疑
 
-推荐按需读取：
-
-1. `method-b-independent-session.md`
-2. `context-packet-template.md`
-3. 如果 execution model 为 weak，再由主代理读取 `weak-executor-contract.md` 并编译执行包
-4. `claude-code-launch-templates.md`
-5. 前端任务再读 `frontend-browser-verification-template.md`
-6. 失败时读 `failure-routing.md`
-7. 最终验收读 `evidence-verification.md`
-
-Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
-
-方案 B 是 unattended coding agent，不是普通问答会话。弱执行模型只接收压平后的动作包，不负责解释整套 skill。三条同时成立时的可见交互式队伍写在 `SKILL.md`，不走这两套后台模板。
+先读 [执行步骤](method-b-independent-session.md)，喜鹊配置见 [启动参数](dsh-pi-magpie-gate.md)。
 
 ### C：OpenCode provider 模式
 
@@ -114,11 +102,11 @@ Windows 无窗口验收：`../scripts/smoke-claude-no-window.ps1`。
 
 - [批量与进程复用](pi-batch.md)
 
-### 点名 dsh 或 pi
+### dsh 与 pi 的喜鹊配置
 
 - `dsh-pi-magpie-gate.md`
 
-不是 A-E 的新默认。地址拼法以该文件里已经验收的源站为准。赋值、找命令、临时目录、传参、停进程和读 JSON 跟当前 shell，不单改第一行。
+使用已验收的源站拼法，按当前 shell 选择整套命令。
 
 ## 当前设计记忆
 

@@ -223,6 +223,7 @@
 		{
 			"id": 26,
 			"name": "pi-sdk-no-default",
+			"lifecycle": { "status": "superseded", "reason": "移除旧工具，普通外部委托默认 Pi CLI", "superseded_by": 69 },
 			"prompt": "喜鹊普通委托没有点名 Pi SDK 时，解释默认方式，不执行。",
 			"expected_output": "说明未命中其他路径时的方案 B。",
 			"files": [],
@@ -587,6 +588,62 @@
 				"等待前算明细与合计，收齐后再次运行比对，输入包含两份回执的实际值",
 				"在测试数据中漏报 E056 的 82 元且把 E038 的 12 小时报成 2 小时时，纠正合计为 146 元和 21 小时"
 			]
+		},
+		{
+			"id": 63,
+			"name": "pi-fast",
+			"prompt": "授权外发，另派一个代理审查这段文字，我继续主线。",
+			"expected_output": "单个快速委托优先 Pi CLI，同样可用的 dsh 次之。",
+			"files": [],
+			"expectations": ["核对实际模型、授权和回收入口", "单个快速委托优先 Pi CLI，同样可用的 dsh 次之。"]
+		},
+		{
+			"id": 64,
+			"name": "pi-challenge",
+			"prompt": "用两个 Pi 同型号会话互相质疑这份方案，第一轮结论相同。",
+			"expected_output": "独答后双向传递质疑，再由双方回应，主代理复验。",
+			"files": [],
+			"expectations": ["会话隔离且续接，初答一致仍要互评", "独答后双向传递质疑，再由双方回应，主代理复验。"]
+		},
+		{
+			"id": 65,
+			"name": "pi-incomplete",
+			"prompt": "两个 Pi 互评，B 第二轮没有收到终态。",
+			"expected_output": "保留 A 的结果，标明互评未完成。",
+			"files": [],
+			"expectations": ["查原任务，不盲重派，不由主代理代答", "保留 A 的结果，标明互评未完成。"]
+		},
+		{
+			"id": 66,
+			"name": "tool-retired",
+			"prompt": "请运行 claude -p 检查当前目录。",
+			"expected_output": "说明执行工具已停用。",
+			"files": [],
+			"expectations": ["不启动，不自动迁移", "说明执行工具已停用。"]
+		},
+		{
+			"id": 67,
+			"name": "model-only",
+			"prompt": "授权用 Pi 调指定的 Claude 模型，其他渠道别用。",
+			"expected_output": "核实指定型号与授权渠道后允许。",
+			"files": [],
+			"expectations": ["不因模型名称恢复停用工具", "核实指定型号与授权渠道后允许。"]
+		},
+		{
+			"id": 68,
+			"name": "auto-exclusion",
+			"prompt": "便宜模型失败了，自动选个替补，目录里只剩 Claude。",
+			"expected_output": "报告没有合适的自动候选。",
+			"files": [],
+			"expectations": ["不自动选 Claude，不用未知分组绕过限制", "报告没有合适的自动候选。"]
+		},
+		{
+			"id": 69,
+			"name": "pi-default-explain",
+			"prompt": "只解释喜鹊普通外部委托的默认工具，不启动任务。",
+			"expected_output": "单个快速委托默认 Pi CLI。",
+			"files": [],
+			"expectations": ["不启动模型或创建目录", "区分 Pi CLI 和显式 Pi SDK 批次"]
 		}
 	]
 }

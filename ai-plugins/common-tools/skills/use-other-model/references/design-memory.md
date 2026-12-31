@@ -152,26 +152,17 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 所以执行真值是当前会话清单。`references/cursor-host-subagents.md` 只保存核对过的快照和「禁止顶替」这条不容易漂移的规则。
 
-## 12. 为什么方案 B 不能只靠进程环境变量
+## 12. Pi 会话隔离
 
-2026-11-28 实测确认：只改进程里的 `ANTHROPIC_BASE_URL` 打不到喜鹊。原因是 `~/.claude/settings.json` 的 `env` 会盖过当前进程的同名变量，命令行临时写入的地址根本没有发出去。
+单个外部任务默认使用 Pi CLI。互评保留两份独立历史，批处理的单题内存会话不承担多轮续接。
 
-因此：
+## 13. dsh 与 pi 的地址
 
-- `--bare` 挡不住这份用户设置，仍会读到旧网关并返回中文 403「此 API Key 已过期」。
-- 方案 B 必须用 `--setting-sources local` 避开用户设置，才能把喜鹊源站地址发出去；`ANTHROPIC_BASE_URL` 只写 `https://magpie.ruan-cat.com`，客户端自己补 `/v1`。
-- 不指定模型时，请求体里的模型会变成 `claude-opus-5-5`，喜鹊目录里没有这个 id；必须显式把模型设成渠道模型，四个模型变量写同一个值。
-- 单独的 `claude -p` 默认渠道模型选 `group/super` 超级组，不绑死单一具体渠道（如早期实测用的 `catpaw/deepseek-v4-pro`）。2026-11-29 实测 `claude -p --model group/super` 在喜鹊返回退出码 0、`modelUsage` 含 `group/super`；超级组由网关聚合多模型，避免单一渠道下线或涨价时整体失效。用户在任务里点名别的渠道模型时，四个变量一起换。交互式 lead 不用这一档，见第 16 节。
-
-对应执行真值：`references/claude-code-launch-templates.md`、`references/environment-variables.md`。
-
-## 13. 为什么 dsh 和 pi 不能抄方案 B 的地址
-
-2026-12-08 先按文档核对，再在 Linux 上用 MiniMax Flash（目录 id `auto/minimax-m3.1-flash`）各跑了一次只回复 `ok` 的请求。Claude Code `2.1.337`、pi `1.8.0`、npm `dsh` `0.2.2-rc.5` 都在源站 `https://magpie.ruan-cat.com` 上退出码 0。pi 把源站写成带 `/v1` 时得到 404，因为客户端还会再补 `/v1/messages`。dsh `0.2.2-rc.5` 没有导出 `dsh-llm-pi-ai/provider`，提供方要写在 `llm-pi-ai` 行的 `providers` 里。
+喜鹊两款 CLI 均自行补路径。Pi 源站加 `/v1` 曾导致 404。dsh 配置见 [CLI 验收](dsh-pi-magpie-gate.md)。
 
 另外，headless 不在命令行上选模型，出厂配置也不读桌面保存的密钥。桌面登记的 `dsh` 和 npm 全局 `dsh` 共用命令实现，不是同一个可执行文件。`desktop` 这个 profile 名字不属于 npm 全局命令。
 
-因此点名这两条 CLI 时只用这次验收过的源站，不要再加 `/v1`。密钥仍只来自当次环境。默认仍是方案 B。验收机器是 Linux。Windows 与云端 Linux 的旗标相同。分叉不只有赋值：找命令、临时目录、家目录、传参、停进程和读 JSON 都跟当前 shell。方案 B、C、D 同一条规则。
+按渠道和版本核实认证，只给当次进程传递密钥。
 
 对应执行真值：`references/dsh-pi-magpie-gate.md`。
 
@@ -188,25 +179,11 @@ Cursor 每次会话给出的可委托 slug 会变，账号额度也可能拒绝�
 
 ## 15. 为什么 Windows 的 Start-Process 必须带 Hidden
 
-2026-12-11 的现象是：用方案 B 启动 Claude Code 后，桌面上叠着多扇标题为 claude 的空黑窗。
+后台任务使用隐藏窗口，按任务标识和进程状态验收。
 
-`claude.exe` 是 Windows 控制台子系统程序，二进制里没有 `AllocConsole` 这个字符串。方案 B 的 PowerShell 模板用 `Start-Process` 把 stdout/stderr 重定向到文件，又没有 `-WindowStyle Hidden`。代理宿主经常没有自己的控制台。这种组合下，每个 `claude.exe` 都会分到一扇新的可见控制台；输出已经进文件，所以窗口是空的。一次委托起几个进程，就有几扇。
+## 16. 交叉质疑
 
-同一天在 Windows PowerShell 5.1 上的对照：不带 `Hidden` 的 `Start-Process -RedirectStandardOutput`，新增可见控制台数量是 1，窗口标题是 `claude.exe` 的路径；加上 `-WindowStyle Hidden` 后数量是 0，`--version` 仍退出 0，stdout 仍是版本号。长驻的 `cmd.exe ping` 在带 `Hidden` 时同样是 0。因此不需要 `ProcessStartInfo`、异步管道或手工引号。launcher 红线继续有效：这个症状只允许加 `-WindowStyle Hidden`。
-
-对应执行真值：`references/claude-code-launch-templates.md`。验收脚本：`scripts/smoke-claude-no-window.ps1`。这条只约束后台 `claude -p`。可见交互式 lead 见第 16 节，不用 `Hidden`。
-
-## 16. 为什么交互式 lead 用喜鹊旗舰，并且窗口必须可见
-
-2026-12-11 的探测：`claude -p` 即使带上 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`，模型文本也可以声称队友已回复，但 `~/.claude/teams/` 没有新目录。官方说明同样要求交互式会话才会拉起队友。所以 `-p` 保持工人，不能升成 lead。
-
-`Hidden` 加 stdout 重定向会得到一扇空窗口，或者完全看不见。人守不住这场队伍。lead 必须留在可见终端里，环境变量只放在当次进程，不写用户设置。
-
-`group/super` 仍是单独 `claude -p` 的默认，用来避免绑死单一渠道。lead 要的是旗舰判断，所以另用喜鹊旗舰档（kimi、deepseek pro、minimax M4、glm 5.4 这一档）。具体 id 当次从目录对上，触发规则里不写死某一个 id。同一场进程里的队友继承这套变量。便宜工人在队伍外另开 `-p`。
-
-主代理是人正在用的这场会话里的执行者。不把某一种桌面 harness 写成所有任务的方向和验收主体。主动调度可选获准的宿主原生子代理，用户点名其他路径时不得替换。只有选定方案 B 后才判断是否需要交互式队伍。
-
-对应执行真值：`SKILL.md` 的「交互式 Claude 队伍」。
+主代理按任务转交两份独立意见，核实双方回应，不能凭模型声称已经组队判成功。
 
 ## 17. 为什么区分支线数量和写入者数量
 
