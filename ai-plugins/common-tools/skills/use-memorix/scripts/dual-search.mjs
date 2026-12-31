@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
 
 class SearchError extends Error {}
 
@@ -11,7 +12,7 @@ function check(ok, message) {
 }
 
 // Windows 的 pnpm shim 交给 cmd.exe 会二次解释查询文本。只读取入口路径，直接启动 Node。
-function command(cli) {
+export function command(cli) {
 	if (cli !== undefined) {
 		check(isAbsolute(cli) && /\.m?js$/i.test(cli) && existsSync(cli), "--cli 需要现有的绝对 .js 或 .mjs 路径");
 		return [process.execPath, cli];
@@ -153,9 +154,11 @@ function main() {
 	return { project, details, missingRefs, missingIds: missingRefs.map(({ id }) => id), candidates, queries };
 }
 
-try {
-	console.log(JSON.stringify(main()));
-} catch (error) {
-	console.error(error instanceof SearchError ? error.message : "请检查参数、路径及 Memorix JSON 格式");
-	process.exitCode = 1;
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	try {
+		console.log(JSON.stringify(main()));
+	} catch (error) {
+		console.error(error instanceof SearchError ? error.message : "请检查参数、路径及 Memorix JSON 格式");
+		process.exitCode = 1;
+	}
 }

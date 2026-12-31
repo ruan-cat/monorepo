@@ -9,14 +9,23 @@ description: >-
   跨项目找 observation 时，必须先读取依赖技能 pr-ruancat-repo 的 references/target-repos.md，不在本技能写克隆路径。
   日常 search 第一跳不带 --quality（balanced）。原问或指定检索词为零、只有 fuzzy 或详情均不相关时，必须再跑 --quality thorough，然后才能说找不到。禁止把 --quality fast 当作第一跳或当作已经尽力。
   云端 Memorix 写入中断、回执丢失或要跨 Agent 交接时也使用。Agent 托管操作号，用户无需记编号。
+  也用于 Memorix 查历史或写入后本机 Ollama 高负载、向量回填仍在运行的排查与调度。
 compatibility: 依赖技能 pr-ruancat-repo。跨项目 observation 的本机路径只读该技能的 references/target-repos.md。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.7.0"
+  version: "4.8.0"
   dependencies: "pr-ruancat-repo use-other-model"
 ---
 
 # use-memorix
+
+## 本机向量计算先看负载
+
+先核对远程模式和实际 embedding 端点。远端按 [远程操作](references/remote-operations.md) 执行，不回退。本地模式下，先复用本轮已核实的正文和已有报告。已知项目与编号就按来源根读 detail，别重新搜标题。偏好、指定检索和写后验收仍按各自规则。
+
+本机 Ollama 或算力归属不明时，先从技能目录运行 `node scripts/local-budget.mjs`。用户反馈卡顿、CPU 或内存紧张、已有计算、状态不明时先停新增计算。按 [本机调度](references/memory-operations.md#本机调度) 用 `node scripts/local-budget.mjs --` 替换下文可能计算向量的命令前缀 `memorix`。同机串行，单条写入也可能启动跨项目回填。写后先看回执和后台状态，再安排检索。
+
+暂缓时指出已核实内容、未跑的步骤和恢复条件。负载恢复后从缺口续查，不把暂缓算作零命中、验收通过或改用 fast 的理由。下文「自动」只说明读权限。
 
 ## 只读查找的最短路径
 
@@ -26,7 +35,7 @@ metadata:
 node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" --rewrite "<对象和症状 + 1–3 个可能的机制词>"
 ```
 
-原问照抄，改写也保留否定、例外、技术名词和英文报错。机制词只提供线索，想不到不同且忠实的说法就省略 `--rewrite`。不用先手动搜索或等前三条返回。完整标题、标识符和指定检索词直接按 [读取路径](references/memory-operations.md#读取路径) 原样查，偏好、恢复和写后验证走各自入口。
+本机计算时将上面的 `node scripts/dual-search.mjs` 换成 `node scripts/local-budget.mjs -- dual-search`，参数不变。原问照抄，改写也保留否定、例外、技术名词和英文报错。机制词只提供线索，想不到不同且忠实的说法就省略 `--rewrite`。不用先手动搜索或等前三条返回。完整标题、标识符和指定检索词直接按 [读取路径](references/memory-operations.md#读取路径) 原样查，偏好、恢复和写后验证走各自入口。
 
 脚本先查原问 balanced，零有效候选自动同句 thorough，再查一次改写并批量读详情。核对 `details` 正文，证据齐就停。仍缺证时先检查 `queries`，按 [技术补查](references/memory-operations.md#技术补查) 只补缺失步骤，不重跑整条命令。失败保留脱敏报错，权限不足立即停。
 
@@ -217,6 +226,7 @@ node scripts/dual-search.mjs --cwd "<任务 Git 根>" --query "<用户原问>" -
 | `bad-lessons/`                                | 会过期的糟糕经验。先过 README 的新鲜度门  |
 | `references/activation-and-workspace.md`      | 开锁提示词 × 跨工作区的四条走法与失效条件 |
 | `scripts/dual-search.mjs`                     | 当前项目原问、技术改写与批量详情          |
+| `scripts/local-budget.mjs`                    | 本机负载、共享队列检查与单次串行执行      |
 | `scripts/memory-care.mjs`                     | 本地单条检查、原生硬删与向量残留清理      |
 | `scripts/install-mcp.ts`                      | 仅用户明确要求装 MCP 时的配置校准入口     |
 | `fallback/install-mcp.ps1`                    | Windows PowerShell 兜底入口（含 BOM）     |

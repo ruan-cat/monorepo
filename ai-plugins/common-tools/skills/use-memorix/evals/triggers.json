@@ -115,6 +115,16 @@
 			"id": "unrelated-vector-cleanup",
 			"query": "给商品推荐服务的测试向量表做清洁，不涉及记忆工具。",
 			"should_trigger": false
+		},
+		{
+			"id": "memorix-ollama-backfill",
+			"query": "Memorix 写完一条记忆后 Ollama 还在算，帮我看现在能不能接着查历史。",
+			"should_trigger": true
+		},
+		{
+			"id": "unrelated-ollama-inference",
+			"query": "我在用 Ollama 跑小说续写，帮我降低生成时的 CPU 占用。",
+			"should_trigger": false
 		}
 	]
 }
