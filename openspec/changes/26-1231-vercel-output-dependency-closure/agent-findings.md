@@ -1,0 +1,9 @@
+# 影响后续决策的发现
+
+| 状态     | 已知事实与证据                                                                                                                                                                                                                      | 下一次怎样核实                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| resolved | [贡献站业务恢复记录](https://github.com/ruan-cat/notes/blob/1fde74c25c6e2fef5d72b37be3de13e600eb5be0/docs/incidents/26-1230-contributions-runtime-closure.md) 中内联 Octokit、延迟加载 dotenvx 后恢复。两项改动已绕开原始加载路径。 | P2 使用修复前提交复现，修复后只作回归。                              |
+| active   | [旧版 Linux 矩阵](https://github.com/ruan-cat/monorepo/blob/ae43f2d68a006753f862158ce357d57a3a606810/docs/reports/26-1231-vercel-output-symlinks.md#L115-L155) 的 A1 两版均失败，A2 结果分化，A3 两版通过。无完整历史生产文件树。   | P1、P2 复验相对路径与两个实际消费者，禁止直接全仓升级 Node。         |
+| active   | [历史样本](design.md) 中 eams 的三轮修复均有其他变量。旧 API 的共享函数入口和文档站的 OOM 发生在不同阶段。                                                                                                                          | P3 从 11 月原件开始。先记录首错，再按 H1、H3 分开验收。              |
+| active   | [R53](https://github.com/ruan-cat/shadcn-docs-nuxt-production-repro/blob/ce61432681114ae1d2c48abf55fca6322ea9f443/docs/task-artifacts/experiments/R53.md) 的 Windows 样本在复制前已经携带绝对引用。                                 | H2、H4 区分原件和新增断链。保留原文无法自动修复原有绝对路径。        |
+| active   | [云端约定](https://github.com/ruan-cat/common/blob/1ccee493d1d9ee8c4048d4de0e453f3ee3279b2c/.agents/skills/use-cloud-compute/references/handoff.md) 要求区分实际型号与口述名称。当前喜鹊额度与连通性未实测。                        | P1 获取实际执行证据，未经核实不得将其他宿主或渠道计作 Dot 内部任务。 |
