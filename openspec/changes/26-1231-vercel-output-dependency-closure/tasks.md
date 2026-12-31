@@ -20,8 +20,8 @@
 
 ## 1. 试点批次 B0–B2
 
-- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-pilot.md` - P1 在明确启动后先核实 Dot、内部 Astra、喜鹊等模型、云机预算、Git 和浏览器能力。按设计 3.3 逐夹具列出观测位置，先证明错误版本和越界可被检出，再做规模扩展。
-- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-notes.md` - P2 用故障版和恢复版各自冻结的原件重放 A0–A3。按设计 2.1 核实旧版两条边和新版实际可达性，按 3.1 将自然加载与独立合规分列。固定一个探测运行时，两份输入共 48 个观察位置，另列不适用和复用数。
+- [x] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-pilot.md` - P1 在明确启动后先核实 Dot、内部 Astra、喜鹊等模型、云机预算、Git 和浏览器能力。按设计 3.3 逐夹具列出观测位置，先证明错误版本和越界可被检出，再做规模扩展。
+- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-notes.md` - P2 用故障版和恢复版各自冻结的原件重放 A0–A3。按设计 2.1 核实旧版两条边和新版实际可达性，按 3.1 将自然加载与独立合规分列。固定一个探测运行时，两份输入共 48 个观察位置，另列不适用和复用数。
 - [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-eams-nov.md` - P3 从 eams `c5529ec` 的最后一轮 Popper 入手。保留既有九项内联和 `^build`，核实逻辑请求、别名身份与命名导出。按设计 2.2 截取原件，旧版 A2 不适用。原件先失败时记录证伪证据，不将结论外推给 ufo 或 hookable。
 
 ## 2. 历史归因 B2–B4
