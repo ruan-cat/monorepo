@@ -1,9 +1,9 @@
 # 当前快照
 
-- 检查点：2026-12-31，P1 和 P2 已签收，2/17。P3 只复核 eams 11 月最后一轮 Popper，输入 `c5529ec`。
-- 当前任务：`VC-P3-9BB2-01` 已由 Dot 接单。断线先回读原会话、进程和原件，不要重复派发。
-- 最近验证：[P2 真实 CLI](evidence/26-1231-notes.md) 覆盖 48 个位置，旧版 15/24 通过独立检查，恢复版 24/24。未访问生产。
-- 限制：喜鹊暂缓，优先 Dot 原生 Luna。实际 CPU、内存配额未知，串行构建。P3 的旧 CLI 不支持 A2，按不适用记录。
-- 下一步：先验原件、别名和 `placements` 的实际导出，再按复制策略和三态对比。若早于复制失败，保存首错与反证。
+- 检查点：2026-12-31，三项试点完成，3/17。H1 复查 eams 在 8 月与 4 月的历史输入。
+- 在途标记：`VC-H1-9BB2-01` 已由 Dot 接单。恢复时先核查原任务、快照和回执，禁止重复派发。
+- 已验结论：[P1](evidence/26-1231-pilot.md) 可检出静默错版；[P2](evidence/26-1231-notes.md) 在 notes 重现搬运断链；[P3](evidence/26-1231-eams-nov.md) 在 11 月 eams 原件上已复现 Popper 逻辑别名缺失。
+- 限制：喜鹊暂缓，优先 Dot 原生 Luna。串行高内存构建。历史 4.25.0 的显式解引用不适用。没有实施或发布工具修复。
+- 下一步：分别核对 `d22d89a` 的组件库前置构建与 entities 子路径、`1b7778f` 的源码别名与 VueUse 多版本。保留每轮首错和独立结论。
 
 - 证据：[历史调查](https://github.com/ruan-cat/monorepo/blob/ae43f2d68a006753f862158ce357d57a3a606810/docs/reports/26-1231-vercel-output-symlinks.md) · [阶段报告](https://github.com/ruan-cat/shadcn-docs-nuxt-production-repro/tree/38650276327c3a4677e3575b4df8a6aaa66d7a88/docs/task-artifacts/reports) · [实验设计](design.md)。

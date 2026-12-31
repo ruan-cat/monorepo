@@ -22,13 +22,13 @@
 
 - [x] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-pilot.md` - P1 在明确启动后先核实 Dot、内部 Astra、喜鹊等模型、云机预算、Git 和浏览器能力。按设计 3.3 逐夹具列出观测位置，先证明错误版本和越界可被检出，再做规模扩展。
 - [x] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-notes.md` - P2 用故障版和恢复版各自冻结的原件重放 A0–A3。按设计 2.1 核实旧版两条边和新版实际可达性，按 3.1 将自然加载与独立合规分列。固定一个探测运行时，两份输入共 48 个观察位置，另列不适用和复用数。
-- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-eams-nov.md` - P3 从 eams `c5529ec` 的最后一轮 Popper 入手。保留既有九项内联和 `^build`，核实逻辑请求、别名身份与命名导出。按设计 2.2 截取原件，旧版 A2 不适用。原件先失败时记录证伪证据，不将结论外推给 ufo 或 hookable。
+- [x] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-eams-nov.md` - P3 从 eams `c5529ec` 的最后一轮 Popper 入手。保留既有九项内联和 `^build`，核实逻辑请求、别名身份与命名导出。按设计 2.2 截取原件，旧版 A2 不适用。原件先失败时记录证伪证据，不将结论外推给 ufo 或 hookable。
 
 ## 2. 历史归因 B2–B4
 
 进入本组前确认试点已能辨别假阳性。若 P3 否定搬运假设，保留结果，后续各样本独立判断。应用配置、复制版本和框架升级不得在同一对照中改变。
 
-- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-eams-history.md` - H1 重放 `d22d89a` 和 `1b7778f`。核对 8 月实际部署与文档提交的差异、组件库构建顺序和 entities 子路径，再复核 4 月的源码别名、Windows 追踪开关与 VueUse 版本。三轮历史分别下结论。
+- [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/26-1231-eams-history.md` - H1 重放 `d22d89a` 和 `1b7778f`。核对 8 月实际部署与文档提交的差异、组件库构建顺序和 entities 子路径，再复核 4 月的源码别名、Windows 追踪开关与 VueUse 版本。三轮历史分别下结论。
 - [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-lab.md` - H2 按设计 2.3 复用 R53 的采集方法，再复查 R22、R46、R52。区分 standalone 和 Vercel 输出，分别验证绝对导入、预渲染首错、存储键和真实内容。按 5.1 交叉验证正例与真实 404。
 - [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-alice.md` - H3 以 `0f3f719` 和 `0509a6f` 区分工具升级与开关变化，旧 API 核对共享实现和只读查询。另按文档站 `9c3a3ce` 前后复查 H3、Popper 与内存，分别注明是否真正运行过搬运。
 - [ ] [新增] `openspec/changes/26-1231-vercel-output-dependency-closure/evidence/YY-MMDD-platform.md` - H4 用可用的 Windows 隔离环境低成本核对 Junction、绝对链接、越界、缺目标与环。与 Linux 等价样本对照，分别记录 Node 22 历史兼容和 24、26 主矩阵，不能用模拟结果填补缺失平台。
