@@ -44,6 +44,7 @@ import {
 } from "./task-remote.mjs";
 
 import view from "./task-view.cjs";
+import registration from "./task-reconcile.cjs";
 import { inspectRetention } from "./task-retention.mjs";
 import { recheckDelivery } from "./task-delivery.mjs";
 import { checkDependents, dependencies } from "./task-dependencies.mjs";
@@ -155,7 +156,13 @@ function inventory(root, common, registered) {
 				integration: data.integration,
 			});
 		} catch (error) {
-			if (error.code !== "ENOENT") tasks.push({ task, state: "CHECK" });
+			if (error.code !== "ENOENT")
+				tasks.push({
+					task,
+					state: "CHECK",
+					issue: "登记异常",
+					diagnosis: "任务登记缺损或与仓库、预期路径或分支不符。",
+				});
 		}
 	}
 	return tasks;
@@ -213,6 +220,7 @@ async function main() {
 				"update --follow-up --task <task> --tip <sourceSHA> --transfer <id> (closed receipt only)",
 				"recover --follow-up --task <task> --tip <sourceSHA> <same recovery evidence> (closed receipt only)",
 				"deliver|finish|wrap [--keep-reason <why the remote is retained>]",
+				"reconcile --task <id> --tip <actual checkout SHA> [--apply] (preview by default)",
 				"inspect-legacy --path <path> --branch <branch> --target <target> --tip <sha> (read only)",
 				"start [--target <branch>] --label <slug> [--title <name>] [--kind work|experiment|pr|long] [--from <remoteTaskBranch>]",
 				"update --task <task> --tip <sha> [--title <name>] [--kind <type>] [--phase active|paused --reason <why> --resumeWhen <condition>] [--transfer <thread>]",
@@ -261,6 +269,7 @@ async function main() {
 					"keep-reason",
 				].map((k) => [k, { type: "string" }]),
 			),
+			...(action === "reconcile" ? { apply: { type: "boolean" } } : {}),
 			...(action === "inspect-legacy" ? { branch: { type: "string" } } : {}),
 			...(action === "artifacts"
 				? { before: { type: "string", multiple: true }, record: { type: "string", multiple: true } }
@@ -385,6 +394,12 @@ async function main() {
 	check(!values.temporary || action === "publish", "仅首次 publish 可声明临时分支");
 	check(
 		statusOnly ||
+			(action === "reconcile" &&
+				Object.keys(values).every((k) => ["task", "tip", "apply"].includes(k)) &&
+				args.filter((x) => /^--task(?:=|$)/.test(x)).length === 1 &&
+				args.filter((x) => /^--tip(?:=|$)/.test(x)).length === 1 &&
+				/^[a-f0-9]{16}$/.test(values.task) &&
+				/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(values.tip)) ||
 			(legacy &&
 				Object.keys(values).length === 4 &&
 				values.path &&
@@ -443,6 +458,9 @@ async function main() {
 				Object.assign(item, {
 					actualBranch: actual.branch,
 					actualPath: actual.path,
+					actualTip: actual.tip,
+					...(actual.issue ? { issue: actual.issue, diagnosis: actual.diagnosis } : {}),
+					...(actual.legacyCandidate && actual.originalThread && !actual.ambiguous ? { next: "reconcile" } : {}),
 					title: actual.title,
 					owner: actual.owner,
 					revision: actual.revision,
@@ -450,14 +468,23 @@ async function main() {
 					kind: actual.kind,
 					phase: actual.phase,
 				});
-			if (!actual || actual.state === "CHECK" || actual.ambiguous) item.state = "CHECK";
-			else if (actual.state === "PAUSED") item.state = "PAUSED";
+			if (!actual || actual.state === "CHECK" || actual.ambiguous) {
+				item.state = "CHECK";
+				if (!item.issue) {
+					item.issue = "检出缺失";
+					item.diagnosis = "未找到与登记管理目录匹配的工作树。";
+				}
+			} else if (actual.state === "PAUSED") item.state = "PAUSED";
 			else if (actual.state === "REPLAY_PENDING") item.state = "REPLAY_PENDING";
 		}
 		return { status: "STATUS", root: primary, worktrees, ...lifecycle(primary, common, tasks, values) };
 	}
 	check(realpathSync(git(root, "rev-parse", "--absolute-git-dir")) === common, "请从主检出运行");
 
+	if (action === "reconcile") {
+		Object.assign(context, { task: values.task, tip: values.tip });
+		return registration.reconcile(root, values, git);
+	}
 	if (legacy) return inspectLegacy(root, common, values);
 	const task = start || relink ? randomBytes(8).toString("hex") : values.task;
 	const activeFile = join(common, "task-worktree-" + task + ".json");

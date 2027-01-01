@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.7.0"
+  version: "3.8.0"
   dependencies: "cleanup-agent-resources use-pnpm"
 ---
 
@@ -60,6 +60,8 @@ metadata:
 - 打开对话、查看历史和刷新列表不变更归属。交接不自动提交、发布、恢复暂停或清理，保留独有草稿。
 
 ## 任务归属和收尾
+
+`status` 只读查看 `tasks`、`worktrees` 的 `issue` 和 `diagnosis`，区分登记漂移、归属冲突与实际检出。已获准维护或收尾时，符合 [旧空任务登记续办](references/task-worktree.md#旧空任务登记续办) 的主动预演 `reconcile`，通过后按授权自动应用并回读，无需打开编辑器。切换业务分支前先核实旧任务收尾与复用条件。
 
 长线程每次确认交付、PR 合入、发布或恢复下一阶段时，用已有授权 [按依赖选择动作](references/task-worktree.md#按依赖选择动作)。默认路径不匹配时，按实际交付位置、独有成果和在用关系分别取证。已合入其他仓库的任务用 [PR 交付证据](references/task-worktree.md#pr-交付证据)。只停受阻动作，继续独立项，不等用户催办或结束对话。
 

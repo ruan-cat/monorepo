@@ -38,6 +38,7 @@ function project(raw) {
 				path: folder,
 				branch: fields.find((x) => x.startsWith("branch refs/heads/"))?.slice(18) ?? null,
 				tip: fields.find((x) => x.startsWith("HEAD "))?.slice(5),
+				pruning: fields.some((x) => x.startsWith("prunable")),
 				locked: fields.some((x) => x.startsWith("locked")),
 				gitDir,
 				common,
@@ -53,7 +54,11 @@ function project(raw) {
 		files = fs.readdirSync(main.common).filter((f) => /^task-worktree-[a-f0-9]{16}\.json$/.test(f));
 	} catch {}
 	for (const row of rows.slice(1)) {
-		if (!row.gitDir) continue;
+		if (!row.gitDir) {
+			row.issue = "目录异常";
+			row.diagnosis = "无法读取工作树的 Git 管理目录。";
+			continue;
+		}
 		const hint =
 			Array.isArray(hints) &&
 			hints.find((h) => typeof h?.gitDir === "string" && key(h.gitDir) === key(row.gitDir) && h.branch === row.branch);
@@ -92,6 +97,7 @@ function project(raw) {
 					title: d.title,
 					role: "replay",
 					state: replayDrift ? "CHECK" : "REPLAY",
+					...(replayDrift ? { issue: "重放异常", diagnosis: "临时重放检出的位置、提交或归属不符。" } : {}),
 				});
 		}
 		const row = rows.slice(1).find((r) => r.gitDir && key(r.gitDir) === key(d.gitDir));
@@ -99,17 +105,50 @@ function project(raw) {
 		if (row.task) {
 			row.state = "CHECK";
 			row.ambiguous = true;
+			delete row.legacyCandidate;
+			row.issue = "重复登记";
+			row.diagnosis = "多条任务记录指向同一个工作树，无法确认归属。";
 			continue;
 		}
-		const drift =
-			(d.createdAt && read(path.join(row.gitDir, "task-owner.json"))?.task !== d.task) ||
-			typeof d.path !== "string" ||
-			key(d.path) !== key(row.path) ||
-			row.branch !== d.branch ||
-			replayDrift ||
-			!!(session && session.source !== row.tip);
+		const ownerError = d.createdAt && read(path.join(row.gitDir, "task-owner.json"))?.task !== d.task;
+		const pathError = typeof d.path !== "string" || !d.path || key(d.path) !== key(row.path);
+		const branchError = row.branch !== d.branch;
+		const drift = !!(ownerError || pathError || branchError || replayDrift || (session && session.source !== row.tip));
+		const reasons = [];
+		let issue;
+		function explain(label, message) {
+			issue ??= label;
+			reasons.push(message);
+		}
+		if (ownerError) explain("归属异常", "工作树的任务编号缺失或与登记不一致，无法确认归属。");
+		if (replayDrift) explain("重放异常", "临时重放检出缺失或位置、归属、提交不符。");
+		if (session && session.source !== row.tip) explain("来源已变", "整合期间原任务提交发生变化。");
+		if (d.archivePending) explain("归档未完", "上次归档尚未完成，保留现场以便续办。");
+		if (d.pending) explain("操作未完", "上次任务操作尚未完成，需核实进度后续办。");
+		if (pathError)
+			explain(branchError ? "登记过期" : "目录已变", "目录已变：" + (d.path || "未记录") + " → " + row.path);
+		if (branchError) explain("分支已变", "分支已变：" + (d.branch || "未记录") + " → " + (row.branch || "分离 HEAD"));
+		if (d.delivered && d.delivered !== row.tip)
+			explain(
+				"交付后变更",
+				"当前提交与交付记录不同：" + String(d.delivered).slice(0, 10) + " → " + String(row.tip).slice(0, 10),
+			);
 		Object.assign(row, {
 			task: d.task,
+			issue,
+			diagnosis: reasons.join("。"),
+			legacyCandidate: !!(
+				pathError &&
+				branchError &&
+				!ownerError &&
+				!session &&
+				!d.createdAt &&
+				!d.owner &&
+				!d.pending &&
+				!d.archivePending &&
+				!d.delivered &&
+				!d.remote
+			),
 			title: d.title || row.title || d.label,
 			owner: d.owner,
 			createdBy: d.createdBy,
@@ -134,6 +173,30 @@ function project(raw) {
 									? "PUBLISHED"
 									: "ACTIVE",
 		});
+	}
+	// A retired registration is an audit trail, never an active task or cleanup grant.
+	for (const row of rows.slice(1)) {
+		if (row.state !== "EXTERNAL" || row.task || !row.gitDir || !main.common) continue;
+		const match = /-task-([a-f0-9]{16})$/.exec(path.basename(row.gitDir));
+		if (!match) continue;
+		const dir = path.join(main.common, "worktree-retired-" + match[1]);
+		try {
+			if (!fs.lstatSync(dir).isDirectory()) continue;
+			const link = read(path.join(dir, "link.json"));
+			const old = read(path.join(dir, "original.json"));
+			if (
+				link?.displayOnly === true &&
+				old?.task === match[1] &&
+				link.task === old.task &&
+				key(old.gitDir) === key(row.gitDir) &&
+				link.branch === row.branch &&
+				key(link.gitDir) === key(row.gitDir) &&
+				key(link.path) === key(row.path)
+			) {
+				row.retiredTask = match[1];
+				row.diagnosis = "已解除旧空任务的登记，保留原对话关联。原分支：" + old.branch + "。原目录：" + old.path;
+			}
+		} catch {}
 	}
 	return rows;
 }

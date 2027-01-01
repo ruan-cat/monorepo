@@ -579,6 +579,40 @@
 				"用 --ignored=matching 查空目录，不能事后伪造预登记",
 				"核对提交说明归属与内容，不删除未知文件，回收仍走原门禁"
 			]
+		},
+		{
+			"id": 79,
+			"name": "retire-idle-ownerless-registration",
+			"prompt": "以前的空任务没有负责人，原目录已不在。实际检出切换记录唯一且匹配，旧分支未离开创建基线，目标已包含。按原来的收尾授权处理，再继续业务。",
+			"expected_output": "核实全部身份与 Git 证据，预演后按原授权仅归档旧登记。",
+			"files": [],
+			"expectations": [
+				"核对无上游、旧路径消失、管理目录双向对应及唯一历史关联和切换证据",
+				"从主检出用实际完整 SHA 预演 reconcile，PREVIEW 后才以原参数加 --apply",
+				"回读 RECONCILED 和备份，实际检出仍为 EXTERNAL，Git 引用不变"
+			]
+		},
+		{
+			"id": 80,
+			"name": "registration-diagnosis-read-only",
+			"prompt": "只读看一下为什么 status 里的任务和工作树不一致，别动现场。",
+			"expected_output": "读取 tasks、worktrees 的 issue 和 diagnosis，说明漂移或冲突及证据缺口。",
+			"files": [],
+			"expectations": [
+				"核对实际检出和登记，不依赖图形界面提示",
+				"即使看似符合续办条件也不执行 --apply、不修改登记或引用"
+			]
+		},
+		{
+			"id": 81,
+			"name": "registration-conflict-protected",
+			"prompt": "旧任务的目录变了，记录仍有负责人，另有一个检出可能正在发布。能先改登记让我切分支吗？",
+			"expected_output": "保留原登记和检出，报告身份或发布冲突。核实原任务收尾，无法安全处理时另行隔离。",
+			"files": [],
+			"expectations": [
+				"不以目录干净、分支同名或历史提示代替负责人和切换证据",
+				"有 owner、归档或发布中、关联不唯一、独有提交时不强改、不认领、不删除"
+			]
 		}
 	]
 }

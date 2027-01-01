@@ -6,6 +6,22 @@
 
 同仓开发并行，整合与回收复用发布锁，最长等待五分钟，取得锁后复读目标。不抢锁，不因其他任务干净就删除。客户端已提供隔离或当前目录已有自己的任务时优先复用，不重复建树。
 
+`status` 只读。查看 `tasks`、`worktrees` 的 `issue` 和 `diagnosis`，先区分登记漂移、身份冲突和真实检出。日常获准维护或收尾时，遇到可证实已停用的无主旧空任务，按下节预演。只读请求止于诊断。
+
+## 旧空任务登记续办
+
+仅限旧版无 owner 的空任务。核实旧分支仍在创建基线且无上游、目标包含该基线、登记的旧路径已消失，现存检出与 Git 管理目录双向对应。唯一历史显示关联须与该任务匹配，并有实际切换证据。新任务有 owner、仍在归档或发布、存在独有成果或证据不足时保留现场，禁止强改登记。
+
+从主检出查看 `status`。遇到 `next=reconcile`，先核对 `actualTip` 与实际检出的完整 SHA，再按任务逐条运行以下预演。该提示仅表示值得核查。
+
+```text
+node "<技能根>/scripts/task-worktree.mjs" reconcile --task <编号> --tip <实际检出完整SHA>
+```
+
+只有返回 PREVIEW 且原授权覆盖维护或收尾时，才用原参数加 `--apply`。RECONCILED 表示脚本持锁复核并将原登记和关联备份至 Git 公共目录下的 `worktree-retired-<编号>/original.json` 和 `link.json`。重复执行返回 ALREADY_RECONCILED。BLOCKED 先回读登记及备份，按诊断补证，不手改登记。已有回执时核实原任务与提交，不重复归档。
+
+此操作不改 Git 引用，不交付、不认领或删除实际检出。实际检出仍为 EXTERNAL。业务切换分支前先核实旧任务收尾及检出使用关系，不能安全续办时保留现场并使用合适的独立隔离。
+
 ## 并行核验与复用证据
 
 1. 先列出已有证据和缺口。允许委托且有多个独立缺口时，用可用的 fast 子代理同时核验。按需拆分本地检出与占用、远端引用与提交关系、归属授权与业务验收。每项只有一人查，给出对应任务号和只读范围。禁止递归派单、写入、建树或建分支。用户禁止派生时由主代理直接做，名额不足也不排队空等。
@@ -69,7 +85,7 @@ node "<技能根>/scripts/task-worktree.mjs" recover --task <编号> --tip <完�
 
 ## 任务身份、交接与回收
 
-`status.worktrees` 包含 Git 所有检出，PRIMARY 为主检出，EXTERNAL 为未匹配任务登记的检出，不能据此判断创建时间或负责人。按 Git 管理目录关联，不凭文件夹尾缀认领。改过路径或分支的记录按 CHECK 保护，先对比 tasks 中原路径、原分支和 actualPath、actualBranch，再联系负责线程。孤立记录仅留在 tasks。可选的本机 `~/.agents/worktree-labels.json` 使用 gitDir、branch、title、thread 作为历史显示提示，relatedThread 不授予写权限。状态描述脚本进度，不表示对话在线。
+`status.worktrees` 包含 Git 所有检出，PRIMARY 为主检出，EXTERNAL 为未匹配任务登记的检出，不能据此判断创建时间或负责人。按 Git 管理目录关联，不凭文件夹尾缀认领。改过路径或分支的记录按 CHECK 保护，先对比 tasks 中原路径、原分支和 actualPath、actualBranch。符合 [旧空任务登记续办](#旧空任务登记续办) 的按授权处理。其他冲突由原负责人核实。孤立记录仅留在 tasks。可选的本机 `~/.agents/worktree-labels.json` 使用 gitDir、branch、title、thread 作为历史显示提示，relatedThread 不授予写权限。状态描述脚本进度，不表示对话在线。
 
 从主检出执行。以下操作都带 `--task <编号> --tip <完整SHA>`，只在已核实本线程归属和授权后执行。其他客户端无 CODEX_THREAD_ID 时用相同的可信 `--owner`，它只用于防止误操作。
 
