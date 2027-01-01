@@ -1,6 +1,7 @@
 ---
 name: pr-ruancat-repo
 description: >-
+  向第三方上游贡献 PR、评估是否值得提 PR、审查对外性能优化和跨设备回归时，先核实问题、查重和验证证据。只讨论或拟稿不发送。以下批量规则限自有仓库。
   对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。
   调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。
   只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。
@@ -11,12 +12,12 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "4.0.3"
+  version: "4.1.0"
 ---
 
 # PR ruan-cat Repo
 
-对已克隆的 ruan-cat 仓库做批量修改。默认在当前已经检出的分支上提交。只有用户原文明确要求开 PR 时，才使用后文。
+自有仓库批量修改默认在当前已经检出的分支上提交。只有用户原文明确要求开 PR 时，才使用自有仓库的 pull-request 流程。
 
 核心策略：`SKILL.md` 只保留入口、决策骨架与强制边界。仓库清单放在 `references/target-repos.md`，任何路由都可以读。复杂度评估、混合执行策略和批量脚本只属于 `pull-request`。
 
@@ -27,6 +28,16 @@ metadata:
 违反字面要求就是违反本技能。调用本技能不等于要求开 PR。
 
 ### 判定
+
+先识别目标和动作。只查目录、整理已有提交、只看 PR 状态，以及**只写正文或改指定段落**，保留下方原入口。其余向第三方上游贡献的请求，先走本节的对外贡献路径并在该路径结束。自有仓库继续按下方原规则判定。以实际接收改动的仓库为准，个人 fork 的上游可能属于别人。目标不明且影响操作时先问，不自动扩成仓库清单。
+
+#### 对外贡献
+
+- 「这个查询慢，值得给上游提 PR 吗？」只读评估。先读 [对外贡献纪律](references/upstream.md)，核对上游规则、真实问题、根因和已有工作，给出继续、补证、协作或停止的依据。未获准不改代码、不发消息。
+- 「实现优化，先别发」只在授权范围实施和验证。「给上游发 PR」才可进入创建步骤。按同一份纪律逐个目标核对差异、行为与回归证据。性能主张逐项回答七问，关键证据缺失或重复实现未解决时停在本地，报告缺口和下一步。委托时传递这些要求，主代理复核后决定能否发。
+- 按上游贡献约定选择目标分支、语言和提交格式，用 git-commit 核对提交。通过后按 [正文核对](references/pr-body.md) 整理证据，可用 antfu-create-pr 成稿，缺少时直接按上游模板写。只取成稿步骤，发起、更新和跟踪仍由本路径负责。创建前复查授权、上游变化与重复 PR，创建后回读并跟踪本次提交。不要套用下文自有仓库的默认提交、批量模板或分支优先级。
+
+#### 原有快捷入口与自有仓库
 
 用户只要正文时，按 [PR 正文核对](references/pr-body.md) 处理后停止。「用英文拟稿，先别发」只交草稿。「更新已有 PR 的验证段」须确认用户明确授权编辑的仓库、编号和范围，保留其他内容。两者均不启动建分支、提交或开 PR 流程。仅查看、复用链接或获准新开 PR 都不授权改写已有 PR。
 
@@ -561,6 +572,6 @@ metadata:
 
 - **新增/移除仓库**：改 `references/target-repos.md`
 - **调整执行规范或报告结构**：改 `references/workflow-and-template.md`
-- **调整 PR 正文**：改 `references/pr-body.md`。增删或改名任何参考文件时，同步源码仓 `packages/skill-router-mcp/tests/real-skill-resources.test.ts` 中的逐份加载和完整列表两项断言。
+- **调整 PR 正文**：改 `references/pr-body.md`。对外贡献判断改 `references/upstream.md`。资源变化时复验源码仓 `packages/skill-router-mcp/tests/real-skill-resources.test.ts` 动态枚举的完整列表与逐份加载。
 - **更新脚本模板或自动化执行规范**：改 `references/batch-pr-script.ts`
 - **本文件仅保留入口与流程，不重复维护仓库明细**

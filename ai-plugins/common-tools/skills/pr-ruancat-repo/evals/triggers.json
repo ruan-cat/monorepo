@@ -55,6 +55,26 @@
 			"id": "clone",
 			"query": "本机还没有克隆 resume，帮我第一次 clone 下来。",
 			"should_trigger": false
+		},
+		{
+			"id": "upstream-assess",
+			"query": "我想给别人的项目贡献一个同步加速补丁，先帮我判断值不值得做。",
+			"should_trigger": true
+		},
+		{
+			"id": "upstream-perf",
+			"query": "给第三方上游发一个减少查询的 PR，旧客户端也在用。",
+			"should_trigger": true
+		},
+		{
+			"id": "local-perf",
+			"query": "分析这段循环的时间复杂度，只解释算法。",
+			"should_trigger": false
+		},
+		{
+			"id": "pr-status-only",
+			"query": "查一下上游 PR #42 的 CI 状态。",
+			"should_trigger": false
 		}
 	]
 }
