@@ -8,7 +8,7 @@ description: |-
   用于审计和清理 Git 项目内 .use-agent-browser 与 .use-other-model 中已到期的任务产物。
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.0.0"
+  version: "5.1.0"
 user-invocable: true
 ---
 
@@ -17,6 +17,7 @@ user-invocable: true
 ## 先选资源
 
 - 「只审计这个 Git 仓库里已到期的浏览器和外部模型任务产物」走 [项目内任务产物](references/project-artifacts.md)。先审计，只在用户授权复核过的计划后执行。
+- 从 linked worktree 审计时，分别看当前检出和同仓主检出的只读结果。未到期的 completed 证据保留；旧委派证据交由生产者核实并在授权内逐项迁移，不能据此扩大清理计划。
 
 - 「这次测试工程用完自动清掉」或「只盘点以前的临时依赖」先读 [临时资源](references/temporary-resources.md)。新任务用 `scripts/temp-resources.mjs run --disposable --` 包住可信的前台命令，已有路径只用 `audit`。只读请求到此结束。
 - 「以前的 cleanup-agent-team-node-processes，查一下这个 WorkBuddy 池」继续使用下方 Windows 进程入口。Git 检出只走 [worktree 门禁](#git-worktree-清洁)。多种资源分别复核。

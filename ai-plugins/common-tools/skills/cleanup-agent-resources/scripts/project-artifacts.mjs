@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const producers = ["use-agent-browser", "use-other-model"];
 const markerName = ".lifecycle.json";
@@ -89,7 +90,7 @@ function time(value) {
 	return milliseconds;
 }
 
-function validateMarker(raw, producer, taskId, now) {
+function validateMarker(raw, producer, taskId, now, preserve) {
 	let marker;
 	try {
 		marker = JSON.parse(raw);
@@ -114,7 +115,7 @@ function validateMarker(raw, producer, taskId, now) {
 	const expires = time(marker.expiresAt);
 	const ttl = (expires - finished) / day;
 	if (marker.state !== "completed" || ![defaultDays[producer], 90].includes(ttl)) throw Error("invalid-marker");
-	if (expires > now) throw Error("not-expired");
+	if (!preserve && expires > now) throw Object.assign(Error("not-expired"), { expiresAt: marker.expiresAt });
 	return marker;
 }
 
@@ -131,7 +132,7 @@ function signature(entry) {
 	].join("/");
 }
 
-function inspectTask(project, root, producer, taskId, mounts, device, now, tracked) {
+function inspectTask(project, root, producer, taskId, mounts, device, now, tracked, preserve = false) {
 	if (!taskPattern.test(taskId)) throw Error("unmanaged-entry");
 	const dir = path.join(root, taskId);
 	const relative = path.relative(project, dir).split(path.sep).join("/");
@@ -169,7 +170,7 @@ function inspectTask(project, root, producer, taskId, mounts, device, now, track
 			}
 		}
 	}
-	const marker = validateMarker(raw, producer, taskId, now);
+	const marker = validateMarker(raw, producer, taskId, now, preserve);
 	if (producer === "use-agent-browser") {
 		// Preserve the ownership marker while the Windows short-path sidecar exists.
 		const sidecar = path.join(root, ".tmp-" + taskId.slice(-16));
@@ -291,13 +292,23 @@ function windowsUsage(task) {
 		: "usage-unknown";
 }
 
+// A read-only inspection for the producer. This never adds an unexpired task to a removal plan.
+export function inspectEvidence(project, taskId) {
+	const mounts = mountedPaths();
+	const device = stat(project, mounts).dev;
+	const root = path.join(project, ".use-other-model");
+	stat(root, mounts, device);
+	const tracked = git(project, ["ls-files", "-z", "--", ".use-other-model"]).split("\0");
+	return inspectTask(project, root, "use-other-model", taskId, mounts, device, Date.now(), tracked, true);
+}
+
 function checkUsage(task) {
 	if (inside(task.dir, canonical(process.cwd()))) throw Error("in-use");
 	const blocker = process.platform === "win32" ? windowsUsage(task) : linuxUsage(task);
 	if (blocker) throw Error(blocker);
 }
 
-function collect(project, selected, onlyTask) {
+function collect(project, selected, onlyTask, detailed = false) {
 	const mounts = mountedPaths();
 	const projectStat = stat(project, mounts);
 	if (!projectStat.isDirectory() || path.relative(project, git(project, ["rev-parse", "--show-toplevel"]).trim()))
@@ -332,7 +343,12 @@ function collect(project, selected, onlyTask) {
 						decision: "eligible",
 					});
 				} catch (error) {
-					candidates.push({ taskId, decision: "keep", blocker: error.code ?? error.message });
+					candidates.push({
+						taskId,
+						decision: "keep",
+						blocker: error.code ?? error.message,
+						...(detailed && error.expiresAt ? { expiresAt: error.expiresAt } : {}),
+					});
 				}
 			}
 		} catch (error) {
@@ -346,6 +362,81 @@ function planId(project, producer, tasks) {
 	return tasks.length
 		? digest(JSON.stringify([project, producer ?? null, tasks.map((task) => task.fingerprint)]))
 		: null;
+}
+
+// Resolve only Git's registered main checkout. Never discover arbitrary sibling directories.
+function mainCheckoutFor(project) {
+	const mounts = mountedPaths();
+	if (
+		!stat(project, mounts).isDirectory() ||
+		path.relative(project, git(project, ["rev-parse", "--show-toplevel"]).trim())
+	)
+		throw Error("project-not-git-root");
+	if (git(project, ["rev-parse", "--is-bare-repository"]).trim() !== "false") throw Error("bare-repository");
+	const common = git(project, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim();
+	const gitDir = git(project, ["rev-parse", "--absolute-git-dir"]).trim();
+	if (
+		!path.isAbsolute(common) ||
+		!path.isAbsolute(gitDir) ||
+		!stat(common, mounts).isDirectory() ||
+		!stat(gitDir, mounts).isDirectory()
+	)
+		throw Error("invalid-git-directory");
+	if (path.relative(path.join(common, "worktrees"), path.dirname(gitDir)) && path.relative(common, gitDir))
+		throw Error("git-directory-outside-common-directory");
+	if (path.relative(common, gitDir)) {
+		const backlink = path.join(gitDir, "gitdir");
+		const checkoutGit = path.join(project, ".git");
+		if (
+			!stat(backlink, mounts).isFile() ||
+			!stat(checkoutGit, mounts).isFile() ||
+			path.relative(checkoutGit, path.resolve(gitDir, fs.readFileSync(backlink, "utf8").trimEnd()))
+		)
+			throw Error("checkout-git-directory-mismatch");
+	}
+	const records = git(project, ["worktree", "list", "--porcelain", "-z"])
+		.split("\0\0")
+		.filter(Boolean)
+		.map((record) => record.split("\0"));
+	if (!records.length || records[0].includes("bare")) throw Error("bare-repository");
+	const locations = records.map((record) => (record[0].startsWith("worktree ") ? record[0].slice(9) : ""));
+	if (
+		locations.some((location) => !path.isAbsolute(location) || /[\r\n\0]/.test(location)) ||
+		locations.filter((location) => !path.relative(project, location)).length !== 1
+	)
+		throw Error("unregistered-checkout");
+	const main = path.normalize(locations[0]);
+	if (
+		!stat(main, mounts).isDirectory() ||
+		records[0].includes("bare") ||
+		path.relative(common, git(main, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim()) ||
+		path.relative(common, git(main, ["rev-parse", "--absolute-git-dir"]).trim()) ||
+		path.relative(main, git(main, ["rev-parse", "--show-toplevel"]).trim())
+	)
+		throw Error("main-checkout-mismatch");
+	if (!path.relative(common, gitDir) && path.relative(main, project)) throw Error("main-checkout-mismatch");
+	return path.relative(main, project) ? main : null;
+}
+
+function describeRoots(roots, readOnly) {
+	return roots.map((root) => ({
+		...root,
+		candidates: root.candidates.map((candidate) => {
+			let next = "按当前检出的计划和授权复核后处理。";
+			if (readOnly) next = "仅供只读核对，须在实际检出单独审计并取得授权。";
+			else if (candidate.blocker === "not-expired" && root.producer === "use-other-model")
+				next = "保留至到期。需回收旧工作树时由生产者核实归属，获准后原样迁移。";
+			else if (candidate.blocker) next = "保留现场，由生产者核实阻碍，不能直接迁移或删除。";
+			return {
+				...candidate,
+				path: path.join(root.root, candidate.taskId),
+				...(readOnly
+					? { assessment: candidate.decision, decision: "keep", blocker: candidate.blocker ?? "different-checkout" }
+					: {}),
+				next,
+			};
+		}),
+	}));
 }
 
 function removeTask(task, mounts) {
@@ -380,30 +471,64 @@ function removeTask(task, mounts) {
 	}
 }
 
-try {
-	const { mode, project, producer, approval } = parse(process.argv.slice(2));
-	const { roots, tasks } = collect(project, producer);
-	const id = planId(project, producer, tasks);
-	if (mode !== "apply") {
-		console.log(JSON.stringify({ mode, project, roots, ...(mode === "plan" ? { planId: id } : {}) }, null, 2));
-	} else {
-		if (approval !== id) throw Error("plan-mismatch");
-		const removed = [];
-		const errors = [];
-		for (const task of tasks) {
-			try {
-				const current = collect(project, task.producer, task.taskId).tasks[0];
-				if (current?.fingerprint !== task.fingerprint) throw Error("task-changed-before-removal");
-				removeTask(task, mountedPaths());
-				removed.push(task.dir);
-			} catch (error) {
-				errors.push({ dir: task.dir, error: error.code ?? error.message });
+function main() {
+	try {
+		const { mode, project, producer, approval } = parse(process.argv.slice(2));
+		const mainCheckout = mode === "audit" && producer !== "use-agent-browser" ? mainCheckoutFor(project) : null;
+		const { roots, tasks } = collect(project, producer, undefined, Boolean(mainCheckout));
+		const id = planId(project, producer, tasks);
+		if (mode !== "apply") {
+			const related = mainCheckout
+				? {
+						mainCheckout: {
+							project: mainCheckout,
+							readOnly: true,
+							roots: describeRoots(collect(mainCheckout, "use-other-model", undefined, true).roots, true),
+						},
+					}
+				: {};
+			console.log(
+				JSON.stringify(
+					{
+						mode,
+						project,
+						roots: mainCheckout ? describeRoots(roots, false) : roots,
+						...related,
+						...(mode === "plan" ? { planId: id } : {}),
+					},
+					null,
+					2,
+				),
+			);
+		} else {
+			if (approval !== id) throw Error("plan-mismatch");
+			const removed = [];
+			const errors = [];
+			for (const task of tasks) {
+				try {
+					const current = collect(project, task.producer, task.taskId).tasks[0];
+					if (current?.fingerprint !== task.fingerprint) throw Error("task-changed-before-removal");
+					removeTask(task, mountedPaths());
+					removed.push(task.dir);
+				} catch (error) {
+					errors.push({ dir: task.dir, error: error.code ?? error.message });
+				}
 			}
+			console.log(JSON.stringify({ mode, project, planId: id, removed, errors }, null, 2));
+			if (errors.length) process.exitCode = 1;
 		}
-		console.log(JSON.stringify({ mode, project, planId: id, removed, errors }, null, 2));
-		if (errors.length) process.exitCode = 1;
+	} catch (error) {
+		console.error(error.code ?? error.message);
+		process.exitCode = 1;
 	}
-} catch (error) {
-	console.error(error.code ?? error.message);
-	process.exitCode = 1;
 }
+
+function isEntrypoint() {
+	try {
+		return Boolean(process.argv[1]) && canonical(process.argv[1]) === canonical(fileURLToPath(import.meta.url));
+	} catch {
+		return false;
+	}
+}
+
+if (isEntrypoint()) main();

@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.5.0"
+  version: "3.6.0"
   dependencies: "cleanup-agent-resources use-pnpm"
 ---
 
@@ -27,7 +27,7 @@ metadata:
 
 ## 常用路径
 
-**测试前先看临时产物。** 需要在受管检出里生成可丢弃的缓存、临时链接或空目录时，先按 [临时产物](references/task-worktree.md#临时产物) 用 `artifacts --before` 记录原先不存在的范围。工具结束后核实用途，逐项 `--record`。获准收尾时原 `finish`、`wrap` 或 `deliver` 自动复核回收，不按目录名清扫。只读检查不登记、不删除。
+**测试前先看临时产物。** 需要在受管检出里生成可丢弃的缓存、临时链接或空目录时，先按 [临时产物](references/task-worktree.md#临时产物) 用 `artifacts --before` 记录原先不存在的范围。工具结束后核实用途，逐项 `--record`。获准收尾时原 `finish`、`wrap` 或 `deliver` 自动复核回收，不按目录名清扫。只读检查不登记、不删除。若忽略项含需保留的证据，先按 [证据与临时产物混合时](references/task-worktree.md#证据与临时产物混合时) 核实来源、保留期限和迁移结果，再续办收尾。
 
 「先补说明，再修文档搜索」按以下步骤。个人本地独立任务已按用户偏好授权阶段提交和任务分支推送时，默认逐组执行，不逐次询问。命令从主检出运行，`<技能根>` 用本次宿主加载的目录，每次填实际返回值，不依赖跨终端变量。
 
@@ -74,6 +74,7 @@ metadata:
 - 「这个线程可以关了吗」按 [整段会话清点](references/task-worktree.md#整段会话清点) 逐仓查 `status --thread <线程ID>`，有远端且获准读取时加 `--remote`。检查所有轮次的 tasks、closed 和 unattributedRemotes。列出未交付、需复查推送、保留的分支、原因和后续负责人。证据不全就标未知，不因本地登记清零宣称全部清理。
 - RECHECK_PUBLISH 提示复核阻碍和授权，不自动恢复、推送或删除。COMPLETED 后检查 retainedRemote，明确要保留远端时可在实际收尾命令加 `--keep-reason "跨机查看"`。已关闭任务的 `--follow-up` 只交接复查责任，不接管资源。不要根据旧创建者身份重复派单或重复询问用户。
 - 通用清理预览显示 `blocked / managed-task` 时，按任务号回到本入口。负责人只用受管命令收尾。脚本会同时核对占用、锁、未交付数据和目标包含关系，不能手工跳过阻碍。旧版依赖 `would-remove` 的入口须与 cleanup-agent-resources 4 同步更新。
+- 已交付但被忽略项阻塞时，先核实归属、交付和原授权，再分别处理可重建的独占产物、需保留的记录及在用或未知数据。用 cleanup-agent-resources 只读盘点，按 [证据与临时产物混合时](references/task-worktree.md#证据与临时产物混合时) 保留证据并续办。未核实的内容保留现场。
 - 「已交付但旧任务仍显示 RETAINED」先按 [未包含原提交的任务](references/task-worktree.md#未包含原提交的任务) 运行只读的 `inspect-retained`。原负责人核实每笔提交、每个路径、替代决定与实际验收，自己准备审阅文件。仅回收检出用 `wrap --review-file`，保留两端分支。仅凭目录干净、补丁等价或已有归档都不能重放或删除。
 - 「两棵旧树和本地、远端分支都清掉」明确授权覆盖三处且审阅通过时，逐个任务用 `wrap --task <编号> --tip <原完整SHA> --review-file "<审阅文件>" --remove-reviewed-branches` 一次收尾。已有审阅归档或中断时按 [回执续办](references/task-worktree.md#回执续办) 只补余项。沿用原授权，负责人主动核对实际结果，无需用户逐个催办。只删除已审阅任务的检出及本地分支用 `--remove-reviewed-local`。只归档或只读时不加删除参数。
 

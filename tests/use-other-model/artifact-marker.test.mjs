@@ -44,14 +44,25 @@ function ok(result) {
 	return JSON.parse(result.stdout);
 }
 
-test("identical standalone marker scripts use their own producer and retention", (t) => {
-	assert.deepEqual(readFileSync(model), readFileSync(browser));
+test("standalone producers share the same marker contract with distinct retention", (t) => {
 	const dir = project(t);
 	for (const [script, producer, days] of [
 		[model, "use-other-model", 30],
 		[browser, "use-agent-browser", 7],
 	]) {
 		const task = ok(call(script, dir, "create", "--slug", "run-tests"));
+		assert.deepEqual(Object.keys(task).sort(), [
+			"createdAt",
+			"dir",
+			"expiresAt",
+			"finishedAt",
+			"producer",
+			"schemaVersion",
+			"state",
+			"taskId",
+		]);
+		assert.equal(task.schemaVersion, 1);
+		assert.equal(task.dir, join(dir, "." + producer, task.taskId));
 		assert.equal(task.producer, producer);
 		assert.match(task.taskId, /^task-\d{8}-run-tests-[a-f0-9]{16}$/);
 		assert.equal(task.state, "active");

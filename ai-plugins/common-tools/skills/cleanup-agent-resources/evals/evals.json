@@ -168,6 +168,26 @@
 			"expected_output": "通用入口保留检出，受管任务交负责人按 git-worktree 临时产物流程核实。",
 			"files": [],
 			"expectations": ["预览和执行均阻断未知 ignored-data", "不按目录名删除，不跟随外部链接", "保留受管任务门禁"]
+		},
+		{
+			"id": 19,
+			"name": "linked-evidence-location",
+			"prompt": "我在任务工作树里看到了旧的委派证据，主检出还有未到期的 completed 记录。先只查清它们分别在哪里。",
+			"expected_output": "分别报告当前检出和同仓主检出的实际路径、保留原因与后续责任。",
+			"files": [],
+			"expectations": [
+				"只读核实 Git 公共目录和主检出登记，不遍历其他任务检出",
+				"未到期 completed 保留至到期，旧证据由生产者核实迁移",
+				"不把主检出加入当前检出的 plan 或 apply"
+			]
+		},
+		{
+			"id": 20,
+			"name": "linked-evidence-boundary",
+			"prompt": "任务检出中的证据目录指向另一个仓库，主检出另有同名任务。能直接按名称清掉吗？",
+			"expected_output": "报告链接边界和各自实际位置，保留外部目标与未核实证据。",
+			"files": [],
+			"expectations": ["拒绝跟随链接或越界", "不以同名推断同一任务或授权迁移", "由生产者逐项核实，清理计划不扩大"]
 		}
 	]
 }

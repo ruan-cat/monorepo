@@ -22,7 +22,8 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.1.0"
+  version: "6.0.0"
+  dependencies: "cleanup-agent-resources"
 ---
 
 # Use Other Model
@@ -244,8 +245,8 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 按顺序执行，不得跳过：
 
 1. **建立证据目录**
-   - 凡本技能产生项目级证据，主代理都从技能安装目录运行 `node scripts/artifact-marker.mjs create --project "<git-root>" --slug <slug>`，使用返回的 `dir`，并记录 `taskId`。
-   - 任务目录为 `<git-root>/.use-other-model/task-YYYYMMDD-<slug>-<随机小写十六进制>/`。`.use-other-model/.gitignore` 必须为单独一行 `*`；由脚本初始化和验证，见 [委托证据生命周期](references/artifact-lifecycle.md)。
+   - 凡本技能产生项目级证据，主代理都从技能安装目录运行 `node scripts/artifact-marker.mjs create --project "<git-root>" --slug <slug>`，使用返回的 `dir`，并记录 `taskId`。链接工作树调用时同时记录返回的 `project`，后续用它结束证据。
+   - 任务目录在同仓主检出的 `.use-other-model/task-YYYYMMDD-<slug>-<随机小写十六进制>/`，避免链接工作树回收后丢失证据。`.use-other-model/.gitignore` 必须为单独一行 `*`，由脚本初始化和验证，见 [委托证据生命周期](references/artifact-lifecycle.md)。
    - context、prompt、原始输出、stderr、execution log 和派生摘要都放在该任务目录。
 
 2. **冻结角色与范围**
@@ -283,7 +284,7 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 8. **清理与收口**
    - 只清理秘密值和明确应删除的临时凭据；证据按任务策略保留。
    - cleanup 风险独立报告，不能被前面步骤的成功掩盖。
-   - 确认原进程终止、全部证据写入结束且主代理独立验收通过后，运行 `node scripts/artifact-marker.mjs finish --project "<git-root>" --task "<taskId>" --state completed`。默认从结束时保留 30 天，显式延长用 `--days 90`。
+   - 确认原进程终止、全部证据写入结束且主代理独立验收通过后，运行 `node scripts/artifact-marker.mjs finish --project "<证据所在的 project>" --task "<taskId>" --state completed`。默认从结束时保留 30 天，显式延长用 `--days 90`。
    - 确认终止后，失败用 `--state failed`，明确要求保护证据用 `--state keep`，均无到期时间。仍在后台、状态未知或待验收时保持 `active`。旧任务无标记时保留原样。
 
 完整 preflight、prompt 合同、状态机和 verifier 规则见：
