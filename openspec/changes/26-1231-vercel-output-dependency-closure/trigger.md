@@ -21,6 +21,7 @@ task-vercel-closure-plan-b7552312 和 OpenSpec 归档。不要切换分支、接
 先读 handoff.md 第 0 节，核对直接对话的主代理职责与实际模型，按其中的安全检查和顺序阅读 proposal.md、design.md、
 specs/vercel-output-portability/spec.md、tasks.md、agent-progress.md 和 agent-findings.md。
 以 tasks.md 为唯一任务清单。核对进度快照、已勾选项和原始证据，指出不一致或过期的记录。
+按照 handoff.md 第 0.1 节分别核对 Memorix 与 Codex 的维护状态，在第 4 项一并说明可核实的待办。只读续接不写记忆，不把处置权交给子代理。
 再按 handoff.md 的固定提交，查阅 ruan-cat/shadcn-docs-nuxt-production-repro 仓库
 docs/task-artifacts/reports/ 下的阶段报告与源稿。材料不可访问时，说明缺口并继续核对其余证据。
 
