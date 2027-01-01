@@ -16,7 +16,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "5.0.0"
+  version: "5.1.0"
   dependencies: "git-worktree"
 ---
 
@@ -28,7 +28,7 @@ metadata:
 
 ## 先确定停止点
 
-独立任务的新建、接力、整合和回收交给 [git-worktree](../git-worktree/SKILL.md)。只在该任务的检出中处理提交。`messageFile` 已给出时用它作为下文提交说明的绝对路径。已有任务继续原编号。用户要求提交现有改动时留在改动所在的检出，核对归属，不另开空目录。多个独立 Worktree 各自拥有暂存区，只有实际共用同一工作副本时才走共享竞态流程。
+独立任务的新建、接力、整合和回收交给 [git-worktree](../git-worktree/SKILL.md)。只在该任务的检出中处理提交。受管检出优先通过标准输入传递说明。采用文件时，用返回的 `messageFile` 绝对路径替换下文文件名。已有任务继续原编号。用户要求提交现有改动时留在改动所在的检出，核对归属，不另开空目录。多个独立 Worktree 各自拥有暂存区，只有实际共用同一工作副本时才走共享竞态流程。
 
 - **只拟文案或分类建议**：用已有差异或只读检查，按下方分类和文案规则返回文本即止。不得写消息文件、暂存、stash、提交或推送。
 - **仅暂存**：只处理授权内容，审查实际 staged diff 后停止。工作区已有无关暂存时不要擅自清空或重新暂存。
@@ -177,18 +177,18 @@ metadata:
      - 在继续之前，显式复述：`selected type`、`resolved emoji`、命中的原始片段。
      - 同一任务包含多个逻辑提交时，只需在第一个分组解析一次；后续分组复用已确认的映射，并在执行记录中标明复用。
      - 文件读不到或定位不到 type → **停止**，报告「无法读取 references/commit-types.ts，无法确定合法 type 与 emoji」，不得猜测，也不得改去联网。
-   - **推荐使用文件方式**（避免 shell 参数传递导致的编码与转义问题）：
-     - 对于包含中文的 commit message，默认使用 `git commit -F commit-message.txt`
+   - **固定同一份 UTF-8 提交说明**。受管检出能可靠传递标准输入时保存在内存，每次用同一变量原样送入下列命令，逐条检查退出码。传输无法保证、项目要求文件或仍用旧版脚本时沿用文件方式：
+     - 文件方式适用于中文等需要避免 shell 转义的说明，使用 `git commit -F commit-message.txt`
      - 仅为实际获准提交创建未被占用的临时提交信息文件（如 `commit-message.txt`），写入提交信息内容
-     - ⚠️ **此步骤只创建提交信息文件，不要在此步骤执行 `git commit`**。真正的提交执行将在步骤 9 进行。
+     - 此处只准备说明，步骤 9 才执行提交。
    - **仅在已授权提交时：不要在步骤 6 就停下来向用户展示提交信息文本后结束流程**——继续执行步骤 7→8→9 完成整个提交流程。
    - 参考 `references/commit-message-template.md` 获取模板格式与 BREAKING CHANGE 示例，不要把其中内容当作 emoji/type 真值。
 
 7. **提交信息预校验 [CRITICAL]**
-   - 实际提交前从技能根运行 `node scripts/compatibility.mjs --message "<消息文件绝对路径>" --verdict compatible --reason "<旧用法仍有效的依据>"`。不兼容时改用 `--verdict breaking --reason "<旧调用为何失效>" --migration "<脚注中实际迁移动作原文>"`。非零先修正判断或文案。无 Node 时逐项人工核对，不省略仓库校验。
+   - 实际提交前从技能根运行 `node scripts/compatibility.mjs --message "<消息文件绝对路径>" --verdict compatible --reason "<旧用法仍有效的依据>"`。标准输入方式把 `--message "<消息文件绝对路径>"` 换成 `--stdin`，两者互斥。不兼容时改用 `--verdict breaking --reason "<旧调用为何失效>" --migration "<脚注中实际迁移动作原文>"`。非零先修正判断或文案。无 Node 时逐项人工核对，不省略仓库校验。
    - 优先检查当前仓库是否存在本地 commit 规则：`commitlint.config.*`、`.commitlintrc*`、`package.json` 的 `commitlint` 字段、`commit-msg` hook。
-   - 如果仓库存在本地 commitlint 配置或可执行 `commitlint`，必须先对 `commit-message.txt` 做预校验，再允许进入 `git commit`。
-   - 执行已核实的本地 `commitlint --edit "commit-message.txt" --strict`，与项目 hook 使用相同配置和索引。轻量 Worktree 优先复用匹配工具。若提交期间主检出前进导致工具不可用，回到 [零安装提交](references/task-worktree.md#零安装提交)，恢复后重新核对 HEAD 和暂存内容，重跑严格检查和原钩子。禁止借用不匹配工具、修改共享钩子或绕过门禁。
+   - 如果仓库存在本地 commitlint 配置或可执行 `commitlint`，必须先对同一份说明做预校验，再允许进入 `git commit`。
+   - 标准输入送入已核实的本地 `commitlint --strict`，文件方式执行 `commitlint --edit "commit-message.txt" --strict`，与项目 hook 使用相同配置和索引。轻量 Worktree 优先复用匹配工具。若提交期间主检出前进导致工具不可用，回到 [零安装提交](references/task-worktree.md#零安装提交)，恢复后重新核对 HEAD 和暂存内容，重跑严格检查和原钩子。禁止借用不匹配工具、修改共享钩子或绕过门禁。
    - 任何 warning、error 或 rule violation 都视为阻塞，必须先修正文案，再继续。
    - 若仓库要求 scope，必须使用合法 scope；若无法确定合法 scope，停止并说明原因。
    - 普通项目未要求 scope 时优先省略。启用技能范围的项目须逐项核对合法值与实际归属，不能用合法但无关的值替代。
@@ -226,17 +226,17 @@ metadata:
      - 带邮箱的 `Co-authored-by` 交给执行 agent 自己的系统提示词。本技能不主动补写。
      - 若提交结果里已经出现 `Co-authored-by`，保持原样，不要删掉或替换。
    - **提交前记下 `HEAD` 和分支名**：`git rev-parse HEAD`，再加 `git branch --show-current`。执行 `git commit` 之前再读一次分支名、HEAD 和实际暂存差异，和审阅时不一致就停，不要提交。`main` 被快进到同一提交时，`HEAD` 哈希不会变，只看哈希发现不了 `rebase2main` 已经把工作副本切走。失败、退出码非 0，或提交后的暂存区 / `HEAD` / 分支名与预期不符时，先跑 `git status --short --branch`、`git rev-parse HEAD`、`git log -1 --oneline --stat`。`HEAD` 变了、分支名变了，或暂存区空了，就停止重试。禁止 `git push --force`、`git reset --hard`，禁止对范围外路径 `git restore` 或 `git checkout --`。
-   - **共享工作副本**：命中 `references/shared-worktree-race.md` 的条件时，禁止把待提交内容留在共享暂存区里直接 `git commit`。按该文件做存储、排序、弹出、清洁。普通单代理提交仍用下面的 `commit-message.txt`。
-   - **使用 `--trailer` 参数追加**：执行 `git commit -F commit-message.txt` 时：
+   - **共享工作副本**：命中 `references/shared-worktree-race.md` 的条件时，禁止把待提交内容留在共享暂存区里直接 `git commit`。按该文件做存储、排序、弹出、清洁。普通单代理提交沿用步骤 6 的输入方式。
+   - **使用 `--trailer` 参数追加**：把同一说明送入 `git commit -F -`，或执行 `git commit -F commit-message.txt` 时：
      - 仅当 `Assisted-by` 条件满足时，追加一条 `--trailer "Assisted-by: AGENT_NAME / MODEL_VERSION"`。
      - 不要为 `Co-authored-by` 追加 `--trailer`。
-   - **提交成功后只删除本次自己创建的临时文件**：
+   - **文件方式提交成功后**，核对路径、归属及已提交内容，只删除本次自建且未被改写的说明并回读。标准输入方式不碰已有文件。
      - PowerShell：`Remove-Item -LiteralPath commit-message.txt`
      - POSIX Shell：`rm -- commit-message.txt`
    - **复核提交结果**：
      - `git log -1 --format=%B --stat`，逐组核对实际哈希、正文和文件集合
      - `git status --short --branch`
-     - 推送前将预检的 `--message <文件>` 换成 `--target "<项目>" --commit <本笔完整SHA>`，沿用同一结论和依据。复核钩子改写后的实际差异。标记、迁移说明或影响判断不一致时停止推送，不自动重提或改历史。
+     - 推送前将预检的 `--stdin` 或 `--message <文件>` 换成 `--target "<项目>" --commit <本笔完整SHA>`，沿用同一结论和依据。复核钩子改写后的实际差异。标记、迁移说明或影响判断不一致时停止推送，不自动重提或改历史。
      - 若 commit 过程中出现 warning、hook 改写了文件、或最终提交信息与预期不一致，不能直接宣称完成，必须先修正。失败后的重试禁令见上面「提交前记下 `HEAD` 和分支名」。
    - **按授权交付**：仅本地、明确不推、无推送授权或没有安全远端时不推送，报告本地分支和 SHA。已授权推送进度的独立任务，每组复核通过后由主代理立即按 `git-worktree` 用 `publish` 推到 origin 对应任务分支。首次核对同名跟踪关系，后续只快进，每组回读远端 SHA 后再继续。失败或漂移时停止并保留现场。未合入保留工作树和分支，PR、合并、主干推送和发布另需授权。其他已授权推送按原目标交付。
 

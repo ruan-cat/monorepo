@@ -46,6 +46,42 @@ function edit(path, file) {
 }
 const at = (w, tip) => ["--task", w.task, "--tip", tip];
 
+test("发布时同时提示未登记的忽略目录和提交说明，保留文件且不改变发布结果", (t) => {
+	const { a } = lab(t);
+	const w = call(a, "STARTED", "start", "--label", "residue", "--owner", process.env.CODEX_THREAD_ID || "worker");
+	assert.deepEqual(w.artifactSetup, ["artifacts", ...at(w, w.tip), "--before", "<absentPath>"]);
+	writeFileSync(join(w.path, ".gitignore"), "node_modules/\n");
+	git(w.path, "add", ".gitignore");
+	const tip = edit(w.path, "feature");
+	const publishTask = () => call(a, "PUBLISHED", "publish", ...at(w, tip));
+	assert.deepEqual(publishTask().cleanupReview, []);
+	mkdirSync(join(w.path, "node_modules"));
+	writeFileSync(w.messageFile, "draft");
+	const report = publishTask();
+	assert.deepEqual(report.cleanupReview, ["message-file", "unregistered-ignored"]);
+	assert.equal(readFileSync(w.messageFile, "utf8"), "draft");
+	assert.ok(existsSync(join(w.path, "node_modules")));
+});
+
+test("发布预警识别正常登记和登记后漂移，不跟随清理", (t) => {
+	const { a } = lab(t);
+	const w = call(a, "STARTED", "start", "--label", "registered", "--owner", process.env.CODEX_THREAD_ID || "worker");
+	writeFileSync(join(w.path, ".gitignore"), "node_modules/\n");
+	git(w.path, "add", ".gitignore");
+	const tip = edit(w.path, "feature");
+	call(a, "BLOCKED", ...w.artifactSetup.slice(0, -1), "node_modules");
+	call(a, "ARTIFACT_RESERVED", "artifacts", ...at(w, tip), "--before", "node_modules");
+	mkdirSync(join(w.path, "node_modules"));
+	const result = join(w.path, "node_modules/results.json");
+	writeFileSync(result, "{}");
+	call(a, "ARTIFACT_RECORDED", "artifacts", ...at(w, tip), "--record", "node_modules/results.json");
+	const review = () => call(a, "PUBLISHED", "publish", ...at(w, tip)).cleanupReview;
+	assert.deepEqual(review(), []);
+	writeFileSync(result, "changed");
+	assert.deepEqual(review(), ["artifact-check-incomplete"]);
+	assert.equal(readFileSync(result, "utf8"), "changed");
+});
+
 function retainedLab(t, changes) {
 	const { a, b, origin } = lab(t);
 	const owner = process.env.CODEX_THREAD_ID || "worker";

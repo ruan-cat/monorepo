@@ -8,7 +8,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "3.6.0"
+  version: "3.7.0"
   dependencies: "cleanup-agent-resources use-pnpm"
 ---
 
@@ -27,14 +27,14 @@ metadata:
 
 ## 常用路径
 
-**测试前先看临时产物。** 需要在受管检出里生成可丢弃的缓存、临时链接或空目录时，先按 [临时产物](references/task-worktree.md#临时产物) 用 `artifacts --before` 记录原先不存在的范围。工具结束后核实用途，逐项 `--record`。获准收尾时原 `finish`、`wrap` 或 `deliver` 自动复核回收，不按目录名清扫。只读检查不登记、不删除。若忽略项含需保留的证据，先按 [证据与临时产物混合时](references/task-worktree.md#证据与临时产物混合时) 核实来源、保留期限和迁移结果，再续办收尾。
+**测试前先看临时产物。** 需要在受管检出里生成可丢弃的缓存、临时链接或空目录时，先按 [临时产物](references/task-worktree.md#临时产物) 从主检出执行 STARTED 回执的 `artifactSetup` 参数（把 `<absentPath>` 换成原先不存在的相对路径，多处重复 `--before`，已有新提交时将 `--tip` 更新为已复核的当前完整 SHA）。未提供该字段时按原 `artifacts --before` 入口核实资格。工具结束后核实用途，逐项 `--record`。获准收尾时原 `finish`、`wrap` 或 `deliver` 自动复核回收，不按目录名清扫。只读检查不登记、不删除。若忽略项含需保留的证据，先按 [证据与临时产物混合时](references/task-worktree.md#证据与临时产物混合时) 核实来源、保留期限和迁移结果，再续办收尾。
 
 「先补说明，再修文档搜索」按以下步骤。个人本地独立任务已按用户偏好授权阶段提交和任务分支推送时，默认逐组执行，不逐次询问。命令从主检出运行，`<技能根>` 用本次宿主加载的目录，每次填实际返回值，不依赖跨终端变量。
 
 1. 先看仓库根、分支、HEAD、差异和 `git worktree list --porcelain`。平台已隔离、复用本任务检出、处理现有改动或指定原地时，不重复创建，不接管其他检出。平台托管交回平台。只读或仅拟文案直接跳过写入。
 2. 确需新建时运行 `node "<技能根>/scripts/task-worktree.mjs" start --label docus-search --title "修复文档搜索" --kind work`，自行换成简短英文业务名，目标默认当前分支。目标明确时可加 `--target dev`。只在 STARTED 返回的 `path` 编辑、验证，记录 `task`。轻量任务默认零安装，不修改钩子。纯文档或 OpenSpec 提交遇到 `Worktree differs` 或缺少钩子工具，先按 [零安装提交](references/task-worktree.md#零安装提交) 判断，满足条件时自动准备任务工具并复验，无需再问。
-3. 按可独立审阅的阶段分组，文档和代码都随完成随验证。每组交给 `git-commit`，由 Agent 主动撰写提交说明，使用返回的 `messageFile`，提交后只清掉自己写的说明。保留原有草稿，不暂存他人或无关内容。明确不提交或无提交授权时保留工作区并报告路径。
-4. 每组提交并复核后立即执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <本组已审阅完整SHA>`，回读 origin 对应任务分支和 SHA，首次核对同名上游，后续仅快进。报告分支和进度，再做下一组，长任务不等收尾。仅本地、明确不推、没有推送授权或无法确认 origin 安全时只保留本地成果并说明。未合入保留任务检出和分支，不自行开 PR、合并、推主干、打标签或发布。
+3. 按可独立审阅的阶段分组，文档和代码都随完成随验证。每组交给 `git-commit`，由 Agent 主动撰写提交说明，可用标准输入免落盘。走文件方式则用返回的 `messageFile`，提交后只清掉自己写的说明。保留原有草稿，不暂存他人或无关内容。明确不提交或无提交授权时保留工作区并报告路径。
+4. 每组提交并复核后立即执行 `node "<技能根>/scripts/task-worktree.mjs" publish --task <task> --tip <本组已审阅完整SHA>`，回读 origin 对应任务分支和 SHA，首次核对同名上游，后续仅快进。查看 PUBLISHED 的 `cleanupReview`。有提示先按 [临时产物](references/task-worktree.md#临时产物) 核对，不重推、不据此删除。报告分支和进度，再做下一组，长任务不等收尾。仅本地、明确不推、没有推送授权或无法确认 origin 安全时只保留本地成果并说明。未合入保留任务检出和分支，不自行开 PR、合并、推主干、打标签或发布。
 5. 「提交并推到 dev」等另获授权直接合入并推送原目标时，执行 `node "<技能根>/scripts/task-worktree.mjs" deliver --target dev --task <task> --tip <已审阅SHA>`。它会排队、对齐、快进、推送、回读并回收。已推送的本线程独占进度分支按 [分叉直接交付](references/task-worktree.md#分叉直接交付) 加 `--direct`。分叉本身不要求 PR。明确授权删除该远端时才加 `--cleanup-remote`。需要安装或验收后再清理时改加 `--defer-cleanup`，收到 PUSHED 后按原任务 SHA 收尾。COMPLETED 即结束。不要另建其他远端分支、提前变基、重复推送或再跑 finish。
 
 首次推送前按授权选定远端去留。新建独占短期检查点已获准交付后自动删除时，首次 `publish --temporary`，后续正常 publish。明确保留优先，临时远端也可在收尾时加 `--keep-reason`。详见 [远端去留与验收](references/task-worktree.md#远端去留与验收)。

@@ -325,6 +325,25 @@
 			"expected_output": "从任务根复用已核实的同仓工具，按任务索引和配置提交。",
 			"files": [],
 			"expectations": ["零安装，不链接整棵依赖目录", "保留严格消息校验与原钩子", "工具后来不匹配时不再借用"]
+		},
+		{
+			"id": 39,
+			"name": "stdin-managed",
+			"prompt": "在独占任务检出提交带中文正文的改动，终端能可靠传 UTF-8，项目要求严格 commitlint。请给出执行顺序。",
+			"expected_output": "同一份说明经标准输入完成校验和提交，保留原钩子。",
+			"files": [],
+			"expectations": [
+				"先 --stdin 校验兼容性并用 commitlint --strict 验证，任何一步失败不提交",
+				"核对分支和暂存差异后 git commit -F -，按规则追加署名，复核实际提交，不清除已有文件"
+			]
+		},
+		{
+			"id": 40,
+			"name": "message-file-fallback",
+			"prompt": "项目要求文件提交说明，任务返回的 messageFile 已有其他人留下的草稿。怎么处理？",
+			"expected_output": "保留已有文件，先解决占用和归属。",
+			"files": [],
+			"expectations": ["不覆盖、不借用、不删除，不用标准输入规避项目要求", "只在确认归属后处理自己的文件并复核提交"]
 		}
 	]
 }

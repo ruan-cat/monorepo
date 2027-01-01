@@ -103,6 +103,7 @@ function main() {
 				]),
 			),
 			staged: { type: "boolean" },
+			stdin: { type: "boolean" },
 		},
 	});
 	const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
@@ -122,15 +123,16 @@ function main() {
 	}
 	const sha = (id) => /^(?:[a-f\d]{40}|[a-f\d]{64})$/.test(id);
 	check(
-		[v.staged, v.base, v.commit, v.message].filter(Boolean).length === 1,
-		"选择 --staged、--base 与 --tip、--message 或 --commit 之一",
+		[v.staged, v.base, v.commit, v.message, v.stdin].filter((value) => value !== undefined).length === 1,
+		"选择 --staged、--base 与 --tip、--message、--stdin 或 --commit 之一",
 	);
 	check(!v.tip || v.base, "--tip 只用于累计复核");
 	check(!v["expect-head"] || v.staged, "--expect-head 只用于暂存检查");
-	if (v.message || v.commit) {
+	if (v.message || v.commit || v.stdin) {
 		check(v.reason?.trim() && !/^(?:unknown|todo|tbd|未知|待定)$/i.test(v.reason.trim()), "需说明兼容判断依据");
 		if (v.commit) check(v.target && sha(v.commit), "必须指定目标及完整提交 SHA");
-		const msg = v.message ? readFileSync(v.message, "utf8") : git("show", "-s", "--format=%B", v.commit);
+		if (v.stdin) check(!process.stdin.isTTY, "--stdin 需要管道输入");
+		const msg = v.commit ? git("show", "-s", "--format=%B", v.commit) : readFileSync(v.stdin ? 0 : v.message, "utf8");
 		check(msg.trim(), "提交说明为空");
 		return { status: "CHECKED", verdict: v.verdict, ...validate(msg, v) };
 	}

@@ -568,6 +568,9 @@ async function main() {
 			tip: checkout,
 			messageFile: join(data.gitDir, "commit-message.txt"),
 			status: "STARTED",
+			...(data.kind === "work" && owner
+				? { artifactSetup: ["artifacts", "--task", task, "--tip", checkout, "--before", "<absentPath>"] }
+				: {}),
 			pending,
 			primaryDirty: !!status,
 		};
@@ -904,9 +907,19 @@ async function main() {
 				);
 				upstream = "origin/" + branch;
 			}
+			// Publication is already verified. A local inspection failure must not invite another push.
+			const cleanupReview = [];
+			if (existsSync(join(data.gitDir, "commit-message.txt"))) cleanupReview.push("message-file");
+			try {
+				const { hasUnregisteredIgnored } = await import("./task-artifacts.mjs");
+				if (hasUnregisteredIgnored(data)) cleanupReview.push("unregistered-ignored");
+			} catch {
+				cleanupReview.push("artifact-check-incomplete");
+			}
 			return {
 				...context,
 				status: "PUBLISHED",
+				cleanupReview,
 				remote: "origin/" + name,
 				tip,
 				temporary: remote.temporary,

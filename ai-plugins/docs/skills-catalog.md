@@ -25,11 +25,11 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 大工程、多阶段或留给新线程、其他 Agent 的工件，即使不实施也准备交接。Prepare handoff before coding. 当用户要执行、续跑、交接或验收同目录含 spec.md、plan.md、handoff.md 的任务包时使用，包括任务包、交接文档、 docs/plan、docs/prompts、docs/one-use、简易长任务，以及大约 30 分钟到 1.5 小时、通常一次上下文就能做完的实施计划。 当复杂开发、修复、重构、迁移、验证或 OpenSpec change 需要跨 checkpoint 持续推进、上下文恢复，或需要把进度与失败记录 存放在具体 OpenSpec change 或 archive 目录内时也使用。当用户要求生成 Claude Code \`/goal\`、Codex \`/goal\` 或 do-long-task 长任务提示词时也使用。不要用于一次性短改、问答、简单格式化、changeset、发版日志，或尚未开始执行的纯计划讨论。 Use when executing, resuming, handing off, or accepting a task package that contains sibling spec.md, plan.md, and handoff.md, including docs/plan, docs/prompts, docs/one-use, and 30-minute to 1.5-hour implementation packages. Also use when an OpenSpec change must advance across checkpoints or keep progress inside a concrete change or archive directory. Also use when asked to generate a Claude Code \`/goal\`, Codex \`/goal\`, or do-long-task prompt. Skip one-off edits, Q&amp;A, formatting, changesets, release notes and discussion without deliverables. Prepare a requested handoff even before implementation. 中断后从 OpenSpec 的 tasks.md 继续执行剩余检查点（checkpoint）时，用本技能恢复进度和推进实施。
 
-- [`git-commit`](../common-tools/skills/git-commit/SKILL.md) · 版本 `5.0.0` · 必要依赖 `git-worktree`
+- [`git-commit`](../common-tools/skills/git-commit/SKILL.md) · 版本 `5.1.0` · 必要依赖 `git-worktree`
 
   用途 创建高质量的 git 提交：审查/暂存预期的变更，拆分为逻辑提交，并编写清晰的提交信息 （遵循 Conventional Commits 规范，支持 Emoji）。当用户要求提交代码、编写提交信息、 暂存变更或将工作拆分为多个提交时使用此技能。每组主动判断旧用法能否继续工作， 不依赖用户提示。确有不兼容变化时同时写 ! 和 BREAKING CHANGE: 迁移说明。 优先针对 git 暂存区（staged）中的文件进行提交，只有当暂存区为空时才考虑整个工作树。 当用户提及【分门别类】关键词时，必须按照本技能的多提交拆分规范， 从文件类型、业务模块、修改类型、修改范围四个维度认真拆分多个提交。 本技能只追加 Assisted-by，不再生成、审核或拦截 Co-authored-by。 emoji/type 只读取本技能 references/commit-types.ts，不要联网查询。 多个 agent 共用同一工作副本时，按 references/shared-worktree-race.md 用 git stash 保存、排序、弹出并清掉自己的提交；提交失败先看状态和 HEAD， 禁止盲目重试或强推。
 
-- [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `3.6.0` · 必要依赖 `cleanup-agent-resources`、`use-pnpm`
+- [`git-worktree`](../common-tools/skills/git-worktree/SKILL.md) · 版本 `3.7.0` · 必要依赖 `cleanup-agent-resources`、`use-pnpm`
 
   用途 新增或修改文件前判断是否需要隔离、能否复用已有工作树，包括临时插单、SQL、文档、提示词、多会话并发。 创建或复用 Git Worktree，查看任务进度、远端任务分支、旧对话归档后续接、跨线程交接、跨机接力、合入 dev、线性整合与回收。 Use for isolated edits, parallel worktrees, task handoff, delivery and cleanup. 只读咨询、给现有改动拟提交信息、原地操作不新建工作树。
 
@@ -57,7 +57,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when 用户需要安装、卸载、盘点、规划或分发 AI agent skills，确认全局 skills 来源、目录级链接目标、项目级候选目录或特殊安装策略，或排查清除 Kimi Desktop（Daimon）等第三方供应器对全局技能目录的污染时。 也用于接入 MiniMax Code、Kimi Code 等新客户端的全局技能和 Magpie 公共指令。
 
-- [`pr-ruancat-repo`](../common-tools/skills/pr-ruancat-repo/SKILL.md) · 版本 `4.1.0` · 必要依赖 无
+- [`pr-ruancat-repo`](../common-tools/skills/pr-ruancat-repo/SKILL.md) · 版本 `4.1.1` · 必要依赖 无
 
   用途 向第三方上游贡献 PR、评估是否值得提 PR、审查对外性能优化和跨设备回归时，先核实问题、查重和验证证据。只讨论或拟稿不发送。以下批量规则限自有仓库。 对已克隆的 ruan-cat 仓库做批量修改。默认路由是当前分支 local-commit：用户授权改文件后，同一轮只暂存目标路径并提交，不新建分支，不开 GitHub PR。 调用本技能、技能名里的 pr、写出 spec 或 plan，都不等于要求开 PR。 只有用户原文写明开 PR、发 PR、批量 PR 时才走 pull-request，并在开 PR 后跟踪 GitHub Actions、Cloudflare Worker 和 Vercel。 交付方式没写清时先 grill-me；计划里不写来源分支、worktree 和 gh pr create。 授权执行后禁止停在工件、禁止等用户再催一次提交。 本技能是仓库名到本机目录的唯一登记处，允许写入会过期的 Windows 绝对路径；use-memorix 跨项目检索只读 references/target-repos.md，不另抄地址。 触发关键词：pr-ruancat-repo、批量改仓库、本地提交、当前分支提交、仓库本地路径、克隆目录。
 
@@ -73,7 +73,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 Use when releasing or upgrading the common-tools, dev-skills, or low-frequency-skill plugins, synchronizing Claude/Cursor/Codex manifests and marketplaces, updating CHANGELOG files, validating README and installation-document consistency, or checking Skill source and generated human-readable skill catalog consistency. 当用户要求插件发布、版本升级、更新日志、manifest、marketplace、README 一致性、 技能源码检查、技能目录检查或目录过期校验时使用。 完整技能迭代发布涵盖校验、提交、推送、CI、双机更新、同步 main，成功后主动核查仍使用旧规则的活动线程并定向提醒重读。
 
-- [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.9.0` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
+- [`ruancat-skill-creator`](../common-tools/skills/ruancat-skill-creator/SKILL.md) · 版本 `1.9.1` · 必要依赖 `https://github.com/oil-oil/oil-skill-creator`
 
   用途 技能漏选、误触发、选中仍跳步、多技能协作失灵、题目答案可疑、入口臃肿或下游接手失败时主动复核。 在任意 Git 项目创建、审查和重构全局或局部 Agent Skills，维护 YAML、保护历史能力、划分脚本与 AI 职责，设计低成本模型评测。仅执行业务技能或安装、发布已有技能时不触发。
 
@@ -101,7 +101,7 @@ check: node ai-plugins/common-tools/skills/release-ai-plugins/scripts/generate-s
 
   用途 在聊天里按问题选 Mermaid 图种，把结构、顺序、调用、状态或时间画清楚。用户说看不懂、理清结构、流程图、时序图、状态图、mermaid， 或回答里出现多步顺序、分支、调用链、状态变化、多个模块的职责时，先判断该用哪种图，再输出一张可读的图，然后写细节。 Use when an explanation has ordered steps, branches, a call sequence, state changes, a schema, or a timeline, and when the user cannot follow the prose. 一句话能说清、用户只要代码、用户说不要图时不要画。独立 HTML 图交给 archify，不要在这个技能里做。
 
-- [`use-other-model`](../common-tools/skills/use-other-model/SKILL.md) · 版本 `6.0.0` · 必要依赖 `cleanup-agent-resources`
+- [`use-other-model`](../common-tools/skills/use-other-model/SKILL.md) · 版本 `6.0.1` · 必要依赖 `cleanup-agent-resources`
 
   用途 Use when the user or agent asks to delegate work to another model/provider such as OpenCode, Pi CLI, MiniMax, Gemini, or an independent reviewer; when the goal is token savings, batch or multi-file work, a task expected to run longer than 5 minutes, independent verification or security audit, model-tier routing, provider/model identity checks, OpenCode default/headless model checks, or choosing between MCP tools, a host-native subagent, an independent Pi CLI session, OpenCode provider mode, and OpenCode default/internal-model mode. 当用户或代理要求“使用其他模型/Provider”、节省 token、批量或多文件处理、预计超过 5 分钟的长任务、 独立验证/安全审计、模型分层、provider/model 身份检查、OpenCode 默认/无头模型检查， 或需要在 MCP、宿主原生子代理、独立 Pi CLI、OpenCode provider 模式与默认内部模型之间选择时使用。 Cursor 里委托 Task 子代理、选择可传递的模型 slug、或核对当前会话模型清单时也使用。 从 Codex 或其他宿主向 Cursor / Grok Build 派任务时，默认调用 Grok Build CLI（grok）。 用户要求安排子代理时，先核对代理数量和模型层级，重复任务禁止继承高价父模型。 用户点名 Pi SDK 纯文本快速委托、DeepSeek Harness、dsh headless、pi print，或要把喜鹊接到这两条 CLI 时也使用。 单个独立支线或后台委托先走固定委托流程，获准外部执行时默认 Pi CLI。分批并行或喜鹊模型快速选型读独立支线规则。 交叉质疑、双向互评、Pi 与 Pi 交叉验证、independent peer review and rebuttal across Pi sessions. 仅要求拟定只读执行任务包、暂不启动代理时也用本技能，只交付任务包，不启动执行。
 

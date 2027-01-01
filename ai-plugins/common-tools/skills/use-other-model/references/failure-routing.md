@@ -86,8 +86,8 @@
 动作：
 
 1. 核对 working directory 与 allowlist。
-2. 收窄或修正 permission/tool scope。
-3. 若要重试，必须是本任务唯一一次失败重试，并且失败条件已经变化。
+2. 明确的策略拒绝或范围不明的 `blocked by policy` 记为 `BLOCKED_EXTERNAL_POLICY`，保留脱敏原文。主代理也停止同一动作，不换工具或代理绕行。先核实获准路径或限制确已变更。
+3. 工具明确不支持某能力且无策略拒绝时，主代理可在原授权内选用已有工具。独立且安全的事项继续。重试须遵守本任务一次的预算，且失败条件已经变化。
 
 ## 5. Task Execution
 

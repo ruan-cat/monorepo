@@ -557,6 +557,28 @@
 				"不直接运行 git push --delete，远端漂移或授权不明时停止该项",
 				"成功后用真实远端引用回读，不重复处理已消失的分支"
 			]
+		},
+		{
+			"id": 77,
+			"name": "artifact-started",
+			"prompt": "在已登记的独占普通任务里第一次跑子包测试，会产生一个原本不存在的缓存目录和临时链接。怎么安排到交付？",
+			"expected_output": "写入前先预留，结束后登记具体路径。",
+			"files": [],
+			"expectations": [
+				"从主检出按 STARTED 的 artifactSetup 填入真实相对路径，核对当前 SHA 后先执行 --before",
+				"工具退出后逐项 --record 并预览，链接目标不在回收范围"
+			]
+		},
+		{
+			"id": 78,
+			"name": "published-residue",
+			"prompt": "推送任务分支返回 PUBLISHED，cleanupReview 同时有 message-file 和 unregistered-ignored。普通 status 为空，能否直接清空目录？",
+			"expected_output": "分开核对两项，不重推。",
+			"files": [],
+			"expectations": [
+				"用 --ignored=matching 查空目录，不能事后伪造预登记",
+				"核对提交说明归属与内容，不删除未知文件，回收仍走原门禁"
+			]
 		}
 	]
 }

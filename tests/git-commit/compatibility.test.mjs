@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 const script = resolve(
 	import.meta.dirname,
@@ -132,4 +132,65 @@ test("累计扫描发现默认行为变化并保留每笔标记，分阶段只�
 	run(0, "--commit", tip, ...args);
 	run(1, "--base", tip, "--tip", base);
 	run(1, "--base", "HEAD", "--tip", tip);
+});
+
+test("标准输入与消息文件采用相同校验，拒绝空内容及混用入口且不回显消息", (t) => {
+	const { root, git, run, write } = setup(t);
+	const input = (message, ...args) => {
+		const out = spawnSync(process.execPath, [script, "--stdin", ...args], {
+			cwd: root,
+			encoding: "utf8",
+			input: message,
+			env: { ...process.env, GIT_DIR: join(root, "wrong"), GIT_INDEX_FILE: join(root, "wrong-index") },
+		});
+		assert.ifError(out.error);
+		assert.doesNotMatch(out.stdout + out.stderr, /SECRET_SENTINEL/);
+		assert.equal(existsSync(join(root, "commit-message.txt")), false);
+		assert.equal(existsSync(join(root, ".git", "commit-message.txt")), false);
+		return out;
+	};
+	const compatible = ["--verdict", "compatible", "--reason", "旧调用继续有效"];
+	const breaking = ["--verdict", "breaking", "--reason", "旧参数已移除", "--migration", "改用 mode"];
+	const cases = [
+		["docs(notes): 更新说明\n\n正文 SECRET_SENTINEL\n第二行\n", compatible],
+		["✨ feat(api)!: 改参数\n\n正文 SECRET_SENTINEL\n\nBREAKING CHANGE: 旧参数失效，请改用 mode\n", breaking],
+	];
+	for (const [message, args] of cases) {
+		write("msg", message);
+		const expected = run(0, "--message", join(root, "msg"), ...args);
+		const out = input(message, ...args);
+		assert.equal(out.status, 0, out.stdout + out.stderr);
+		assert.deepEqual(JSON.parse(out.stdout), expected);
+		assert.equal(out.stderr, "");
+	}
+	for (const [message, args] of [
+		["", compatible],
+		[" \n\t", compatible],
+		["feat(api)!: 改参数\n\n正文 SECRET_SENTINEL", breaking],
+		["feat(api)!: 改参数\n\nBREAKING CHANGE: 旧参数失效", breaking],
+		["feat(api)!: 改参数\n\nBREAKING CHANGE: 改用 mode", compatible],
+	]) {
+		write("msg", message);
+		const expected = run(1, "--message", join(root, "msg"), ...args);
+		const out = input(message, ...args);
+		assert.equal(out.status, 1, out.stdout + out.stderr);
+		assert.equal(out.stdout, "");
+		assert.equal(out.stderr, expected);
+	}
+
+	write("seed", "base");
+	git("add", "seed");
+	git("commit", "-m", "base");
+	const commit = git("rev-parse", "HEAD");
+	write("msg", cases[0][0]);
+	for (const source of [
+		["--message", join(root, "msg")],
+		["--target", root, "--commit", commit],
+	]) {
+		const out = input(cases[0][0], ...compatible, ...source);
+		assert.equal(out.status, 1, out.stdout + out.stderr);
+		assert.equal(out.stdout, "");
+		assert.match(out.stderr, /\S/);
+		assert.doesNotMatch(out.stderr, /Unknown option|unrecognized option/i);
+	}
 });

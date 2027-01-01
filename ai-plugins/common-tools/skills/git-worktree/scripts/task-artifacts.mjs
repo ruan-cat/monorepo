@@ -31,6 +31,20 @@ function inspect(data, role, plan) {
 	return paths;
 }
 
+function statusEntries(path) {
+	return git(path, "--no-optional-locks", "status", "--porcelain", "-z", "-uall", "--ignored=matching")
+		.split("\0")
+		.filter(Boolean);
+}
+
+export function hasUnregisteredIgnored(data) {
+	const plan = data.artifacts?.task;
+	const paths = plan ? inspect(data, "task", plan) : [];
+	return statusEntries(data.path).some(
+		(row) => row.startsWith("!! ") && !paths.includes(row.slice(3).replace(/\/$/, "")),
+	);
+}
+
 export function registerArtifacts(data, owner, values, persist) {
 	exclusive(data, owner);
 	const role = values.candidate ? "replay" : "task";
@@ -69,17 +83,7 @@ export async function retireArtifacts(data, owner, source, accepted, verify, per
 				continue;
 			}
 			const paths = inspect(data, role, plan);
-			const entries = git(
-				plan.path,
-				"--no-optional-locks",
-				"status",
-				"--porcelain",
-				"-z",
-				"-uall",
-				"--ignored=matching",
-			)
-				.split("\0")
-				.filter(Boolean);
+			const entries = statusEntries(plan.path);
 			check(
 				entries.every((row) => row.startsWith("!! ") && paths.includes(row.slice(3).replace(/\/$/, ""))),
 				"存在未登记的忽略内容或草稿",

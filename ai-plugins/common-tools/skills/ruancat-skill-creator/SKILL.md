@@ -6,7 +6,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "1.9.0"
+  version: "1.9.1"
   dependencies: "https://github.com/oil-oil/oil-skill-creator"
 ---
 
@@ -15,7 +15,7 @@ metadata:
 让没读过原对话的执行者选对入口，在授权内交付可验证的结果。先核实用户原话、现场输入、实际动作与偏差。每次维护做一次 [自身复核](#何时维护-creator-自身)，再按问题选读，勿默认加载全套资料。
 
 - 没选中、多个技能接不上、描述不可见或同名副本冲突 → [路由与宿主](references/routing.md)。
-- 功能太多、读了仍跳步 → [职责判断](references/decisions.md#职责判断)。
+- 功能太多、读了仍跳步 → [职责判断](references/decisions.md#职责判断)。先定位哪一步首次缺了证据，再决定改入口、脚本还是验收。
 - 标准答案可疑 → [先审题](references/evaluation.md#先审题)。产物供下一位执行者使用 → [独立接手](references/handoff.md)。
 
 ## 什么时候用，怎么说

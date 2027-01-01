@@ -22,7 +22,7 @@ description: >-
 user-invocable: true
 metadata:
   author: github.com/ruan-cat/monorepo
-  version: "6.0.0"
+  version: "6.0.1"
   dependencies: "cleanup-agent-resources"
 ---
 
@@ -345,6 +345,8 @@ Cursor 宿主内调用 Task 时走 E。slug 必须来自当前会话的模型清
 - artifact/verifier 失败
 - browser verification 失败
 - cleanup 风险
+
+遇到明确的策略拒绝或范围不明的 `blocked by policy`，记录脱敏原文并标记 `BLOCKED_EXTERNAL_POLICY`。主代理也停止同一动作，不换工具或代理绕行。先核实获准路径或限制确已变更。工具明确不支持某能力且没有策略拒绝时，主代理可在原授权内选用已有工具。独立且安全的事项继续。
 
 同一任务**最多一次失败重试**，且必须改变失败层或输入条件，例如先修正路径/权限后再重试。相同命令、上下文和权限条件下原地轮询属于无效重试，主代理接管。
 
