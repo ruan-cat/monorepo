@@ -2,7 +2,7 @@
 
 [交接入口](handoff.md) · [行为规格](specs/memorix-smart-hooks/spec.md) · [设计](design.md)
 
-这里只列实施项。当前为规划阶段，待明确开始实施后再执行。路径相对仓库根。先走隔离试点，未选定的宿主或中断恢复策略不得默认写成已支持。
+这里只列实施项。当前为规划阶段，待明确开始实施后再执行。路径相对仓库根。先走隔离试点，未验证的宿主或恢复能力不得写成已支持。
 
 ## 1. 试点验证
 
@@ -15,7 +15,7 @@
 前置条件为试点证明本机候选不会进入正式召回和云端，也能在安全边界内组织复核。确定平台和资源路径后先在此补全逐文件任务，再编辑相应模板或脚本。
 
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/references/setup-and-hooks.md` - 2.1 说明全局与局部安装和项目启用的区别，保留旧字段、降噪与自定义入口，验证重复配置、停用恢复和不支持的宿主。
-- [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/references/smart-hooks.md` - 2.2 根据试点写出由 AI 主动判断阶段、筛选与晋升、按最新业务证据回看历史、独立复核和静默反馈的实际操作方法，说明中断、失败及重复触发处理。
+- [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/references/smart-hooks.md` - 2.2 根据试点写出阶段判断、筛选晋升、历史订正、独立复核和静默反馈方法。中断后在原设备重开同一已启用项目时静默补审，已完成的跳过，缺证的留本机等相关任务。
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/references/memory-care.md` - 2.3 在明确启用的范围内衔接自动处置与原手动路径，重读身份和修订，覆盖跨会话订正、合并、撤销及后续正常检索。保留仍有效条件和无权改动的记录。
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/references/retention-and-archive.md` - 2.4 对照原归档条件处理有据替代和误判，区分缺失访问统计、零次访问与实际采用，检验低频记录仍可用。明确逻辑退出与物理清除边界。
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/SKILL.md` - 2.5 保留手动路径及旧触发语义，给可选机制清晰独立入口。根据验证结果对齐自动决策与现行确认要求，明确禁止捕获回调越权，不依赖指定个人身份或其他记忆系统。
@@ -24,6 +24,6 @@
 
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/evals/triggers.json` - 3.1 验证显式启用、仅存一次、仅安装、普通 Git 目录和检索评测请求能正确分流。
 - [ ] [修改] `ai-plugins/common-tools/skills/use-memorix/evals/evals.json` - 3.2 用真实口语与反例核对 AI 的纠正、保护和复核决策，包含证据不足、无新增知识、历史误导及缺少复核者。禁止用写入数量评分。
-- [ ] [修改] `tests/use-memorix/smart-hooks.test.ts` - 3.3 逐一验证实际试点入口、离线与重启、候选泄漏、并发覆盖、独立复核和简报。复测既有手动维护与检索捕获，验证改口后新会话采用正确结论。缺失真实运行证据不得标为完成。
+- [ ] [修改] `tests/use-memorix/smart-hooks.test.ts` - 3.3 验证试点入口、离线重启、并发覆盖、独立复核和简报。混合可核实、缺证和已处理记录，模拟强制关闭、原设备另开新会话、再次打开、换机与停用，核对补审、去重与候选隔离。复测手动维护、检索捕获与改口后的真实召回。缺失运行证据不得标为完成。
 
 按仓库现行门禁运行相关测试及技能源码校验。未启用项目出现任何自动写入、未审内容被同步、统计误伤仍有效知识、复核失败却宣称成功，均停止推进并记录最小反例。产品计数修复由上游负责，不在此复制开发任务。
