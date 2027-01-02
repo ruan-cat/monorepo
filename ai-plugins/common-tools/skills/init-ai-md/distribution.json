@@ -14,7 +14,7 @@
 	{
 		"id": "pilot-03-git",
 		"relativePath": "instructions/common/03-git.md",
-		"sha256": "b4cdec4cd5e6f073756e9f446e1153d1fafd1875bff497eaf2930f6cc4bd0a11",
+		"sha256": "f3ebd1e529263145ada18473cbc99e8230806d9c91c1164f62bb188056953333",
 		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"]
 	},
 	{
@@ -26,7 +26,7 @@
 	{
 		"id": "pilot-05-engineering",
 		"relativePath": "instructions/common/05-engineering.md",
-		"sha256": "46b244b24db0816ebe63e284b0568c497d183e94db6e2fd2cf5aa5470d3e0100",
+		"sha256": "fcb9f4a63660509ea334520468247290bae695cf3e321682f612cede1a4b0266",
 		"targets": ["zcode", "workbuddy", "workbuddy-ai", "codex", "opencode"],
 		"prompt": {
 			"relativePath": "references/prompts/engineering-practices.md",

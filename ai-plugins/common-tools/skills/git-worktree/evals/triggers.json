@@ -100,6 +100,16 @@
 			"id": "case-20",
 			"query": "人工解决冲突的候选后来又追加了一笔发布提交，帮我核实两个检出能否收尾。",
 			"should_trigger": true
+		},
+		{
+			"id": "case-21",
+			"query": "系统临时目录多出了很多看起来像 Git 检出的目录，帮我查哪些是附加工作树，先别删。",
+			"should_trigger": true
+		},
+		{
+			"id": "case-22",
+			"query": "帮我统计昨天导出的日志文件有多大，不涉及 Git 仓库。",
+			"should_trigger": false
 		}
 	]
 }

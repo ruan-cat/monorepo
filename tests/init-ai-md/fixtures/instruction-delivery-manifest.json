@@ -14,8 +14,8 @@
 		},
 		{
 			"relativePath": "instructions/common/03-git.md",
-			"bytes": 14912,
-			"sha256": "b4cdec4cd5e6f073756e9f446e1153d1fafd1875bff497eaf2930f6cc4bd0a11",
+			"bytes": 15168,
+			"sha256": "f3ebd1e529263145ada18473cbc99e8230806d9c91c1164f62bb188056953333",
 			"target": "能执行 Git 或云端操作的 Agent"
 		},
 		{
@@ -26,8 +26,8 @@
 		},
 		{
 			"relativePath": "instructions/common/05-engineering.md",
-			"bytes": 11850,
-			"sha256": "46b244b24db0816ebe63e284b0568c497d183e94db6e2fd2cf5aa5470d3e0100",
+			"bytes": 12152,
+			"sha256": "fcb9f4a63660509ea334520468247290bae695cf3e321682f612cede1a4b0266",
 			"target": "负责编码或排障的 Agent"
 		},
 		{
