@@ -150,9 +150,11 @@ pnpm --filter @ruan-cat-docs/my-pull-requests run build:vercel
 | [R46](https://github.com/ruan-cat/shadcn-docs-nuxt-production-repro/blob/ce61432681114ae1d2c48abf55fca6322ea9f443/docs/task-artifacts/experiments/R46.md#L7-L23)    | Nitro 2.13.4 到 2.13.5 的对照连带改变 `unstorage`，预渲染报 `Invalid key: "/"`。                                  | 记录实际锁差异，判构建失败。下游矩阵标明未产生可用原件，不能填为任一复制策略失败。                 |
 | [R52](https://github.com/ruan-cat/shadcn-docs-nuxt-production-repro/blob/ce61432681114ae1d2c48abf55fca6322ea9f443/docs/task-artifacts/experiments/R52.md#L11-L30)   | 同一轮预渲染实例可读到内容，主 bundle 的缓存键却为空。                                                            | 分别保存两个实例的 `buildDir`、存储根、目标键和快照记录。跨代依赖组合只说明此组合的行为。          |
 
-**SmallAliceWeb 两个项目必须分开。** [旧 API 的修复差异](https://github.com/ruan-cat/SmallAliceWeb/commit/0509a6f8f46bb7208f4120a5c9e26b3b0051bb7a) 同时更改了工具依赖范围和 `--dereference`。用父提交 `0f3f71940878abbe8826528da4c09a034cd2f40c` 核对锁定版本。其 `build:vercel` 串联核心包构建、Nitro 构建和搬运，截取前两步。先比较同一原件下旧版默认与新版默认，再在同一新版比较开关。逐个核对函数有效目标和入口配置。不要把不同版本加不同开关当单变量。
+**SmallAliceWeb 两个项目必须分开。** [旧 API 的修复差异](https://github.com/ruan-cat/SmallAliceWeb/commit/0509a6f8f46bb7208f4120a5c9e26b3b0051bb7a) 同时更改了 API 子包的工具依赖范围（`^4.24.0` → `^4.26.0`）和 `--dereference`。父提交 `0f3f71940878abbe8826528da4c09a034cd2f40c` 的仓库根已声明 `^4.26.0`。先查锁文件。`0f3f719`、`0509a6f`、`afaca22`、`9c3a3ce` 四棵 Git 树均无 `pnpm-lock.yaml`，保留历史声明和本轮解析的锁文件摘要。新解析仅用于机制对照，不能据此声称精确复现历史环境。
 
-旧 API 的 [sync.get.ts](https://github.com/ruan-cat/SmallAliceWeb/blob/0f3f71940878abbe8826528da4c09a034cd2f40c/packages/ai-rag-api/server/routes/v1/knowledge/sync.get.ts) 会进入同步处理，不能因为 GET 就作为无副作用探针。优先在隔离环境按测试夹具提供只读数据，检查 [sync-runs.get.ts](https://github.com/ruan-cat/SmallAliceWeb/blob/0f3f71940878abbe8826528da4c09a034cd2f40c/packages/ai-rag-api/server/routes/v1/knowledge/sync-runs.get.ts)。没有 provider 时预期的 503 仅能说明处理器到达配置分支。文档站 `9c3a3ce` 的 `build` 是 `nuxt build`，先确认实际预设和是否调用过搬运，再决定有没有可比副本。
+旧 API 分别测试精确发布版 `4.24.0` 和 `4.26.0`。其 `build:vercel` 串联核心包构建、Nitro 构建和搬运，截取前两步。先比较同一原件下旧版默认与新版默认，再在同一新版比较开关。逐个核对函数有效目标和入口配置。不要把不同版本加不同开关当单变量。
+
+旧 API 的 [sync.get.ts](https://github.com/ruan-cat/SmallAliceWeb/blob/0f3f71940878abbe8826528da4c09a034cd2f40c/packages/ai-rag-api/server/routes/v1/knowledge/sync.get.ts) 会进入同步处理，不能因为 GET 就作为无副作用探针。优先在隔离环境按测试夹具提供只读数据，检查 [sync-runs.get.ts](https://github.com/ruan-cat/SmallAliceWeb/blob/0f3f71940878abbe8826528da4c09a034cd2f40c/packages/ai-rag-api/server/routes/v1/knowledge/sync-runs.get.ts)。没有 provider 时预期的 503 仅能说明处理器到达配置分支。文档站从 `afaca22` 到 `9c3a3ce` 有多项变化，不能仅凭前后差异认定单项根因。`9c3a3ce` 的 `build` 是 `nuxt build`，先确认实际预设和是否调用过搬运，再决定有没有可比副本。
 
 **其余对照的最低信息量。** 以下快照用于找到入口。每次执行仍须回读所选提交，不能把分支最新状态冒充事故现场。
 
